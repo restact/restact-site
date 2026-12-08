@@ -15,8 +15,8 @@ importers:
         specifier: ^8.1.6
         version: 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.14(yaml@2.9.1))
       '@fontsource-variable/jetbrains-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/public-sans':
         specifier: ^5.3.1
         version: 5.3.1
@@ -295,8 +295,8 @@ packages:
   '@emnapi/wasi-threads@1.2.3':
     resolution: {integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==}
 
-  '@fontsource-variable/jetbrains-mono@5.3.0':
-    resolution: {integrity: sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw==}
+  '@fontsource-variable/jetbrains-mono@5.3.1':
+    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
 
   '@fontsource-variable/public-sans@5.3.1':
     resolution: {integrity: sha512-CqFfKAccDwwTjSB+8xcAyiCbOcd9V35/Jm/X01OjmAkzTX5+MO78vw09oNfX9qxYcdEf+/wTc0X0SjcEIkMXEQ==}
@@ -1920,7 +1920,7 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@fontsource-variable/jetbrains-mono@5.3.0': {}
+  '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
   '@fontsource-variable/public-sans@5.3.1': {}
 
