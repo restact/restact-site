@@ -1,4 +1,4 @@
-// Copies the specification sources from a checkout of stackumi/restact (the specification
+// Copies the specification sources from a checkout of restact/restact (the specification
 // repository) into src/content/spec/, so the Cloudflare build needs no sibling checkout. Run by a
 // human when the specification changes, then commit the result:
 //
@@ -24,7 +24,7 @@ const EXTENSIONS = ['objects', 'events', 'delegation', 'connectors', 'mcp', 'htt
 const ALL = [DRAFT, ...EXTENSIONS];
 for (const f of ALL) {
   if (!existsSync(join(src, f))) {
-    console.error(`sync-spec: ${join(src, f)} not found. Pass the path to a checkout of stackumi/restact.`);
+    console.error(`sync-spec: ${join(src, f)} not found. Pass the path to a checkout of restact/restact.`);
     process.exit(2);
   }
 }
@@ -95,6 +95,6 @@ scan(out);
 
 writeFileSync(
   join(out, 'SOURCE.json'),
-  JSON.stringify({ repository: 'stackumi/restact', commit, date }, null, 2) + '\n',
+  JSON.stringify({ repository: 'restact/restact', commit, date }, null, 2) + '\n',
 );
 console.log(`sync-spec: copied from ${src} @ ${commit.slice(0, 7)} (${date})`);

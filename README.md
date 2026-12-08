@@ -35,7 +35,7 @@ the hub, the page descriptions) is still checked. Meta descriptions are always c
 
 `/spec/`, `/spec/draft/`, the extension drafts (`/spec/objects/`, `/spec/events/`, `/spec/delegation/`,
 `/spec/connectors/`, `/spec/mcp/`, `/spec/http-verbs/` and `/spec/presentation-verbs/`) and `/spec/registries/` are rendered at build
-time from copies of the sources in `stackumi/restact` (the specification repository), committed
+time from copies of the sources in `restact/restact` (the specification repository), committed
 under `src/content/spec/` (the Cloudflare build needs no sibling checkout).
 `SOURCE.json` there records the source commit. When the specification changes, a person runs
 
