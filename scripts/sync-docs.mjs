@@ -17,11 +17,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { join, resolve } from 'node:path';
 import { scanText, treeHash } from './vendored.mjs';
 
-const REPO = 'stackumi/restactd';
+const REPO = 'restact/restactd';
 // The address the docs are built for; restactd's build bakes it into every link.
 const DOCS_SITE = 'https://restact.org';
 const DOCS_BASE = '/docs';
-// The release asset's name; restactd's release step (stackumi/restactd#901, part 1) must match it.
+// The release asset's name; restactd's release step (restact/restactd#901, part 1) must match it.
 const asset = (tag) => `restactd-docs-${tag}.tar.gz`;
 
 const root = new URL('..', import.meta.url).pathname;

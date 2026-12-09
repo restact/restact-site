@@ -18,7 +18,7 @@ export const SITE = {
 
 /**
  * The draft the protocol is specified in, written in Internet-Draft format and not yet submitted.
- * `title` is the home page's title. The draft in stackumi/restact keeps its own descriptive title
+ * `title` is the home page's title. The draft in restact/restact keeps its own descriptive title
  * ("The REST:ACT Protocol: Invoking Sandboxed Functionality over REST") on purpose, and the draft's
  * page uses that one.
  */
@@ -29,17 +29,17 @@ export const DRAFT = {
 };
 
 export const GITHUB = {
-  specs: 'https://github.com/stackumi/restact',
-  restactd: 'https://github.com/stackumi/restactd',
+  specs: 'https://github.com/restact/restact',
+  restactd: 'https://github.com/restact/restactd',
   /** `restact mcp`, the MCP bridge in the restact command line (formerly verbsmith). */
-  mcp: 'https://github.com/stackumi/restactd/blob/main/cli/docs/mcp/README.md',
-  sdk: 'https://github.com/stackumi/restactd/tree/main/sdk/rust',
-  plugins: 'https://github.com/stackumi/restactd/blob/main/plugins/README.md',
+  mcp: 'https://github.com/restact/restactd/blob/main/cli/docs/mcp/README.md',
+  sdk: 'https://github.com/restact/restactd/tree/main/sdk/rust',
+  plugins: 'https://github.com/restact/restactd/blob/main/plugins/README.md',
 };
 
 /**
  * The restactd documentation: built in the restactd repository and vendored into public/docs/ by
- * `pnpm sync:docs`, so it is served from this site at /docs (stackumi/restactd#901).
+ * `pnpm sync:docs`, so it is served from this site at /docs (restact/restactd#901).
  */
 export const DOCS_SITE_URL = '/docs';
 const DOCS = DOCS_SITE_URL;
