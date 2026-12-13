@@ -132,6 +132,7 @@ const RFC_TITLES: Record<string, string> = {
   RFC9110: 'HTTP Semantics',
   RFC9111: 'HTTP Caching',
   RFC9457: 'Problem Details for HTTP APIs',
+  RFC9651: 'Structured Field Values for HTTP',
   RFC9700: 'Best Current Practice for OAuth 2.0 Security',
 };
 
