@@ -12,7 +12,7 @@ const doc = renderDraft();
 const f = doc.front;
 const source = JSON.parse(readSpec('SOURCE.json')) as { commit: string; date: string };
 
-// The mandatory core is the list in "Conformance and Feature Discovery". The page words it in ten
+// The mandatory core is the list in "Conformance and Feature Discovery". The page words it in eleven
 // lines; fail the build if the draft's list stops saying these things.
 const conformance = plain(sectionText(doc, 'conformance')).replace(/\s+/g, ' ');
 for (const phrase of [
@@ -27,12 +27,12 @@ for (const phrase of [
 ]) {
   if (!conformance.includes(phrase)) throw new Error(`spec hub: the draft's conformance text no longer contains "${phrase}"`);
 }
-// The list itself: exactly nine bullets between the lead-in and "Optional features, each implemented",
-// and the same words in the same order, so a tenth item or a reordering also fails the build.
+// The list itself: exactly ten bullets between the lead-in and "Optional features, each implemented",
+// and the same words in the same order, so an eleventh item or a reordering also fails the build.
 const coreList = sectionText(doc, 'conformance').split('the mandatory core of a server is:')[1]?.split('Optional features, each implemented')[0] ?? '';
 const bullets = coreList.split('\n').filter((l) => /^\* /.test(l));
-if (bullets.length !== 9) throw new Error(`spec hub: the draft's mandatory core now has ${bullets.length} bullets (the page words nine); update the page`);
-const order = ['addressing grammar', 'capability confinement', 'runs-as-caller', 'Problem Details', '`OPTIONS`', 'discovery', '`strict` default', 'cross-origin', 'TLS'];
+if (bullets.length !== 10) throw new Error(`spec hub: the draft's mandatory core now has ${bullets.length} bullets (the page words ten); update the page`);
+const order = ['addressing grammar', 'capability confinement', 'runs-as-caller', 'Problem Details', '`OPTIONS`', 'discovery', '`strict` default', 'operator subject', 'cross-origin', 'TLS'];
 const at = order.map((w) => bullets.findIndex((b) => b.includes(w)));
 if (at.some((n, i) => n < 0 || (i > 0 && n < at[i - 1]))) throw new Error('spec hub: the mandatory core bullets no longer match the page');
 const core = [
@@ -44,6 +44,7 @@ const core = [
   'OPTIONS on object, verb and verb-property paths',
   'A discovery document',
   'The strict default under authentication, where a strict binding mode is supported',
+  'Only an operator defines, replaces or rolls back a root-scope verb, where authentication is configured',
   'Refusal of a cross-origin request, where a browser credential or an anonymous write is accepted',
   'TLS on the transport, except over loopback',
 ];

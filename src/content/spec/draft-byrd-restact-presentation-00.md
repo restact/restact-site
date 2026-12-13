@@ -26,9 +26,20 @@ normative:
     date: 2026-10
     seriesinfo:
       Internet-Draft: draft-byrd-restact-protocol-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-protocol-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-protocol-00.md
+  RFC9110:
 informative:
   RFC8126:
+  RESTACT-HTTP-VERBS:
+    title: "REST:ACT HTTP Verbs"
+    author:
+      -
+        ins: N. Byrd
+        name: Nathan Byrd
+    date: 2026-11
+    seriesinfo:
+      Internet-Draft: draft-byrd-restact-http-verbs-00
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-http-verbs-00.md
 
 --- abstract
 
@@ -55,8 +66,8 @@ the catalog is closed and the client escapes everything, an untrusted verb can s
 without the client trusting it.
 
 The decision records for this document are
-[ADR-0056](https://github.com/stackumi/restactd/blob/main/spec/decisions/0056-presentation-verbs.md) and
-[ADR-0114](https://github.com/stackumi/restactd/blob/main/spec/decisions/0114-presentation-verbs-normative.md)
+[ADR-0056](https://github.com/restact/restactd/blob/main/spec/decisions/0056-presentation-verbs.md) and
+[ADR-0114](https://github.com/restact/restactd/blob/main/spec/decisions/0114-presentation-verbs-normative.md)
 in the reference implementation.
 
 ## Relationship to REST:ACT {#relationship}
@@ -81,10 +92,17 @@ A **presentation verb** (informally a *view verb*) is an ordinary REST:ACT verb 
 1. **`kind=function`** — GET-safe, cacheable, side-effect-free (it is invoked with `GET /v1/<obj>:<verb>`).
 2. **`produces=application/vnd.restact.ui+json`** — declared at deploy (`POST /v1/modules?…&produces=…`).
 3. Its body returns a **UI document** ({{catalog}}): a JSON tree of catalog nodes. It typically reads the bound
-   object's data via the gated `object` capability ([ADR-0023](https://github.com/stackumi/restactd/blob/main/spec/decisions/0023-object-data-capability.md)),
-   exactly like [examples/render-html](https://github.com/stackumi/restactd/tree/main/examples/render-html).
+   object's data via the gated `object` capability ([ADR-0023](https://github.com/restact/restactd/blob/main/spec/decisions/0023-object-data-capability.md)),
+   exactly like [examples/render-html](https://github.com/restact/restactd/tree/main/examples/render-html).
 
-Nothing else is special. A view verb links against only the already-frozen `object` (+ `log`)
+A verb that may answer with `application/vnd.restact.ui+json`, by its `produces` type or, on a
+server that offers HTTP verbs, by any type it declares it may send (`http_produces`, the
+"Deployment parameters" section of {{RESTACT-HTTP-VERBS}}), MUST be `kind=function`. Each declared
+type is compared by its type and subtype, case-insensitively, ignoring parameters ({{RFC9110}},
+Section 8.3.1). A server MUST refuse the deployment of a verb that breaks this, deploying nothing,
+with `400` (`invalid-input`) and a detail that names the parameter.
+
+Nothing else is special. A view verb links against only the `object` (+ `log`)
 interfaces; `wit/world.wit` is unchanged. It runs under the same sandbox, resource limits and
 run-as-caller identity as any verb, so a view sees only what the caller may read.
 
@@ -95,7 +113,7 @@ Naming convention (non-normative, but used by the reference implementations):
 - A **per-object view** is templated: `library/book/{id}:detailView`. It renders one object and is
   reached by drill-down. Via inheritance it resolves for every child (`library/book/9780…:detailView`).
 - A view named after a reserved accessor (`:get`/`:list`) additionally participates in bare-object
-  dispatch ([ADR-0031](https://github.com/stackumi/restactd/blob/main/spec/decisions/0031-object-policy-inheritance-accessors.md)): `GET /v1/<obj>` returns
+  dispatch ([ADR-0031](https://github.com/restact/restactd/blob/main/spec/decisions/0031-object-policy-inheritance-accessors.md)): `GET /v1/<obj>` returns
   the UI document. This is optional; a distinctly named view is the simpler default.
 
 # The media type {#media-type}
@@ -184,7 +202,6 @@ registry both speak, they agree.
   presentational only, never an authorization or confidentiality control.
 - A client MUST restrict any URL-valued field to safe schemes.
 - The root node of a UI document MUST be a `page`.
-- A verb producing `application/vnd.restact.ui+json` MUST be `kind=function`.
 
 `link.view` and `action.verb`/`form.submit.verb` are **verb routes** the client resolves against the
 discovery document / data plane; a route is *unresolvable* when it cannot be resolved against that
@@ -203,7 +220,7 @@ The catalog is closed and the client is trusted; therefore:
 - An untrusted verb composes **only** from the catalog. It cannot emit `<script>`, inline event
   handlers, `javascript:` URLs, or arbitrary tags — there is no node for them.
 - The client **escapes every string** and **scheme-checks every URL** (any URL-valued field is
-  restricted to safe schemes), exactly as [render-html](https://github.com/stackumi/restactd/tree/main/examples/render-html) sanitizes its
+  restricted to safe schemes), exactly as [render-html](https://github.com/restact/restactd/tree/main/examples/render-html) sanitizes its
   output.
 - Markdown source is parsed to a closed element set with no raw-HTML path; raw HTML inside it
   renders as literal text.
@@ -221,12 +238,18 @@ implementation.
 
 # Discovery {#discovery}
 
-A host advertises support additively (frozen contract preserved):
+A host advertises support additively:
 
 - `service.features` includes **`presentation-verbs`**.
-- A verb descriptor carries **`role: "view"`** when its `produces` is `application/vnd.restact.ui+json`
-  and its name is not a reserved accessor/lifecycle name. (`produces` itself already appears in the
-  descriptor, so a client can key on either signal.)
+- A verb descriptor carries **`role: "view"`** when the verb is `kind=function`, the type and
+  subtype of its `produces`, compared case-insensitively and ignoring parameters ({{RFC9110}},
+  Section 8.3.1), are `application/vnd.restact.ui+json`, and its name is not reserved. The reserved
+  names are the accessor names `get`, `list`, `create`, `update`, `set` and `delete`, and every
+  name that begins with `on` followed by an uppercase letter, which the "Grammar" section of
+  {{RESTACT}} keeps for lifecycle hooks. A server tags no other descriptor `view`, so an action
+  that declares the type, however it reached the store, is not a view.
+- A client SHOULD key on `role`. A client that keys on `produces` instead MUST compare it as
+  above, and MUST NOT treat a verb whose `kind` is not `function` as a view.
 
 A client builds its UI **from discovery**: fetch `GET /.well-known/restact` relative to the server's
 base URL, take every `role == "view"`
@@ -236,7 +259,7 @@ of the application's domain** — which is what lets a newly deployed view verb 
 edit.
 
 One catalog node is additionally **feature-gated on discovery**: `upload` depends on the data
-plane's binary object values ([ADR-0053](https://github.com/stackumi/restactd/blob/main/spec/decisions/0053-data-plane-enablers-query-negotiation-binary.md)),
+plane's binary object values ([ADR-0053](https://github.com/restact/restactd/blob/main/spec/decisions/0053-data-plane-enablers-query-negotiation-binary.md)),
 so when `service.features` lacks **`binary-values`** a client MUST render `upload` inert with a
 visible notice (copy non-normative) instead of attempting a data-plane `PUT`. This is the
 catalog's first feature-gated node, and the pattern generalizes: a node whose behavior depends on
@@ -245,14 +268,14 @@ inert-with-notice when the token is absent — the node is known, the capability
 
 # Relationship to other REST:ACT features {#related-features}
 
-- **`render-html` ([ADR-0023](https://github.com/stackumi/restactd/blob/main/spec/decisions/0023-object-data-capability.md))** is the precedent: a pure
+- **`render-html` ([ADR-0023](https://github.com/restact/restactd/blob/main/spec/decisions/0023-object-data-capability.md))** is the precedent: a pure
   function reading object data and returning a typed body. A presentation verb differs only in
   returning a *structured UI tree* a generic client composes, instead of a finished HTML page a
   browser renders — moving the trust boundary from "sanitize the verb's HTML" to "the verb never emits
   HTML."
-- **Accessor verbs ([ADR-0031](https://github.com/stackumi/restactd/blob/main/spec/decisions/0031-object-policy-inheritance-accessors.md))**: a view MAY be
+- **Accessor verbs ([ADR-0031](https://github.com/restact/restactd/blob/main/spec/decisions/0031-object-policy-inheritance-accessors.md))**: a view MAY be
   named `:get`/`:list` to serve the UI document from the bare-object path.
-- **Events/SSE ([ADR-0039](https://github.com/stackumi/restactd/blob/main/spec/decisions/0039-lifecycle-hooks-and-events.md))**: `page.subscribe`
+- **Events/SSE ([ADR-0039](https://github.com/restact/restactd/blob/main/spec/decisions/0039-lifecycle-hooks-and-events.md))**: `page.subscribe`
   (registry, v0.3) is the push mechanism. The view declares the object paths whose events
   should invalidate the rendered document; a client that consumes the field (gated on the
   `event-subscriptions` discovery token, ignored entirely when absent) subscribes to each
@@ -274,14 +297,14 @@ inert-with-notice when the token is absent — the node is known, the capability
   mutation, not on published events). Like any published
   event, it is delivered to any registered topic subscription bound to the anchor, under the
   server's existing rate-limit and quota bounds.
-- **Native verbs + embedding ([ADR-0052](https://github.com/stackumi/restactd/blob/main/spec/decisions/0052-native-verbs-and-embedding-api.md))**: the
+- **Native verbs + embedding ([ADR-0052](https://github.com/restact/restactd/blob/main/spec/decisions/0052-native-verbs-and-embedding-api.md))**: the
   demo client is served by an embedding binary; the demo's book data and views are seeded over the
   ordinary HTTP surface, so the whole demo is standard REST:ACT.
 
 # Out of scope {#out-of-scope}
 
 - `Accept`-negotiated representation from *uploaded* verbs (native-only today,
-  [ADR-0053](https://github.com/stackumi/restactd/blob/main/spec/decisions/0053-data-plane-enablers-query-negotiation-binary.md)); a gated `request` WIT
+  [ADR-0053](https://github.com/restact/restactd/blob/main/spec/decisions/0053-data-plane-enablers-query-negotiation-binary.md)); a gated `request` WIT
   interface is deferred.
 - A `catalogVersion` field in discovery remains deferred. (The [versioned catalog registry](registries/ui-catalog-nodes.md)
   itself exists.)

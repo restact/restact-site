@@ -22,9 +22,9 @@ contents of the corresponding IANA registries.
 | REST:ACT Capability Interfaces | [`capability-interfaces.md`](capability-interfaces.md) | draft §Capability Model; `x-restact-verb.capabilities.interfaces`; the `wit/` package |
 | REST:ACT Source Languages | [`source-languages.md`](source-languages.md) | draft §Verb code; `x-restact-verb.sourceMediaType` |
 | REST:ACT UI Catalog Node Types | [`ui-catalog-nodes.md`](ui-catalog-nodes.md) | [`../draft-byrd-restact-presentation-00.md`](../draft-byrd-restact-presentation-00.md); `application/vnd.restact.ui+json` documents |
-| REST:ACT LLM Providers | [`llm-providers.md`](llm-providers.md) | [draft-byrd-restact-connectors-00](../draft-byrd-restact-connectors-00.md) §IANA Considerations; [ADR-0095](https://github.com/stackumi/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md); a `kind:"llm"` connector object's `provider` member |
+| REST:ACT LLM Providers | [`llm-providers.md`](llm-providers.md) | [draft-byrd-restact-connectors-00](../draft-byrd-restact-connectors-00.md) §IANA Considerations; [ADR-0095](https://github.com/restact/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md); a `kind:"llm"` connector object's `provider` member |
 | REST:ACT Webhook Schemes | [`webhook-schemes.md`](webhook-schemes.md) | [draft-byrd-restact-http-verbs-00](../draft-byrd-restact-http-verbs-00.md) §IANA Considerations; the `verify` deployment parameter |
-| REST:ACT Feature Tokens | [`feature-tokens.md`](feature-tokens.md) | draft §Conformance and Feature Discovery, §Discovery; `service.features`; the `featureToken` enum in [`openapi/x-restact-extension.schema.json`](https://github.com/stackumi/restactd/blob/main/openapi/x-restact-extension.schema.json) |
+| REST:ACT Feature Tokens | [`feature-tokens.md`](feature-tokens.md) | draft §Conformance and Feature Discovery, §Discovery; `service.features`; the `featureToken` enum in [`openapi/x-restact-extension.schema.json`](https://github.com/restact/restactd/blob/main/openapi/x-restact-extension.schema.json) |
 
 ## Registration policy
 
@@ -53,7 +53,7 @@ to the text before its first colon or comma. For example, `draft §Verb code` ci
 "Verb code: source and executable", and `draft §Deployment history and rollback` cites "Deployment
 history and rollback (OPTIONAL, feature `verb-history`)". Two sections of one document are written
 `draft §A, §B`. Any ADR that records the decision behind the entry follows, after a semicolon.
-A row whose defining section is not written yet cites `none yet (stackumi/restact#<issue>)` in its
+A row whose defining section is not written yet cites `none yet (restact/restact#<issue>)` in its
 place, naming the issue that tracks the section.
 
 A registry file here also holds the entries that extensions register into it, so one table lists

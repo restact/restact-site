@@ -27,7 +27,7 @@ normative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-protocol-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-protocol-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-protocol-00.md
 informative:
   RESTACT-DELEGATION:
     title: "REST:ACT Identity and Delegation"
@@ -38,7 +38,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-delegation-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-delegation-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-delegation-00.md
   RESTACT-PRESENTATION:
     title: "REST:ACT Presentation Verbs"
     author:
@@ -48,7 +48,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-presentation-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-presentation-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-presentation-00.md
   RESTACT-OBJECTS:
     title: "REST:ACT Objects and Data"
     author:
@@ -58,7 +58,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-objects-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-objects-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-objects-00.md
 
 --- abstract
 
@@ -219,6 +219,12 @@ capability advertises it in discovery (the "Discovery" section of {{RESTACT}}); 
 in which case the capability and the SSE surface ({{event-sse}}) are both withdrawn and the
 discovery token is omitted.
 
+**Write scope.** On a server that advertises `invocation-write-scope` (the "Invocation write scope
+(OPTIONAL, feature `invocation-write-scope`)" section of {{RESTACT}}), a `publish` by a bound frame
+is a write that the scope bounds, and its target is `topic`. A publish the scope refuses fails with
+`forbidden`, and the server MUST NOT retain or deliver the event. An event the server publishes
+itself is not bounded.
+
 **Names and payloads.** An event name MUST be non-empty and MUST NOT contain a control character
 (U+0000 through U+001F, or U+007F), because it travels as a line of the SSE framing
 ({{event-sse}}); a server MAY also bound its length, and documents the bound if it does. The `data`
@@ -243,7 +249,8 @@ every event it publishes. The server sets it; it is never taken from the publish
 
 Apart from adding `$publisher`, the server MUST leave the payload as the publisher wrote it. A
 client MUST ignore members of `$publisher` it does not recognize, and MUST treat an event that has
-no `$publisher` member as unattested. The member identifies code, not a principal: it does not name
+no `$publisher` member as unattested. A client MUST treat an event whose `$publisher` `kind` it does
+not recognize as unattested, as it treats an event with no `$publisher`. The member identifies code, not a principal: it does not name
 the principal that invoked the verb, which a verb can put in its own payload if it chooses. A verb
 that publishes to a topic others can read therefore discloses its deployed route to them.
 `$publisher` tells a client that receives an event from the server who published it; it is not a

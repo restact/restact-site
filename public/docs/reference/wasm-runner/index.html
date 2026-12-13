@@ -1,0 +1,956 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="light" data-has-toc data-has-sidebar data-astro-cid-usjjunpy><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>The wasm-runner | restactd</title><link rel="canonical" href="https://restact.org/docs/reference/wasm-runner/"/><link rel="sitemap" href="/docs/sitemap-index.xml"/><link rel="shortcut icon" href="/docs/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.4.14"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="The wasm-runner"/><meta property="og:type" content="article"/><meta property="og:url" content="https://restact.org/docs/reference/wasm-runner/"/><meta property="og:locale" content="en"/><meta property="og:description" content="The wasm-runner is a pair of trusted WebAssembly components that let a host with no native Wasmtime run an uploaded REST:ACT component as data. One component compiles the upload when the verb is…"/><meta property="og:site_name" content="restactd"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="The wasm-runner is a pair of trusted WebAssembly components that let a host with no native Wasmtime run an uploaded REST:ACT component as data. One component compiles the upload when the verb is…"/><meta name="robots" content="noindex, nofollow"/><script>(function(){const key = "restact-theme";
+
+  (function () {
+    var root = document.documentElement;
+    root.classList.add('js');
+    var t = null;
+    try {
+      t = localStorage.getItem(key);
+    } catch (e) {}
+    root.dataset.theme = t === 'dark' ? 'dark' : 'light';
+  })();
+})();</script><link rel="stylesheet" href="/docs/_astro/print.C9eyqPGL.css" media="print"><link rel="stylesheet" href="/docs/_astro/common.BxtTZ6A_.css"><style>@layer starlight.components{.card[data-astro-cid-5semzbzg]{--sl-card-border:var(--sl-color-purple);--sl-card-bg:var(--sl-color-purple-low);border:1px solid var(--sl-color-gray-5);background-color:var(--sl-color-black);flex-direction:column;gap:clamp(.5rem,.125rem + 1vw,1rem);padding:clamp(1rem,.125rem + 3vw,2.5rem)}.card[data-astro-cid-5semzbzg]:nth-child(4n+1){--sl-card-border:var(--sl-color-orange);--sl-card-bg:var(--sl-color-orange-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+3){--sl-card-border:var(--sl-color-green);--sl-card-bg:var(--sl-color-green-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+4){--sl-card-border:var(--sl-color-red);--sl-card-bg:var(--sl-color-red-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+5){--sl-card-border:var(--sl-color-blue);--sl-card-bg:var(--sl-color-blue-low)}.title[data-astro-cid-5semzbzg]{font-weight:600;font-size:var(--sl-text-h4);color:var(--sl-color-white);line-height:var(--sl-line-height-headings);align-items:center;gap:1rem}.card[data-astro-cid-5semzbzg] .icon[data-astro-cid-5semzbzg]{border:1px solid var(--sl-card-border);background-color:var(--sl-card-bg);border-radius:.25rem;flex-shrink:0;padding:.2em}.card[data-astro-cid-5semzbzg] .body[data-astro-cid-5semzbzg]{font-size:clamp(var(--sl-text-sm), calc(.5rem + 1vw), var(--sl-text-body));margin:0}.card-grid[data-astro-cid-viax26rl]{grid-template-columns:100%;gap:1rem;display:grid}.card-grid[data-astro-cid-viax26rl]>*{margin-top:0!important}@media (width>=50rem){.card-grid[data-astro-cid-viax26rl]{grid-template-columns:1fr 1fr;gap:1.5rem}.stagger[data-astro-cid-viax26rl]{--stagger-height:5rem;padding-bottom:var(--stagger-height)}.stagger[data-astro-cid-viax26rl]>:nth-child(2n){transform:translateY(var(--stagger-height))}}}
+@layer starlight.components.icon{svg[data-astro-cid-pnq7anmp]{color:var(--sl-icon-color);font-size:var(--sl-icon-size,1em);width:1em;height:1em;overflow:visible}}
+</style><script type="module" src="/docs/_astro/page.cNngjUgL.js"></script></head><body data-astro-cid-usjjunpy><a class="sl-skip-link" href="#_top" data-astro-cid-ys2nhcey>Skip to content</a><div class="page sl-flex" data-astro-cid-zaivepib><header class="header" data-astro-cid-zaivepib><div class="header" data-astro-cid-xxrqvxuc><div class="title-wrapper sl-flex" data-astro-cid-xxrqvxuc><div class="site-title sl-flex" data-astro-cid-hen6hmfb><a class="wordmark" href="/" translate="no" data-astro-cid-hen6hmfb>REST:ACT</a><a class="product" href="/docs/" translate="no" data-astro-cid-hen6hmfb>restactd docs</a></div></div><div class="sl-flex print:hidden" data-astro-cid-xxrqvxuc><site-search data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-astro-cid-lcgrh4xt="true"><button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" data-astro-cid-lcgrh4xt><svg data-astro-cid-lcgrh4xt="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg><span class="sl-hidden md:sl-block" aria-hidden="true" data-astro-cid-lcgrh4xt>Search</span><kbd class="sl-hidden md:sl-flex" style="display: none" data-astro-cid-lcgrh4xt><kbd data-astro-cid-lcgrh4xt>Ctrl</kbd><kbd data-astro-cid-lcgrh4xt>K</kbd></kbd></button><dialog style="padding: 0" aria-label="Search" data-astro-cid-lcgrh4xt><div class="dialog-frame sl-flex" data-astro-cid-lcgrh4xt><button data-close-modal class="sl-flex md:sl-hidden" data-astro-cid-lcgrh4xt>Cancel</button><div class="search-container" data-astro-cid-lcgrh4xt><div id="starlight__search" data-astro-cid-lcgrh4xt></div></div></div></dialog></site-search><script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script><script type="module" src="/docs/_astro/Search.astro_astro_type_script_index_0_lang.BbCxW862.js"></script></div><div class="sl-hidden md:sl-flex print:hidden right-group" data-astro-cid-xxrqvxuc><div class="sl-flex social-icons" data-astro-cid-xxrqvxuc><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button><script type="module">var e=document.documentElement,t=()=>e.dataset.theme===`dark`?`dark`:`light`;function n(){let e=t()===`dark`?`light`:`dark`;document.querySelectorAll(`[data-theme-toggle]`).forEach(t=>t.setAttribute(`aria-label`,`Switch to the ${e} theme`))}document.querySelectorAll(`[data-theme-toggle]`).forEach(r=>{r.addEventListener(`click`,()=>{let r=t()===`dark`?`light`:`dark`;e.dataset.theme=r;try{localStorage.setItem(`restact-theme`,r)}catch{}n()})}),n();</script><script type="module">var e=class extends HTMLElement{constructor(){super();let e=this.querySelector(`select`);e&&(e.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=e.currentTarget.value)}),window.addEventListener(`pageshow`,t=>{if(!t.persisted)return;let n=e.querySelector(`option[selected]`)?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}};customElements.define(`starlight-lang-select`,e);</script></div></div></header><nav class="sidebar print:hidden" aria-label="Main" data-astro-cid-zaivepib><button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden" data-astro-cid-7f3lwd57><svg class="open-menu" data-astro-cid-7f3lwd57="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg><svg class="close-menu" data-astro-cid-7f3lwd57="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg><span class="sr-only" data-astro-cid-7f3lwd57>Menu</span></button><script type="module">var e=class extends HTMLElement{constructor(){super();let e=matchMedia(`(min-width: 50em)`),t=()=>{this.popover=e.matches?null:`auto`};t(),e.addEventListener(`change`,()=>t()),this.addEventListener(`toggle`,({newState:e})=>this.trapFocus(e===`open`))}trapFocus(e){document.querySelectorAll(`.main-frame, .sl-skip-link`).forEach(t=>{t.toggleAttribute(`inert`,e)})}};customElements.define(`sl-sidebar-pane`,e);</script><sl-sidebar-pane popover id="starlight__sidebar" class="sidebar-pane" data-astro-cid-zaivepib="true"><div class="sidebar-content sl-flex" data-astro-cid-zaivepib><sl-sidebar-state-persist data-hash="1i4gebv" data-astro-cid-ouvfupjo="true"><script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script><ul class="top-level" data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Get started</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="0"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/start/introduction/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Introduction</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/install/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Install</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/quickstart/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Quickstart</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/tutorial/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Tutorial: build a small app</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Concepts</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="1"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/concepts/overview/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The model in one page</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/verbs-and-objects/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Verbs, objects and routes</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/capabilities-and-budgets/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Capabilities and budgets</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/identity-and-authority/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Identity and authority</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/discovery/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Discovery and optional features</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/language-tiers/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Language tiers</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Guides</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="2"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/guides/javascript/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in JavaScript</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/python/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in Python</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/rust/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in Rust</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/authoring-verbs/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Authoring reference</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/object-data/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Store and query object data</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/composition/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Compose verbs</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/lifecycle-hooks/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Lifecycle hooks</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/schedules/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Schedules and subscriptions</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/egress/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Outbound calls and secrets</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/webhooks/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Signed webhooks</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/authentication/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Add authentication</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/ai-agents/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Use restactd from AI agents</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/agent-walkthrough/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Walkthrough: an agent and an object</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/caller-walkthrough/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Walkthrough: one verb, two callers</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/embedding/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Embed restactd in a Rust app</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Operate</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="3"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/operate/docker/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Run with Docker</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/storage/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Storage and scaling</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/seeding/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Seed content at startup</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/observability/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Observability</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/performance/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Performance</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/production/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Production checklist</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/troubleshooting/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Troubleshooting</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Reference</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="4"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/reference/http-api/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>HTTP API</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/cli/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The restact command line</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/configuration/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Configuration</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/features/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Feature flags in discovery</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/wit/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>WIT interfaces</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/errors/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Errors and status codes</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/wasm-runner/" aria-current="page" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The wasm-runner</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/conformance/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Conformance suite</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/glossary/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Glossary</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Architecture</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="5"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/architecture/overview/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Overview</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-context/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>System context</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-containers/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Containers</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-components/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Host components</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-deployment/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Deployment</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-model/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>How the diagrams are made</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/security-model/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Security model</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/request-lifecycle/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Request lifecycle</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-all-views/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>All diagrams</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Project</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="6"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/project/contributing/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Contributing</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/development/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Development setup</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/faq/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>FAQ</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/stability/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Stability and versioning</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/limits/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Limits, and when not to use restactd</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/status/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Status and roadmap</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/changelog/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Changelog</span></a></li></ul></details></li></ul><script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-sdoyxl7k><div class="social-icons" data-astro-cid-sdoyxl7k><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-zaivepib><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-msxpkj2o><aside class="right-sidebar-container print:hidden" data-astro-cid-msxpkj2o><div class="right-sidebar" data-astro-cid-msxpkj2o><div class="lg:sl-hidden" data-astro-cid-kbhvtt54><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-ain5ifap="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-ain5ifap><details id="starlight__mobile-toc" data-astro-cid-ain5ifap><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-ain5ifap><span class="toggle sl-flex" data-astro-cid-ain5ifap>On this page<svg class="caret" data-astro-cid-ain5ifap="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-ain5ifap></span></summary><div class="dropdown" data-astro-cid-ain5ifap><ul class="isMobile" style="--depth: 0;" data-astro-cid-iex5ti4h><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#_top" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#what-ships" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>What ships</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#sha256sums" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>SHA256SUMS</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#pinning" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Pinning</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#the-frame" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>The frame</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#validate-mode-0x02-compiler-build" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>VALIDATE (mode 0x02, compiler build)</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#run-mode-0x01-runtime-build" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>RUN (mode 0x01, runtime build)</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#run-http-mode-0x03-runtime-build" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>RUN HTTP (mode 0x03, runtime build)</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#the-two-frames-share-nothing" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>The two frames share nothing</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#the-runtime-builds-imports" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>The runtime build’s imports</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#validate-in-order" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>VALIDATE in order</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#run-in-order" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>RUN in order</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#errors" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Errors</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#validate-that-traps" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>VALIDATE that traps</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#the-host-contract" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>The host contract</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#sharing-fuel-across-a-composition-tree" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Sharing fuel across a composition tree</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#per-frame-mode" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Per-frame mode</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#trees-with-frames-in-another-unit" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Trees with frames in another unit</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#frames-the-host-implements" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Frames the host implements</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#what-tier-2-means" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>What Tier 2 means</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#memory" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Memory</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#calibration" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Calibration</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#what-was-measured" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>What was measured</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#compiling-ordinary-code" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Compiling ordinary code</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#shapes-where-size-bounds-the-compile-peak-poorly" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Shapes where size bounds the compile peak poorly</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#the-cost-of-a-run" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>The cost of a RUN</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#size-caps-and-function-caps" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Size caps and function caps</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#determinism" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Determinism</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#version-policy" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Version policy</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/docs/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C3fM4Kra.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-kbhvtt54><div class="sl-container" data-astro-cid-kbhvtt54><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-iex5ti4h><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#_top" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#what-ships" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>What ships</span></a><ul style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#sha256sums" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>SHA256SUMS</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#pinning" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Pinning</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#the-frame" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>The frame</span></a><ul style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#validate-mode-0x02-compiler-build" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>VALIDATE (mode 0x02, compiler build)</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#run-mode-0x01-runtime-build" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>RUN (mode 0x01, runtime build)</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#run-http-mode-0x03-runtime-build" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>RUN HTTP (mode 0x03, runtime build)</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#the-two-frames-share-nothing" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>The two frames share nothing</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#the-runtime-builds-imports" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>The runtime build’s imports</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#validate-in-order" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>VALIDATE in order</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#run-in-order" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>RUN in order</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#errors" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Errors</span></a><ul style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#validate-that-traps" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>VALIDATE that traps</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#the-host-contract" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>The host contract</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#sharing-fuel-across-a-composition-tree" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Sharing fuel across a composition tree</span></a><ul style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#per-frame-mode" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Per-frame mode</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#trees-with-frames-in-another-unit" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Trees with frames in another unit</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#frames-the-host-implements" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Frames the host implements</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#what-tier-2-means" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>What Tier 2 means</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#memory" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Memory</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#calibration" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Calibration</span></a><ul style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#what-was-measured" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>What was measured</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#compiling-ordinary-code" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Compiling ordinary code</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#shapes-where-size-bounds-the-compile-peak-poorly" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Shapes where size bounds the compile peak poorly</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#the-cost-of-a-run" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>The cost of a RUN</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#size-caps-and-function-caps" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Size caps and function caps</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#determinism" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Determinism</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#version-policy" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Version policy</span></a></li></ul></nav></starlight-toc><script type="module" src="/docs/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-msxpkj2o><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-usjjunpy><div class="content-panel" data-astro-cid-kmwi5r5j><div class="sl-container" data-astro-cid-kmwi5r5j><h1 id="_top" data-astro-cid-f5gmxhyf>The wasm-runner</h1></div></div><div class="content-panel" data-astro-cid-kmwi5r5j><div class="sl-container" data-astro-cid-kmwi5r5j><div class="sl-markdown-content"><p>The wasm-runner is a pair of trusted WebAssembly components that let a host with no native Wasmtime run an uploaded REST:ACT component as data. One component compiles the upload when the verb is deployed. The other runs the compiled form on every invocation, under fuel and memory limits. restactd does not load them: its own Wasm verbs run natively. They are for other hosts, such as a JavaScript host on Node or Cloudflare workerd, that embed the pair through a tool like jco.</p>
+<p>The code is in <code dir="auto">examples/wasm-runner/</code>, and <a href="https://github.com/restact/restactd/blob/main/docs/architecture/subsystems/wasm-runner.md">the architecture note</a> says how it is put together. This page is the contract a host works against.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="what-ships">What ships</h2><a class="sl-anchor-link" href="#what-ships"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What ships”</span></a></div>
+<p>The pair is in the <code dir="auto">restactd-runners</code> tarball (see <a href="/docs/start/install/">Install</a>), under <code dir="auto">share/restactd/runners/wasm-runner/</code>. The host archives do not contain it.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>File</th><th>What it is</th><th>When a host loads it</th></tr></thead><tbody><tr><td><code dir="auto">wasm_compiler.wasm</code></td><td>Wasmtime with Cranelift and Pulley. Handles frame mode <code dir="auto">0x02</code> (VALIDATE) only. Its world is <code dir="auto">plugin</code>.</td><td>When a verb is deployed.</td></tr><tr><td><code dir="auto">wasm_runner.wasm</code></td><td>Wasmtime’s runtime and Pulley, no Cranelift. Handles frame modes <code dir="auto">0x01</code> (RUN) and <code dir="auto">0x03</code> (RUN HTTP). Its world is <code dir="auto">restactd:wasm-runner/runner</code>.</td><td>On every invocation.</td></tr><tr><td><code dir="auto">wasm-runner.json</code></td><td>Build facts: the Wasmtime version, both feature sets, the engine config, the frame versions, the worlds, the limit ceilings (including each build’s declared maximum linear memory), the runner codes, and the <code dir="auto">validate_trap</code> mapping of H14: the stderr markers, the capture size, and the code, status and text of each answer.</td><td>When pinning, and when computing cache keys.</td></tr><tr><td><code dir="auto">SHA256SUMS</code></td><td>The sha256 of the other three files.</td><td>When pinning.</td></tr></tbody></table>
+<p>Each build answers <code dir="auto">internal</code> (“unsupported frame mode”) to the other’s modes. The two wasm file names are fixed: jco names the core modules it generates after them, so a rename breaks every consumer.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="sha256sums">SHA256SUMS</h3><a class="sl-anchor-link" href="#sha256sums"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “SHA256SUMS”</span></a></div>
+<p><code dir="auto">SHA256SUMS</code> has exactly three lines, in the form <code dir="auto">&#x3C;64 hex digits>  &#x3C;name></code> (two spaces). The names are bare, with no <code dir="auto">./</code> and no directory part, and they come in C-locale byte order:</p>
+<div class="expressive-code"><link rel="stylesheet" href="/docs/_astro/ec.925gg.css"><script type="module" src="/docs/_astro/ec.0vx5m.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">&#x3C;sha256>  wasm-runner.json</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">&#x3C;sha256>  wasm_compiler.wasm</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">&#x3C;sha256>  wasm_runner.wasm</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="<sha256>  wasm-runner.json<sha256>  wasm_compiler.wasm<sha256>  wasm_runner.wasm"><div></div></button></div></figure></div>
+<p>The file never lists itself. Because the names are bare, <code dir="auto">sha256sum -c SHA256SUMS</code> passes in any copy of the directory.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="pinning">Pinning</h3><a class="sl-anchor-link" href="#pinning"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Pinning”</span></a></div>
+<p>A host pins both components by sha256 from the release and checks them when it loads them. It never patches them. It can pin the two wasm files individually, or pin the sha256 of <code dir="auto">SHA256SUMS</code>, which fixes all three files at once. The second choice means a change to <code dir="auto">wasm-runner.json</code> alone also changes the pin.</p>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#E7EDF0;--1:#14212A">sha256sum</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#E7EDF0;--1:#14212A">SHA256SUMS</span><span style="--0:#A3B0B8;--1:#45525E">                     </span><span style="--0:#929EA9;--1:#57646F"># the one value that pins the set</span></div></div><div class="ec-line"><div class="code"><span style="--0:#E7EDF0;--1:#14212A">sha256sum</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#E7EDF0;--1:#14212A">-c</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#E7EDF0;--1:#14212A">SHA256SUMS</span><span style="--0:#A3B0B8;--1:#45525E">                  </span><span style="--0:#929EA9;--1:#57646F"># run inside the directory: checks all three files</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="sha256sum SHA256SUMS                     # the one value that pins the setsha256sum -c SHA256SUMS                  # run inside the directory: checks all three files"><div></div></button></div></figure></div>
+<div class="sl-heading-wrapper level-h2"><h2 id="the-frame">The frame</h2><a class="sl-anchor-link" href="#the-frame"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “The frame”</span></a></div>
+<p>Both builds take the outer frame the script runners use:</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">0x52 0x41 | mode u8 | script length u32 LE | script | input</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="0x52 0x41 | mode u8 | script length u32 LE | script | input"><div></div></button></div></figure></div>
+<p>The result of a call is a list of bytes, or an error with a code and a message. A frame that is too short, has another magic, or declares a script longer than the rest of the frame answers <code dir="auto">internal</code>.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="validate-mode-0x02-compiler-build">VALIDATE (mode 0x02, compiler build)</h3><a class="sl-anchor-link" href="#validate-mode-0x02-compiler-build"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “VALIDATE (mode 0x02, compiler build)”</span></a></div>
+<p>The script is the uploaded component. The input must be empty. The answer is one buffer, the envelope:</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">0x02                         envelope version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">sha256 of the artifact       32 bytes</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">import count                 u32 LE</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">per import                   u16 LE length, then the UTF-8 name</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">function count               u32 LE</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">per function                 u16 LE length, then the UTF-8 entry &#x3C;import name>#&#x3C;function></span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">artifact                     the rest of the buffer</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="0x02                         envelope versionsha256 of the artifact       32 bytesimport count                 u32 LEper import                   u16 LE length, then the UTF-8 namefunction count               u32 LEper function                 u16 LE length, then the UTF-8 entry <import name>#<function>artifact                     the rest of the buffer"><div></div></button></div></figure></div>
+<p>Each import name is the full name of a top-level import exactly as the component declares it, version included (for example <code dir="auto">wasi:random/random@0.2.12</code>), in declaration order, with no normalisation and no de-duplication. A host with no component parser takes its grants from this list.</p>
+<p>The function list has one entry for each function that an imported instance’s type declares, in import order and then declaration order. The import name in an entry is the same string as in the import list, as declared. It lets a host with no component parser apply the per-function feature tokens. For example, <code dir="auto">get-bytes</code> and <code dir="auto">get-bytes-at</code> on the object interface need <code dir="auto">object-binary</code>, and <code dir="auto">set-bytes</code> and <code dir="auto">set-bytes-at</code> need <code dir="auto">object-binary-write</code>. The object interface has other separately tokened methods: <code dir="auto">path</code> needs <code dir="auto">object-self-path</code>, <code dir="auto">set-at-if</code> needs <code dir="auto">object-cas</code>, <code dir="auto">remove</code> and <code dir="auto">remove-at</code> need <code dir="auto">object-remove</code>, and <code dir="auto">query</code> needs <code dir="auto">verb-object-query</code>. A bare type import and a type inside an instance carry no function and are left out.</p>
+<p>A host finds the interface by matching <code dir="auto">&#x3C;namespace>:&#x3C;package>/&#x3C;interface></code> with the <code dir="auto">@version</code> stripped, across every entry, and then the function name. It must not match the literal <code dir="auto">rest-act:plugin/object@0.1.0</code>: Wasmtime links any <code dir="auto">rest-act:plugin/object@0.1.x</code> to the host’s <code dir="auto">0.1.0</code>, so a component can import the interface under another patch version or build metadata (<code dir="auto">@0.1.1</code>, <code dir="auto">@0.1.0+x</code>), and can import it twice, one name declaring <code dir="auto">get</code> and another declaring <code dir="auto">get-bytes</code>. Both appear in the list as declared.</p>
+<p>A component can declare a function it never calls, and it is listed all the same. <code dir="auto">wit-component</code> declares only the functions the core module calls, but a hand-built component may declare more, which only makes a host refuse more.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="run-mode-0x01-runtime-build">RUN (mode 0x01, runtime build)</h3><a class="sl-anchor-link" href="#run-mode-0x01-runtime-build"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “RUN (mode 0x01, runtime build)”</span></a></div>
+<p>The script is a 52-byte header followed by the artifact. The input is the verb’s input, and the runner passes it to the verb’s <code dir="auto">invoke</code> unchanged.</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">0x01                         header version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">reserved                     3 bytes, all zero</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">expected sha256              32 bytes</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">fuel                         u64 LE, in [1, 100,000,000,000]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">memory                       u64 LE bytes, in [64 KiB, 512 MiB]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">artifact                     the rest of the script</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="0x01                         header versionreserved                     3 bytes, all zeroexpected sha256              32 bytesfuel                         u64 LE, in [1, 100,000,000,000]memory                       u64 LE bytes, in [64 KiB, 512 MiB]artifact                     the rest of the script"><div></div></button></div></figure></div>
+<p>The fuel field is the frame’s grant from the host’s fuel ledger (see <a href="#sharing-fuel-across-a-composition-tree">Sharing fuel across a composition tree</a>). It is never more than the verb’s own fuel, and for a frame deep in a tree it is often less.</p>
+<p>The runner refuses a short header, an unknown version, a reserved byte that is not zero, and a fuel or memory value outside its range. Each refusal answers <code dir="auto">internal</code> with fixed text.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="run-http-mode-0x03-runtime-build">RUN HTTP (mode 0x03, runtime build)</h3><a class="sl-anchor-link" href="#run-http-mode-0x03-runtime-build"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “RUN HTTP (mode 0x03, runtime build)”</span></a></div>
+<p>The frame of an HTTP verb (a verb deployed with <code dir="auto">http=true</code>). The header, the artifact, the limits, the codes and the <code dir="auto">invoke</code> export are exactly those of RUN. The one difference is that the verb is linked to <code dir="auto">rest-act:plugin/request</code> and <code dir="auto">rest-act:plugin/response</code>, which the runtime build forwards to its own imports, so the verb reaches the request and sets its response through the host. The answer is the verb’s payload, the response body, and its shape is the same as RUN’s. The status, headers and content type reach the host through the forwarded <code dir="auto">response</code> calls, as in the script runners’ mode <code dir="auto">0x03</code>.</p>
+<p>A pair that knows this mode records it as <code dir="auto">frame.mode_http</code> in <code dir="auto">wasm-runner.json</code>; a pair without it answers <code dir="auto">0x03</code> with <code dir="auto">internal</code> “unsupported frame mode”.</p>
+<p>The JavaScript runner’s option bit <code dir="auto">0x80</code> is not a wasm-runner mode bit: <code dir="auto">0x81</code> and <code dir="auto">0x83</code> answer <code dir="auto">internal</code> “unsupported frame mode”, and so does <code dir="auto">0x03</code> sent to the compiler build.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="the-two-frames-share-nothing">The two frames share nothing</h3><a class="sl-anchor-link" href="#the-two-frames-share-nothing"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “The two frames share nothing”</span></a></div>
+<p>The envelope holds the hash, the import list, the function list and the artifact together. The run header holds everything a RUN needs. VALIDATE and RUN share no isolate, instance, process or cache, so a host may compile in one place and run in another, or store an envelope and run it days later. Nothing in either frame assumes otherwise.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="the-runtime-builds-imports">The runtime build’s imports</h3><a class="sl-anchor-link" href="#the-runtime-builds-imports"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “The runtime build’s imports”</span></a></div>
+<p>The runtime build’s world, <code dir="auto">restactd:wasm-runner/runner</code>, is defined in <code dir="auto">examples/wasm-runner/wit-runner/</code>. It imports seven of the host interfaces and forwards each call to them, as the caller:</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">rest-act:plugin/host@0.1.0       rest-act:plugin/object@0.1.0     rest-act:plugin/event@0.1.0</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">rest-act:plugin/llm@0.1.0        rest-act:plugin/identity@0.1.0   rest-act:plugin/request@0.1.0</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">rest-act:plugin/response@0.1.0</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="rest-act:plugin/host@0.1.0       rest-act:plugin/object@0.1.0     rest-act:plugin/event@0.1.0rest-act:plugin/llm@0.1.0        rest-act:plugin/identity@0.1.0   rest-act:plugin/request@0.1.0rest-act:plugin/response@0.1.0"><div></div></button></div></figure></div>
+<p>The component model has no optional imports, so a host provides <code dir="auto">request</code> and <code dir="auto">response</code> on every RUN. They are linked into the verb only in mode <code dir="auto">0x03</code>, and a <code dir="auto">0x01</code> RUN never reaches them. A host that serves no HTTP verbs may provide them as stubs that fail.</p>
+<p>In place of <code dir="auto">rest-act:plugin/compose@0.1.0</code> it imports one interface of its own, <code dir="auto">restactd:wasm-runner/fuel@0.1.0</code>. The verb still imports and calls the standard <code dir="auto">compose</code>, and the runner answers that call through <code dir="auto">fuel</code>:</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="wit"><code><div class="ec-line"><div class="code"><span style="--0:#56D5C9;--1:#0C7067">interface</span><span style="--0:#A3B0B8;--1:#45525E"> fuel {</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#56D5C9;--1:#0C7067">record</span><span style="--0:#A3B0B8;--1:#45525E"> metered {</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#A3B0B8;--1:#45525E">        </span></span><span style="--0:#A3B0B8;--1:#45525E">reply: result&#x3C;payload, invocation-error>,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#A3B0B8;--1:#45525E">        </span></span><span style="--0:#A3B0B8;--1:#45525E">back: u64,</span><span style="--0:#929EA9;--1:#57646F">       // the fuel the calling frame resumes with, never more than `lent`</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#A3B0B8;--1:#45525E">    </span></span><span style="--0:#A3B0B8;--1:#45525E">}</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#E7EDF0;--1:#14212A">compose</span><span style="--0:#A3B0B8;--1:#45525E">: </span><span style="--0:#56D5C9;--1:#0C7067">func</span><span style="--0:#A3B0B8;--1:#45525E">(verb: </span><span style="--0:#A3B0B8;--1:#45525E">string</span><span style="--0:#A3B0B8;--1:#45525E">, input: payload, lent: u64) -> metered;</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#E7EDF0;--1:#14212A">settle</span><span style="--0:#A3B0B8;--1:#45525E">: </span><span style="--0:#56D5C9;--1:#0C7067">func</span><span style="--0:#A3B0B8;--1:#45525E">(left: u64);</span></div></div><div class="ec-line"><div class="code"><span style="--0:#A3B0B8;--1:#45525E">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="interface fuel {    record metered {        reply: result<payload, invocation-error>,        back: u64,       // the fuel the calling frame resumes with, never more than &#x60;lent&#x60;    }    compose: func(verb: string, input: payload, lent: u64) -> metered;    settle: func(left: u64);}"><div></div></button></div></figure></div>
+<p><code dir="auto">compose</code> is the verb’s <code dir="auto">compose.invoke</code> with the calling frame’s remaining fuel, <code dir="auto">lent</code>, handed to the tree. The runner has already set the frame’s own store to zero fuel, so the verb is suspended and the fuel is counted once. <code dir="auto">reply</code> is what <code dir="auto">compose.invoke</code> answers, and <code dir="auto">back</code> is the fuel the frame continues with. <code dir="auto">settle</code> is the last import function call of a RUN: the fuel the frame did not use. Drops of handles the verb left open can follow it. The <code dir="auto">reply</code> sits in a record with <code dir="auto">back</code> so that <code dir="auto">back</code> survives an error reply. A verb cannot import <code dir="auto">fuel</code>, because the import allowlist refuses every interface outside <code dir="auto">rest-act:plugin</code> and the permitted <code dir="auto">wasi:</code> ones, both when it is deployed and again on every RUN.</p>
+<p>A host must bind <code dir="auto">fuel</code> to instantiate the runtime build at all, and Wasmtime or jco refuses an instance that lacks it. What the host does with the two functions is <a href="#sharing-fuel-across-a-composition-tree">the ledger</a>.</p>
+<p>Its other imports are <code dir="auto">rest-act:plugin/types@0.1.0</code> and the <code dir="auto">wasi:</code> interfaces at version <code dir="auto">0.2.12</code> that the Rust standard library needs: <code dir="auto">io/poll</code>, <code dir="auto">io/error</code>, <code dir="auto">io/streams</code>, <code dir="auto">clocks/monotonic-clock</code>, <code dir="auto">clocks/wall-clock</code>, <code dir="auto">random/random</code>, <code dir="auto">random/insecure</code>, <code dir="auto">random/insecure-seed</code>, <code dir="auto">cli/environment</code>, <code dir="auto">cli/exit</code>, <code dir="auto">cli/stdin</code>, <code dir="auto">cli/stdout</code>, <code dir="auto">cli/stderr</code>, the <code dir="auto">cli/terminal-*</code> interfaces, <code dir="auto">filesystem/types</code> and <code dir="auto">filesystem/preopens</code>. A host must provide every one of them, and <code dir="auto">fuel</code>, when it instantiates the runtime build: the Rust standard library links them all, though the runner calls only the clock, random and poll interfaces. <code dir="auto">wasm_compiler.wasm</code> imports only <code dir="auto">types</code> and <code dir="auto">wasi:</code> interfaces. The authoritative list for a given build is <code dir="auto">wasm-tools component wit &#x3C;file></code>.</p>
+<p>The verb inside the runner sees an inert WASI. It has no environment, no arguments and no preopened directories. Standard input is at end-of-file, and standard output and error are discarded under write caps. Clocks are floored to 1 ms. Random bytes are forwarded to the host and capped at 64 KiB per call. Clock waits go to the host’s poll. A call to <code dir="auto">exit</code> traps.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="validate-in-order">VALIDATE in order</h2><a class="sl-anchor-link" href="#validate-in-order"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “VALIDATE in order”</span></a></div>
+<ol>
+<li>A component over 10 MiB is refused <code dir="auto">invalid-component</code>.</li>
+<li>The runner counts what the component will cost to compile: defined functions, function types and canonical entries (trampolines), at every nesting level, and the component instances the component flattens to, the root counting one. More than 50,000 units, or more than 2048 instances, is refused <code dir="auto">invalid-component</code> with both numbers. So is a component-typed import, or an alias of a component out of an instance. <code dir="auto">RESTACT_MAX_COMPONENT_FUNCTIONS</code> in <a href="/docs/reference/configuration/">Configuration</a> gives the full unit rule: canonical entries weigh more than one, component-level work counts once per flattened instance, and imported functions do not count. The runner’s unit limit is fixed at restactd’s default; a restactd that raised <code dir="auto">RESTACT_MAX_COMPONENT_FUNCTIONS</code> accepts larger components than the runner does. The limits are recorded in <code dir="auto">wasm-runner.json</code> as <code dir="auto">max_component_functions</code> and <code dir="auto">max_component_instances</code>.</li>
+<li>The runner reads the component’s top-level sections and checks every import against restactd’s allowlist, before it compiles anything. A refused import answers <code dir="auto">disallowed-import</code>.</li>
+<li>It compiles the component. A component Wasmtime cannot parse or validate answers <code dir="auto">invalid-component</code>. An out-of-memory error Wasmtime returns from the compile answers <code dir="auto">invalid-component</code> with restactd’s memory text, the same text a trapped VALIDATE gets (see <a href="#validate-that-traps">VALIDATE that traps</a>).</li>
+<li>It applies the limits restactd’s pooling allocator would apply at compile time, which the runner has no pool to enforce. A component over them answers <code dir="auto">invalid-component</code>.</li>
+<li>It links the component against the verb world the runtime build serves, <code dir="auto">plugin-object-compose-event-llm-http-handler</code>, the world restactd’s deploy checks (the runtime build’s own world is that one without <code dir="auto">compose</code>, plus <code dir="auto">fuel</code>), so a verb that imports <code dir="auto">rest-act:plugin/compose</code> links. The runtime build’s own world, <code dir="auto">restactd:wasm-runner/runner</code>, is the runner’s import contract with the host and is not what a verb links against. A member or version the verb world lacks answers <code dir="auto">disallowed-import</code> naming the instance, and the function too when the instance exists but a function is missing or has another type (the text of the codes table). A component that does not implement the verb world answers <code dir="auto">invalid-component</code>. An out-of-memory error from linking answers the memory text.</li>
+<li>It reads the functions each imported instance’s type declares from Wasmtime’s component type, and refuses <code dir="auto">internal</code> if that type and the import list name the imports differently. It serializes the artifact, hashes it and returns the envelope. An out-of-memory error from serializing answers the memory text.</li>
+</ol>
+<p>VALIDATE does not look at the <code dir="auto">http</code> declaration. A component that imports <code dir="auto">rest-act:plugin/request</code> or <code dir="auto">rest-act:plugin/response</code> is accepted, and its import and function lists carry them. The host applies the declaration rule (H16).</p>
+<p>The refusals and their wording are restactd’s. A host makes the checks that depend on its own state from the returned import list and function list: an <code dir="auto">llm</code> import with no connector, the <code dir="auto">http</code> declaration (H16), <code dir="auto">llm</code> purity, the grants, and the per-function feature tokens.</p>
+<p>A test vector of import names, <code dir="auto">examples/wasm-runner/tests/import-policy.json</code>, is shared by the runner’s tests and a restactd unit test. It fails if the runner accepts an import restactd refuses, or if a host interface has no entry.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="run-in-order">RUN in order</h2><a class="sl-anchor-link" href="#run-in-order"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “RUN in order”</span></a></div>
+<ol>
+<li>The runner parses the header, builds its engine and hashes the artifact bytes it was given.</li>
+<li>If the hash differs from the header’s expected hash, it answers <code dir="auto">internal</code> “artifact integrity check failed”. It deserializes the artifact only when the hashes match.</li>
+<li>If Wasmtime refuses the artifact for an incompatible version, feature set or setting, it answers <code dir="auto">internal</code> “artifact incompatible with this runner”. Running out of memory while loading answers <code dir="auto">internal</code> “out of memory while loading the artifact”.</li>
+<li>It re-checks the loaded component’s imports against the allowlist. A refused import answers <code dir="auto">internal</code> “artifact integrity check failed”.</li>
+<li>In mode <code dir="auto">0x01</code>, if the artifact imports <code dir="auto">rest-act:plugin/request</code> or <code dir="auto">rest-act:plugin/response</code> (matched without the version), it answers <code dir="auto">internal</code> “the artifact imports '<name>', which runs only in an HTTP frame (mode 0x03)”. The cause is the host’s choice of mode, not a damaged artifact, so the text differs from step 4’s. No store exists yet, so there is no settle.</name></li>
+<li>It builds a fresh store, sets fuel and the memory cap from the header, and instantiates the verb against the forwarding linker. Mode <code dir="auto">0x01</code> leaves <code dir="auto">request</code> and <code dir="auto">response</code> out of the linker; mode <code dir="auto">0x03</code> links them.</li>
+<li>It calls <code dir="auto">invoke</code> with the input and classifies the outcome. Each time the verb calls <code dir="auto">compose</code>, the runner lends the store’s fuel through <code dir="auto">fuel.compose</code> and resumes with the fuel the host gives back, at most what it lent.</li>
+<li>It reports what is left of the store’s fuel with <code dir="auto">fuel.settle</code>, once.</li>
+</ol>
+<p>The settle in step 8 happens on every path once the store exists, in mode <code dir="auto">0x01</code> and <code dir="auto">0x03</code> alike: a verb that returned, one that returned an error, one that ran out of fuel (the store then holds 0), one that trapped or hit a limit, and an instantiation that failed after the store was built. Before the store exists (a malformed header, a hash mismatch, an incompatible artifact, or the mode refusal of step 5) nothing ran and there is no settle; the host charges the whole grant.</p>
+<p>Every RUN hashes the artifact, next to the deserialize, on the runner’s own copy of the bytes. The hash runs outside inner fuel, so it costs wall-clock time that fuel does not count. The host’s CPU deadline covers it. There is no cache of a verified result and no flag to skip the hash, so a header can never reach the deserialize unverified.</p>
+<p>The store limits mirror restactd’s: 1000 component instances and 1000 core instances, 256 memories, 256 tables, 100,000 table elements in total, and a 1 MiB wasm stack.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="errors">Errors</h2><a class="sl-anchor-link" href="#errors"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Errors”</span></a></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Code</th><th>Raised when</th></tr></thead><tbody><tr><td><code dir="auto">internal</code></td><td>The frame or a header is malformed, the mode belongs to the other build or is unknown, VALIDATE has input, a <code dir="auto">0x01</code> RUN of an artifact that imports <code dir="auto">request</code> or <code dir="auto">response</code>, the artifact hash does not match, the artifact is incompatible or cannot be loaded, or the engine cannot be set up. VALIDATE also answers it when an import name is so long that its function entry (<code dir="auto">&#x3C;import name>#&#x3C;function></code>) or the name itself exceeds 65,535 bytes, which the envelope’s 16-bit length cannot carry, and when the import list and Wasmtime’s component type disagree.</td></tr><tr><td><code dir="auto">invalid-component</code></td><td>The component is over 10 MiB, is over the compiled-unit count or the 2048-instance cap, is not a valid component, exceeds restactd’s pool limits, does not implement the verb world, or needs more memory to compile than the compiler build’s 1024 MiB maximum (the message is <code dir="auto">compiling the component needs more memory than this host allows (RESTACT_COMPILE_MAX_MEMORY_MB = 1024)</code>, restactd’s own).</td></tr><tr><td><code dir="auto">disallowed-import</code></td><td>The component imports an interface restactd refuses, or one the verb world the runtime build serves does not provide. The message is <code dir="auto">module imports forbidden interface '&#x3C;name>'</code>, where <code dir="auto">&#x3C;name></code> is the import as declared, with its <code dir="auto">@version</code>, or <code dir="auto">&#x3C;import> (function '&#x3C;function>')</code> when the interface exists but one of its functions is missing or has another type; an import that is not an instance at all (a function or a core module under an interface’s name) puts the linker’s own error text there.</td></tr><tr><td><code dir="auto">cpu-budget</code></td><td>The inner verb ran out of fuel. After a compose, a verb holds only the fuel the host gave back, so its children’s use counts against it.</td></tr><tr><td><code dir="auto">memory-limit</code></td><td>The inner verb’s memory or table growth was refused, or the wasm stack overflowed. A refused growth outranks fuel, so a verb that exceeds its memory and then loops answers <code dir="auto">memory-limit</code>.</td></tr><tr><td><code dir="auto">trap</code></td><td>The inner verb trapped for any other reason.</td></tr><tr><td><code dir="auto">invalid-input</code></td><td>The inner verb returned <code dir="auto">cpu-budget</code>, <code dir="auto">memory-limit</code>, <code dir="auto">trap</code> or <code dir="auto">internal</code> that no forwarded import handed it in this frame. The message is <code dir="auto">the verb raised '&#x3C;code>', a code only the host may raise: &#x3C;message></code>.</td></tr></tbody></table>
+<p>The runner mints <code dir="auto">cpu-budget</code>, <code dir="auto">memory-limit</code>, <code dir="auto">trap</code> and <code dir="auto">internal</code>. Any other code the verb returns passes through unchanged, for the host’s own reserved-code gate. <a href="/docs/reference/errors/">Errors</a> lists what each code means over HTTP.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="validate-that-traps">VALIDATE that traps</h3><a class="sl-anchor-link" href="#validate-that-traps"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “VALIDATE that traps”</span></a></div>
+<p>A compile that outgrows the compiler build’s declared maximum cannot return a frame. The build is wasm32 with <code dir="auto">panic=abort</code>, so a failed allocation prints a line on stderr and the instance traps. The runner cannot return a refusal, so the host maps the trap (H14), reading the instance’s <code dir="auto">wasi:cli/stderr</code>. Only the compiler’s own code writes the markers, because VALIDATE never runs the uploaded component. A compiler panic can interpolate text from the component into its message, so a marker there reads as memory; that is fail-safe, since the component is refused either way, and it matches restactd’s own panic hook.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Outcome of the VALIDATE call</th><th>Deploy answer</th><th>Recompile of a stored component (H10)</th></tr></thead><tbody><tr><td>A frame (envelope or refusal)</td><td>as returned</td><td>as returned</td></tr><tr><td>A trap, and the capture holds a marker</td><td><code dir="auto">400 invalid-component</code>, the memory text</td><td><code dir="auto">500 internal</code>, the crash text</td></tr><tr><td>A trap with no marker, or nothing captured</td><td><code dir="auto">500 internal</code>, the crash text</td><td><code dir="auto">500 internal</code>, the crash text</td></tr><tr><td>The host’s own deadline or a platform kill</td><td>the host’s own answer</td><td>the host’s own answer</td></tr></tbody></table>
+<p>The markers are <code dir="auto">memory allocation of </code> (std’s allocation-failure line), <code dir="auto">out of memory</code> (Wasmtime’s report of a failed allocation) and <code dir="auto">capacity overflow</code> (one request above 2 GiB). The memory text is <code dir="auto">compiling the component needs more memory than this host allows (RESTACT_COMPILE_MAX_MEMORY_MB = 1024)</code>, restactd’s own at its default ceiling, which the compiler’s maximum equals; the crash text is <code dir="auto">the host could not compile the component</code>. A host whose lower limit refused the growth first sends the same text; a platform kill is that host’s own answer. <code dir="auto">wasm-runner.json</code> carries the markers, the capture size and each answer as <code dir="auto">validate_trap</code>.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="the-host-contract">The host contract</h2><a class="sl-anchor-link" href="#the-host-contract"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “The host contract”</span></a></div>
+<p>A host that runs the wasm-runner follows these rules. MUST and SHOULD carry their usual meaning.</p>
+<ul>
+<li><strong>H1.</strong> The host MUST keep the uploaded component as the source of truth, and MUST NOT accept an artifact from a client, an import, a backup or a restore. A restore drops the artifact cache.</li>
+<li><strong>H2.</strong> The host MUST key cached artifacts on the component’s sha256 and on a value that fixes both builds: their two sha256s, or the sha256 of the release’s <code dir="auto">SHA256SUMS</code>. It records the artifact’s sha256 with the verb, written only from the paired compiler’s VALIDATE result.</li>
+<li><strong>H3.</strong> The host MUST pass that recorded hash as the run header’s expected hash, never a hash computed from the bytes being loaded. It MAY also verify the hash before sending the frame.</li>
+<li><strong>H4.</strong> The host MUST use a fresh runner instance for each RUN and a fresh compiler instance for each VALIDATE, never shared across invocations or principals.</li>
+<li><strong>H5.</strong> The host MUST bind the runner’s imports by the verb’s recorded grants, run every forwarded call as the caller, and deny a withheld capability at its own boundary, as for an interpreted verb. That includes the verb’s compose through <code dir="auto">fuel.compose</code>. <code dir="auto">fuel.settle</code> carries no authority and is always bound.</li>
+<li><strong>H6.</strong> The host MUST bound the compiler and runner instances with a CPU deadline where it can preempt them (its own deadline or the platform’s CPU limit). Where it cannot, it MUST also cap both instances’ memory, through the builds’ declared maximums (1024 MiB for the compiler, 2112 MiB for the runner) or a lower platform limit, and SHOULD refuse components above a size cap, for time (H12). A size cap alone does not bound VALIDATE’s memory. The host SHOULD set inner fuel below its CPU deadline, using the published calibration. The runner reads no clock during a run, and fuel exhaustion is a trap (<code dir="auto">cpu-budget</code>), so on a host that cannot preempt the fuel cap is the only bound on a run’s time. Fuel is charged after a bulk memory or table operation (<code dir="auto">memory.copy</code>, <code dir="auto">memory.fill</code>, <code dir="auto">memory.init</code>, the table bulk operations), and <code dir="auto">memory.grow</code> is charged one fuel per 64 KiB page while it zeroes its new region, so a single such operation runs to completion before a fuel check can stop it. Instantiating a memory is charged no fuel and runs before the first check, and a store’s memories together are capped at 512 MiB (<code dir="auto">limits.max_inner_memory</code> in <code dir="auto">wasm-runner.json</code>), so the most a RUN frame runs beyond what its fuel buys is zeroing that cap once, at instantiation or by <code dir="auto">memory.grow</code>, and then one bulk operation. On the release pair (<code dir="auto">bulk_ops</code>, <a href="#the-cost-of-a-run">The cost of a RUN</a>), zeroing 512 MiB takes 71 ms natively, 80 ms on Node and 76 ms on workerd, and zeroing it then copying it takes 111, 120 and 120 ms. A fill or copy is charged one fuel per byte after it runs, about 5.4e8 for the cap. Those are the quicker of two runs that started at a 1-minute load below 4 (<code dir="auto">runs_ms</code> has each), and a loaded machine runs them slower, so a host that cannot preempt should set its platform CPU limit well above them, and above the time its fuel grant buys at the calibrated rate. Untrusted Wasm verbs belong on a host that can preempt.</li>
+<li><strong>H7.</strong> The host SHOULD treat <code dir="auto">cpu-budget</code>, <code dir="auto">memory-limit</code>, <code dir="auto">trap</code> and <code dir="auto">internal</code> returned by a wasm-runner frame as attested by the runner, and pass every other code through its own reserved-code gate.</li>
+<li><strong>H8.</strong> The host MUST derive grants from the VALIDATE import list after its own state checks.</li>
+<li><strong>H15.</strong> The host MUST refuse with <code dir="auto">disallowed-import</code> a component whose function list names a separately tokened method the host does not implement, matching each entry’s interface with its <code dir="auto">@version</code> stripped, across every entry. restactd’s own answer is <code dir="auto">403 disallowed-import</code> “module imports forbidden interface ’<import> (function '<function>')’”, where <code dir="auto">&#x3C;import></code> is the entry’s import name as declared, with its <code dir="auto">@version</code> (<code dir="auto">rest-act:plugin/object@0.1.0</code>), and <code dir="auto">&#x3C;function></code> is the function’s name alone, not the full <code dir="auto">&#x3C;import>#&#x3C;function></code> entry. When several entries are refused it names one: the first in function-list order, which is import order and then the order the instance type declares its functions. restactd implements every separately tokened method, so it reaches this text only through its link check, for a component built against a different interface than the one it serves; a function the host defines with another signature is refused the same way.</function></import></li>
+<li><strong>H16.</strong> After its <code dir="auto">llm</code> connector check and before llm purity, H15 and the grants, the host MUST refuse a component whose import list names <code dir="auto">rest-act:plugin/request</code> or <code dir="auto">rest-act:plugin/response</code>, matched as <code dir="auto">&#x3C;namespace>:&#x3C;package>/&#x3C;interface></code> with the <code dir="auto">@version</code> stripped, naming the first such entry as declared: <code dir="auto">403 disallowed-import</code> “module imports forbidden interface '<name>'” when the host does not advertise <code dir="auto">verb-http-handler</code>, and <code dir="auto">400 invalid-input</code> “the component imports <name> but is deployed without the http parameter (http=true)” when the deploy does not declare <code dir="auto">http</code>. It applies the rule at every write that sets a verb’s code or its <code dir="auto">http</code> declaration.</name></name></li>
+<li><strong>H17.</strong> The host MUST send mode <code dir="auto">0x03</code> for a verb whose record carries <code dir="auto">http</code>, and <code dir="auto">0x01</code> otherwise, on every entry that runs it (a route, a composition, a hook, a subscription or scheduled delivery, accessor dispatch, the MCP facet). It MUST provide <code dir="auto">request</code> and <code dir="auto">response</code> on every RUN, bound to that RUN’s own frame state: the real request at the root and the synthetic view elsewhere, never shared with another instance. It applies the frame outcome rules to the answer as it does to its own HTTP verbs: the sticky setter refusal, the response checks, and the precedence of a trap or limit. With <code dir="auto">verb-http-handler</code> not advertised, a stored HTTP verb answers <code dir="auto">501</code> before it runs. H7 is unchanged: an <code dir="auto">invalid-verb-response</code> in a wasm-runner answer is the verb’s own and goes through the reserved-code gate, because the runner never mints it. A host MUST NOT take the script runners’ attested-code list for this runner: a verb could then forge a <code dir="auto">500</code> with any detail it likes.</li>
+<li><strong>H9.</strong> The host MUST pin both components by sha256 from the release, directly or through the sha256 of <code dir="auto">SHA256SUMS</code>, check them at load, and never patch them.</li>
+<li><strong>H10.</strong> On a re-pin, the host misses the cache and recompiles from the component. A rewrite of the recorded hash that is conditional on the component hash is idempotent, because compiles are deterministic.</li>
+<li><strong>H11.</strong> The host MUST build the header only from its configuration, the verb record and the tree’s fuel ledger (H18). The header’s fuel is never more than the verb record’s.</li>
+<li><strong>H12.</strong> The host SHOULD refuse a component above its own size cap before VALIDATE, with the cap set from the published compile times and its own deadline. The size cap does not bound VALIDATE’s memory. A host whose memory budget is below the compiler’s declared maximum also sets the cap from the published peaks, so that ordinary components are refused at the cap and not stopped by the platform’s limit.</li>
+<li><strong>H13.</strong> The host SHOULD give a verb that requests no memory restactd’s default of 32 MiB, so the verb behaves the same on both. The ceiling is the host’s choice, up to the header’s 512 MiB.</li>
+<li><strong>H14.</strong> The host SHOULD capture the compiler instance’s <code dir="auto">wasi:cli/stderr</code> for each VALIDATE, keeping at least the first 4 KiB and never failing a write. When the instance traps, it answers <code dir="auto">invalid-component</code> with restactd’s text at its default ceiling when the capture holds one of the out-of-memory markers that <code dir="auto">wasm-runner.json</code> lists; <code dir="auto">internal</code> with “the host could not compile the component” for any other trap, and for every trap when it captures nothing; and <code dir="auto">internal</code> for either, when it is recompiling a stored component (H10). A deadline or a platform kill of the instance is the host’s own outcome, not this rule’s. Only the compiler’s own code writes a marker, since VALIDATE never runs the component, and either answer refuses it.</li>
+<li><strong>H18.</strong> The host MUST keep one fuel ledger per composition tree, as described in <a href="#sharing-fuel-across-a-composition-tree">the next section</a>: the pool starts at the root verb’s fuel; each frame’s grant is the smaller of the pool and the verb’s fuel, and a grant of 0 sends no frame (the root’s answers <code dir="auto">429</code> <code dir="auto">cpu-budget</code>, and a child’s compose answers <code dir="auto">cpu-budget</code> to its parent); <code dir="auto">fuel.compose</code> returns to the pool at most the smaller of <code dir="auto">lent</code> and what the frame holds, and gives back at most that amount; <code dir="auto">fuel.settle</code> returns at most what the frame holds; and a frame that does not settle stays charged. A host MAY instead run in per-frame mode.</li>
+<li><strong>H19.</strong> The host MAY advertise <code dir="auto">maxComputeUnits</code> for a verb deployed to it only while it runs H18’s ledger and every frame of deployed code that can join the tree draws from that one pool in one unit. A host may charge frames that meter in another unit, such as script steps, to the pool at a fixed, deterministic rate. A tree whose deployed-code frames are not all charged to the pool takes the draft’s composition rule 3 exception and advertises no <code dir="auto">maxComputeUnits</code>. A frame whose implementation is part of the host is not deployed code and is governed by H20.</li>
+<li><strong>H20.</strong> A frame whose implementation is part of the host, such as a native verb of an embedding application, is not deployed code, so the draft’s compute and memory limits do not govern it. The host MAY run it outside the pool, taking no grant and lending or settling nothing, and MAY bound it by its wall-clock limit alone. A deployed-code child that such a frame composes still takes H18’s grant, <code dir="auto">min(pool, the child's fuel)</code>, so the tree never spends more fuel than its pool. The host SHOULD NOT advertise <code dir="auto">maxComputeUnits</code> or <code dir="auto">maxMemoryBytes</code> for such a verb, since it enforces neither on it.</li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="sharing-fuel-across-a-composition-tree">Sharing fuel across a composition tree</h2><a class="sl-anchor-link" href="#sharing-fuel-across-a-composition-tree"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Sharing fuel across a composition tree”</span></a></div>
+<p>A verb that composes runs its callees inside the same budget. The runner cannot track that: every RUN is a fresh instance, so a parent and its child never share memory, and they may run in different workers. The host keeps the count, next to the tree’s deadline and call stack, and the runner only meters its own frame and reports it through <code dir="auto">fuel</code>.</p>
+<p>The ledger holds a pool, <code dir="auto">pool</code>, and for each frame F the fuel it holds, <code dir="auto">held(F)</code>. A frame holds fuel from its grant until it lends it or settles. The tree runs one frame at a time, because a caller makes no progress while its callee runs. A host follows these steps:</p>
+<ol>
+<li><strong>Tree start.</strong> <code dir="auto">pool</code> is the root verb’s fuel, B.</li>
+<li><strong>Frame start</strong>, for the root or a child. The grant is <code dir="auto">min(pool, the verb's fuel)</code>. If it is 0, the host sends no frame: the root’s call answers <code dir="auto">429</code> <code dir="auto">cpu-budget</code>, and a child’s compose answers <code dir="auto">cpu-budget</code> to its parent. Otherwise <code dir="auto">pool</code> drops by the grant, <code dir="auto">held(F)</code> is the grant, and the header’s fuel is the grant.</li>
+<li><strong><code dir="auto">fuel.compose(verb, input, lent)</code> from frame F.</strong> This is the verb’s compose, so it gets compose’s checks (the grant, the call graph, depth, fan-out, the function-to-action rule and the deadline).
+<ol>
+<li>Let <code dir="auto">l = min(lent, held(F))</code>. Add <code dir="auto">l</code> to <code dir="auto">pool</code> and set <code dir="auto">held(F)</code> to 0.</li>
+<li>Run the checks. If one refuses, skip the child and reply with the refusal.</li>
+<li>Run the child as a frame, from step 2 through its own settle.</li>
+<li>Let <code dir="auto">back = min(pool, l)</code>. Subtract it from <code dir="auto">pool</code>, set <code dir="auto">held(F)</code> to it, and return <code dir="auto">{reply, back}</code>.</li>
+</ol>
+</li>
+<li><strong><code dir="auto">fuel.settle(left)</code> from frame F.</strong> Add <code dir="auto">min(left, held(F))</code> to <code dir="auto">pool</code> and set <code dir="auto">held(F)</code> to 0.</li>
+<li><strong>A frame that ends without settling</strong> (the runner trapped outside the verb, the worker was killed, the deadline passed) keeps its fuel charged.</li>
+<li><strong>Tree end.</strong> The tree consumed <code dir="auto">B - pool</code>. A root that ends in <code dir="auto">cpu-budget</code> answers <code dir="auto">429</code>.</li>
+</ol>
+<p>Here <code dir="auto">consumed</code> is the fuel Wasmtime charged to frames; a frame that never settles keeps what it held, which step 6 counts as spent. <code dir="auto">pool + the sum of held + consumed</code> is B at every step, so the tree never consumes more than B, and no frame runs on more than its grant. The child’s cap is <code dir="auto">min(pool, its verb's fuel)</code>, and <code dir="auto">pool</code> includes what its parent just lent, so a subtree draws on whatever is left of the tree’s budget. This is the same accounting restactd applies to its own Wasm verbs.</p>
+<p>For example, with B = 1000 and 1000 as both verbs’ fuel:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Step</th><th>pool</th><th>held(root)</th><th>held(child)</th></tr></thead><tbody><tr><td>Root grant of 1000</td><td>0</td><td>1000</td><td></td></tr><tr><td>Root burns 300, composes, lends 700</td><td>700</td><td>0</td><td></td></tr><tr><td>Child grant is <code dir="auto">min(700, 1000)</code> = 700</td><td>0</td><td>0</td><td>700</td></tr><tr><td>Child burns 200 and settles 500</td><td>500</td><td>0</td><td>0</td></tr><tr><td><code dir="auto">back</code> is <code dir="auto">min(500, 700)</code> = 500</td><td>0</td><td>500</td><td></td></tr><tr><td>Root burns 100 and settles 400</td><td>400</td><td>0</td><td></td></tr></tbody></table>
+<p>The tree consumed 600: 300, 200 and 100. The root resumed with the 700 it lent minus the 200 its child used. The same tree with B = 1.5K, where the root burns K, composes a child that burns K, and then burns K again, runs out of fuel: the child’s grant is 0.5K, and whichever frame reaches the end of the pool answers <code dir="auto">cpu-budget</code>, so the call answers <code dir="auto">429</code>.</p>
+<p>If a verb passes a child’s <code dir="auto">cpu-budget</code> up as its own reply, the runner notes it as handed by a forwarded import, so it is not rewritten to <code dir="auto">invalid-input</code> (see <a href="#errors">Errors</a>).</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="per-frame-mode">Per-frame mode</h3><a class="sl-anchor-link" href="#per-frame-mode"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Per-frame mode”</span></a></div>
+<p>A host may answer <code dir="auto">fuel.compose</code> by giving the child its verb’s own fuel, returning <code dir="auto">back</code> equal to <code dir="auto">lent</code>, and ignoring <code dir="auto">settle</code>. Each frame then runs on a fresh budget and a tree can spend more than its root’s fuel. Such a host relies on the draft’s per-invocation exception to composition rule 3, which still needs the frames to run one at a time and a running frame to stop when the tree’s deadline passes (H6). It MUST NOT advertise <code dir="auto">maxComputeUnits</code> (H19).</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="trees-with-frames-in-another-unit">Trees with frames in another unit</h3><a class="sl-anchor-link" href="#trees-with-frames-in-another-unit"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Trees with frames in another unit”</span></a></div>
+<p>A host whose trees also contain frames metered in something other than Wasmtime fuel, such as interrupt ticks for a script verb, has no single unit for the pool. H19 lets it advertise <code dir="auto">maxComputeUnits</code> only if it charges those frames to the pool at a fixed, deterministic rate. Otherwise it advertises none for a tree such a frame can join. How it meters those frames is its own decision. A frame the host itself implements is not in another unit: it is outside the pool, as the next section says.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="frames-the-host-implements">Frames the host implements</h3><a class="sl-anchor-link" href="#frames-the-host-implements"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Frames the host implements”</span></a></div>
+<p>A host may run verbs whose implementation is part of the host (H20). restactd does, as native verbs, and a native frame meets the ledger this way:</p>
+<ul>
+<li>It takes no grant. It holds no fuel, so the pool is whole while it runs. When it is the root, the pool starts at the verb’s own fuel setting, and a guest child it composes may draw all of it.</li>
+<li>It lends and settles nothing. Its compose goes to the same child entry a Wasm frame’s does, but skips the lend and reclaim that exist to move fuel the frame holds.</li>
+<li>It starts no frame when the pool is 0: a native that finds a drained pool is refused with <code dir="auto">cpu-budget</code>, and a child it composes at that point answers <code dir="auto">cpu-budget</code> to it.</li>
+<li>A guest child it composes is granted <code dir="auto">min(pool, the child's fuel)</code> and returns what it did not burn, as under any other parent. With a native frame at any depth, <code dir="auto">pool</code> is still the root’s fuel minus what the Wasm frames burned, so the tree never consumes more than the root’s fuel.</li>
+<li>No memory limit applies to it. The limit is the linear-memory limiter of a Wasm instance, and a native frame has no instance. Its wall-clock limit is its bound.</li>
+</ul>
+<p>So the <code dir="auto">maxComputeUnits</code> a deployed verb advertises stays true when a native frame joins its tree: the figure bounds the fuel the sandbox charges to the tree, and a native frame is charged none. It says nothing about the CPU the host’s own code uses, which only the wall-clock limit bounds, and for that reason a native verb’s own descriptor carries <code dir="auto">maxDurationSeconds</code> and neither <code dir="auto">maxComputeUnits</code> nor <code dir="auto">maxMemoryBytes</code>.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="what-tier-2-means">What Tier 2 means</h2><a class="sl-anchor-link" href="#what-tier-2-means"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What Tier 2 means”</span></a></div>
+<p>The inner engine is Pulley, Wasmtime’s portable interpreter. Wasmtime classes Pulley as a Tier-2 feature and issues security advisories only for Tier-1 bugs, so a bug in Cranelift’s Pulley backend or in the interpreter gets no advisory. The runner accepts that, because the draft requires a server to execute the WebAssembly form of a verb, and waiting for Pulley to reach Tier 1 has no date. Each Wasmtime bump brings Pulley’s fixes with it.</p>
+<p>The security boundary is therefore the outer component, held by H4 to H6: a fresh instance, a CPU deadline, and a bound on memory. It is not the inner sandbox. A Pulley or Cranelift bug that escapes the inner sandbox controls one runner instance, and an escaped verb can use CPU up to the host’s outer limit and can forge runner codes. A host that cannot preempt an instance (an in-process driver such as Deno, Bun, or Node without a worker pool) cannot stop an escaped verb, which is why untrusted Wasm verbs belong on a host that can preempt.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="memory">Memory</h2><a class="sl-anchor-link" href="#memory"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Memory”</span></a></div>
+<p>During a RUN, the runner’s linear memory holds, at once:</p>
+<ul>
+<li>the frame (header, artifact and input), copied in by the canonical ABI. It lives for the whole RUN, because the input is passed on from it;</li>
+<li>Wasmtime’s own copy of the artifact. Deserializing copies the slice into a buffer Wasmtime owns, rounded up to the 64 KiB page, and keeps it for the component’s life;</li>
+<li>the inner linear memory, up to the header’s cap. The input is copied into it when <code dir="auto">invoke</code> is called, so that copy counts against the cap;</li>
+<li>the Pulley stack, and the engine, store and instance;</li>
+<li>the result, copied out of inner memory, and then out again to the host.</li>
+</ul>
+<p>Linear memory never shrinks, so an instance’s peak is the sum of what was live at once. A host that builds the frame in place holds the artifact three times (its frame, the runner’s copy and Wasmtime’s copy) and the input twice outside the inner memory.</p>
+<p>The runtime build declares a maximum linear memory of 2112 MiB. Inner memory doubles its capacity and copies on growth, so the last doubling holds the old and the new capacity, and every earlier one, at once. That is under four times the header’s cap: 2048 MiB at the 512 MiB maximum, and in the worst case, growth by <code dir="auto">memory.size + 1</code> from one page, 2,046.9 MiB, plus the runner’s own 64 MiB. The factor of four applies at every cap. At a 32 MiB cap, a verb that restactd serves can need more than 128 MiB of the runner’s linear memory before a JavaScript heap is counted.</p>
+<p>A JavaScript host cannot cap an instance’s memory from outside, so the declared maximum and the platform’s own limit are what bound an escaped verb. The compiler build declares a maximum linear memory of 1024 MiB, restactd’s default compile ceiling. For ordinary code its peak grows with the component’s size; deeply nested blocks grow with the square of their depth, and a component of a few kilobytes that declares many tables would need gigabytes, so no size cap bounds the compile’s memory and the maximum does. A compile that reaches it fails an allocation and the instance traps, which the host maps as H14 says (see <a href="#calibration">Calibration</a>).</p>
+<p>The default for a verb that requests no memory is 32 MiB (H13). The ceiling a host allows is its choice, up to 512 MiB.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="calibration">Calibration</h2><a class="sl-anchor-link" href="#calibration"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Calibration”</span></a></div>
+<p>Every figure below was measured on the pair named under <a href="#what-was-measured">What was measured</a>. Mode <code dir="auto">0x03</code> adds no cost dimension: VALIDATE’s compile cost does not depend on the <code dir="auto">request</code> and <code dir="auto">response</code> interfaces, and a <code dir="auto">0x03</code> RUN adds only those two interfaces to link and a host crossing per setter call.</p>
+<p>H6 and H12 depend on measured figures. They are in <code dir="auto">examples/wasm-runner/calibration/results.json</code>, rendered here by <code dir="auto">examples/wasm-runner/calibration/render.mjs</code>: every table, figure and list between the marker comments below is generated, and a hand edit there is overwritten. The key each figure comes from is in brackets.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="what-was-measured">What was measured</h3><a class="sl-anchor-link" href="#what-was-measured"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What was measured”</span></a></div>
+<!-- calibration:begin builds -->
+<p>The release build of the pair (<code dir="auto">pair_sha256</code>), the one a host pins:</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">eeff840133f68ed4b008e32f94db7e879769e49f29fb552342d07e536c9cf511  wasm_compiler.wasm</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">7924748bd32fa22325bb5171392ccf4e83f731a6f3129f2a72129457e34cf0cc  wasm_runner.wasm</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="eeff840133f68ed4b008e32f94db7e879769e49f29fb552342d07e536c9cf511  wasm_compiler.wasm7924748bd32fa22325bb5171392ccf4e83f731a6f3129f2a72129457e34cf0cc  wasm_runner.wasm"><div></div></button></div></figure></div>
+<p>Every figure was measured on that pair.</p>
+<!-- calibration:end builds -->
+<p>Seven anchor points re-measured on the local and the release pair (<code dir="auto">anchors</code>) agree with the full run: every peak to the 64 KiB page, every time within the rule below. They bridge builds at those seven points, not elsewhere.</p>
+<!-- calibration:begin versions -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Version</th></tr></thead><tbody><tr><td>Wasmtime (native)</td><td>51.0.1</td></tr><tr><td>Node</td><td>v22.23.4 (V8 12.4)</td></tr><tr><td>jco, preview2-shim</td><td>1.41.0, 0.31.0</td></tr><tr><td>workerd</td><td>1.20261108.1, compatibility date 2026-11-01</td></tr><tr><td>CPU</td><td>AMD Ryzen 7 5800X, 8 cores</td></tr></tbody></table>
+<!-- calibration:end versions -->
+<p>[<code dir="auto">versions</code>, <code dir="auto">workerd.meta</code>]</p>
+<p>A peak is the largest linear memory the instance asked for, in MiB of 1,048,576 bytes. Linear memory never shrinks, so that is the instance’s peak. Times are wall-clock.</p>
+<p>Each figure is the lower of two runs that agree: within 10%, or within 10 ms when both are under 100 ms. A point that missed that was run a third time and the lower of the closest two kept (<code dir="auto">reruns</code>). A workerd run counts only if it started below a 1-minute load of 4, and <code dir="auto">published</code> records which runs fed each figure. Where only one run counts, the figure is a single run.</p>
+<!-- calibration:begin agreement -->
+<ul>
+<li>Peaks agree to the 64 KiB page across runs.</li>
+<li>On workerd the peak equals the native figure at 65 of 66 points both ran (<code dir="auto">workerd.validate_vs_native_pages</code>).</li>
+<li>On Node it runs from 0.5 MiB lower (js_runner) to 6.7 MiB higher (code-heavy 4 MiB: 75.1 MiB against 68.4 MiB) than native; the cause is not established.</li>
+<li>Unresolved after the third run: <code dir="auto">empty_funcs_escaped x4096</code>, <code dir="auto">node-validate/13/cold_ms</code> (3.45 s, 3.09 s, 2.59 s).</li>
+</ul>
+<!-- calibration:end agreement -->
+<div class="sl-heading-wrapper level-h3"><h3 id="compiling-ordinary-code">Compiling ordinary code</h3><a class="sl-anchor-link" href="#compiling-ordinary-code"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Compiling ordinary code”</span></a></div>
+<p>VALIDATE on the compiler build, against component size. The code-heavy components are generated, and the two runners are real components. [<code dir="auto">published.validate_code_heavy</code>, <code dir="auto">items.node-validate</code>, <code dir="auto">workerd.validate</code>]</p>
+<!-- calibration:begin validate -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Component</th><th align="right">Bytes</th><th align="right">Functions</th><th align="right">Peak</th><th align="right">Native</th><th align="right">Node</th><th align="right">workerd</th></tr></thead><tbody><tr><td>code-heavy 64 KiB</td><td align="right">65,037</td><td align="right">87</td><td align="right">3.1 MiB</td><td align="right">122 ms</td><td align="right">184 ms</td><td align="right">173 ms</td></tr><tr><td>code-heavy 256 KiB</td><td align="right">261,512</td><td align="right">345</td><td align="right">6.6 MiB</td><td align="right">486 ms</td><td align="right">637 ms</td><td align="right">613 ms</td></tr><tr><td>code-heavy 512 KiB</td><td align="right">522,898</td><td align="right">690</td><td align="right">11 MiB</td><td align="right">972 ms</td><td align="right">1.23 s</td><td align="right">1.18 s</td></tr><tr><td>code-heavy 1 MiB</td><td align="right">1,048,750</td><td align="right">1,378</td><td align="right">20.1 MiB</td><td align="right">1.94 s</td><td align="right">2.40 s</td><td align="right">2.30 s</td></tr><tr><td>code-heavy 2 MiB</td><td align="right">2,098,637</td><td align="right">2,755</td><td align="right">38.3 MiB</td><td align="right">3.90 s</td><td align="right">4.83 s</td><td align="right">4.57 s</td></tr><tr><td>code-heavy 4 MiB</td><td align="right">4,203,401</td><td align="right">5,510</td><td align="right">68.4 MiB</td><td align="right">7.83 s</td><td align="right">9.68 s</td><td align="right">9.19 s</td></tr><tr><td>code-heavy 8 MiB</td><td align="right">8,407,321</td><td align="right">11,018</td><td align="right">134.6 MiB</td><td align="right">15.6 s</td><td align="right">20.6 s</td><td align="right">18.3 s</td></tr><tr><td>code-heavy 10 MiB</td><td align="right">10,412,966</td><td align="right">13,638</td><td align="right">158.3 MiB</td><td align="right">19.2 s</td><td align="right">25.4 s</td><td align="right">23.2 s</td></tr><tr><td>js_runner</td><td align="right">1,066,635</td><td align="right">2,358</td><td align="right">37.6 MiB</td><td align="right">2.57 s</td><td align="right">3.57 s</td><td align="right">3.31 s</td></tr><tr><td>py_runner</td><td align="right">5,904,767</td><td align="right">7,716</td><td align="right">147.4 MiB</td><td align="right">11.1 s</td><td align="right">13.8 s</td><td align="right">18.2 s</td></tr></tbody></table>
+<!-- calibration:end validate -->
+<!-- calibration:begin tenmib -->
+<p>The 10 MiB point (<code dir="auto">ten_mib_point</code>) is close to the 10 MiB limit: its artifact is 17.0 MB, 13,638 functions.</p>
+<!-- calibration:end tenmib -->
+<p>Components made of many small functions, where the function count rather than the byte count drives the cost (<code dir="auto">items.per_function</code>):</p>
+<!-- calibration:begin perfunction -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Component</th><th align="right">Bytes</th><th align="right">Functions</th><th align="right">Peak</th><th align="right">Native</th><th>Outcome</th></tr></thead><tbody><tr><td>49,992 empty functions</td><td align="right">200,301</td><td align="right">49,994</td><td align="right">214.5 MiB</td><td align="right">5.08 s</td><td>accepted</td></tr><tr><td>49,993 empty functions</td><td align="right">200,305</td><td align="right">49,995</td><td align="right"></td><td align="right"></td><td>refused before compiling, over 50,000 units</td></tr><tr><td>32,753 empty escaped functions</td><td align="right">213,102</td><td align="right">32,755</td><td align="right">288.3 MiB</td><td align="right">6.71 s</td><td>accepted</td></tr><tr><td>49,992 empty escaped functions</td><td align="right">333,775</td><td align="right">49,994</td><td align="right">428.9 MiB</td><td align="right">10.2 s</td><td>refused after compiling, instance state over 1 MiB</td></tr></tbody></table>
+<!-- calibration:end perfunction -->
+<p>The fitted lines, over the ordinary-code points above and the function-dense points (<code dir="auto">fits</code>):</p>
+<!-- calibration:begin fit -->
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">peak = a + b x bytes + f x functions</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">a = 1.63 MiB                 (the trivial verb; 1,703,936 bytes)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">b = 35.3 bytes per byte      (fits.peak_bytes.b_bound_bytes_per_byte; 24.2 over the code-heavy points alone)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">f = 4.4 KiB per function     (plain), 9.0 KiB (escaped); fits.peak_bytes.f_bytes_per_function</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">time = c + d x size</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">c = 1.6 ms</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">d = 0.0024 ms per byte       (fits.time_ms.d_bound_ms_per_byte; 0.0019 over the code-heavy points alone), 0.10 ms per plain function, 0.20 ms per escaped function</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="peak = a + b x bytes + f x functionsa = 1.63 MiB                 (the trivial verb; 1,703,936 bytes)b = 35.3 bytes per byte      (fits.peak_bytes.b_bound_bytes_per_byte; 24.2 over the code-heavy points alone)f = 4.4 KiB per function     (plain), 9.0 KiB (escaped); fits.peak_bytes.f_bytes_per_functiontime = c + d x sizec = 1.6 msd = 0.0024 ms per byte       (fits.time_ms.d_bound_ms_per_byte; 0.0019 over the code-heavy points alone), 0.10 ms per plain function, 0.20 ms per escaped function"><div></div></button></div></figure></div>
+<!-- calibration:end fit -->
+<p>For ordinary code <code dir="auto">b</code> already includes the functions that come with the bytes, so use one of <code dir="auto">b</code> and <code dir="auto">f</code> for a component, not both. <code dir="auto">b</code> and <code dir="auto">d</code> are the largest of (value minus <code dir="auto">a</code> or <code dir="auto">c</code>) divided by bytes over the ordinary-code points above, so the line lies at or above each of them. It bounds those points, the code-heavy ones and the two runners, and nothing else.</p>
+<!-- calibration:begin pastbound -->
+<p>Every other measured shape the compiler accepts goes past the line. The worst rate of each family, as (peak minus <code dir="auto">a</code>) divided by bytes (<code dir="auto">past_bound</code>):</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Shape</th><th align="right">Bytes per byte</th><th>At</th></tr></thead><tbody><tr><td><code dir="auto">tables_hostile</code></td><td align="right">at least 458,724</td><td>tables_hostile x100, 2,337 bytes, at least 1,024 MiB (restactd’s compile child: 1,406.7 MiB)</td></tr><tr><td><code dir="auto">nested_br_table</code></td><td align="right">15,738</td><td>nested_br_table 64 KiB, 65,511 bytes, 984.9 MiB</td></tr><tr><td><code dir="auto">nested_br_table_one</code></td><td align="right">at least 14,253</td><td>nested_br_table_one depth 15000, 75,216 bytes, at least 1,024 MiB (restactd’s compile child: 1,298.8 MiB)</td></tr><tr><td><code dir="auto">data_segments</code></td><td align="right">3,906</td><td>30k data segments x1, 180,331 bytes, 673.4 MiB</td></tr><tr><td><code dir="auto">memories_one_module</code></td><td align="right">2,915</td><td>memories_one_module 64 KiB, 64,938 bytes, 182.1 MiB</td></tr><tr><td><code dir="auto">empty_funcs_escaped</code></td><td align="right">1,569</td><td>empty_funcs_escaped x16384, 98,519 bytes, 149 MiB</td></tr><tr><td><code dir="auto">escaped_funcs</code></td><td align="right">1,411</td><td>escaped functions x1, largest accepted, 213,101 bytes, 288.3 MiB</td></tr><tr><td><code dir="auto">empty_funcs</code></td><td align="right">1,160</td><td>empty_funcs x16384, 65,869 bytes, 74.5 MiB</td></tr><tr><td><code dir="auto">instance_tree</code></td><td align="right">1,008</td><td>instance_tree depth 10, 975 bytes, 2.6 MiB</td></tr><tr><td><code dir="auto">adapters_opaque_alias</code></td><td align="right">728</td><td>adapters_opaque_alias 64 KiB, 65,127 bytes, 46.8 MiB</td></tr><tr><td><code dir="auto">table_filled</code></td><td align="right">at least 511</td><td>table_filled 2 MiB, 2,097,160 bytes, at least 1,024 MiB (restactd’s compile child: >8 GiB (capped))</td></tr><tr><td><code dir="auto">live_values</code></td><td align="right">488</td><td>live_values 8 KiB, 8,189 bytes, 5.4 MiB</td></tr><tr><td><code dir="auto">adapters_latin1_wide</code></td><td align="right">315</td><td>adapters_latin1_wide 64 KiB, 65,304 bytes, 21.3 MiB</td></tr><tr><td><code dir="auto">memories</code></td><td align="right">206</td><td>two memories x0, 318 bytes, 1.7 MiB</td></tr><tr><td><code dir="auto">tables</code></td><td align="right">205</td><td>two tables x0, 320 bytes, 1.7 MiB</td></tr><tr><td><code dir="auto">memories_many_modules</code></td><td align="right">154</td><td>memories_many_modules 256 KiB, 260,820 bytes, 40 MiB</td></tr><tr><td><code dir="auto">adapters_utf16_to_utf8</code></td><td align="right">143</td><td>adapters_utf16_to_utf8 64 KiB, 65,133 bytes, 10.5 MiB</td></tr><tr><td><code dir="auto">many_locals</code></td><td align="right">112</td><td>many_locals 64 KiB, 65,535 bytes, 8.6 MiB</td></tr><tr><td><code dir="auto">import_list</code></td><td align="right">54</td><td>import_list 64 KiB, 65,090 bytes, 5 MiB</td></tr><tr><td><code dir="auto">nested</code></td><td align="right">54</td><td>nested 6000 globals x10, largest accepted, 30,403 bytes, 3.2 MiB</td></tr><tr><td><code dir="auto">nested_globals</code></td><td align="right">52</td><td>nested_globals 512 KiB, 524,287 bytes, 27.7 MiB</td></tr><tr><td><code dir="auto">globals</code></td><td align="right">43</td><td>globals x0, largest accepted, 327,945 bytes, 15 MiB</td></tr></tbody></table>
+<!-- calibration:end pastbound -->
+<p>A host that sets a size cap for untrusted uploads takes it from the pairs below, not from this line.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="shapes-where-size-bounds-the-compile-peak-poorly">Shapes where size bounds the compile peak poorly</h3><a class="sl-anchor-link" href="#shapes-where-size-bounds-the-compile-peak-poorly"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Shapes where size bounds the compile peak poorly”</span></a></div>
+<p>Some components cost far more than their size. <code dir="auto">nested_br_table_one</code> is one function whose blocks nest to a given depth around a <code dir="auto">br_table</code> (<code dir="auto">items.adversarial_shapes</code>):</p>
+<!-- calibration:begin nesting -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th align="right">Depth</th><th align="right">Bytes</th><th align="right">Peak</th><th align="right">Native time</th></tr></thead><tbody><tr><td align="right">2,000</td><td align="right">10,213</td><td align="right">25.4 MiB</td><td align="right">36 ms</td></tr><tr><td align="right">5,000</td><td align="right">25,216</td><td align="right">148.1 MiB</td><td align="right">129 ms</td></tr><tr><td align="right">10,000</td><td align="right">50,216</td><td align="right">580.8 MiB</td><td align="right">397 ms</td></tr><tr><td align="right">15,000</td><td align="right">75,216</td><td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 1,298.8 MiB)</td><td align="right">486 ms</td></tr><tr><td align="right">20,000</td><td align="right">103,834</td><td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 2,303 MiB)</td><td align="right">478 ms</td></tr><tr><td align="right">25,000</td><td align="right">133,834</td><td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 3,592.6 MiB)</td><td align="right">469 ms</td></tr></tbody></table>
+<!-- calibration:end nesting -->
+<!-- calibration:begin nestingfacts -->
+<ul>
+<li>The peak grows with the square of the nesting depth, about 6.03 bytes times depth squared at the deepest point, as restactd’s compile child measured it (the compiler was stopped at its maximum there); a size cap holds it only on the sizes measured.</li>
+<li><code dir="auto">nested_br_table</code> (a few functions): 4 KiB 5.4 MiB, 8 KiB 16.9 MiB, 16 KiB 63 MiB, 32 KiB 247.4 MiB, 64 KiB 984.9 MiB, 256 KiB refused at the maximum, 512 KiB refused at the maximum, 1 MiB refused at the maximum, 2 MiB refused at the maximum.</li>
+<li>A native compile child on the same Wasmtime with restactd’s engine configuration (not the compile-child binary) stays within 2.07% of those peaks at the 4 nesting points the compiler completed that have a native figure; <code dir="auto">nested_br_table 4 KiB</code>, <code dir="auto">nested_br_table 8 KiB</code>, <code dir="auto">nested_br_table 16 KiB</code>, <code dir="auto">nested_br_table_one depth 2000</code> have none. The 7 points the compiler refused at its maximum have a native figure but no compiler peak to compare it with: <code dir="auto">nested_br_table 256 KiB</code>, <code dir="auto">nested_br_table 512 KiB</code>, <code dir="auto">nested_br_table 1 MiB</code>, <code dir="auto">nested_br_table 2 MiB</code>, <code dir="auto">nested_br_table_one depth 15000</code>, <code dir="auto">nested_br_table_one depth 20000</code>, <code dir="auto">nested_br_table_one depth 25000</code>.</li>
+<li>Peaks above 1024 MiB, the default of restactd’s compile memory ceiling: 10, of which the compiler accepts none and refuses after compiling none and refuses at its declared maximum 10 (<code dir="auto">nested_br_table 256 KiB</code> (restactd’s compile child: 2,348.5 MiB), <code dir="auto">nested_br_table 512 KiB</code> (restactd’s compile child: 2,348.8 MiB), <code dir="auto">nested_br_table 1 MiB</code> (restactd’s compile child: 2,349.9 MiB), <code dir="auto">nested_br_table 2 MiB</code> (restactd’s compile child: 2,351.7 MiB), <code dir="auto">memories_one_module 512 KiB</code> (restactd’s compile child: 31.7 MiB), <code dir="auto">table_filled 2 MiB</code> (restactd’s compile child: >8 GiB (capped)), <code dir="auto">tables_hostile x100</code> (restactd’s compile child: 1,406.7 MiB), <code dir="auto">nested_br_table_one depth 15000</code> (restactd’s compile child: 1,298.8 MiB), <code dir="auto">nested_br_table_one depth 20000</code> (restactd’s compile child: 2,303 MiB), <code dir="auto">nested_br_table_one depth 25000</code> (restactd’s compile child: 3,592.6 MiB)).</li>
+<li>The largest need measured is <code dir="auto">table_filled 2 MiB</code>: it needed more than 8 GiB on restactd’s compile child (killed at its cap), and the compiler refused it at its declared maximum.</li>
+</ul>
+<!-- calibration:end nestingfacts -->
+<p>The compiled-unit count does not refuse the nesting shapes, and the compiler produces an artifact for each whose peak is under its 1024 MiB maximum; one above it is refused (H14). Other shapes that the count accepts cost more than their size too, and VALIDATE refuses them only after compiling. A component declaring many tables costs a large fixed amount per table for a few bytes of declaration, so no practical size cap bounds it. One declaring many memories in one module grows linearly with its size, so a cap computed from that rate does bound it (<code dir="auto">past_bound</code>). The compiler build’s declared 1024 MiB maximum bounds the memory of a host that can neither preempt nor cap memory; a compile that reaches it is refused (H14), so a point whose peak is above 1024 MiB in the tables above is refused at the maximum on the shipped pair. On workerd the declared maximum bounds it as on native Wasmtime, and the isolate’s own limit (<code dir="auto">workerd.isolate_memory</code>) can stop it first. restactd’s compile memory ceiling, <code dir="auto">RESTACT_COMPILE_MAX_MEMORY_MB</code> (see <a href="/docs/reference/configuration/">Configuration</a>), refuses a compile that needs more, in the same words.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="the-cost-of-a-run">The cost of a RUN</h3><a class="sl-anchor-link" href="#the-cost-of-a-run"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “The cost of a RUN”</span></a></div>
+<p>Every RUN hashes the artifact outside inner fuel (see <a href="#run-in-order">RUN in order</a>). The cost, in ms per MiB of artifact (<code dir="auto">published.hash_ms_per_mib</code>; the two-arm method is a wrong expected hash minus a bad header version):</p>
+<!-- calibration:begin hash -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th align="right">Artifact</th><th align="right">Native</th><th align="right">Node</th><th align="right">workerd</th></tr></thead><tbody><tr><td align="right">1 MiB</td><td align="right">3.1</td><td align="right">4.7</td><td align="right">3.4</td></tr><tr><td align="right">4 MiB</td><td align="right">3.2</td><td align="right">3.8</td><td align="right">3.6</td></tr><tr><td align="right">8 MiB</td><td align="right">3.1</td><td align="right">3.6</td><td align="right">3.5</td></tr><tr><td align="right">16 MiB</td><td align="right">3.2</td><td align="right">3.5</td><td align="right">3.5</td></tr></tbody></table>
+<!-- calibration:end hash -->
+<p>Inner fuel per second (<code dir="auto">published.fuel_per_second</code>): of the two verbs measured, one that only branches to itself burns the least fuel per second of wall-clock time and a mix of arithmetic, loads and stores the most; loops heavy in calls or host-import calls were not measured.</p>
+<!-- calibration:begin fuel -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Verb</th><th align="right">Native</th><th align="right">Node</th><th align="right">workerd</th></tr></thead><tbody><tr><td>branch to itself</td><td align="right">2.09e8</td><td align="right">2.15e8</td><td align="right">1.92e8</td></tr><tr><td>arithmetic, load, store</td><td align="right">4.25e8</td><td align="right">4.17e8</td><td align="right">5.49e8</td></tr></tbody></table>
+<!-- calibration:end fuel -->
+<p>Wasmtime charges fuel for a bulk memory operation after it runs, so no fuel check interrupts one operation (H6). A host that cannot preempt has to allow for that stretch, and <code dir="auto">bulk_ops</code> times it at the inner memory cap. Each row is one RUN frame: the quickest of five samples in a run, then the median of the runs (the lower of the two for two runs). <code dir="auto">bulk_ops.&#x3C;leg>.&#x3C;item>.run_ids</code> and <code dir="auto">runs_ms</code> name the runs and their times. The fill, the copy and the instantiation frames each instantiate the 512 MiB memory they start with, which the instantiation row shows alone. The grow frame starts at one page and zeroes the cap in the grow. The most a frame runs beyond its fuel is therefore the copy row: zeroing the cap, then one operation.</p>
+<!-- calibration:begin bulk -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Operation</th><th align="right">Native</th><th align="right">Node</th><th align="right">workerd</th></tr></thead><tbody><tr><td>memory.fill, 512 MiB</td><td align="right">101 ms</td><td align="right">112 ms</td><td align="right">170 ms</td></tr><tr><td>memory.copy, 512 MiB less 64 KiB, overlapping</td><td align="right">115 ms</td><td align="right">126 ms</td><td align="right">195 ms</td></tr><tr><td>memory.grow, 1 page to 512 MiB in one operation</td><td align="right">69 ms</td><td align="right">82 ms</td><td align="right">130 ms</td></tr><tr><td>instantiating a 512 MiB memory</td><td align="right">69 ms</td><td align="right">81 ms</td><td align="right">145 ms</td></tr></tbody></table>
+<!-- calibration:end bulk -->
+<!-- calibration:begin bulkfuel -->
+<p>Fuel charged to each whole frame, after it ran (<code dir="auto">bulk_ops.&#x3C;leg>.&#x3C;item>.fuel_charged</code>, the same on native and Node; workerd reports none): memory.fill 536,869,905, memory.copy 536,805,393, memory.grow 8,209. Every frame includes the fixture’s own 13 fuel, which the instantiation frame shows alone: instantiating a memory is charged nothing.</p>
+<!-- calibration:end bulkfuel -->
+<p>The RUN case at a 32 MiB inner memory cap, a 12 MiB input and a 1 MiB component, an echo verb (<code dir="auto">d13_case</code>, <code dir="auto">workerd.d13_case</code>):</p>
+<!-- calibration:begin d13 -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th align="right">Native</th><th align="right">Node</th><th align="right">workerd</th></tr></thead><tbody><tr><td>Linear-memory peak</td><td align="right">41.1 MiB</td><td align="right">41.1 MiB</td><td align="right">41.1 MiB</td></tr><tr><td>Time</td><td align="right">24 ms</td><td align="right">36 ms</td><td align="right">57 ms</td></tr><tr><td>Completes, echoes 12 MiB</td><td align="right">yes</td><td align="right">yes</td><td align="right">yes</td></tr></tbody></table>
+<!-- calibration:end d13 -->
+<!-- calibration:begin d13facts -->
+<p>The workerd time includes the HTTP transfer of the 13.3 MiB frame and the 12 MiB answer. Growing the inner memory to its cap in the same case (the worst-case growth pattern) peaks at 101.6 MiB; with no input the echo peaks at 5 MiB.</p>
+<p>The workerd isolate figure for this case is an estimate, not a measurement: 41.1 MiB of linear memory, plus the 13.3 MiB frame buffer, plus a 13 MiB baseline for the host’s own code in the isolate, is 67.4 MiB (79.4 MiB if the 12 MiB output copy is held too) (<code dir="auto">workerd.isolate_memory.d13_estimate_mib</code>). Local workerd applies no isolate limit, and the process’s resident growth around the call (3 to 93 MiB across runs) is garbage-collection noise, not a usable figure. The authoritative figure can only be measured on Cloudflare’s platform.</p>
+<!-- calibration:end d13facts -->
+<div class="sl-heading-wrapper level-h3"><h3 id="size-caps-and-function-caps">Size caps and function caps</h3><a class="sl-anchor-link" href="#size-caps-and-function-caps"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Size caps and function caps”</span></a></div>
+<p>A <code dir="auto">(size cap, function cap)</code> pair for a memory budget is the largest component size, measured on the grid of sizes in the tables above, at which every measured shape the compiler accepts peaks below the budget, with the function count never the binding limit (<code dir="auto">budget_pairs</code>, <code dir="auto">workerd.budget_pairs_128_mb_isolate</code>). The workerd budget is the 128 MB isolate less the restact-js runner’s baseline, which leaves out the compiler’s own compiled code in the isolate.</p>
+<!-- calibration:begin budget -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Budget</th><th align="right">Size cap</th><th align="right">Worst peak at that size</th><th>Function cap</th></tr></thead><tbody><tr><td>workerd 128 MB isolate (122.1 MiB) less the restact-js runner’s 13 MiB baseline; the compiler’s own code is not counted (109.1 MiB)</td><td align="right">16 KiB</td><td align="right">63 MiB</td><td>none binds (4,096 to 49,992)</td></tr><tr><td>Node 512 MiB</td><td align="right">32 KiB</td><td align="right">247.4 MiB</td><td>none binds (4,096 to 49,992)</td></tr><tr><td>Node 1024 MiB, the default compile memory ceiling</td><td align="right">10 MiB</td><td align="right">984.9 MiB</td><td>none binds (4,096 to 49,992)</td></tr><tr><td>Node 2048 MiB</td><td align="right">10 MiB</td><td align="right">984.9 MiB</td><td>none binds (4,096 to 49,992)</td></tr></tbody></table>
+<!-- calibration:end budget -->
+<p>The worst peak behind each pair is the nesting shape, at the size cap. The pairs are computed over the points VALIDATE accepts, so they leave out the shapes it refuses after compiling. A budget of 1024 MiB or more is a memory the compiler’s declared maximum already bounds, so a pair there is a size cap for time only.</p>
+<!-- calibration:begin budgetfacts -->
+<p>Over every shape the compiled-unit count accepts, including those VALIDATE refuses after compiling, the largest size cap by budget is (<code dir="auto">budget_pairs.count_accepted_points</code>): 109.1 MiB: no size cap fits; 512 MiB: no size cap fits; 1,024 MiB: no size cap fits; 2,048 MiB: 10 MiB, worst peak at least 1,024 MiB. A host that can neither preempt nor cap memory is therefore not protected by a size cap alone.</p>
+<!-- calibration:end budgetfacts -->
+<div class="sl-heading-wrapper level-h2"><h2 id="determinism">Determinism</h2><a class="sl-anchor-link" href="#determinism"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Determinism”</span></a></div>
+<p>Compiling the same component with the same compiler gives the same artifact bytes, whatever the random seed or clock. That is why a re-pin can safely recompile (H10) and why the artifact’s sha256 identifies it.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="version-policy">Version policy</h2><a class="sl-anchor-link" href="#version-policy"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Version policy”</span></a></div>
+<p>The runner’s Wasmtime moves in lockstep with the host’s, and a release test fails when they differ. A Wasmtime bump changes both wasm files and so invalidates every cached artifact. A consumer that re-pins recompiles from the uploaded component. The same holds when <code dir="auto">wasm-runner.json</code> changes and the pin is the sha256 of <code dir="auto">SHA256SUMS</code>. A change to the runtime build’s imports also changes the pair’s sha256s, so a host binds the changed imports before it re-pins.</p></div><footer class="sl-flex" data-astro-cid-enrxkitb><div class="meta sl-flex" data-astro-cid-enrxkitb><a href="https://github.com/restact/restactd/edit/main/docs/reference/wasm-runner.md" class="sl-flex print:hidden" data-astro-cid-ow7sz6ii><svg data-astro-cid-ow7sz6ii="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-pnq7anmp><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-b3ud4dyk><a href="/docs/reference/errors/" rel="prev" data-astro-cid-b3ud4dyk><svg data-astro-cid-b3ud4dyk="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-pnq7anmp><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-b3ud4dyk>Previous<br data-astro-cid-b3ud4dyk><span class="link-title" data-astro-cid-b3ud4dyk>Errors and status codes</span></span></a><a href="/docs/reference/conformance/" rel="next" data-astro-cid-b3ud4dyk><svg data-astro-cid-b3ud4dyk="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-pnq7anmp><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-b3ud4dyk>Next<br data-astro-cid-b3ud4dyk><span class="link-title" data-astro-cid-b3ud4dyk>Conformance suite</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>
