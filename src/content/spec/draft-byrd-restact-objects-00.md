@@ -30,7 +30,7 @@ normative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-protocol-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-protocol-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-protocol-00.md
 informative:
   RESTACT-DELEGATION:
     title: "REST:ACT Identity and Delegation"
@@ -41,7 +41,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-delegation-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-delegation-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-delegation-00.md
   RESTACT-EVENTS:
     title: "REST:ACT Events"
     author:
@@ -51,7 +51,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-events-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-events-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-events-00.md
   RESTACT-CONNECTORS:
     title: "REST:ACT Connectors"
     author:
@@ -61,7 +61,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-connectors-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-connectors-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-connectors-00.md
   RFC7396:
   AIP136:
     title: "AIP-136: Custom Methods (Google API Improvement Proposals)"
@@ -102,15 +102,16 @@ object's `$policy`. That is enough for a server that keeps object data.
 This document defines the optional features that build on it:
 
 * the object collection listing and its query parameters ({{object-listing}});
-* the object-binding modes, under which an object owns the verbs bound to it, and the rule that
-  guards creating an object below another principal's ({{object-binding}});
+* the `strict` object-binding mode, under which an object owns the verbs bound to it, and the rule
+  that guards creating an object below another principal's ({{object-binding}});
 * policy inherited from a governing ancestor, and governed creation
   ({{object-policy-inheritance}});
 * a JSON:API representation ({{optional-json-api-representation}});
 * deployment history and rollback of a verb's code ({{verb-history}}), and conditional requests on
   verb management ({{verb-conditional}});
 * the `object` capability, through which a verb reads and writes object data
-  ({{object-data}});
+  ({{object-data}}), and sealed subject values, which a verb reads only in pairwise form
+  ({{sealed-subjects}});
 * accessor verbs, which serve data-plane methods for an object ({{active-properties}});
 * declared data properties, and the removal of a property by a `null` member of a `PUT`
   ({{data-properties}}).
@@ -130,7 +131,8 @@ covers, such as a lifecycle hook outside the data-plane CRUD subset, binds every
 the mechanism (the "Extension specifications" section of {{RESTACT}}). A client does not assume any
 behavior of this document from a server that does not advertise its token. A requirement this
 document places on a client, or on the author of a verb, binds every client or verb author that
-uses the feature or mechanism the requirement concerns.
+uses the feature or mechanism the requirement concerns. The token `object-set-invoker` is
+registered and reserved for a later amendment ({{object-data}}); no server advertises it yet.
 
 | Feature tokens | Section |
 |---|---|
@@ -140,10 +142,12 @@ uses the feature or mechanism the requirement concerns.
 | `jsonapi` | {{optional-json-api-representation}} |
 | `verb-history` | {{verb-history}} |
 | `verb-conditional-requests` | {{verb-conditional}} |
-| `object-data-access`, `object-cas`, `verb-object-query`, `object-self-path`, `object-remove`, `object-set-subject`, `object-binary`, `object-binary-write` | {{object-data}} |
+| `object-data-access`, `object-data-read`, `object-cas`, `verb-object-query`, `object-self-path`, `object-remove`, `object-set-subject`, `object-binary`, `object-binary-write` | {{object-data}} |
+| `sealed-subjects` | {{sealed-subjects}} |
 | `active-properties`, `set-list-accessors`, `bare-path-accessor-dispatch` | {{active-properties}} |
 | `data-properties`, `property-inheritance`, `property-defaults`, `put-null-removes` | {{data-properties}} |
 | `binary-values` | {{binary-values}} |
+| `object-set-invoker` | none: reserved for a later amendment |
 
 Most of these features only add requirements. Four of their tokens change a rule of {{RESTACT}},
 each at the extension point that the "Extension specifications" section of {{RESTACT}} names for it, and
@@ -219,8 +223,9 @@ object is a first-class entity that must exist before a verb can be defined on i
 verbs. Rather than prescribe one, this
 document defines a vocabulary of **object-binding modes** and requires a server to advertise the one
 it enforces in discovery, as the `objectBinding` member of the discovery document's `service`
-object, which a server omits for `implicit` (the "Discovery" section of {{RESTACT}}). This is server policy, not a per-verb declaration; a server
-MUST NOT advertise a mode it does not enforce.
+object: `strict` under `strict`, and under `implicit` either `implicit` or no member at all (the "Discovery" section of
+{{RESTACT}}). This is server policy, not a per-verb declaration; a server MUST NOT advertise a mode it
+does not enforce.
 
 The modes are:
 
@@ -230,36 +235,40 @@ The modes are:
   names no mode uses it (the "Conformance and Feature Discovery" section of {{RESTACT}}). Which mode a server uses by default, and when
   it warns its operator, follows the "Conformance and Feature Discovery" section of {{RESTACT}},
   which binds every server that supports `strict`.
-* **`auto-create`** — the object is the entity that owns its verbs. Deploying a verb on an object that
-  does not yet exist MUST create that object (an empty, caller-owned record), so it thereafter appears
-  in the object data plane and listing.
-* **`strict`** — the same coupling as `auto-create`, except that deploying a verb on an object that
-  does not yet exist MUST be refused (a `409`), rather than creating it.
+* **`strict`** — the object is the entity that owns its verbs. Deploying a verb on an object that
+  does not yet exist MUST be refused (a `409`) rather than creating the object. A caller that wants
+  a verb on a new object creates the object first, for example with a data-plane `PUT` (the "Object
+  data (the noun)" section of {{RESTACT}}), and then deploys. The two requests are not atomic, so a
+  refused deploy leaves the object in place, owned by the caller.
 
-The two coupled modes (`auto-create`, `strict`) test existence against the **deepest concrete
-ancestor** of the verb's binding path: the longest prefix of literal (non-wildcard) segments. A verb
+`strict` tests existence against the **deepest concrete ancestor** of the verb's binding path: the
+longest prefix of literal (non-wildcard) segments. A verb
 bound to a concrete object (`a/b:verb`) tests `a/b`; a *bound* entity verb whose path ends in a
 wildcard (`counters/{id}:verb`) tests its concrete collection ancestor (`counters`); an **unbound**
-verb (`/:verb`) binds to no concrete object and is exempt. A verb whose binding path *begins* with a
-wildcard (`{id}:verb`) has no concrete ancestor yet binds to every entity; under a coupled mode a
-server MUST refuse it with `409` (`object-binding`), since it owns no object, rather than treat it
-as exempt. Existence is tested against
+verb (`/:verb`) binds to no concrete object and is exempt from this test. A verb whose binding path
+*begins* with a wildcard (`{id}:verb`) has no concrete ancestor yet binds to every entity; under
+`strict` a server MUST refuse it with `409` (`object-binding`), since it owns no object, rather
+than treat it as exempt. Both are verbs at root scope, and on a server with authentication
+configured the "Verbs at Root Scope" section of {{RESTACT}} admits only an operator subject to
+define, replace or roll back either one, in every mode; the exemption of the unbound verb does not
+lift that rule. On such a server under `strict`, a caller who is not an operator subject and
+asks to define a verb whose binding path begins with a wildcard receives the `403` (`forbidden`) of
+that section, which a server decides before this `409`. Existence is tested against
 the server's object registry, not against the caller's read authorization: an object the caller may not
-read still exists for this test, so a coupled mode never creates it again or binds a verb to it for
-that caller. Only the answer such a caller receives differs ({{objects-non-reader}}).
+read still exists for this test and is subject to the authorization rule below. Only the answer such
+a caller receives differs ({{objects-non-reader}}).
 
-Under a coupled mode, because the object owns its verbs, a server MUST require that the caller is
+Under `strict`, because the object owns its verbs, a server MUST require that the caller is
 authorized to **write** the object before defining, replacing, or removing a verb on an object that
 already exists — whether the verb is created by upload or by writing its `code`/`policy` property
 (the "Verb properties (the program itself)" section of {{RESTACT}}). Defining a verb on an object owned by another principal MUST be refused
 (`403`, or, to a caller who may not read the object, the answer an absent object would get,
 {{objects-non-reader}}), and the existence rule above applies equally to these property writes (a `strict` server MUST
-NOT let `PUT …:verb/code` shadow a verb onto a non-existent object). Creating the first verb on a
-not-yet-existing object under `auto-create` makes the caller its owner. This keeps every verb on an
-object within the authority of that object's owner, so the cascading `DELETE` below can never remove a
-verb the caller could not have removed directly.
+NOT let `PUT …:verb/code` shadow a verb onto a non-existent object). These rules keep every verb on
+an object within the authority of that object's owner, so the cascading `DELETE` below can never
+remove a verb the caller could not have removed directly.
 
-**Ancestor creation.** Under a coupled mode, or on a server that advertises
+**Ancestor creation.** Under `strict`, or on a server that advertises
 `object-policy-inheritance`, an object's ancestors carry authority over it: definitions bound on
 an ancestor resolve for it (the "Verb Resolution and Inheritance" section of {{RESTACT}}), lifecycle hooks bound there observe its writes
 (the "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}), and a governing anchor governs its policy ({{object-policy-inheritance}}). Such a
@@ -275,29 +284,28 @@ creation rule of a governing anchor, and write authorization); a write refused f
 reason receives that refusal. A server MAY bound the work it spends on this check. A creating
 write whose check reaches the bound is refused as if such an object existed, and the refusal's
 status, code and detail MUST NOT reveal which of the two occurred. The rule applies to every
-interface that can create an object, including a verb's object writes and the object an
-`auto-create` deployment would create; a deployment whose object creation the rule refuses MUST
-itself be refused. For a write a verb performs, a server reports the refusal to the verb as that
-write's error with this code where it can decide it at the write; a refusal it can decide only
+interface that can create an object, including a verb's object writes. For a write a verb performs,
+a server reports the refusal to the verb as that write's error with this code where it can decide it
+at the write; a refusal it can decide only
 when the invocation's writes commit discards them as the "Consistency" section of {{RESTACT}} specifies. A server MAY
-exempt the operator subjects named in its configuration, under the restrictions of
-the "Operator ownership recovery (OPTIONAL, feature `admin-reown`)" section of {{RESTACT-DELEGATION}} (never a role, group, scope, claim, `public` or `owner` matcher, never the
-anonymous identity, a path-scoped sub-token or a delegated request), for requests whose write the
-server performs itself rather than through a verb (including an accessor) or hook, and MUST NOT
-extend that exemption to a write performed by a verb or hook. The rule governs creation only: it
-does not remove, re-own or refuse objects or verbs that already exist, and does not restrict
-creating an object below an existing one. A server with authentication configured that enforces
-it advertises the `ancestor-creation-guard` feature token, and MUST do so whenever its advertised
-object-binding mode is `auto-create` or `strict`, or it advertises `object-policy-inheritance`.
+exempt operator subjects (the "Operator Subjects" section of {{RESTACT}}: never a role, group,
+scope, claim, `public` or `owner` matcher, never the anonymous identity, a path-scoped sub-token or
+a delegated request), for requests whose write the server performs itself rather than through a
+verb (including an accessor) or hook, and MUST NOT extend that exemption to a write performed by a
+verb or hook. The rule governs creation only: it does not remove, re-own or refuse objects or
+verbs that already exist, and does not restrict creating an object below an existing one. A server
+with authentication configured that enforces it advertises the `ancestor-creation-guard` feature
+token, and MUST do so whenever its advertised object-binding mode is `strict` or it advertises
+`object-policy-inheritance`.
 
-Object **deletion** is symmetric with the mode. Under a coupled mode, `DELETE` on an object removes
+Object **deletion** is symmetric with the mode. Under `strict`, `DELETE` on an object removes
 the object together with the verbs bound *exactly* to it (not those merely inherited from an ancestor
 or matched through a `{id}` pattern, which belong to other objects) and any object-scoped state those
 verbs declared; under `implicit`, `DELETE` removes only the object's stored data and leaves its verbs
 in place. The cascade MUST be **fail-closed**: a server MUST refuse the object `DELETE` (rather than
 remove anything) unless the caller is authorized to delete *every* verb the cascade would remove — the
 same authority a direct `DELETE /obj:verb/code` requires — so the cascade can never remove a verb the
-caller could not have removed directly. A coupled `DELETE` also removes every definition whose
+caller could not have removed directly. The same `DELETE` also removes every definition whose
 binding path's deepest concrete ancestor is the deleted object, under the same fail-closed precheck.
 Removing a verb (`DELETE /obj:verb/code`) never deletes the object in any mode.
 
@@ -425,13 +433,17 @@ executable or source cannot be retrieved, the server MUST fail the request rathe
 Because a rollback IS a code replacement, it is authorized identically to `PUT …:verb/code`
 (the "Verb properties (the program itself)" section of {{RESTACT}}) — including the runs-as-owner and, where supported, invoker-grant
 (the "Caller Identity" section of {{RESTACT}}) restriction to the owner, and the lifecycle-hook restriction to the
-owner (the "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}) — except that, under a coupled object-binding mode
+owner (the "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}) — except that, under the `strict` object-binding mode
 ({{object-binding}}), a server MUST exempt rollback from that mode's ancestor-ownership
 requirement, since a rollback can only rebind code to a hash triple already recorded in the
 route's own history, named by an exact expected echo, and therefore never introduces code the
-caller was not already authorized to install. It MUST itself push the ROLLED-BACK-FROM
-version into history, so that rolling forward again is simply another rollback. A rollback MUST NOT
-change the verb's owner or policy, and MUST NOT accept parameters that would.
+caller was not already authorized to install. That exemption does not reach the rule of the "Verbs
+at Root Scope" section of {{RESTACT}}: a rollback still chooses which recorded version runs, so on
+a server with authentication configured its `403` (`forbidden`) refuses a rollback of a verb at
+root scope by a caller who is not an operator subject, whatever the history holds. A rollback MUST
+itself push the ROLLED-BACK-FROM version into history, so that rolling forward again is simply
+another rollback. A rollback MUST NOT change the verb's owner or policy, and MUST NOT accept
+parameters that would.
 
 # Conditional verb management (OPTIONAL, feature `verb-conditional-requests`) {#verb-conditional}
 
@@ -491,7 +503,9 @@ conditional writers to the same property succeeds.
 
 The "world" tier of the "Capability Model" section of {{RESTACT}} is an OPTIONAL feature (token `object-data-access`). Its first increment lets
 a verb read and write the **declared data properties** ({{data-properties}}) of the object it is
-bound to, through a gated `object` capability interface the verb imports:
+bound to, through a gated `object` capability interface the verb imports. A server that can read
+object data but not write it can offer its read tier alone (token `object-data-read`,
+{{object-data-read}}). The functions of the interface are:
 
 * `path() -> option<string>` returns the path of the bound object itself (OPTIONAL feature, token
   `object-self-path`). The value MUST be the **concrete** object the verb was invoked on, never the
@@ -562,11 +576,32 @@ bound to, through a gated `object` capability interface the verb imports:
   as a `set` or a `set-at` of the same property with a string would be, whoever the principal is,
   and a `function` verb that calls either gets `forbidden-side-effect`. Only a call that would
   otherwise succeed depends on the subject: for the anonymous principal, which has none, it fails
-  with `forbidden` and writes nothing. The
+  with `forbidden` and writes nothing. A server MAY also require the principal's consent. Such a
+  server decides it after the refusals that depend on no stored state (a missing grant of the
+  capability and `forbidden-side-effect`) and before any check against stored state, so a call it
+  refuses fails with `forbidden`, writes nothing and learns nothing of the object or its policy.
+  A call needs no consent when every frame from the outermost one down to the calling frame runs
+  as the owner of its own verb (the "Execution identity" section of {{RESTACT}}): a verb that runs
+  as its owner, a hook, schedule or subscription firing its registrant's own verb, a caller
+  invoking a verb it owns, and a verb that one of those composes and that has the same owner. Such
+  a frame writes its owner's own subject. Any other call fails with `forbidden`, and writes
+  nothing, unless the frame carries no delegation actor ({{RESTACT-DELEGATION}}) and the
+  principal's scopes (the "Authentication" section of {{RESTACT}}) include `identity:disclose`. A
+  delegated credential never gives consent, whatever scopes its grant holds. A principal with no
+  subject needs no consent. A server that requires consent documents it. The
   functions return nothing of the subject, but the property then holds it, and whoever may read the
-  property reads it, the verb's own later `get` included: the functions add a convenient way to
-  learn the caller's real subject to the ways this capability already gives (the "Security
-  Considerations" section of {{RESTACT}}), and no protection against a verb that wants it.
+  property reads it. On a server that does not seal the value ({{sealed-subjects}}) that includes
+  the verb's own later `get`: the functions then add a convenient way to learn the caller's real
+  subject to the ways this capability already gives (the "Security Considerations" section of
+  {{RESTACT}}), and no protection against a verb that wants it.
+  By design, no function writes the frame originator's real subject. A frame that runs as the
+  verb's owner writes on the owner's authority, so such a function would let the owner have the
+  real subject of everyone who invokes the verb written wherever the owner can read it, while on a
+  server that does not disclose the real identity `invoker()` gives the verb only the originator's
+  pairwise subject, so that the owner does not learn who it is (the "Caller Identity" section of
+  {{RESTACT}}). A verb that has to name its invoker for a matcher runs as the caller, so that the
+  invoker's own authority decides where its subject is written. The token `object-set-invoker` is
+  reserved for a later function that writes the originator's subject ({{objects-relationship}}).
 * `remove(name) -> result<_, invocation-error>` removes a property of the bound object (OPTIONAL feature, token
   `object-remove`). Afterwards the property reads as one that was never set: absent, or, for an
   `inherit` property, the inherited value or the declared `default` ({{data-properties}}). It is
@@ -584,6 +619,13 @@ bound to, through a gated `object` capability interface the verb imports:
   `properties` it exposes (readable property names), its direct `children` (readable child object
   paths), and the `verbs` invokable on it — each ACL-filtered against the runs-as-caller principal
   (verb names follow the runs-as-caller principal's discovery listing (the "Discovery" section of {{RESTACT}})). `shape` reflects committed state.
+  A server MAY bound the number of direct children that one call examines, at a limit of its
+  choosing that is not less than 1,000, and then lists the readable children among those it
+  examined. The limit counts every child the call examines, whether or not the principal may read
+  it, so that it bounds the server's work whatever the principal may read; which children a bounded
+  call examines is the server's choice. Nothing in the result shows that a `children` list is
+  incomplete: a verb that must see every child pages the objects under the path with `query`
+  (feature `verb-object-query`), whose cursor reaches them all ({{objects-security}}).
 * `get-bytes() -> option<tuple<string, list<u8>>>` and `get-bytes-at(path) -> option<tuple<string,
   list<u8>>>` read the binary value ({{binary-values}}) of the bound object or of the object at
   `path`, as its media type and its bytes (OPTIONAL feature, token `object-binary`). Each is gated by
@@ -600,8 +642,8 @@ bound to, through a gated `object` capability interface the verb imports:
   feature, token `object-binary-write`). Each is authorized exactly as a binary `PUT` of that object
   by the **runs-as-caller** principal would be ({{binary-values}}), and `set-bytes-at` under the same
   cross-object write-policy intersection as `set-at`, so a verb is never a confused deputy.
-  A `content-type` that is not exactly one media type, that contains a control character, or that
-  is one of the JSON media types of {{binary-values}} fails with `invalid-input`; an empty one
+  A `content-type` that is not exactly one media type, that contains a control character or a
+  character outside ASCII, or that is one of the JSON media types of {{binary-values}} fails with `invalid-input`; an empty one
   stores `application/octet-stream`. A `set-bytes-at` whose path does not address an object, such
   as an empty path or one in the reserved `@` namespace, fails with `forbidden`. A value over the
   server's size cap fails with `object-too-large` and a refused write with `forbidden`; when the
@@ -618,29 +660,38 @@ bound to, through a gated `object` capability interface the verb imports:
   booleans, arrays, objects), then within a type: strings bytewise, with an absent property
   ordering as the empty string, numbers numerically, `false`
   before `true`, arrays and objects unordered, with the path breaking ties (`order-by` absent = path
-  order). `predicate` is a single `key == literal` equality, the
+  order). A row whose order-by property the caller may not read is ordered as a row where it is
+  absent, with an order-value of `text("")`. `descending` reverses the whole order, the path
+  tie-break included. `prefix` is empty or ends in `/`, as the object-listing prefix ({{object-listing}}); any other prefix
+  returns a `query-page` with no rows and no cursor. `predicate` is a single `key == literal` equality, the
   literal being a string that matches a stored string byte-for-byte and any other stored value whose
   canonical form equals the literal parsed as JSON, applied to the **readable** value, so a property the caller may not read never matches and the filter is no
   information-leak oracle; `cursor` is an opaque keyset continuation the caller threads back
   unmodified. A server MUST bound the page: it MUST clamp `limit` to a server-chosen maximum and
   MUST NOT interpret any `limit` as unbounded, so a guest cannot force an unbounded result set into
   its runtime. A page MAY be shorter than `limit` while further rows remain, so a caller MUST drive
-  pagination off the returned cursor rather than off a short page. Every row is filtered by exactly
+  pagination off the returned cursor rather than off a short page.
+  A server MAY bound the objects one query call examines, at a limit not less than 10,000 that counts objects
+  the caller may not read. On reaching its bound the server either returns the rows it found with a cursor from
+  which a later call continues, or fails the invocation with `unsupported-feature`, meaning this server does
+  not examine that many objects in one call; at its bound it MUST NOT return a page with no cursor while
+  objects it has not examined remain. Every row is filtered by exactly
   the gate `get-at` applies — the query is an access *accelerator*, never a widening of authority —
   and it is a pure read, so a `function` verb MAY call it.
 
 Access is evaluated against the **runs-as-caller** principal (the "Authorization and Identity" section of {{RESTACT}}): a verb can read or write a
 property only where the caller could on the data plane — where the object's own policy allows it **and** the property's ACL allows it. The capability is gated
 exactly like composition — a server MUST link it only for components that import it, and a server
-that does not implement `object-data-access` MUST refuse at upload a component that imports the
-`object` interface, with `403` (`disallowed-import`), as it refuses any import it does not implement
-(the "Capability Model" section of {{RESTACT}}). Property storage
+that implements neither `object-data-access` nor `object-data-read` MUST refuse at upload a
+component that imports the `object` interface, with `403` (`disallowed-import`), as it refuses any
+import it does not implement (the "Capability Model" section of {{RESTACT}}). Property storage
 semantics (scope `instance`/`shared`, `final`, ACL) are those of {{data-properties}}; a value is a
 `property-value` as above.
 
 The interface is `object` in the WIT package `rest-act:plugin` (the "Guest Contract (WIT package
 `rest-act:plugin`)" appendix of {{RESTACT}}). Its types and functions are the following. Each function is bound to the feature
-token given for it above, and `object-data-access` covers those for which no other token is given.
+token given for it above. Of those for which none is given, `get` and `get-at` are bound to
+`object-data-read`, and `set`, `set-at`, `shape` and `shape-at` to `object-data-access`.
 The error of a `result` is the package's `invocation-error`, whose `code` is a registered
 `restact_code` (the "Errors" section of {{RESTACT}}).
 
@@ -710,7 +761,8 @@ interface object {
 In a `query-object`, `properties` is sorted by name, and `order-value` is the value the row was
 ordered on: the `order-by` property, or the path as `text` when `order-by` is none, and `text("")`
 when the property is absent. A `query-cursor` is opaque to the verb, which passes back the one it
-received unchanged.
+received unchanged. The server chooses what both members hold, and a server MAY fail the invocation
+with `invalid-input` on a cursor it did not issue for the same query and caller.
 
 Whether mutations are durable, and their consistency across a composition tree, follow the server's
 advertised consistency level (the "Consistency" section of {{RESTACT}}). At every level, a verb's writes
@@ -769,15 +821,155 @@ learns neither. The two functions are bound to the `object-remove` feature token
 refuse at upload a component that imports either function, with `403` (`disallowed-import`), as it
 refuses any import it does not support.
 
+**Write scope.** On a server that advertises `invocation-write-scope` (the "Invocation write scope
+(OPTIONAL, feature `invocation-write-scope`)" section of {{RESTACT}}), every function of the
+`object` interface that writes or removes is a write that the scope bounds: `set`, `set-at`,
+`set-at-if`, `remove`, `remove-at`, `set-bytes`, `set-bytes-at`, `set-subject` and
+`set-subject-at`, and the creation of an object by any of them. The target is the path of the
+object written; for a `shared`-scoped name it is the path of the object the property is declared on
+({{data-properties}}). When that path is a definition pattern with a wildcard segment, such as
+`counters/{id}`, no member names it, since a member holds no brace. Such a target is inside only a
+member that stops before its first wildcard segment, such as `counters`. A call the scope refuses
+fails with `forbidden` before any step above that reads stored state.
+
+## The read tier (OPTIONAL, feature `object-data-read`) {#object-data-read}
+
+A server MAY advertise the feature token `object-data-read` without `object-data-access`, and so
+offer verbs the reads of the `object` interface without its writes, for example because it cannot
+write the store that holds its object data. A server that advertises `object-data-access` MUST also
+advertise `object-data-read`, so a client learns whether verbs may read object data from
+`object-data-read` alone, and whether they may also write it from `object-data-access`.
+
+A server's **read tier** is `get` and `get-at`, which `object-data-read` covers, together with each
+function that reads under a token of its own that the server advertises: `path`
+(`object-self-path`), `get-bytes` and `get-bytes-at` (`object-binary`), and `query`
+(`verb-object-query`). Each of those stays bound to its own token alone, which `object-data-read`
+does not cover: a server offers `path`, for example, exactly when it advertises `object-self-path`,
+with or without `object-data-access`. A server that advertises `object-self-path`,
+`object-binary` or `verb-object-query` MUST also advertise `object-data-read`. A server that
+advertises a token whose functions write, `object-cas`, `object-set-subject`, `object-remove` or
+`object-binary-write`, MUST also advertise `object-data-access`. `shape` and `shape-at` are outside
+the read tier: only `object-data-access` covers them. A function of the read tier is authorized,
+and answers, exactly as on a server that advertises `object-data-access`.
+
+A server that advertises `object-data-read` and not `object-data-access` offers no function of the
+interface outside its read tier. Such a server:
+
+* MUST refuse at upload, with `403` (`disallowed-import`), a component that imports a function
+  outside the read tier, naming each such function the component imports, as it refuses any import
+  it does not implement (the "Capability Model" section of {{RESTACT}}). A component whose imports
+  of the interface are all in the read tier is not refused for them.
+* MUST deny at the host boundary, to a verb in a source-only language, every function outside the
+  read tier, exactly as if the runner had not imported it (the "Verb code: source and executable"
+  section of {{RESTACT}}), since that runner imports the whole interface. The call reaches no
+  stored state and changes nothing. A function that returns a `result` fails with `forbidden`
+  before any other check and writes nothing, as a `remove` by a verb without the capability does
+  (step 1 of the order above). `shape` and `shape-at` return an `object-shape` whose three lists
+  are empty. Where the server does not advertise their tokens, `path`, `get-bytes` and
+  `get-bytes-at` return none, and `query` returns a `query-page` with no rows and no cursor. The
+  result is the same for every argument, so it tells the verb nothing about any object.
+
+A server that advertises `object-data-read` and not `object-data-access`, and still runs a component
+importing a function outside the read tier, such as one stored while the server advertised
+`object-data-access`, MUST give the component's calls of that function the results a script gets.
+A server that cannot link such a component treats it as any stored verb that no longer links, and
+the "Errors" section of {{RESTACT}} gives its invocation `500` (`verb-unlinkable`). A script whose
+code writes object data can declare `object-data-access` among the features it requires. A server
+offering only the read tier then refuses to deploy it, as the "Conformance and Feature Discovery"
+section of {{RESTACT}} requires for any required feature a server does not advertise, rather than
+run it to fail at its first write; that section recommends `501` (`unsupported-feature`) for the
+refusal.
+
+**What discovery shows.** A verb's `interfaces` in discovery (its `capabilities` member, the
+"Discovery" section of {{RESTACT}}) lists the `object` interface when the verb may call it, under
+either token. A caller therefore tells from discovery that a verb can read object data and cannot
+write it when the verb's `interfaces` lists the `object` interface and the `service.features` array
+carries `object-data-read` and not `object-data-access`. Where `object-data-access` is advertised,
+discovery does not show whether a given verb writes: a component's `interfaces` names the
+interfaces it imports and not their functions, and a script whose `interfaces` lists the `object`
+interface may call every function the server offers. There, only a verb of kind `function` is known
+not to write, since the server refuses its writes (the "Verb invocation (the bare verb)" section of
+{{RESTACT}}).
+
+# Sealed subject values (OPTIONAL, feature `sealed-subjects`) {#sealed-subjects}
+
+A server that gives verbs pairwise subjects (the "Caller Identity" section of {{RESTACT}}) and
+offers `set-subject` ({{object-data}}) MAY **seal** the values that function writes, so that verb
+code reads them only in the form `subject()` gives it and never as the real subject. A server that
+seals advertises the feature token `sealed-subjects`. It MUST also advertise `object-set-subject`,
+and MUST NOT advertise `identity-real`: a server that discloses the real identity to verbs has
+nothing to seal.
+
+**The seal.** A value that `set-subject` or `set-subject-at` writes is a **sealed subject value**:
+the real subject the function wrote, stored with the fact that the function wrote it. The seal is
+part of the stored value. Only those two functions create one, and any write that replaces or
+removes the value replaces or removes the seal in the same step, so that no reader can see a new
+value under an old seal or an old value without its seal. Apart from the two writes below that
+leave a sealed value as it is, a `set`, `set-at` or `set-at-if` of a string, and a data-plane write
+of one, store a plain value, even where the string is a subject.
+
+**Policy evaluation is unchanged.** A matcher compares a sealed value as it compares any stored
+string, by the real subject it holds (the "Authorization policy" section of {{RESTACT}}). Sealing
+changes what verb code reads, never whom a policy admits: a plain string equal to a subject admits
+that subject as it always has, and a sealed value admits no one that a plain string of the same
+text would not.
+
+**What a verb reads.** Wherever a verb reads a sealed value through the `object` capability, from
+`get`, `get-at` or a `query` row, and whether the value is stored on the object or inherited
+({{data-properties}}), it reads `text` holding the stored subject's pairwise subject for the owner
+of the verb that runs in the frame: what `subject()` returns to that verb when it runs as that
+principal. A verb can therefore tell whether a sealed value names its current caller by comparing
+it with `subject()`, and learns nothing else about whom it names. Under composition each frame
+reads the form for its own verb's owner. In addition:
+
+* `set-at-if` compares its `expected` with a sealed value in that same form, never with the real
+  subject. A compare-and-swap loop then works, and a failed call does not tell a verb whether a
+  guess at the real subject was right.
+* A `query` predicate never matches a sealed value, and a `query` ordered by a property places a
+  row whose value is sealed as it places a row where the property is absent, with an `order-value`
+  of `text("")`. The row's `properties` give the sealed value in pairwise form, as `get-at` does.
+  A predicate or an ordering on the real subject would let a verb test guesses at it, or narrow it
+  down by bisection; one on the pairwise form would make the server compute that form for every row
+  a query examines, which no index of the stored values serves. A verb that looks for the objects
+  naming its caller pages them and compares each row's value with `subject()`.
+* `shape` and `shape-at` give names only, and are unchanged.
+
+**Writing a value back.** Two writes leave a sealed value as it is, seal included, because without
+them an application that writes back what it read would strip the seal, and a matcher would then
+compare a pairwise subject that admits no one:
+
+* a `set`, `set-at` or `set-at-if` whose new value is the string that the writing verb reads for
+  the property, given as `text` or as a `json` that parses to that string; and
+* a data-plane write whose new value for the property is the string the property holds, by a
+  principal who may read the property. The server decides whether the principal may read it on
+  the state the write applies to, in one atomic step with the write.
+
+Each is otherwise authorized, refused and committed as any write of the property, and is a write to
+anything that observes writes. Neither tells the writer anything: a verb that writes a string reads
+that string back whether or not the seal was kept, and the data-plane writer can already read the
+subject. A principal who may write the property and may not read it never keeps a seal, so it
+cannot learn by writing whether a guess was right.
+
+**Clients.** The data plane gives a client that may read the property the real subject, as it gives
+any stored string, and carries it back as above. A representation that a verb serves, such as an
+accessor's ({{active-properties}}), holds what the verb read: the pairwise form.
+
+**Copies.** A server that copies object data, for a backup, a restore or a move to another server,
+SHOULD carry each seal with its value. A value restored without its seal is plain, and verb code
+then reads it in full.
+
+Sealing does not change what a client reads ({{objects-security}}), nor how a lifecycle hook's
+input or an event names the principal a write ran as (the "Events, Triggers, and Scheduling"
+section of {{RESTACT-EVENTS}}).
+
 # Refusing a caller who may not read {#objects-non-reader}
 
 The non-reader rule (the "Refusing a caller who may not read" section of {{RESTACT}}) covers the
 requests this document defines: the `object` capability's `set`, `set-at`, `set-at-if`, `set-subject`, `set-subject-at`, `remove` and
 `remove-at` ({{object-data}}); a `PUT` with `null` members ({{data-properties}}); a refusal by a
-declared member's `acl` ({{data-properties}}); and, under a coupled object-binding mode
-({{object-binding}}), defining, replacing or removing a verb bound to the object, a coupled
-`DELETE`'s authority over the verbs it would remove, and a coupled mode's authority over the
-object's verbs.
+declared member's `acl` ({{data-properties}}); and, under the `strict` object-binding mode
+({{object-binding}}), defining, replacing or removing a verb bound to the object, a `DELETE`'s
+authority over the verbs it would remove, and that mode's authority over the object's verbs.
 
 The rule governs only how a refusal is answered, so it does not refuse a `set-at-if` by a principal
 who may write a property and may not read it. That call fails with `precondition-failed` without
@@ -801,8 +993,7 @@ For a path that holds no object, the answers to these requests are:
 
 A request that would succeed at a free path, and that the non-reader rule therefore refuses as
 not-found, includes a write the creation rules admit (no governing anchor reaches the path and
-first-writer-owns applies, or an anchor's `write` policy admits the caller) and a deploy under
-`auto-create`, which creates the object. The server MUST NOT define the verb.
+first-writer-owns applies, or an anchor's `write` policy admits the caller).
 
 # Active Properties (Accessor Verbs) {#active-properties}
 
@@ -855,9 +1046,10 @@ MAY serve stored representations by default, or MAY make it configurable, and a 
 MUST advertise it in discovery (the "Discovery" section of {{RESTACT}}): the `bare-path-accessor-dispatch` feature, and
 `true` as the `accessorDispatch` member of the discovery document's `service` object while
 dispatch is enabled (a document without the member describes a server that does not dispatch). When dispatch is enabled but no accessor is defined for the request, the
-server serves the stored representation unchanged. A bare-path request names no verb, so it is never
-answered `verb-not-deployed`; an explicit accessor invocation such as `GET /pet/dog:get` is an
-ordinary invocation. Whether an accessor wraps underlying storage or
+server serves the stored representation unchanged. A server does not dispatch a request on a
+secrets-mount path (informative: {{RESTACT-CONNECTORS}} requires this). A bare-path request names
+no verb, so it is never answered `verb-not-deployed`; an explicit accessor invocation such as
+`GET /pet/dog:get` is an ordinary invocation. Whether an accessor wraps underlying storage or
 computes a purely virtual representation is determined solely by the capabilities granted to the verb
 (the "Capability Model" section of {{RESTACT}}); neither {{RESTACT}} nor this document defines a
 separate mechanism for it.
@@ -952,7 +1144,9 @@ members `name`, `scope`, `final`, `type`, `default`, `inherit` and `acl` describ
 only `name` is required; `acl` holds `read` and `write`. A `PUT` of `props` replaces every
 declaration of the verb, and a server MUST refuse with `400` (`invalid-input`), changing nothing,
 a body with any other member at any of these levels, other than one that a feature the server
-advertises defines.
+advertises defines. On a server with authentication configured, a write of `props` on a verb at
+root scope by a caller who is not an operator subject is refused with `403` (`forbidden`), as the
+"Verbs at Root Scope" section of {{RESTACT}} requires.
 
 **Removing a property (OPTIONAL, feature `put-null-removes`).** On a server that advertises
 `put-null-removes`, a `PUT` body member whose value is JSON `null` removes that property, the
@@ -1061,24 +1255,68 @@ what was written is a server error (`500`).
   segment; timing still reveals whether unreadable objects sit below a guessed name, and roughly how
   many. A server exposing the listing to untrusted callers SHOULD require authentication and SHOULD
   rate-limit it.
+* **A bounded shape.** A server that bounds the children a `shape` or `shape-at` call examines
+  ({{object-data}}) counts the children the caller may not read, so that the bound limits its work.
+  A caller who finds through `query` a readable child that `shape` did not list therefore learns
+  that the path holds more children than the server examined, and the time a call takes shows
+  roughly how many it examined, as for the listing by prefix. A principal who may create children
+  under a path can create enough of them to keep another child out of what a call examines, so a
+  verb whose correctness depends on seeing every child, such as one that checks that no child holds
+  a value, uses `query`.
+* **A bounded query.** A server that fails a query at its bound lets anyone who can create more objects
+  than that bound under a shared prefix make every caller's property-ordered query there fail; a server
+  that returns a short page with a cursor instead makes those callers page further.
+* **What an action that holds the `object` capability can do.** An action that runs as its caller
+  can make every data-property write its caller could make directly, and create objects. It cannot
+  write `$policy`, ownership, code or credentials; and a function can write nothing at all. A caller sees before calling
+  what the action may do: the discovery document lists its `interfaces`, its `callGraph` and its
+  kind, and carries the `ownedByCaller` member (the "Ownership marker (OPTIONAL, feature
+  `verb-owned-by-caller`)" section of {{RESTACT}}). A caller can do something about it: call a
+  function, use a read-only grant ({{object-data-read}}), or set a write scope (the "Invocation write
+  scope (OPTIONAL, feature `invocation-write-scope`)" section of {{RESTACT}}).
+* **A read-only grant.** The read tier ({{object-data-read}}) limits what a verb writes through the
+  `object` interface, not what it reads. A verb with the read tier alone reads whatever its
+  runs-as-caller principal may read, as a verb with the whole interface does, and can return it in
+  its response, so what a verb whose `interfaces` lists the `object` interface can read is the same
+  under either token. Nor does the tier make an invocation free of effects: an action on such a
+  server can still compose, publish an event or call a connector where the server grants it those
+  capabilities, so a caller that needs an invocation to change nothing invokes a `function`. A
+  refused call outside the tier depends on nothing stored, so a verb cannot use it to learn whether
+  an object exists or what its policy is ({{objects-non-reader}}).
 * **Declaration is not a grant.** A data-property declaration can only narrow access to the objects
   its route reaches. Were a property ACL able to admit a principal the object's policy refuses, any
   principal able to declare a property on a verb whose route reaches another principal's object could
   open it. Declarations can still narrow, hide (a read ACL), make a member write-once (`final`), or
   supply values (`inherit`, `default`) across every object their route reaches, so who may declare is
-  itself an authority: under a coupled object-binding mode ({{object-binding}}) only the owner of the
-  route's deepest concrete ancestor may.
+  itself an authority: under `strict` ({{object-binding}}) only the owner of the
+  route's deepest concrete ancestor may, and at root scope on a server with authentication
+  configured only an operator subject may, in every mode (the "Verbs at Root Scope" section of
+  {{RESTACT}}).
 * **Existence of unreadable objects.** The limits in the "Security Considerations" section of
   {{RESTACT}} apply here. A caller who may not read an object gets the answer an absent object would
-  get from the listing ({{object-listing}}) and from a refused coupled-mode verb definition
+  get from the listing ({{object-listing}}) and from a verb definition refused under `strict`
   ({{objects-non-reader}}). A request that succeeds at a free path includes a write the creation
-  rules admit ({{object-policy-inheritance}}) and a deploy under `auto-create` ({{object-binding}}).
-  Under a coupled object-binding mode the discovery document lists the definition path of each verb
-  the caller may see, so an object with such a verb bound to it is known to that caller to exist.
+  rules admit ({{object-policy-inheritance}}). Under `strict` the discovery document lists the
+  definition path of each verb the caller may see, so an object with such a verb bound to it is
+  known to that caller to exist.
 * **Binding under authentication.** Under `implicit`, a principal can bind a verb on an ancestor
-  of another principal's objects and act on requests to them. The coupled object-binding modes tie
+  of another principal's objects and act on requests to them. The `strict` object-binding mode ties
   each binding to ownership of the bound object, and the ancestor-creation rule keeps a principal
-  from creating an ancestor above objects it does not own ({{object-binding}}).
+  from creating an ancestor above objects it does not own ({{object-binding}}). A binding at root
+  scope reaches objects under every top-level name and has no owned object to tie it to, so on a
+  server with authentication configured only an operator subject may make one, in every mode (the
+  "Verbs at Root Scope" section of {{RESTACT}}).
+* **What a seal protects.** A sealed subject value ({{sealed-subjects}}) keeps a caller's real
+  subject from verb code, and so from a principal who controls a verb's code but may not read
+  what the verb writes. It does not keep it from a principal who may read the property, to whom
+  the data plane gives the real subject. A verb chooses where it writes, and can write into an
+  object its owner may read; an owner who then reads the property holds both the real subject and
+  the pairwise form its verbs read for that caller, and from then on knows the caller whenever it
+  calls one of the owner's verbs. Against an owner who may read what its verbs write, sealing adds
+  nothing. It closes the read-back by verb code, one of the ways the "Security Considerations"
+  section of {{RESTACT}} lists for a verb that holds the object capability to learn who its caller
+  is, and leaves the others. A server that requires consent for `set-subject` ({{object-data}})
+  stores no caller's subject without it, sealed or not.
 * **Size of an object a writer may not read.** A server's per-object size cap is checked against
   the object as the write would leave it, with the stored members and the new value. A principal who may
   write an object but may not read it, such as a drop box with `write` open to the public and `read`
@@ -1097,7 +1335,8 @@ The security considerations of {{RESTACT}} apply.
 This document requests the following registrations in registries that {{RESTACT}} creates. It
 creates no registry.
 
-* In the "REST:ACT Feature Tokens" registry: the tokens in the table of {{objects-relationship}}.
+* In the "REST:ACT Feature Tokens" registry: the tokens in the table of {{objects-relationship}},
+  with `object-set-invoker` registered as reserved.
 * In the "REST:ACT Error Codes" registry: the codes in the table below.
 * In the "REST:ACT Verb Property Names" registry: `props` ({{data-properties}}), and `history` and
   `rollback` ({{verb-history}}).
@@ -1107,7 +1346,7 @@ The error codes this document defines, with the HTTP status of each, are:
 
 | `restact_code` | Status | Meaning |
 |---|---|---|
-| `object-binding` | 409 | a coupled object-binding mode ({{object-binding}}) refused the deploy/bind: the object is absent, the caller may not read it, or the verb's path begins with a wildcard ({{objects-non-reader}}) |
+| `object-binding` | 409 | the `strict` object-binding mode ({{object-binding}}) refused the deploy/bind: the object is absent, the caller may not read it, or the verb's path begins with a wildcard ({{objects-non-reader}}) |
 | `invalid-filter` | 400 | a malformed collection/listing `filter` ({{object-listing}}) |
 | `ancestor-claim` | 409 | the object was not created because objects stored below its path might be owned by another principal ({{object-binding}}) |
 | `property-final` | 409 | write to a write-once (`final`) data property, or removal of one that is set |

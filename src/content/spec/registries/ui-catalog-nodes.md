@@ -5,32 +5,32 @@ A *catalog node* is one entry in the closed component vocabulary of the
 node type and whose remaining fields are that type's properties, as returned by a presentation
 verb and rendered by a trusted, generic client. The normative description of presentation verbs,
 the media type, and the document model is [`../draft-byrd-restact-presentation-00.md`](../draft-byrd-restact-presentation-00.md);
-the vocabulary is tracked by [ADR-0056](https://github.com/stackumi/restactd/blob/main/spec/decisions/0056-presentation-verbs.md),
-[ADR-0114](https://github.com/stackumi/restactd/blob/main/spec/decisions/0114-presentation-verbs-normative.md),
-[ADR-0058](https://github.com/stackumi/restactd/blob/main/spec/decisions/0058-ui-catalog-v0.2.md),
-[ADR-0059](https://github.com/stackumi/restactd/blob/main/spec/decisions/0059-ui-catalog-v0.3-subscribe.md),
-[ADR-0063](https://github.com/stackumi/restactd/blob/main/spec/decisions/0063-ui-catalog-v04-block-editing.md),
-[ADR-0065](https://github.com/stackumi/restactd/blob/main/spec/decisions/0065-ui-catalog-v05-data-grid.md),
-[ADR-0067](https://github.com/stackumi/restactd/blob/main/spec/decisions/0067-ui-catalog-v06-page-tree.md),
-[ADR-0068](https://github.com/stackumi/restactd/blob/main/spec/decisions/0068-ui-catalog-v07-views-relations-embeds.md),
-[ADR-0069](https://github.com/stackumi/restactd/blob/main/spec/decisions/0069-viewembed-block-facets.md),
-[ADR-0070](https://github.com/stackumi/restactd/blob/main/spec/decisions/0070-ui-catalog-v08-pager.md),
-[ADR-0073](https://github.com/stackumi/restactd/blob/main/spec/decisions/0073-component-facet-carriers.md),
-[ADR-0074](https://github.com/stackumi/restactd/blob/main/spec/decisions/0074-route-rule-dot-segments.md),
-[ADR-0075](https://github.com/stackumi/restactd/blob/main/spec/decisions/0075-ui-catalog-v09-toolbar-menu.md),
-[ADR-0076](https://github.com/stackumi/restactd/blob/main/spec/decisions/0076-ui-catalog-v010-external-link.md),
-[ADR-0078](https://github.com/stackumi/restactd/blob/main/spec/decisions/0078-viewembed-chrome-none.md),
-[ADR-0081](https://github.com/stackumi/restactd/blob/main/spec/decisions/0081-route-rule-empty-path.md),
-[ADR-0086](https://github.com/stackumi/restactd/blob/main/spec/decisions/0086-ui-catalog-v011-node-identity.md),
-[ADR-0088](https://github.com/stackumi/restactd/blob/main/spec/decisions/0088-ui-catalog-v012-diff-view.md),
-[ADR-0090](https://github.com/stackumi/restactd/blob/main/spec/decisions/0090-ui-catalog-v013-chart-view.md),
-[ADR-0091](https://github.com/stackumi/restactd/blob/main/spec/decisions/0091-ui-catalog-v014-sandbox-iframe.md),
-[ADR-0097](https://github.com/stackumi/restactd/blob/main/spec/decisions/0097-ui-catalog-v015-semantic-tone.md),
-[ADR-0098](https://github.com/stackumi/restactd/blob/main/spec/decisions/0098-ui-catalog-v016-slot-fixes.md),
-[ADR-0101](https://github.com/stackumi/restactd/blob/main/spec/decisions/0101-ui-catalog-v017-new-surfaces.md),
-[ADR-0103](https://github.com/stackumi/restactd/blob/main/spec/decisions/0103-ui-catalog-v018-text-markdown.md),
-[ADR-0105](https://github.com/stackumi/restactd/blob/main/spec/decisions/0105-ui-catalog-v019-collection-controls.md), and
-[ADR-0107](https://github.com/stackumi/restactd/blob/main/spec/decisions/0107-ui-catalog-v020-cell.md).
+the vocabulary is tracked by [ADR-0056](https://github.com/restact/restactd/blob/main/spec/decisions/0056-presentation-verbs.md),
+[ADR-0114](https://github.com/restact/restactd/blob/main/spec/decisions/0114-presentation-verbs-normative.md),
+[ADR-0058](https://github.com/restact/restactd/blob/main/spec/decisions/0058-ui-catalog-v0.2.md),
+[ADR-0059](https://github.com/restact/restactd/blob/main/spec/decisions/0059-ui-catalog-v0.3-subscribe.md),
+[ADR-0063](https://github.com/restact/restactd/blob/main/spec/decisions/0063-ui-catalog-v04-block-editing.md),
+[ADR-0065](https://github.com/restact/restactd/blob/main/spec/decisions/0065-ui-catalog-v05-data-grid.md),
+[ADR-0067](https://github.com/restact/restactd/blob/main/spec/decisions/0067-ui-catalog-v06-page-tree.md),
+[ADR-0068](https://github.com/restact/restactd/blob/main/spec/decisions/0068-ui-catalog-v07-views-relations-embeds.md),
+[ADR-0069](https://github.com/restact/restactd/blob/main/spec/decisions/0069-viewembed-block-facets.md),
+[ADR-0070](https://github.com/restact/restactd/blob/main/spec/decisions/0070-ui-catalog-v08-pager.md),
+[ADR-0073](https://github.com/restact/restactd/blob/main/spec/decisions/0073-component-facet-carriers.md),
+[ADR-0074](https://github.com/restact/restactd/blob/main/spec/decisions/0074-route-rule-dot-segments.md),
+[ADR-0075](https://github.com/restact/restactd/blob/main/spec/decisions/0075-ui-catalog-v09-toolbar-menu.md),
+[ADR-0076](https://github.com/restact/restactd/blob/main/spec/decisions/0076-ui-catalog-v010-external-link.md),
+[ADR-0078](https://github.com/restact/restactd/blob/main/spec/decisions/0078-viewembed-chrome-none.md),
+[ADR-0081](https://github.com/restact/restactd/blob/main/spec/decisions/0081-route-rule-empty-path.md),
+[ADR-0086](https://github.com/restact/restactd/blob/main/spec/decisions/0086-ui-catalog-v011-node-identity.md),
+[ADR-0088](https://github.com/restact/restactd/blob/main/spec/decisions/0088-ui-catalog-v012-diff-view.md),
+[ADR-0090](https://github.com/restact/restactd/blob/main/spec/decisions/0090-ui-catalog-v013-chart-view.md),
+[ADR-0091](https://github.com/restact/restactd/blob/main/spec/decisions/0091-ui-catalog-v014-sandbox-iframe.md),
+[ADR-0097](https://github.com/restact/restactd/blob/main/spec/decisions/0097-ui-catalog-v015-semantic-tone.md),
+[ADR-0098](https://github.com/restact/restactd/blob/main/spec/decisions/0098-ui-catalog-v016-slot-fixes.md),
+[ADR-0101](https://github.com/restact/restactd/blob/main/spec/decisions/0101-ui-catalog-v017-new-surfaces.md),
+[ADR-0103](https://github.com/restact/restactd/blob/main/spec/decisions/0103-ui-catalog-v018-text-markdown.md),
+[ADR-0105](https://github.com/restact/restactd/blob/main/spec/decisions/0105-ui-catalog-v019-collection-controls.md), and
+[ADR-0107](https://github.com/restact/restactd/blob/main/spec/decisions/0107-ui-catalog-v020-cell.md).
 
 - Registration policy: **Specification Required** (see [`README.md`](README.md)). The registry is
   requested by [`../draft-byrd-restact-presentation-00.md`](../draft-byrd-restact-presentation-00.md)
@@ -607,13 +607,13 @@ The view root: a titled container of blocks.
 | `title` | string | no | Rendered as the page heading, as text; heading omitted when absent (presence rule). |
 | `blocks` | node[] | no | Each entry rendered in order (node-position rule); non-array → `[]` (malformed-input rule). |
 | `refresh` | number | no | Consumed iff a finite number > 0: the client re-invokes the current view every `max(refresh, 5)` seconds — the ≥ 5 s clamp is normative — while the document is visible, and MUST pause the timer while the document is hidden, resuming on visibility. Re-render SHOULD preserve scroll position and focus. Absent or invalid → no auto-refresh. Each rendered document's own `refresh` governs the timer: a re-invocation that returns a document without a valid `refresh` stops the timer. A failed re-invocation (4xx/5xx/network) leaves the prior render in place and does **not** stop the timer — the next tick retries. |
-| `subscribe` | string[] | no | Consumed iff discovery `service.features` contains `event-subscriptions`; when the token is absent the field is ignored entirely. Each entry is an object path validated against the path rule **before any stream is opened**; an entry that fails validation is dropped individually; a non-array value is treated as absent (malformed-input rule). For each honored entry the client subscribes to the topic's event stream (`GET /v1/<path>` with `Accept: text/event-stream`) and, on any data-plane lifecycle event (`onCreate`/`onChange`/`onDelete`), a gap signal (`gap`), or an application's invalidation event (`invalidate`, the name a verb publishes on an anchor topic; amended 2026-10-18 by [ADR-0120](https://github.com/stackumi/restactd/blob/main/spec/decisions/0120-event-and-hook-integrity.md), since a verb may no longer publish the lifecycle names), re-invokes the current view. The stream is strictly an invalidation signal: the client MUST NOT interpret or render event names or payloads beyond treating those names as the invalidation set. A client MAY cap the number of honored entries but MUST honor at least the first valid one. Each rendered document's own `subscribe` governs the page's subscriptions, exactly as `refresh` governs its timer. `subscribe` is independent of `refresh`: both may be declared, and neither disables the other. |
+| `subscribe` | string[] | no | Consumed iff discovery `service.features` contains `event-subscriptions`; when the token is absent the field is ignored entirely. Each entry is an object path validated against the path rule **before any stream is opened**; an entry that fails validation is dropped individually; a non-array value is treated as absent (malformed-input rule). For each honored entry the client subscribes to the topic's event stream (`GET /v1/<path>` with `Accept: text/event-stream`) and, on any data-plane lifecycle event (`onCreate`/`onChange`/`onDelete`), a gap signal (`gap`), or an application's invalidation event (`invalidate`, the name a verb publishes on an anchor topic; amended 2026-10-18 by [ADR-0120](https://github.com/restact/restactd/blob/main/spec/decisions/0120-event-and-hook-integrity.md), since a verb may no longer publish the lifecycle names), re-invokes the current view. The stream is strictly an invalidation signal: the client MUST NOT interpret or render event names or payloads beyond treating those names as the invalidation set. A client MAY cap the number of honored entries but MUST honor at least the first valid one. Each rendered document's own `subscribe` governs the page's subscriptions, exactly as `refresh` governs its timer. `subscribe` is independent of `refresh`: both may be declared, and neither disables the other. |
 | `compose` | compose facet | no | Per the **`compose` facet contract** — the page-level insertion affordance and type menu. |
 | `titleEdit` | edit facet | no | Per the **`edit` facet contract**, governing the rendered page heading; consumed iff its `kind` is `"line"` (any other kind → ignored). `value` defaults to `page.title`. This is the rename-the-page affordance — the title is a `page` field, not a node, so it needs its own attachment point. |
 | `pager` | `pager` (embedded) | no | Since v0.8. Per the **`pager` shape** and the **Windowed emission** contract on `dataGrid`, by reference — one shared windowing mechanism, not a second one (the `text.runs` reference posture): a long document windows by **block ranges** through the identical affordance group. Absent or non-object → ignored; the node renders exactly as today (malformed-input rule). |
 
 `refresh` and `subscribe` are complementary, not alternatives: `subscribe` is the push mechanism —
-the SSE-driven re-invalidation ([ADR-0039](https://github.com/stackumi/restactd/blob/main/spec/decisions/0039-lifecycle-hooks-and-events.md)) that
+the SSE-driven re-invalidation ([ADR-0039](https://github.com/restact/restactd/blob/main/spec/decisions/0039-lifecycle-hooks-and-events.md)) that
 `refresh` stood in for — and `refresh` is the time-based one, the verb's declared staleness budget
 and the working fallback on servers that do not advertise `event-subscriptions`. A view whose
 freshness matters everywhere declares both.
@@ -1011,7 +1011,7 @@ Since: v0.2 (`edit`, `move`, `remove`: v0.8 amendment, 2026-07-30). Status: prov
 
 An image whose bytes live on the data plane, with declarative, non-destructive edit rendering.
 The bytes are served by the data plane's binary object values
-([ADR-0053](https://github.com/stackumi/restactd/blob/main/spec/decisions/0053-data-plane-enablers-query-negotiation-binary.md)): `GET /v1/{path}`
+([ADR-0053](https://github.com/restact/restactd/blob/main/spec/decisions/0053-data-plane-enablers-query-negotiation-binary.md)): `GET /v1/{path}`
 returns them with the stored `Content-Type`.
 
 | Field | Type | Required | Client obligation |
@@ -1669,7 +1669,7 @@ Since: v0.13. Status: provisional.
 
 ### `sandboxIframe`
 
-The catalog's **single code-bearing exception** ([ADR-0091](https://github.com/stackumi/restactd/blob/main/spec/decisions/0091-ui-catalog-v014-sandbox-iframe.md)):
+The catalog's **single code-bearing exception** ([ADR-0091](https://github.com/restact/restactd/blob/main/spec/decisions/0091-ui-catalog-v014-sandbox-iframe.md)):
 author-supplied code (D3/WebGL/canvas — content the typed vocabulary cannot express) running in
 an **opaque-origin** `<iframe>`. The envelope below keeps that code out of the embedding
 document: it cannot read the embedder's DOM, storage, cookies or bearer, submit a form, open a
@@ -1810,4 +1810,4 @@ client and server in lockstep, where the degradation carries no weight.
 
 Since: v0.20. Status: provisional.
 
-[ADR-0092]: https://github.com/stackumi/restactd/blob/main/spec/decisions/0092-path-scoped-sub-tokens.md
+[ADR-0092]: https://github.com/restact/restactd/blob/main/spec/decisions/0092-path-scoped-sub-tokens.md

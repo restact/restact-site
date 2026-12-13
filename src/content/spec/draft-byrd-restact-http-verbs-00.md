@@ -35,7 +35,7 @@ normative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-protocol-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-protocol-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-protocol-00.md
   RESTACT-CONNECTORS:
     title: "REST:ACT Connectors"
     author:
@@ -45,7 +45,7 @@ normative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-connectors-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-connectors-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-connectors-00.md
   UNICODE:
     title: "The Unicode Standard"
     author:
@@ -68,7 +68,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-objects-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-objects-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-objects-00.md
   RESTACT-EVENTS:
     title: "REST:ACT Events"
     author:
@@ -78,7 +78,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-events-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-events-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-events-00.md
   RESTACT-MCP:
     title: "REST:ACT Model Context Protocol Facet"
     author:
@@ -88,7 +88,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-mcp-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-mcp-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-mcp-00.md
   GITHUB-WEBHOOKS:
     title: "Validating webhook deliveries (GitHub Docs)"
     target: https://github.com/github/docs/blob/44442041dd7f/content/webhooks/using-webhooks/validating-webhook-deliveries.md
@@ -296,13 +296,20 @@ it.
 
 A component's imports do not make it an HTTP verb; its deployment does ({{http-deploy}}). A server
 MUST refuse, with `400` (`invalid-input`) naming the `http` parameter, the deployment of a component
-that imports `request` or `response` without the `http` declaration. A verb in a source-only
-language runs in the server's shared runtime component, whose imports do not describe the verb
-(the "Verb code: source and executable" section of {{RESTACT}}), so for it the declaration alone
-decides, and the server enforces it at the host boundary. Such a verb deployed without the `http`
-declaration holds neither interface: its call of any function of `request` or `response`,
-including `method()`, ends the invocation, and the server answers `500` (`trap`): the fault is in
-the verb's code, not in the request.
+that imports `request` or `response` without the `http` declaration, and in the same way a
+replacement of a verb's code or a rollback that would leave such a component under a record
+without it, so that no component that is not an HTTP verb holds either interface. A verb in a
+source-only language runs in the server's shared runtime component, whose imports do not describe
+the verb (the "Verb code: source and executable" section of {{RESTACT}}), so for it the
+declaration alone decides, and the server enforces it at the host boundary. Such a verb deployed
+without the `http` declaration holds neither interface. Its call of any function of `request` or
+`response`, including `method()`, is a fault in the verb's code, not in the request: the call does
+not return, and it ends the verb's own invocation with the outcome `trap` (the "Errors" section of
+{{RESTACT}}). That outcome goes where the outcome of any verb that traps goes, and ends no other
+invocation of the tree: at the root frame of a route entry the server answers `500` (`trap`), and
+a composed call returns to the calling verb an `invocation-error` whose code is `trap`, which the
+calling verb handles as it handles any error of a verb it calls (the "Composition" section of
+{{RESTACT}}).
 
 **Setters.** Each setter validates its argument when it is called, against the rules of
 {{http-response}} that the argument alone decides, and the server validates the assembled response
@@ -312,7 +319,7 @@ set. A setter that the server refuses returns an error whose code is `invalid-ve
 the refusal is sticky: once a setter has been refused, the invocation's outcome is `500`
 (`invalid-verb-response`), with a detail that repeats the first refusal, whatever the verb then
 sets or returns, unless the invocation ends in a trap or a limit failure, whose outcome is then
-that one. A setter called by a frame of a verb that is not an HTTP verb is refused the same way.
+that one.
 
 **Frames.** Each frame of an invocation tree keeps its own response state. Only the state of the
 root frame of a route entry becomes the HTTP response; the outcome of any other frame is used as
@@ -485,9 +492,15 @@ any other name (`invalid-verb-response`), compared case-insensitively:
   wide spaces can make names that look the same differ or hide an extension. Category Cn, which
   holds the noncharacters, also holds every code point the server's Unicode version leaves
   unassigned, so a server with an older version refuses a character that a newer one would
-  classify, never passes it. The rules of the "Security Considerations" section of {{RESTACT}}
-  for verb output on the server's origin apply after this field and take precedence, so a
-  script-capable type stays `attachment` whatever the verb set.
+  classify, never passes it. It refuses a value that does not parse under {{RFC6266}}, such as
+  `filename=` with nothing after the `=`, and it checks every file name the value carries,
+  including one it does not send. A file name that is empty once decoded, as `filename=""` and
+  `filename*=UTF-8''` give, is no file name: the server MUST NOT refuse it for being empty, and
+  sends no file name for it. The server sends the name that `filename*` gives when that name is
+  not empty, and otherwise the name that `filename` gives when that one is not empty; when neither
+  gives a name, the value it sends is the disposition type alone. The rules of the "Security
+  Considerations" section of {{RESTACT}} for verb output on the server's origin apply after this
+  field and take precedence, so a script-capable type stays `attachment` whatever the verb set.
 * **`Cache-Control`**, from a function only, as a comma-separated list of the directives
   `no-store` and `must-revalidate`, which the server adds to its own ({{http-caching}}). A server
   MUST refuse any other directive, and the refusal's detail lists the two allowed directives and
@@ -624,11 +637,25 @@ A server MUST NOT publish such an event across a delivery floor (the "Delivering
 (SSE)" section of {{RESTACT-EVENTS}}) that a change established after the invocation began,
 including a change the invocation itself commits; it drops the event instead. A status below `400`
 is a successful return, and the frame's writes commit as for any successful return. A verb can
-therefore never tell its caller that a request failed while the request's writes persist.
+therefore never answer that a request failed while its own writes persist.
+
+The commit itself is as atomic as the server's advertised consistency level makes it. A server can
+refuse the commit after the verb has returned a status below `400`, for example with `409`
+(`conflict`) on a conflicting write, `503` (`unavailable`) on a store failure or `504` (`timeout`)
+when its deadline passes. It then answers with that refusal instead of the verb's response, and the
+refusal is the server's, not the verb's. At `atomic-invocation` and above, the frame's writes are
+all in place or none are: a commit the server refuses leaves none, but a `503` or `504` can also
+come when the commit completed or may have, so neither tells the caller which. At `eventual` and
+`conditional`, some of the frame's writes can persist after the refusal, so a caller of such a
+server cannot conclude from a refusal of the server, such as a `409`, `503` or `504`, that the
+request wrote nothing. A verb can set some of the statuses a server refuses with, such as `409`, but
+never `503` or `504` ({{http-status}}), so a status alone does not always tell the caller whose
+refusal it is.
 
 A server that cannot include a conditional write, such as the compare-and-swap of `object-cas`
 (the "Object Data Access" section of {{RESTACT-OBJECTS}}), in the commit of an HTTP verb's frame
-MUST refuse it in that frame, without writing, rather than commit it before the frame returns.
+MUST refuse it in that frame with `unsupported-consistency`, without writing, rather than commit it
+before the frame returns.
 
 # Other entries {#http-entries}
 
@@ -765,7 +792,7 @@ This document defines these codes. Neither is guest-raisable (the "Errors" secti
 
 | Code | Status | Covered by | Meaning |
 |---|---|---|---|
-| `invalid-verb-response` | 500 | `verb-http-handler` | the verb set a status, header field, content type or body that the rules of {{http-response}} refuse, or called a setter while it is not an HTTP verb; the server discarded what it set and its writes |
+| `invalid-verb-response` | 500 | `verb-http-handler` | the verb set a status, header field, content type or body that the rules of {{http-response}} refuse; the server discarded what it set and its writes |
 | `signature-invalid` | 403 | `webhook-verification` | a request to a verify-gated verb's route did not carry a signature that the server verified ({{http-verify-failures}}) |
 
 A webhook delivery also meets `conflict` (`409`) for a duplicate in flight ({{http-replay}}),
@@ -874,7 +901,8 @@ route does not inherit the binding.
 ## Verifying a delivery {#http-verify-order}
 
 For a request to a verify-gated verb, a server MUST take these steps, in this order, before the
-verb runs. Each step's failure ends the request with the answer given.
+verb runs. Each step's failure ends the request with the answer given. (Informative: a request whose
+method the verb's kind does not accept is refused as for any verb, before step 1.)
 
 1. **Size.** The content is no larger than the server verifies; otherwise `413`
    (`payload-too-large`). The server reads the whole content before step 6 and never passes a
@@ -1169,7 +1197,9 @@ answer, and the ones it leaves.
   on what a receiver writes or publishes is billed to the owner's own account, at the rate the
   senders choose.
 * **A failure after writes.** A verb that answered `4xx` after writing would tell its caller that
-  nothing happened while its writes persisted; the commit predicate discards them.
+  nothing happened while its writes persisted; the commit predicate discards them. A refusal the
+  server raises while committing is a different case: below `atomic-invocation`, some of the
+  request's writes can persist behind it ({{http-commit}}).
 * **Caching across users.** A `max-age` on a private response can be served to another user of the
   same browser profile without a request reaching the server, where identity travels in a cookie
   or a proxy-injected field. A verb cannot set one.

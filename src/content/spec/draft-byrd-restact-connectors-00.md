@@ -27,7 +27,7 @@ normative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-protocol-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-protocol-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-protocol-00.md
   RESTACT-HTTP-VERBS:
     title: "REST:ACT HTTP Verbs"
     author:
@@ -37,7 +37,7 @@ normative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-http-verbs-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-http-verbs-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-http-verbs-00.md
   RFC3986:
   RFC8259:
 informative:
@@ -50,7 +50,17 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-delegation-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-delegation-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-delegation-00.md
+  RESTACT-EVENTS:
+    title: "REST:ACT Events"
+    author:
+      -
+        ins: N. Byrd
+        name: Nathan Byrd
+    date: 2026-11
+    seriesinfo:
+      Internet-Draft: draft-byrd-restact-events-00
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-events-00.md
   RESTACT-OBJECTS:
     title: "REST:ACT Objects and Data"
     author:
@@ -60,7 +70,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-objects-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-objects-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-objects-00.md
   RFC8126:
 
 --- abstract
@@ -114,9 +124,9 @@ shape these interfaces do not offer is reached through a further typed interface
 feature token, or not from a verb.
 
 The decision records for this document are
-[ADR-0087](https://github.com/stackumi/restactd/blob/main/spec/decisions/0087-secrets-backend-and-mediated-mount.md),
-[ADR-0094](https://github.com/stackumi/restactd/blob/main/spec/decisions/0094-mediated-outbound-call.md)
-and [ADR-0095](https://github.com/stackumi/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md)
+[ADR-0087](https://github.com/restact/restactd/blob/main/spec/decisions/0087-secrets-backend-and-mediated-mount.md),
+[ADR-0094](https://github.com/restact/restactd/blob/main/spec/decisions/0094-mediated-outbound-call.md)
+and [ADR-0095](https://github.com/restact/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md)
 in the reference implementation.
 
 ## Relationship to REST:ACT {#connectors-relationship}
@@ -144,13 +154,33 @@ server MAY designate an operator-configured **mount** (a route pattern over the 
 `value` member forwards that value to an external secrets backend and persists metadata only, and no
 path on the server ever returns it.
 
-**The reference object.** An object under the mount is an ordinary governed object in every respect a
-client can observe — it has a `$policy`, an `$owner`, lifecycle events, Problem Details — except that
-two of its members are **reserved to the mediation**: `value` is write-only and never persisted or
-returned, and `version` is mediation-owned and MUST be refused on any client write. A server MUST
-refuse a non-JSON (binary) `PUT` on a mount path, since a content-addressed blob IS a persisted
-value. A `GET` serves metadata only. A reference created this way MUST be born with an explicit
-owner-only `$policy` established in its creating write, so it is never world-readable for an instant.
+**The reference object.** An object under the mount is an ordinary governed object in every respect
+a client can observe — it has a `$policy`, an `$owner`, lifecycle events, Problem Details — except
+that two of its members are **reserved to the mediation**: `value` is write-only and never persisted
+or returned, and `version` is mediation-owned and MUST be refused on any client write. A server MUST
+refuse a `PUT` that names `version` with `400` (`invalid-input`), and a verb's write that names
+either reserved member with `forbidden`, as it refuses any member it reserves at a path (the "Object
+Data Access" section of {{RESTACT-OBJECTS}}). `value` is a JSON string, and the secret is that
+string's UTF-8 octets; a server MUST refuse a `PUT` whose `value` is any other JSON type with `400`
+(`invalid-input`). A server MUST refuse a non-JSON (binary) `PUT` on a mount path, since a
+content-addressed blob IS a persisted value. A `GET` serves metadata only. A reference MUST be
+owner-only from its creating write, so no other principal can read or resolve it for an instant.
+This applies to every creating write at a mount path, with or without `value`, on the data plane or
+from a verb. When the creating write carries no `$policy`, the server MUST give the reference an
+owner-only one. When it carries a `$policy` broader than owner-only, the server MUST refuse it with
+`400` (`invalid-input`) and create nothing. A `$policy` is owner-only when each of `read`, `write`
+and `delete` admits only the owner, an omitted action taking its default from {{RESTACT}}. The owner
+shares a reference after birth with an ordinary `$policy` write.
+
+**No accessor dispatch.** The server serves every data-plane request on a mount path itself, and a
+server MUST NOT dispatch such a request to an accessor verb (the "Active Properties (Accessor
+Verbs)" section of {{RESTACT-OBJECTS}}), wherever the accessor is deployed: it would run code
+another principal may have deployed on the request's body, `value` included, and its answer would
+stand in for the server's own. A server MUST NOT give a mount path's `value` to a verb in any other
+way either, and a lifecycle hook's input and an event's payload never carry it (the "Events,
+Triggers, and Scheduling" section of {{RESTACT-EVENTS}}). A request that names a verb, such as `POST
+…:update`, is an ordinary invocation, which the mediation does not serve: its body is the named
+verb's input, so a client sends a `value` only in a `PUT` of the path.
 
 **Failure.** When the backend cannot be reached, the server MUST refuse with `503` (`restact_code`
 `unavailable`, which the "Errors" section of {{RESTACT}} registers) and MUST NOT fall back to
@@ -300,6 +330,8 @@ request or response on the wire, and never the credential. The interface has one
   the provider reports having used; and `usage`: input, output and cache-read token counts, an
   optional `estimated-usd-micros`, and the `meter-tier` that produced them ({{llm-budget}}).
 
+A server MUST pass a finite `temperature` to the provider as given and never drop it silently.
+
 Every refusal is an `invocation-error` carrying a stable code ({{llm-discovery}}), never a trap, so
 a verb can degrade.
 
@@ -360,6 +392,14 @@ its owner and imports `llm` spends its owner's connector for every principal its
 admits. That policy, not the connector's `read` list, is then the effective spend policy, and an
 owner SHOULD narrow it to the principals meant to use the credential.
 
+**Write scope.** On a server that advertises `invocation-write-scope` (the "Invocation write scope
+(OPTIONAL, feature `invocation-write-scope`)" section of {{RESTACT}}), a call from a frame the
+scope binds, through this interface or through `webhook` ({{webhook}}), MUST be refused with
+`forbidden` unless the stored `$owner` of the connector object is the scoping caller. The
+destination, the credential and the budget are the connector owner's, so a call through another
+principal's connector would send out of the scope what the verb can read. The server decides this
+from the connector object the call names and before it sends anything.
+
 **Bounds.** A server MUST hold every call within these ceilings. A server MAY apply lower bounds
 that a connector's `limits` ({{mediated-egress}}) names; nothing raises them.
 
@@ -374,7 +414,7 @@ that a connector's `limits` ({{mediated-egress}}) names; nothing raises them.
 
 Text is the only content. Images, documents, tool definitions and tool results, structured-output
 schemas, streaming, and multi-turn continuation handles are not part of `complete`; each would be a
-new method or a new interface (the "The guest contract (WIT)" section of {{RESTACT}}), never an overload of this one.
+new method with its own records, behind its own feature token, or a new interface (the "The guest contract (WIT)" section of {{RESTACT}}), never an overload of this one. Later usage counts, such as cache-write or reasoning tokens, likewise arrive as new methods or records, never as a change to `usage`.
 
 **Output.** The completion `text` is opaque, untrusted data to the verb and to everything
 downstream. The server never interprets, parses or executes it, and a verb that renders it does so
@@ -424,7 +464,7 @@ data plane, and never written by the server:
 | `ceilingUsdMicros` | The period's ceiling for the whole root. |
 | `ceilingCalls` | The period's call ceiling, which also bounds a tier-0 connector. |
 | `periodSeconds` | The period length. |
-| `subCeilings` | JSON `{"<principal>": {"ceilingUsdMicros": "<n>"}, …}`. A principal absent from it is bounded by the root ceiling only. |
+| `subCeilings` | JSON `{"<key>": {"ceilingUsdMicros": "<n>"}, …}`, keyed by a principal's budget key (below). A principal whose key is absent from it is bounded by the root ceiling only. |
 | `totals` | The accrual envelope below, and the only member the server writes. |
 
 Members that change when money is spent live inside `totals`, one JSON-encoded property, because a
@@ -438,9 +478,9 @@ strings unless noted.
 | `spentUsdMicros`, `calls` | The period's running totals. |
 | `reservedUsdMicros` | Open reservations. Written by the server only. |
 | `lastPeriodSpentUsdMicros` | The previous period's spend. |
-| `bySubject` | An object `{"<principal>": {"spentUsdMicros", "reservedUsdMicros", "calls"}}`, an entry created at zero when first touched. Only the server writes `reservedUsdMicros`. |
+| `bySubject` | An object `{"<key>": {"spentUsdMicros", "reservedUsdMicros", "calls"}}`, keyed by the billed principal's budget key (below), an entry created at zero when first touched. Only the server writes `reservedUsdMicros`. |
 | `nextLedgerSeq` | The key of the next ledger row, taken and incremented in the same write. |
-| `openReservations`, `foldedReservations` | The server's record of reservations in flight and of expired ones (below). Written by the server only. |
+| `openReservations`, `foldedReservations` | The server's record of reservations in flight and of expired ones (below). Written by the server only. A record that names the billed principal names it by its budget key. |
 
 A server refuses a `state` whose `totals` is absent, is not a JSON object, or lacks a usable
 `periodStart` or `nextLedgerSeq`, and one that carries `periodStart`, `spentUsdMicros`, `calls` or
@@ -465,12 +505,13 @@ serialized by the ordinary conditional-write mechanism.
 **Reserve.** Before any I/O the server reads `state`, settles expired reservations and rolls the
 period over if it has ended (below). It then refuses `budget-exhausted`, naming the ceiling that
 bound, when `calls + 1` exceeds `ceilingCalls`; or, at tier 1 or 2, when `spentUsdMicros +
-reservedUsdMicros` plus the estimate exceeds `ceilingUsdMicros`; or, where `subCeilings` names the
-billed principal, when that principal's own spent and reserved figures plus the estimate exceed
-its ceiling. Otherwise, in one conditional write, it adds the estimate to `reservedUsdMicros`,
-increments `calls` (and both for the principal in `bySubject`), takes `nextLedgerSeq` as the row key
-and increments it, and records the reservation; then it creates the ledger row. A row the policy
-gate refuses is `budget-ungoverned`, and the server releases the reservation before refusing.
+reservedUsdMicros` plus the estimate exceeds `ceilingUsdMicros`; or, where `subCeilings` has an
+entry under the billed principal's budget key, when the spent and reserved figures of that key's
+`bySubject` entry plus the estimate exceed its ceiling. Otherwise, in one conditional write, it adds
+the estimate to `reservedUsdMicros`, increments `calls` (and both in the billed principal's
+`bySubject` entry), takes `nextLedgerSeq` as the row key and increments it, and records the
+reservation; then it creates the ledger row. A row the policy gate refuses is `budget-ungoverned`,
+and the server releases the reservation before refusing.
 
 **Reconcile, release and expiry.** After the call the server replaces the reservation with the
 actual figure: at tier 2 the reported usage times `pricing`; at tier 1, or at tier 2 when the
@@ -482,13 +523,14 @@ mediated-call wall-clock bound after it was made is presumed lost to a crash and
 `spentUsdMicros` at its estimate; a reconcile that arrives later corrects that figure once. A ledger
 row becomes terminal at most once and is never rewritten afterwards.
 
-**Rows.** Every row carries `kind`, `principal` (the billed subject), `usdMicros`, `calls`,
-`estimate` (whether the figure is an estimate), `reservedAt` (epoch milliseconds) and optionally
-`connector`. A row the server writes has `kind` `"verb-llm"` and also carries `verb`, `meterTier`
-and, at tier 2, the token counts. A row is created with the `$owner` of `<b>/state` and an explicit
-`$policy` whose `read` list is that of `state` at the time and whose `write` and `delete` lists are
-`["owner"]`: whoever may read the aggregate may read its rows, and only the owner edits history. A
-server places no meaning on a `kind` it did not write. No row carries the prompt or the completion.
+**Rows.** Every row carries `kind`, `principal` (the billed principal's budget key, below),
+`usdMicros`, `calls`, `estimate` (whether the figure is an estimate), `reservedAt` (epoch
+milliseconds) and optionally `connector`. A row the server writes has `kind` `"verb-llm"` and also
+carries `verb`, `meterTier` and, at tier 2, the token counts. A row is created with the `$owner` of
+`<b>/state` and an explicit `$policy` whose `read` list is that of `state` at the time and whose
+`write` and `delete` lists are `["owner"]`: whoever may read the aggregate may read its rows, and
+only the owner edits history. A server places no meaning on a `kind` it did not write. No row
+carries the prompt or the completion.
 
 **Rollover.** The server, on every reserve, and an application, on each of its own writes to
 `totals`, that finds `now ≥ periodStart + periodSeconds × 1000` MUST, in the same write and before
@@ -501,8 +543,36 @@ server's reservation records carry over. Rollover happens lazily, on the first o
 finds the period over, needs no timer, and is idempotent.
 
 **Billing.** The billed principal is always the real caller, also under an authority switch
-(the "Execution identity" section of {{RESTACT}}): a row's `principal` and the sub-ceiling consulted are the caller's, as for
-quota.
+(the "Execution identity" section of {{RESTACT}}): a row's `principal`, the `bySubject` entry and
+the sub-ceiling consulted are the caller's, as for quota.
+
+**The budget key.** A budget names a billed principal only by its **budget key**: the principal's
+subject as a verb owned by the budget's owner (the `$owner` of `<b>/state`) would read it from
+`subject()` if that principal called it (the "Caller Identity" section of {{RESTACT}}). On a server
+that discloses the real identity to verbs, and so advertises `identity-real`, the key is the real
+subject. On any other server it is the principal's pairwise subject for the budget's owner,
+computed as that section sets out, whether or not the server offers the `identity` interface; such
+a server MUST NOT itself write a billed principal's real subject into `<b>/state` or a ledger row.
+An anonymous billed principal, which reaches a budget only through a verb that runs as its owner,
+has no subject; its key is the string `anonymous` on every server. So that no principal shares that
+key, a server that discloses the real identity MUST refuse with `401` a credential whose subject is
+that string. The key is the same in every budget one owner holds, on every node and across
+restarts, and it is what that owner's verbs read for the principal: from `subject()`, or from
+`invoker()` in a verb that runs as its owner and is granted the frame originator. Therefore:
+
+* The owner can cap a principal, in any of its budgets, once it holds the key, which it finds in
+  the principal's `bySubject` entry after its first charge, or reads in a verb it owns that the
+  principal calls. It cannot compute the key from a subject it knows by name, so on a server that
+  does not disclose the real identity it cannot cap a principal who has done neither.
+* An application that records its own spend per principal in `bySubject` uses the same keys, or
+  the sub-ceilings do not cover that spend.
+* On a server that does not disclose the real identity, a replacement of its key or an operator's
+  reassignment of the budget's owner changes every key; on any server, so does a change to whether
+  it discloses the real identity. Entries already in `subCeilings` and `bySubject` then match no
+  principal that spends: each sub-ceiling stops binding until the owner sets it again under the new
+  key, while the root ceilings still bind.
+
+Attribution of spend to a real subject is the operator's concern, outside the budget.
 
 **Out of scope.** A server does not create `state`, prune the ledger (deleting rows is the owner's
 business), reconcile rows it did not write, convert currencies, know real prices, or enforce one
@@ -523,7 +593,7 @@ The codes a refusal of `complete` carries, with the HTTP status class of each, a
 | `llm-calls-exceeded` | 429 | the invocation tree has used its calls |
 | `budget-unconfigured` | 422 | the connector has no budget, or its `state` is absent, malformed or owned by someone else |
 | `budget-ungoverned` | 403 | the budget's `state` is writable by someone other than its owner, or its ledger refuses the owner's row |
-| `budget-exhausted` | 429 | a root or per-principal ceiling would be exceeded; the detail names which. Transient: the caller backs off, and the server does not retry |
+| `budget-exhausted` | 429 | a root or per-principal ceiling would be exceeded; the detail names which, but not the principal. Transient: the caller backs off, and the server does not retry |
 | `typed-call-unavailable-under-isolation` | 501 | the server runs the frame where no secret may be resolved, a fixed property of its configuration |
 | `llm-upstream-error` | 502 | the provider answered with an error |
 
@@ -698,11 +768,24 @@ and the owner of a connector or a mount.
   admits, at an address that passes the range check unless the operator has explicitly acknowledged
   that destination as a deterministic test harness, without following a redirect ({{mediated-egress}}). Holding `read` on a connector lets a caller have the server splice the
   owner's credential into a call; it never lets the caller see the credential.
-* A value written to a mount path goes to the secrets backend and is never persisted or returned
-  ({{secrets-mount}}). The server refuses a call through a connector whose own `$policy` does not
-  limit `write` and `delete` to its owner, and refuses to use a budget `state` whose own `$policy`
-  does not, since those objects decide where a credential goes and how much may be spent
+* A value written to a mount path goes to the secrets backend and is never persisted or returned,
+  and no verb receives it: no accessor serves a mount path, and no hook input or event payload
+  carries it ({{secrets-mount}}). The server refuses a call through a connector whose own `$policy`
+  does not limit `write` and `delete` to its owner, and refuses to use a budget `state` whose own
+  `$policy` does not, since those objects decide where a credential goes and how much may be spent
   ({{mediated-egress}}, {{llm-budget}}).
+* A budget records, for each principal billed to it, what it spent and when, under its budget key
+  ({{llm-budget}}). The key is what the budget owner's own verbs read for that principal, so on a
+  server that does not disclose the real identity the budget tells its readers no more about who
+  the principal is than those verbs are told; on one that does, it names real subjects, as every
+  verb is then told them. It is still a record of each principal's use of the owner's connectors,
+  which the owner can join to whatever its verbs keep under the same key, and whoever may read
+  `<b>/state` reads it too, since each row takes the `read` list `state` had when the row was
+  created. A verb of another owner that spends through the connector and may read the budget can
+  see which entry its own call changed, and so pair the budget owner's key for its caller with its
+  own: a match by the time of a call, as the "Security Considerations" section of {{RESTACT}}
+  describes. An owner who does not want its callers' spending seen keeps `read` on `<b>/state` to
+  itself from the start, or narrows `read` on the rows already written as well.
 
 The security considerations of {{RESTACT}} apply.
 
