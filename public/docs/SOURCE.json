@@ -1,7 +1,7 @@
 {
-  "repository": "stackumi/restactd",
-  "commit": "bd8baf5fabba4a57d488cb4ab71ba86a2ef334d2",
-  "date": "2026-11-04T01:02:05-06:00",
+  "repository": "restact/restactd",
+  "commit": "3f2e8334713b091deb180d431f2b7cf7645707d7",
+  "date": "2026-12-10T02:23:54-06:00",
   "built_for": "https://restact.org/docs/",
-  "tree_sha256": "776a11c99577c0ad5ddb8a1340f3f7a515e13d7bbd95cca1916c8cbb6a20e40d"
+  "tree_sha256": "1dae558477c81ccb1263aa955e1c77a43d40eb2d06e655d9ae7fd142618d1bee"
 }
