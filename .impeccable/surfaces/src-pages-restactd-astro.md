@@ -37,7 +37,7 @@ like /spec/).
 
 - 2026-10-28: link to the restactd documentation rather than moving it into this site; give restactd its own page,
   a NAV item, a home page link, an "In restactd" close on each protocol page and an entry on /spec/. The docs stay
-  at `DOCS_SITE_URL` (stackumi.github.io/restactd) until a custom domain is set up.
+  at `DOCS_SITE_URL` (restact.github.io/restactd) until a custom domain is set up.
 - Adding `restactd` to NAV moved the Menu breakpoint from 1000px to 1080px, the narrowest width where the masthead
   row still fits on one line.
 - verbsmith was renamed to `restact mcp`, a subcommand of the restact command line; links now go to

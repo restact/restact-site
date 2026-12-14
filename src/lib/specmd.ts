@@ -66,7 +66,7 @@ const DRAFT_PAGES = new Map<string, string>([
   ...EXTENSION_DRAFTS.map((d) => [d.file, d.path] as [string, string]),
 ]);
 export const REGISTRIES_PATH = '/spec/registries/';
-export const SPECS_REPO = 'https://github.com/stackumi/restact';
+export const SPECS_REPO = 'https://github.com/restact/restact';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -132,6 +132,7 @@ const RFC_TITLES: Record<string, string> = {
   RFC9110: 'HTTP Semantics',
   RFC9111: 'HTTP Caching',
   RFC9457: 'Problem Details for HTTP APIs',
+  RFC9651: 'Structured Field Values for HTTP',
   RFC9700: 'Best Current Practice for OAuth 2.0 Security',
 };
 
@@ -218,7 +219,7 @@ export function rewriteHref(href: string, opts: { file?: string; idPrefix?: stri
     const onSite = draftPageFor(href);
     if (onSite) return onSite;
     // The reference host's decision records and spec directory are not public pages yet.
-    if (/^https:\/\/github\.com\/stackumi\/restactd\/(?:blob|tree)\/main\/spec(?:\/|$)/.test(href)) return null;
+    if (/^https:\/\/github\.com\/restact\/restactd\/(?:blob|tree)\/main\/spec(?:\/|$)/.test(href)) return null;
     return href;
   }
   // Resolve against the vendored file's own place in the specification repository.

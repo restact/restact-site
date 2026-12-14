@@ -17,14 +17,14 @@ const modes = [
 ];
 
 const dockerShell = term(`
-$ git clone https://github.com/stackumi/restactd
+$ git clone https://github.com/restact/restactd
 $ cd restactd
 $ make docker-build     ⟨# host, example verbs, JavaScript and Python runners⟩
 $ make docker-run       ⟨# serves http://localhost:8080 until Ctrl-C⟩
 `);
 
 const sourceShell = term(`
-$ git clone https://github.com/stackumi/restactd
+$ git clone https://github.com/restact/restactd
 $ cd restactd
 $ rustup toolchain install       ⟨# the toolchain pinned in rust-toolchain.toml⟩
 $ cargo install cargo-component --locked --version 0.21.1

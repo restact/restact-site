@@ -28,7 +28,7 @@ normative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-protocol-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-protocol-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-protocol-00.md
 informative:
   RFC8252:
   RFC9700:
@@ -44,7 +44,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-connectors-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-connectors-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-connectors-00.md
   RESTACT-EVENTS:
     title: "REST:ACT Events"
     author:
@@ -54,7 +54,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-events-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-events-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-events-00.md
   RESTACT-MCP:
     title: "REST:ACT Model Context Protocol Facet"
     author:
@@ -64,7 +64,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-mcp-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-mcp-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-mcp-00.md
   RESTACT-OBJECTS:
     title: "REST:ACT Objects and Data"
     author:
@@ -74,7 +74,7 @@ informative:
     date: 2026-11
     seriesinfo:
       Internet-Draft: draft-byrd-restact-objects-00
-    target: https://github.com/stackumi/restact/blob/main/draft-byrd-restact-objects-00.md
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-objects-00.md
 
 --- abstract
 
@@ -104,10 +104,10 @@ change one of those facts or record who acted:
 * the provenance facet, which says who created and last changed an object ({{provenance-facet}}).
 
 The decision records for this document are
-[ADR-0092](https://github.com/stackumi/restactd/blob/main/spec/decisions/0092-path-scoped-sub-tokens.md),
-[ADR-0109](https://github.com/stackumi/restactd/blob/main/spec/decisions/0109-delegated-tokens.md),
-[ADR-0111](https://github.com/stackumi/restactd/blob/main/spec/decisions/0111-ownership-is-fixed-admin-reown.md)
-and [ADR-0131](https://github.com/stackumi/restactd/blob/main/spec/decisions/0131-offline-reown.md)
+[ADR-0092](https://github.com/restact/restactd/blob/main/spec/decisions/0092-path-scoped-sub-tokens.md),
+[ADR-0109](https://github.com/restact/restactd/blob/main/spec/decisions/0109-delegated-tokens.md),
+[ADR-0111](https://github.com/restact/restactd/blob/main/spec/decisions/0111-ownership-is-fixed-admin-reown.md)
+and [ADR-0131](https://github.com/restact/restactd/blob/main/spec/decisions/0131-offline-reown.md)
 in the reference implementation.
 
 ## Relationship to REST:ACT {#delegation-relationship}
@@ -166,10 +166,10 @@ A server MAY let a configured operator reassign ownership. It advertises the `ad
 token when the act is available. The act belongs to the operator, not to the product's users. A
 server that offers it:
 
-* MUST admit it only for operator subjects named in server configuration: never through a role,
-  group, scope, claim, `public`, or `owner` matcher, and never for the anonymous identity or a
-  path-scoped sub-token ({{path-scoped-tokens}}). A delegated request is refused as on every
-  administrative route ({{delegated-tokens}});
+* MUST admit it only for a request made by an operator subject (the "Operator Subjects" section of
+  {{RESTACT}}): never through a role, group, scope, claim, `public`, or `owner` matcher, and never
+  for the anonymous identity or a path-scoped sub-token ({{path-scoped-tokens}}). A delegated
+  request is refused as on every administrative route ({{delegated-tokens}});
 * MUST answer as if the act did not exist when it is not configured;
 * MUST name, in each act, a current owner `from`, a new owner `to`, and an object path. It MUST move
   only resources that path names, and only those `from` currently owns: the object at the path and
@@ -471,8 +471,9 @@ deny, never the reverse. A request the delegated principal could not make is ref
 subject's own would be (the **ceiling**). A `read_only` grant additionally admits ONLY `GET` and
 `HEAD` of stored representations and facets, and `GET` invocations of functions; it refuses every
 other method with `403` `delegation-bound`, decided from the request and the grant alone, before
-policy or existence is consulted, so the refusal is no existence oracle. Inside a frame, the guest
-sees the same error a policy denial gives it, with no new error case. Read-only blocks changes
+policy or existence is consulted, so the refusal is no existence oracle. At the MCP facet
+({{RESTACT-MCP}}), where a tool call names no method, it is decided once the route resolves and
+still before policy. Inside a frame, the guest sees the same error a policy denial gives it, with no new error case. Read-only blocks changes
 only: it does not block what a read or a function reaches without changing anything.
 
 **Reach of the bounds.** The bounds apply to every authorization decision the server makes for a
@@ -528,9 +529,10 @@ refusal.) A **principal that is the actor
 of any live grant it has exchanged** MUST likewise be refused when it creates or renews a grant or mints a sub-token,
 EVEN WITH ITS OWN ORDINARY BEARER; its reading, listing and revoking of its own grants stay
 allowed. A server MUST also refuse a delegated principal, `403` `delegation-bound`, on the surfaces
-whose bounds cannot be shown to hold: SSE subscriptions, the MCP facet ({{RESTACT-MCP}}), embedder custom
-routes, and the administrative routes. Native (embedder) verbs are not refused; they are invoked
-through the ordinary verb path and a server MUST NOT hand them the raw delegated bearer.
+whose bounds cannot be shown to hold: SSE subscriptions, embedder custom
+routes, the administrative routes, and the MCP facet ({{RESTACT-MCP}}) unless the server advertises
+a feature token whose defining text admits delegated tokens there. Native (embedder) verbs are not
+refused; they are invoked through the ordinary verb path and a server MUST NOT hand them the raw delegated bearer.
 
 **Traces.**
 

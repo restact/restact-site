@@ -2,7 +2,7 @@
 
 A typed `rest-act:plugin/llm` connector (REST:ACT Connectors,
 [`../draft-byrd-restact-connectors-00.md`](../draft-byrd-restact-connectors-00.md) §Model Completion;
-[ADR-0095](https://github.com/stackumi/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md))
+[ADR-0095](https://github.com/restact/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md))
 names the wire protocol the host speaks to its destination through a **registered, versioned
 `provider` identifier**. The host implements each registered row as a fixed adapter — request
 serialization from the interface's `completion-request`, response parsing into `completion`, usage
@@ -21,7 +21,7 @@ never an edit to an existing one.
   authentication slot the mediated credential splices into (a header name; never a URL component —
   ADR-0094 D4.4); (4) the mapping from the response's usage block to `input-tokens` /
   `output-tokens` / `cache-read-tokens`; (5) the mapping from the vendor's stop reason to the
-  interface's normalized `end` / `max-tokens` / `stop-sequence` / `other`. No ADR is required for a
+  interface's normalized `end` / `max-tokens` / `stop-sequence` / `other`; (6) whether the wire form carries `temperature`. No ADR is required for a
   row; the ADR owns the interface, the registry owns the wires.
 - **Permanence.** An identifier MUST NOT be reused for a different wire shape. A host MAY retire its
   adapter for a registered row (refusing connectors that name it with `llm-provider-unsupported`);
@@ -33,7 +33,7 @@ never an edit to an existing one.
 
 | Provider | Wire shape (pinned) | Request path | Credential slot | Usage mapping | Stop-reason mapping | Status | Reference |
 |---|---|---|---|---|---|---|---|
-| `anthropic-messages/v1` | The Anthropic Messages API, request header `anthropic-version: 2023-06-01`; request body `{model, system?, messages[{role, content}], max_tokens, temperature?}`; response body `{content[{type:"text", text}], model, stop_reason, usage}`. Text content blocks only; any non-text block in a response is dropped from `text` and noted as a truncation. | `POST /v1/messages` (under the connector's `pathPrefixes[0]` when present) | `x-api-key` header | `usage.input_tokens` → `input-tokens`; `usage.output_tokens` → `output-tokens`; `usage.cache_read_input_tokens` (absent ⇒ 0) → `cache-read-tokens` | `end_turn` → `end`; `max_tokens` → `max-tokens`; `stop_sequence` → `stop-sequence`; anything else → `other` | provisional | [draft-byrd-restact-connectors-00](../draft-byrd-restact-connectors-00.md) §IANA Considerations; [ADR-0095](https://github.com/stackumi/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md) D3 |
+| `anthropic-messages/v1` | The Anthropic Messages API, request header `anthropic-version: 2023-06-01`; request body `{model, system?, messages[{role, content}], max_tokens, temperature?}`; response body `{content[{type:"text", text}], model, stop_reason, usage}`. Text content blocks only; any non-text block in a response is dropped from `text` and noted as a truncation. | `POST /v1/messages` (under the connector's `pathPrefixes[0]` when present) | `x-api-key` header | `usage.input_tokens` → `input-tokens`; `usage.output_tokens` → `output-tokens`; `usage.cache_read_input_tokens` (absent ⇒ 0) → `cache-read-tokens` | `end_turn` → `end`; `max_tokens` → `max-tokens`; `stop_sequence` → `stop-sequence`; anything else → `other` | provisional | [draft-byrd-restact-connectors-00](../draft-byrd-restact-connectors-00.md) §IANA Considerations; [ADR-0095](https://github.com/restact/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md) D3 |
 
 ## Notes
 
@@ -41,4 +41,4 @@ never an edit to an existing one.
   at call time (`egress-connector-invalid`); a host never guesses a wire shape from a family name.
 - **The expected second registration** is an OpenAI-compatible chat-completions row (it covers the
   widest set of gateways); it is deliberately not pre-registered here — it lands as its own
-  registration PR with the five items above.
+  registration PR with the six items above.
