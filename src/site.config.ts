@@ -30,6 +30,8 @@ export const DRAFT = {
 
 export const GITHUB = {
   specs: 'https://github.com/restact/restact',
+  /** Where readers comment on the draft (the Feedback component links it). */
+  specsNewIssue: 'https://github.com/restact/restact/issues/new',
   restactd: 'https://github.com/restact/restactd',
   /** `restact mcp`, the MCP bridge in the restact command line (formerly verbsmith). */
   mcp: 'https://github.com/restact/restactd/blob/main/cli/docs/mcp/README.md',
