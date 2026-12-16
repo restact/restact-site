@@ -1,0 +1,32 @@
+/*
+ * Render the built homepage at 1200 × 630 in its default light theme.
+ * From the repository root, with pnpm preview running, use a Playwright page:
+ *   await page.setViewportSize({ width: 1200, height: 630 });
+ *   await page.goto('http://localhost:4321/');
+ *   await page.addStyleTag({ path: 'scripts/og/og-image.css' });
+ *   await page.evaluate(() => document.fonts.ready);
+ *   await page.screenshot({ path: 'public/og.png' });
+ * This shares the wordmark, type and illustration with the live homepage.
+ */
+body { overflow: hidden; }
+body .site-header, body .site-header .bar { display: contents; }
+.site-header nav, .site-header .actions, .hero .actions,
+main > section:not(.hero), footer { display: none; }
+.site-header .wordmark {
+  position: absolute;
+  left: 64px;
+  top: 80px;
+  font-size: 36px;
+}
+.site-header .wordmark svg { width: 56px; height: 50px; }
+main .hero { height: 630px; padding: 0 32px 0 64px; }
+main .hero h1 { font-size: 104px; }
+main .hero p { font-size: 0 !important; margin: 0 !important; }
+main .hero p::after {
+  content: 'An open-source HTTP protocol';
+  font-size: 29px;
+  display: block;
+  position: absolute;
+  top: 480px;
+  color: var(--ink-2);
+}

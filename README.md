@@ -1,7 +1,7 @@
 # restact.org · restact.dev
 
 The REST:ACT website: a static Astro site (no adapter, no server runtime). Pages: the home page,
-How it works, Security, Compare, Presentation verbs, restactd, Get started, the specification hub and the
+The mutable web, How it works, Security, Compare, Presentation verbs, restactd, Get started, the specification hub and the
 rendered specification documents under `/spec/`, and a 404 page. The docs routes are listed in
 `DOCS_NAV` in `src/site.config.ts`.
 
@@ -80,10 +80,10 @@ the site keeps its own.
 | `src/site.config.ts` | `INDEXABLE`, site constants, header `NAV`, docs side nav `DOCS_NAV`, `THEME_KEY` |
 | `src/styles/tokens.css` | colour, type and spacing tokens, light (the default) and opt-in dark |
 | `src/styles/global.css` | reset, shared utilities (`.container`, `.band`, `.btn`, `.card`, `.eyebrow`, `.h2`), code span classes, `.prose` |
-| `src/layouts/Base.astro` | document shell: head, theme script, header, tagline bar, footer. Props `title`, `description`, `wide` |
+| `src/layouts/Base.astro` | document shell: head, theme script, header, footer. Props `title`, `description`, `wide` |
 | `src/layouts/Docs.astro` | docs page: side nav, article, on-this-page list, prev/next |
 | `src/layouts/MdPage.astro` | maps MDX frontmatter onto `Docs.astro` |
-| `src/components/` | Shell: Header, Tagline, ThemeToggle, Footer. Building blocks: CodeBlock, Tabs, Callout, MethodTag, InRestactd, ReaderGroups, SpecBody, SpecSideNav. Figures and demos: AnatomyDemo, Venn, BudgetFigure, UiMock, UiDocumentDemo, NodeFamilies, ResolutionWalk |
+| `src/components/` | Shell: Header, Wordmark, ThemeToggle, Footer. Building blocks: CodeBlock, Tabs, Callout, MethodTag, InRestactd, ReaderGroups, SpecBody, SpecSideNav. Figures and demos: WebIllustration, GameShelf, AnatomyDemo, Venn, BudgetFigure, UiMock, UiDocumentDemo, NodeFamilies, ResolutionWalk |
 | `src/pages/spec/` | the specification hub, the draft, the extension drafts and registries pages |
 | `scripts/` | `sync-spec.mjs` (vendor the specification sources), `sync-docs.mjs` (vendor the restactd docs), `check-site.mjs` (content checks), `vendored.mjs` (their shared scans) |
 | `src/lib/term.ts` | markup helper for hand-coloured terminal and JSON blocks |
@@ -123,10 +123,10 @@ Once `INDEXABLE` is true, robots.txt allows every crawler and names the sitemap.
 Search and answer engines read these, all built from `site` in `astro.config.mjs` (`https://restact.org`):
 
 - a canonical link and Open Graph tags on every page but the 404, with the preview image
-  `public/og.png` (edit `scripts/og/og-image.html` and re-render it; the file says how);
+  `public/og.png` (render the homepage with `scripts/og/og-image.css` as described in that file);
 - `/sitemap.xml`, listing every page from the page files;
 - `/llms.txt`, a reading list for language models (`src/pages/llms.txt.ts`);
-- schema.org JSON-LD on the home page, the draft and /restactd/ (the license joins it at launch).
+- schema.org JSON-LD on the home page, explanatory guides, draft and /restactd/.
 
 `/.well-known/security.txt` (RFC 9116, `src/pages/.well-known/security.txt.ts`) names where to report a
 vulnerability. Its `Expires` date must stay under a year away; renew it before it passes, or `pnpm verify` fails.

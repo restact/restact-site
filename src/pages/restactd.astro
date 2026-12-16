@@ -48,7 +48,7 @@ const facts: { term: string; html: string }[] = [
   },
   {
     term: 'Releases',
-    html: 'None tagged yet, and the HTTP surface outside the core may still change. Build it from source, or build a Docker image from a checkout.',
+    html: 'Pre-1.0. The API can change. Build from source or use Docker to try the current checkout.',
   },
 ];
 
@@ -152,14 +152,10 @@ const repo = [
   <section class="container opening" aria-labelledby="title">
     <h1 id="title">restactd, the reference server</h1>
     <p class="lede">
-      restactd is the reference server for REST:ACT, written in Rust on Wasmtime. Run it to try the protocol, build on it,
-      or test a client against a known server. The conformance suite is developed against it.
+      Run REST:ACT as a standalone server. Written in Rust, restactd uses Wasmtime to run each verb
+      in its own sandbox. It includes a command line client and a test suite for checking servers against the draft.
     </p>
-    <p class="say">
-      Pronounced <span class="spell">rest-act-d</span>, the protocol plus the d for a daemon, or{' '}
-      <span class="spell">re-stacked</span>, which is what an API becomes once its clients start adding verbs. Both are
-      right.
-    </p>
+    <p class="say">For an existing TypeScript app, see <a href={GITHUB.js}>restact-js</a>.</p>
     <div class="actions">
       <a class="btn btn--primary" href="/start/">Get started</a>
       <a class="btn" href={D.home}>Documentation</a>
@@ -224,7 +220,7 @@ const repo = [
     max-width: 22ch;
     font-size: clamp(32px, 3.4vw, 46px);
     line-height: 1.12;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.045em;
   }
   .opening .lede {
     max-width: 62ch;
@@ -237,10 +233,6 @@ const repo = [
     margin-top: -4px;
     font-size: 16px;
     color: var(--ink-3);
-  }
-  .spell {
-    font-style: italic;
-    color: var(--ink-2);
   }
   .actions {
     display: flex;

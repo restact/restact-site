@@ -1,8 +1,8 @@
 ---
 layout: ../layouts/MdPage.astro
 title: Presentation verbs
-description: A presentation verb is a function that returns a screen as data. The document is built from a closed catalog of node types, a generic client renders it, and only one node, a sandboxed iframe, can carry script.
-summary: A presentation verb returns a screen as data, built from a closed catalog of node types that a generic client renders. Only a sandboxed iframe runs script.
+description: A presentation verb lets someone add a view to a site. It sends the page layout as data, and the app draws it using a set of familiar controls.
+summary: How REST:ACT presentation verbs describe a screen in JSON, how a client renders the page and where the client must restrict scripts and links.
 chips:
   - Explanatory
   - 'Normative text: Presentation verbs and the vnd.restact.ui+json media type'
@@ -29,9 +29,9 @@ content-type: application/vnd.restact.ui+json
 x-content-type-options: nosniff
 `);
 
-REST:ACT lets a client change what a server does by uploading a verb. Presentation verbs extend that to what a user sees. A verb returns a declarative UI document, and a generic client draws it. Deploying the verb adds a screen without a client release.
+A library page might show every book as a large cover. A reader who checks the catalog on a phone might prefer a compact list with a checkbox for each title. With a compatible client, the reader can add that view without waiting for a new version of the app.
 
-This page explains the idea. The media type and the client's obligations are specified in the [normative text](/spec/presentation-verbs/).
+The verb describes the page in JSON. The client turns that description into controls and checks which links, actions and embedded content are allowed. The [extension draft](/spec/presentation-verbs/) defines the format and the client’s responsibilities.
 
 ## What a presentation verb is
 

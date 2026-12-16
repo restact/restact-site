@@ -11,20 +11,15 @@ export const SITE = {
   name: 'REST:ACT',
   /** The default meta description: under 160 characters, so search results show it whole. */
   description:
-    'REST:ACT is an HTTP protocol that lets an API’s clients add their own code to the server: a sandboxed WebAssembly verb on a path, called with GET or POST.',
-  /** The link-preview image (public/og.png, made from scripts/og/og-image.html). */
-  image: { path: '/og.png', width: 1200, height: 630, alt: 'REST:ACT: APIs their clients can build on. An open-source protocol and reference server.' },
+    'REST:ACT is an open-source HTTP protocol that lets people add features to the sites they use. Try a game club demo and explore the draft and both servers.',
+  /** The link-preview image (public/og.png, made with scripts/og/og-image.css). */
+  image: { path: '/og.png', width: 1200, height: 630, alt: 'REST:ACT — A web you can shape. An open-source HTTP protocol.' },
 };
 
-/**
- * The draft the protocol is specified in, written in Internet-Draft format and not yet submitted.
- * `title` is the home page's title. The draft in restact/restact keeps its own descriptive title
- * ("The REST:ACT Protocol: Invoking Sandboxed Functionality over REST") on purpose, and the draft's
- * page uses that one.
- */
+/** The core Internet-Draft and its publication status. */
 export const DRAFT = {
   docname: 'draft-byrd-restact-protocol-00',
-  title: 'The REST:ACT Protocol: APIs Their Clients Can Build On',
+  title: 'The REST:ACT Protocol: Invoking Sandboxed Functionality over REST',
   status: 'Written as an Internet-Draft, not yet submitted',
 };
 
@@ -32,6 +27,7 @@ export const GITHUB = {
   specs: 'https://github.com/restact/restact',
   /** Where readers comment on the draft (the Feedback component links it). */
   specsNewIssue: 'https://github.com/restact/restact/issues/new',
+  js: 'https://github.com/restact/restact-js',
   restactd: 'https://github.com/restact/restactd',
   /** `restact mcp`, the MCP bridge in the restact command line (formerly verbsmith). */
   mcp: 'https://github.com/restact/restactd/blob/main/cli/docs/mcp/README.md',
@@ -88,14 +84,11 @@ export interface NavLink {
 
 /** The header navigation, in order. A link is current when the page path starts with its href. */
 export const NAV: NavLink[] = [
-  { label: 'Introduction', href: '/introduction/' },
-  { label: 'Specification', href: '/spec/' },
+  { label: 'The mutable web', href: '/introduction/' },
+  { label: 'How it works', href: '/how-it-works/' },
   { label: 'Get started', href: '/start/' },
-  { label: 'restactd', href: '/restactd/' },
+  { label: 'Specification', href: '/spec/' },
   { label: 'Docs', href: '/docs/' },
-  { label: 'Presentation verbs', href: '/presentation-verbs/' },
-  { label: 'Security', href: '/security/' },
-  { label: 'Compare', href: '/compare/' },
 ];
 
 /**
@@ -110,7 +103,7 @@ export const DOCS_NAV: NavGroup[] = [
   {
     title: 'Protocol',
     items: [
-      { label: 'Introduction', href: '/introduction/' },
+      { label: 'The mutable web', href: '/introduction/' },
       { label: 'How it works', href: '/how-it-works/' },
       { label: 'Security', href: '/security/' },
       { label: 'Compared with other approaches', href: '/compare/' },

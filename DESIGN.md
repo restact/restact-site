@@ -130,7 +130,23 @@ components:
 
 # Design System: REST:ACT
 
-## Overview
+## Mutable web redesign
+
+The current site uses the color and spacing values in `src/styles/tokens.css`. The earlier
+frontmatter and design brief below document the previous design.
+
+- White and ink frame the page. Blue marks interactive elements, the colon in REST:ACT and the
+  globe illustration. Dark mode remains a stored visitor preference.
+- The homepage pairs a large, two-line heading with an original SVG illustration. The interactive
+  game shelf uses the restact-js example data. The labels, URLs and results must stay consistent.
+- Public Sans is the reading face. JetBrains Mono is for requests, code and identifiers. Serve
+  both locally. Keep technical examples scrollable by keyboard on narrow screens.
+- On small screens, stack the homepage text above the illustration and the demo below its story.
+  The primary navigation collapses at 990px. Keep deeper links in the footer and guide navigation.
+- Preserve the distinction between examples and the verbatim draft. Keep the main content readable
+  without scripts and avoid introducing live server dependencies for the homepage.
+
+## Previous design brief
 
 **Creative North Star: "The Standards Sheet Under a Petrol Masthead"**
 

@@ -1,8 +1,8 @@
 ---
 layout: ../layouts/MdPage.astro
 title: Compared with other approaches
-description: REST:ACT adds one thing to HTTP APIs, a way for a client to install new behavior at runtime under the caller's authority. This page sets it beside REST and OpenAPI, RPC, GraphQL, serverless and Wasm platforms, plugin systems, database-backed HTTP APIs, Shopify Functions, MCP and Cloudflare's Code Mode.
-summary: 'REST:ACT beside REST, RPC, GraphQL, serverless, Wasm platforms, Extism, PostgREST, Hasura, PocketBase and MCP. It adds one thing: runtime code from clients.'
+description: Who can add a feature, where does the code run and whose permissions does it use? These questions separate REST:ACT from other ways to extend an application.
+summary: Compare REST:ACT with REST, GraphQL, serverless functions, WebAssembly platforms, plug-ins and MCP by who can add code and how it runs.
 chips:
   - Explanatory
   - 'Normative text: draft, Relationship to REST'
@@ -12,7 +12,7 @@ import Callout from '../components/Callout.astro';
 import InRestactd from '../components/InRestactd.astro';
 import { RESTACTD_DOCS } from '../site.config';
 
-Each approach below solves a problem that REST:ACT does not try to solve, and the reverse holds too. The table gives the short form, and the sections under it give the differences in detail.
+With REST:ACT, someone who uses an API can install a verb on a server that allows uploads. The verb gets a URL on the resource it works with and runs as each caller by default.
 
 | Approach | Who defines behavior, and when | What it provides that REST:ACT leaves out |
 |---|---|---|

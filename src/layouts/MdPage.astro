@@ -15,6 +15,16 @@ const { frontmatter, headings } = Astro.props;
   title={frontmatter.title}
   description={frontmatter.description}
   summary={frontmatter.summary}
+  type="article"
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: frontmatter.title,
+    description: frontmatter.summary ?? frontmatter.description,
+    url: new URL(Astro.url.pathname, Astro.site).href,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: 'REST:ACT', url: new URL('/', Astro.site).href },
+  }}
   chips={frontmatter.chips}
   section={frontmatter.section}
   editUrl={frontmatter.editUrl}

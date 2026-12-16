@@ -1,37 +1,26 @@
----
-/**
- * The light/dark toggle (44x44), drawn for the masthead band. The label always names the theme a
- * press switches to; the click handler and the stored choice live in src/scripts/theme.ts, loaded
- * once by Base.astro. Without JavaScript the button could do nothing, so it is hidden.
- */
----
-
-<button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme">
-  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
-    <circle cx="12" cy="12" r="8.5"></circle>
-    <path d="M12 3.5v17"></path>
-    <path d="M12 7h3.5M12 11h6M12 15h5.5"></path>
+<button type="button" data-theme-toggle aria-label="Switch to the dark theme">
+  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+    <g class="sun">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+    </g>
   </svg>
 </button>
 
 <style>
-  .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  button {
+    display: grid;
+    place-items: center;
     width: 44px;
     height: 44px;
+    padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: 50%;
     background: transparent;
-    color: var(--on-brand);
     cursor: pointer;
-    transition: background-color 120ms ease;
   }
-  :global(html:not(.js)) .theme-toggle {
-    display: none;
-  }
-  .theme-toggle:hover {
-    background: rgb(255 255 255 / 0.1);
-  }
+  :global(html:not(.js)) button, :global([data-theme=dark]) .moon,
+  :global([data-theme=light]) .sun { display: none; }
+  button:hover { background: var(--surface-2); }
 </style>

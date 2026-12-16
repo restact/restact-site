@@ -1,8 +1,8 @@
 ---
 layout: ../layouts/MdPage.astro
 title: How REST:ACT works
-description: A REST:ACT server holds objects at addresses, much as a disk holds files in folders. Each object has data, which you read and write with ordinary HTTP requests. It can also have verbs, small uploaded programs you run by adding a colon and the verb’s name to the object’s address.
-summary: A REST:ACT server is a tree of objects addressed by path. Each object has data, read and written with HTTP, and verbs, uploaded programs called over HTTP.
+description: A REST:ACT server stores data at a URL. You can attach a small program called a verb to that address and call it with an ordinary HTTP request.
+summary: Learn how REST:ACT adds verbs to URLs, how GET and POST differ, how the server finds a verb and which data the code can reach.
 chips:
   - Explanatory
   - 'Normative text: draft §3, §5 to §8, §10'
@@ -11,28 +11,35 @@ asideLinks:
     href: /spec/draft/#addressing
 ---
 
+import AnatomyDemo from '../components/AnatomyDemo.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import Callout from '../components/Callout.astro';
 import ResolutionWalk from '../components/ResolutionWalk.astro';
 import InRestactd from '../components/InRestactd.astro';
 import { RESTACTD_DOCS } from '../site.config';
 
-This page shows how the server finds the verb a request names, how a function differs from an action, and what a verb is allowed to reach.
-
 ## Objects, data and verbs
 
-An object such as `/animals/dogs/fido` has data, its JSON representation, and verbs addressed off it. The path hierarchy is a single-inheritance chain: fido's ancestors are dogs, animals and the root.
+A note is an **object**. You can save its text at `/v1/notes/42`. Add a word counter to the note and it gets a new address, `/v1/notes/42:wordCount`. The colon separates the object from the verb.
 
-Invoking a verb searches the object first, then each ancestor in turn, and runs the first definition it finds, bound to the object named in the URL. When one level holds both a literal definition and a wildcard such as `{id}`, the literal one wins, whatever the deploy order.
+The server uses the method and path to decide what to do with each request.
+
+<AnatomyDemo />
+
+### How the server finds a verb
+
+A verb can apply to a whole group of objects. Suppose you keep records for several dogs. You can define `:noise` once on `/animals/dogs` and call it on any dog in the group.
+
+The server looks for a definition on Fido’s record first, then works up the path. The first match wins. At the same level, an exact name takes priority over a wildcard like `{id}`.
 
 <ResolutionWalk
   method="GET"
   object="/animals/dogs/fido"
   verb="noise"
-  caption="Resolution walks up the path and stops at the first definition."
+  caption="Fido inherits the verb from the dogs collection."
   steps={[
     { path: '/animals/dogs/fido', note: 'no :noise here', state: 'miss' },
-    { path: '/animals/dogs', note: 'found, runs bound to fido', state: 'hit' },
+    { path: '/animals/dogs', note: 'found, runs on Fido’s record', state: 'hit' },
     { path: '/animals', note: 'not searched', state: 'skipped' },
     { path: '/', note: 'not searched', state: 'skipped' },
   ]}
@@ -42,7 +49,7 @@ An object's data and its verbs are independent by default, so a verb can exist w
 
 ## Addressing
 
-The grammar has three forms. A verb is itself an object, so its facets are properties addressed under it and handled with ordinary methods.
+A verb has properties of its own. Add a property name after the verb to read details about it.
 
 <CodeBlock
   label="http"
@@ -55,7 +62,7 @@ The usual verb properties are `code`, `policy` and `meta`. They are recommended 
 
 ### Functions and actions
 
-| | Function | Action |
+| Behavior | Function | Action |
 |---|---|---|
 | Invoked with | `GET` | `POST` |
 | Side effects | none; writes are refused | allowed |
@@ -68,7 +75,7 @@ The usual verb properties are `code`, `policy` and `meta`. They are recommended 
 
 ## What a verb can reach
 
-A verb is a WebAssembly component, and the interfaces it imports are its capability manifest. There is no ambient authority beyond them. A server answers `403` at upload when a component imports an interface it does not grant.
+Each verb runs as a WebAssembly component. Its imports list every server interface it needs. If the server refuses any of them, the upload fails with `403`.
 
 | Interface | Gives the verb | Grant |
 |---|---|---|

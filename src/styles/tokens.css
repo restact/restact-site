@@ -1,107 +1,78 @@
-/* Design tokens. Light is the site's look; dark is opt-in.
-
-   The theme lives on <html data-theme="light|dark">, set before first paint by the inline script in
-   Base.astro: the visitor's stored choice from the toggle, else light. The OS preference is not
-   consulted. Without JavaScript there is no attribute and the site is light.
-
-   One hue: petrol. --brand is the masthead band, --brand-tint the tagline bar under it, --on-brand
-   the text on the band. --signal is petrol for links, focus rings, GET and verbs. --action (rust)
-   is for POST only. Everything else is ink, white and hairlines. */
-
+/* Light by default. Base restores an explicit theme choice before first paint. */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --brand: #0b5560;
-  --brand-tint: #e8f1f1;
+  --brand: #2349ed;
+  --brand-tint: #e8eeff;
   --on-brand: #ffffff;
   --ground: #ffffff;
-  --band: #f2f4f4; /* the footer band */
+  --band: #f5f7fc; /* the footer band */
   --surface: #ffffff;
-  --surface-2: #e8f1f1;
+  --surface-2: #e8eeff;
   --raised: #ffffff;
-  --sunk: #f5f7f7; /* code blocks */
-  --sunk-head: #eef2f2; /* strip above a code block, tab bars */
-  --hair: #e4e8e8;
-  --line: #d6dcdc;
-  --line-strong: #a8b2b3;
-  --ink: #172022;
-  --ink-2: #3d494c;
-  --ink-3: #5a6669;
-  --signal: #0b5560;
-  --signal-hover: #073f47;
+  --sunk: #f5f7fb; /* code blocks */
+  --sunk-head: #eff2f8; /* strip above a code block, tab bars */
+  --hair: #e5e8ef;
+  --line: #d5dae5;
+  --line-strong: #a5adbd;
+  --ink: #10131c;
+  --ink-2: #3e4759;
+  --ink-3: #596375;
+  --signal: #2349ed;
+  --signal-hover: #1030b7;
   --on-signal: #ffffff;
-  --selection: #c9e0e0;
+  --selection: #d5e0ff;
   --action: #9c3f16;
   --good: #1b6e45;
   --warn: #855400;
   --danger: #b02a24;
-  --header-bg: #0b5560;
-  --venn: rgb(11 85 96 / 0.06);
-  --bar-1: #3d494c;
-  --bar-2: #5a6669;
+  --venn: rgb(35 73 237 / 0.06);
+  --bar-1: #3e4759;
+  --bar-2: #596375;
   --bar-3: #8b9799;
-  --bar-4: #a8b2b3;
-  /* The mark. */
-  --mark-tile: #ffffff;
-  --mark-edge: #a8b2b3;
-  --mark-dash: #8b9799;
-  --mark-top: #3a8a94;
-  --mark-wall-l: #0b5560;
-  --mark-wall-r: #073f47;
+  --bar-4: #a5adbd;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --brand: #0a4952;
-  --brand-tint: #112b2f;
+  --brand: #3458eb;
+  --brand-tint: #212e51;
   --on-brand: #ffffff;
-  --ground: #0e1b1e;
-  --band: #0b1618;
-  --surface: #122326;
-  --surface-2: #183034;
-  --raised: #102023;
-  --sunk: #0a1517;
-  --sunk-head: #0f1e21;
-  --hair: #1c3034;
-  --line: #263d41;
-  --line-strong: #3d5a5e;
-  --ink: #e2ebeb;
-  --ink-2: #b0c0c1;
-  --ink-3: #8fa1a3;
-  --signal: #6cc3cb;
-  --signal-hover: #9dd8dd;
-  --on-signal: #062226;
-  --selection: #1f4a50;
+  --ground: #10131c;
+  --band: #0c0f18;
+  --surface: #171c29;
+  --surface-2: #212d4c;
+  --raised: #171c29;
+  --sunk: #0b0f18;
+  --sunk-head: #151a28;
+  --hair: #262e40;
+  --line: #323c51;
+  --line-strong: #566078;
+  --ink: #f3f5ff;
+  --ink-2: #c4ccde;
+  --ink-3: #a3aec6;
+  --signal: #92abff;
+  --signal-hover: #becdff;
+  --on-signal: #10131c;
+  --selection: #2b407c;
   --action: #ea9067;
   --good: #6fcf9d;
   --warn: #e6ad5c;
   --danger: #ef8a83;
-  --header-bg: #0a4952;
-  --venn: rgb(108 195 203 / 0.07);
-  --bar-1: #b0c0c1;
-  --bar-2: #8fa1a3;
+  --venn: rgb(146 171 255 / 0.07);
+  --bar-1: #c4ccde;
+  --bar-2: #a3aec6;
   --bar-3: #5b7174;
-  --bar-4: #3d5a5e;
-  --mark-tile: #183034;
-  --mark-edge: #3d5a5e;
-  --mark-dash: #5b7174;
-  --mark-top: #6cc3cb;
-  --mark-wall-l: #2e8e98;
-  --mark-wall-r: #1d6b74;
+  --bar-4: #566078;
 }
 
 :root {
   --font-sans: 'Public Sans Variable', 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  /* Page gutter and content measure: 1168px of content, 32px either side on wide screens. */
-  --gutter: clamp(20px, 3vw, 32px);
-  --measure: 1168px;
-  /* Height of the sticky masthead row; sticky columns and anchor jumps sit below it. */
-  --header-h: 64px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --measure: 1200px;
+  --header-h: 80px;
 }
-/* The header's Menu-button breakpoint (Header.astro), where the band is 68px tall. */
-@media (max-width: 1199px) {
-  :root {
-    --header-h: 68px;
-  }
+@media (max-width: 990px) {
+  :root { --header-h: 68px; }
 }

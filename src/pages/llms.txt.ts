@@ -11,7 +11,7 @@ export const GET: APIRoute = ({ site }) => {
   const u = (p: string) => new URL(p, site).href;
   const body = `# REST:ACT
 
-> REST:ACT lets an API's users add the functions the API lacks, within the permissions the server grants them. A user, or an agent working for them, uploads a small program called a verb, and anyone the server allows can then run it with an ordinary GET or POST request.
+> REST:ACT is an open HTTP protocol for adding features to a site with its permission. An authorized user can install a small program called a verb on a resource. People and applications can then call it by URL using GET for a read-only function or POST for an action.
 
 Each verb is a WebAssembly component. The server runs it in a sandbox, by default with the permissions of whoever calls it, lets it use only the interfaces it imports and the server allows, and stops it when it runs out of time or memory. The protocol is specified in ${DRAFT.docname}, written as an Internet-Draft and not yet submitted to the IETF; it is not a standard. restactd is the reference server.
 
@@ -31,14 +31,15 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 
 ## Explanations
 
-- [Introduction](${u('/introduction/')}): what REST:ACT is, why it exists, its design goals and the draft's status
+- [The mutable web](${u('/introduction/')}): what REST:ACT is, why it exists, its design goals and the draft's status
 - [How REST:ACT works](${u('/how-it-works/')}): objects, data and verbs, addressing, and what a verb can reach
 - [Security model](${u('/security/')}): the four rules, whose authority a verb carries, and resource limits
 - [Compared with other approaches](${u('/compare/')}): REST and OpenAPI, RPC, GraphQL, serverless and Wasm platforms, MCP
 - [Presentation verbs](${u('/presentation-verbs/')}): a verb that returns a screen as data
 
-## Reference server
+## Servers
 
+- [restact-js](${GITHUB.js}): the embeddable TypeScript server for Hono, Express and Fetch
 - [restactd](${u('/restactd/')}): the reference server, in Rust on Wasmtime
 - [Get started](${u('/start/')}): run restactd and deploy a first verb
 - [restactd documentation](${u(RESTACTD_DOCS.home)}): served under /docs, with its own llms.txt

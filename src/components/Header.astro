@@ -1,54 +1,33 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import Wordmark from './Wordmark.astro';
 import { NAV, GITHUB } from '../site.config';
-/**
- * The sticky masthead: the brand band with the wordmark, the main nav, a GitHub link and the theme
- * toggle. The DOM follows the visible desktop order, except that the Menu button sits just before
- * the nav so an open menu is the next Tab stop. The nav marks the current section with aria-current
- * (a link is current when the page path starts with its href).
- *
- * Below 1200px the nav folds behind the Menu button and opens inside the band as full-width rows.
- * The one-row header (wordmark, nav, GitHub and theme toggle) needs about 1160px with Public Sans,
- * so 1200px leaves about 40px of room. Measure again if a nav label grows, and move the matching
- * --header-h breakpoint in tokens.css with this one.
- * Without JavaScript (no `.js` on <html>) the button stays hidden and the nav wraps under the
- * wordmark instead.
- *
- * Props
- *   wide  use the 1360px docs width instead of the 1168px page measure
- */
-interface Props {
-  wide?: boolean;
-}
+interface Props { wide?: boolean }
 const { wide = false } = Astro.props;
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || path.startsWith(href);
 ---
 
 <header class="site-header" data-masthead>
   <div class:list={['bar', { wide }]}>
-    <a class="wordmark" href="/">REST:ACT</a>
+    <Wordmark />
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
-      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="menu-label" data-menu-label>Menu</span>
+      <svg width="21" height="20" viewBox="0 0 21 20" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path class="menu" d="M1 4h19M1 10h19M1 16h19"/>
+        <path class="close" d="m3 3 14 14M3 17 17 3"/>
+      </svg>
+      <span data-menu-label>Menu</span>
     </button>
-    <nav id="site-nav" class="nav" aria-label="Main" data-site-nav>
-      <ul>
-        {
-          NAV.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-        <li><a href={GITHUB.specs}>GitHub</a></li>
-      </ul>
+    <nav id="site-nav" aria-label="Main" data-site-nav>
+      {NAV.map((item) => (
+        <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <a class="github" href={GITHUB.specs}>
+        <svg width="21" height="21" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.88.32-1.6.83-2.16-.08-.2-.36-1.02.08-2.13 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.52.56.83 1.28.83 2.16 0 3.07-1.88 3.75-3.66 3.95.29.25.54.73.54 1.48v2.31c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/>
+        </svg>GitHub
+      </a>
     </nav>
-    <div class="actions">
-      <ThemeToggle />
-    </div>
+    <div class="actions"><ThemeToggle /></div>
   </div>
 </header>
 
@@ -57,180 +36,70 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--brand);
-    color: var(--on-brand);
+    background: var(--ground);
+    box-shadow: inset 0 -1px var(--line);
   }
   .bar {
+    display: flex;
+    align-items: center;
+    min-height: var(--header-h);
+    padding-inline: var(--gutter);
+    margin: auto;
     max-width: calc(var(--measure) + 2 * var(--gutter));
-    margin: 0 auto;
-    padding: 10px var(--gutter);
-    min-height: 64px;
+    gap: 22px;
+  }
+  .wide { --gutter: clamp(16px, 3vw, 32px); --measure: 1360px; }
+  nav {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 32px;
-  }
-  .bar.wide {
-    max-width: calc(1360px + 2 * var(--gutter));
-  }
-  .wordmark {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--on-brand);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-decoration: none;
-  }
-  .wordmark:hover {
-    color: var(--on-brand);
-  }
-  .nav {
     margin-left: auto;
+    gap: clamp(22px, 2.8vw, 42px);
   }
-  .nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 26px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--on-brand);
-    font-size: 15px;
-    font-weight: 500;
+  nav a, button {
+    color: var(--ink);
+    font-size: .97rem;
+    font-weight: 550;
     text-decoration: none;
-    text-underline-offset: 0.35em;
-  }
-  .nav a:hover {
-    color: var(--on-brand);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
-  .nav a[aria-current] {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-  }
-  .actions {
     display: flex;
     align-items: center;
-    margin-right: -10px;
+    gap: 9px;
+    min-height: 44px;
   }
-  /* :global so the ring also reaches the ThemeToggle component inside the band. */
-  .site-header :global(:focus-visible) {
-    outline-color: var(--on-brand);
+  nav a:hover, nav a[aria-current], button:hover { color: var(--signal); }
+  nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+  .github::before {
+    content: '';
+    height: 22px;
+    width: 1px;
+    background: var(--line);
+    margin-right: clamp(13px, 2vw, 28px);
   }
-
+  .actions { display: flex; margin-right: -10px; }
   .menu-toggle {
     display: none;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    margin-right: -10px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--on-brand);
-    font-size: 15px;
-    font-weight: 500;
+    background: none;
+    border: none;
     cursor: pointer;
+    padding: 0;
   }
-  .menu-toggle:hover {
-    background: rgb(255 255 255 / 0.1);
+  [aria-expanded=false] .close, [aria-expanded=true] .menu { display: none; }
+  @media (max-width: 990px) {
+    .site-header { max-height: 100dvh; overflow: auto; }
+    .bar { flex-wrap: wrap; gap: 0 14px; padding-block: 12px; }
+    .actions { order: 1; margin: 0 0 0 auto; }
+    .menu-toggle { order: 2; }
+    nav { flex: 1 0 100%; order: 3; flex-wrap: wrap; gap: 0 22px; }
+    .github::before { display: none; }
+    :global(.js) .menu-toggle { display: flex; }
+    :global(.js) nav { display: none; }
+    :global(.js) nav[data-open] { display: block; margin-top: 10px; }
+    :global(.js) nav a { min-height: 48px; border-top: 1px solid var(--hair); }
+    :global(html:not(.js)) .site-header { position: static; }
   }
-  .bars {
-    position: relative;
-    width: 18px;
-    height: 12px;
-  }
-  .bars span {
-    position: absolute;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    border-radius: 1px;
-    background: currentColor;
-    transition:
-      transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 160ms ease;
-  }
-  .bars span:nth-child(1) {
-    top: 0;
-  }
-  .bars span:nth-child(2) {
-    top: 5px;
-  }
-  .bars span:nth-child(3) {
-    top: 10px;
-  }
-  [aria-expanded='true'] .bars span:nth-child(1) {
-    transform: translateY(5px) rotate(45deg);
-  }
-  [aria-expanded='true'] .bars span:nth-child(2) {
-    opacity: 0;
-  }
-  [aria-expanded='true'] .bars span:nth-child(3) {
-    transform: translateY(-5px) rotate(-45deg);
-  }
-
-  /* Narrow screens: wordmark, theme toggle and Menu on one row; the nav opens below them. Without
-     JavaScript the nav wraps as a row under the wordmark. */
-  @media (max-width: 1199px) {
-    .bar {
-      gap: 0;
-      padding-block: 12px;
-      min-height: var(--header-h);
-    }
-    .actions {
-      order: 1;
-      margin-left: auto;
-      margin-right: 0;
-    }
-    .menu-toggle {
-      order: 2;
-    }
-    .nav {
-      order: 3;
-      flex: 1 0 100%;
-      margin-left: 0;
-    }
-    .nav ul {
-      gap: 0 22px;
-    }
-    :global(.js) .menu-toggle {
-      display: inline-flex;
-    }
-    :global(.js) .nav {
-      display: none;
-    }
-    :global(.js) .nav[data-open] {
-      display: block;
-    }
-    :global(.js) .nav ul {
-      flex-direction: column;
-      gap: 0;
-      margin-top: 8px;
-      border-top: 1px solid rgb(255 255 255 / 0.2);
-    }
-    :global(.js) .nav li + li {
-      border-top: 1px solid rgb(255 255 255 / 0.12);
-    }
-    :global(.js) .nav a {
-      display: flex;
-      min-height: 48px;
-      font-size: 16px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bars span {
-      transition: none;
-    }
+  @media (max-width: 370px) {
+    .bar { column-gap: 6px; }
+    .menu-toggle { justify-content: center; width: 44px; }
+    [data-menu-label] { position: absolute; clip-path: inset(50%); }
   }
 </style>
 

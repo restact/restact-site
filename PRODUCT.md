@@ -8,9 +8,9 @@ web
 
 ## Users
 
-The home page is written for a general technical reader first: someone who arrives from a link and has never
-met the protocol. It states the problem and the idea in plain words before the mechanism, and names the
-technology once for the reader who wants it. The docs pages serve three audiences, weighted equally, and the
+The home page starts with people who want to change something about a site they use. The game club
+example shows how a personal improvement can become a shared feature. The server and protocol details
+follow the example. AI is an optional way to write or call a verb. The docs pages serve three audiences, weighted equally, and the
 home page routes each to its own path rather than picking one:
 
 - **Protocol reviewers**: IETF participants, HTTP and API-standards people, security reviewers. They read the
@@ -29,15 +29,16 @@ Experimental, independent stream) and not yet submitted to the IETF.
 Success over the next few months:
 
 - people read the draft and send feedback on it;
-- someone other than restactd implements the protocol, or runs the conformance suite against a server;
-- developers run restactd and deploy verbs.
+- independent developers implement the protocol or run the conformance suite against a server;
+- developers try restactd or embed restact-js and deploy verbs.
 
 ## Positioning
 
 REST:ACT is an HTTP protocol that lets an API's users, and the agents acting for them, add code to the server at
 runtime. A client uploads a small WebAssembly component, a **verb**, to a path in the server's object tree
 (`/v1/notes/42:wordCount`), and anyone allowed to can call it with an ordinary GET or POST. A verb runs as the
-caller, reaches only the host interfaces it imports, and is metered on wall-clock time, compute and memory.
+caller by default and reaches only the host interfaces it imports. Servers limit time and memory,
+and the draft recommends a compute limit.
 
 What neighbours cannot claim: MCP standardizes calling tools a server's author exposes, while REST:ACT
 standardizes installing a new verb. Serverless and Wasm platforms run code the application's own developers deploy;
@@ -50,8 +51,9 @@ in REST:ACT the API's clients deploy it, it runs as each caller, and it is charg
 - The normative text lives in `restact/restact` (the specification repository) and is vendored into `src/content/spec/`; `SOURCE.json`
   records the source commit. The site renders it; it does not author it.
 - The reference server is restactd (Rust, Wasmtime), in `restact/restactd`. Its own documentation is a separate
-  site (`DOCS_SITE_URL` in `src/site.config.ts`); this site links to it rather than duplicating it.
-- Related tools: restact-conformance (black-box tests), verbsmith (exposes a host's verbs as MCP tools),
+  build vendored under `public/docs/` and served at `/docs/`.
+- The TypeScript server, `restact/restact-js`, integrates with Hono, Express or a Fetch handler.
+- Related tools: restact-conformance (black-box tests), `restact mcp` (exposes a host's verbs as MCP tools),
   restact-sdk (Rust crate for verbs), agent plugins for coding agents.
 
 ## Capabilities and Constraints
@@ -61,7 +63,7 @@ in REST:ACT the API's clients deploy it, it runs as each caller, and it is charg
 - `scripts/check-site.mjs` gates every build: banned words in prose, no email addresses, one `<h1>` per page, no
   duplicate ids, no broken internal links or anchors, and kramdown leftovers on `/spec/` pages.
 - The specification text is verbatim and not ours to change; `SpecBody.astro` marks it so checks skip it.
-- Status must always be stated truthfully: written as an Internet-Draft, not yet submitted, one implementation.
+- Status must always be stated truthfully: written as an Internet-Draft, not yet submitted, with a Rust reference server and an embeddable TypeScript server.
 - **Open decisions:**
   - where feedback on the proposal goes (restact/restact issues, Discussions, or something else);
   - the public author identity (the draft card currently reads "N. Byrd");
@@ -78,10 +80,10 @@ in REST:ACT the API's clients deploy it, it runs as each caller, and it is charg
 ## Evidence on Hand
 
 - The draft and its companion documents (the extension drafts, registries), rendered under `/spec/`.
-- Interactive explanations: `AnatomyDemo.astro` (four requests against `notes/42`), `ResolutionWalk.astro`.
+- Interactive explanations: `GameShelf.astro` (local simulation of the restact-js walkthrough), `AnatomyDemo.astro` (four requests against `notes/42`), `ResolutionWalk.astro`.
 - Real behaviour from restactd: status codes 504/429/507, default limits, the `/.well-known/restact` document,
   verbatim shell sessions.
-- restactd, restact-conformance, verbsmith, restact-sdk and the agent plugins exist and are linked.
+- restactd, restact-js, restact-conformance, `restact mcp`, restact-sdk and the agent plugins exist and are linked.
 - **Absent, never to be invented:** adopters, users, testimonials, benchmarks, other implementations, IETF
   submission or working-group adoption.
 
