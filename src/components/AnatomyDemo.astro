@@ -1,6 +1,6 @@
 ---
 /**
- * "One object, four requests": the home page hero panel. Four requests against the object
+ * "One object, four requests": the interactive example in How it works. Four requests against the object
  * notes/42; selecting one re-labels the parts of its URL and explains what the server does with it.
  *
  * All four views are in the HTML and share one grid cell, so the panel keeps the height of the
@@ -128,6 +128,7 @@ const first = 1;
 <style>
   .anatomy {
     min-width: 0;
+    container-type: inline-size;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--raised);
@@ -230,6 +231,7 @@ const first = 1;
     padding: 10px;
     border-top: 1px solid var(--hair);
   }
+  :global(html:not(.js)) .reqs { display: none; }
   .reqs button {
     display: flex;
     align-items: center;
@@ -281,7 +283,7 @@ const first = 1;
     font-size: 13px;
     color: var(--ink-3);
   }
-  @media (max-width: 520px) {
+  @container (max-width: 550px) {
     .s {
       display: none;
     }
@@ -291,7 +293,7 @@ const first = 1;
       padding: 6px 0;
     }
   }
-  @media (max-width: 400px) {
+  @container (max-width: 400px) {
     .reqs button {
       gap: 10px;
       padding: 0 10px;

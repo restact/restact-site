@@ -1,8 +1,8 @@
 ---
 layout: ../layouts/MdPage.astro
 title: Security model
-description: A REST:ACT server runs code its clients upload, so the protocol assumes every upload is hostile. Four rules, enforced by every conformant server, bound what that code can reach, whose authority it carries and how much it can spend.
-summary: Every upload to a REST:ACT server is treated as hostile. Four rules bound what a verb can reach, whose authority it carries and how much it can spend.
+description: A REST:ACT server treats every upload as untrusted. It controls what the code can reach, whose permissions it uses and how long it can run.
+summary: How REST:ACT limits uploaded code with a WebAssembly sandbox, per-call time and memory limits, and the permissions of the person using the verb.
 chips:
   - Explanatory
   - 'Normative text: draft, Capability Model, Composition, Resource Limits, Authorization and Identity, Security Considerations'
@@ -27,16 +27,14 @@ content-type: application/problem+json
 { …, «"restact_code"»: ‹"cpu-budget"› }
 `);
 
-Code-writing assistants raise the demand for uploaded code and also the chance that it is wrong or hostile, so the draft does not ask a server to judge an upload. It asks the server to confine whatever runs.
-
-Four rules apply to every verb, and a server that skips one is not conformant.
+Suppose a colleague shares a verb that searches project notes. When you use it, you should see only the notes you can read. The server checks your access even if your colleague wrote the code and has access to every project.
 
 ## The four rules
 
-1. A verb is a WebAssembly component. Every verb runs as a WASI 0.2 component. A server may compile JavaScript or Python to a component at upload or run it through an interpreter component, under the same confinement and limits either way. [restactd](/restactd/) interprets, so nothing is compiled per upload.
-2. A verb reaches only what it imports. The imports of the component are its capability manifest, and there is no ambient authority beyond them. A server answers `403` at upload for an interface it does not grant, and none of the standard interfaces opens a socket or a file.
-3. A verb runs as the caller. A call can do what the caller could do directly and the verb declared, within the policy of the target. Its compute is charged to the caller.
-4. A verb is metered. Every call has a wall-clock limit and a memory limit, and the draft recommends a compute limit as well. A verb that calls other verbs shares one deadline with them and, where the server counts compute, one compute budget.
+1. **Run code in a sandbox.** Every verb runs as a WASI 0.2 WebAssembly component. A server can compile JavaScript or Python at upload time or interpret it inside the sandbox, as [restactd](/restactd/) does.
+2. **Check what the verb needs.** The component’s imports list the interfaces it can use. The server rejects uploads that request an interface it won’t grant. The standard interfaces provide no direct access to files or sockets.
+3. **Use the caller’s permissions by default.** Each operation also has to fit the verb’s declared capabilities and the target’s access policy. The server charges the caller for the work.
+4. **Limit each call.** The server caps elapsed time and memory. The draft also recommends a compute limit. Calls to other verbs on the same server share the original deadline and compute budget.
 
 ### Capabilities are an import list
 
@@ -44,7 +42,7 @@ Because the manifest is the import list of the component, it can be read from th
 
 ## Whose authority a verb carries
 
-The effective authority of a call is the intersection of three sets: the caller's permissions on the targets the verb touches, the capabilities the verb declared, and the policy of each target object. A verb can therefore do nothing the caller could not do directly, and nothing it did not declare.
+For a default call, the server checks the caller's permissions on the targets the verb touches, the capabilities the verb declared, and the policy of each target object. All three must allow the operation.
 
 <Venn />
 
@@ -120,7 +118,7 @@ Whether a verb's writes commit key by key or all at once per call is advertised 
 
 Compiling C or C++ to WebAssembly does not make the code memory-safe inside the verb's own linear memory. The draft asks servers that run security-sensitive verbs to prefer memory-safe languages or add analysis.
 
-The specification is a `-00` draft with one implementation.
+The specification is still a draft. The [reference server](/restactd/) has yet to undergo an independent security audit.
 
 <Callout tone="warn" title="Before exposing a server">
   A default restactd is open and anonymous, on localhost. The restactd production checklist lists authentication on (<code>RESTACT_JWT_SECRET</code> or an OIDC issuer), a durable data directory, <code>RESTACT_ISOLATION=process</code>, tenant quotas with a window, object-binding left at its authenticated default, a deliberate bind address behind TLS, and a review of who can reach the management plane.

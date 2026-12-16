@@ -1,0 +1,156 @@
+---
+/* Sample data and verb from the restact-js walkthrough. No live server or credentials required. */
+const games = [
+  { title: 'Kites', min: 2, max: 6 },
+  { title: 'Red Moon', min: 2, max: 4 },
+  { title: 'Night Ferry', min: 5, max: 8 },
+];
+---
+<figure class="shelf" aria-label="Interactive example of a game club’s website" data-shelf>
+  <div class="window">
+    <div class="toolbar">
+      <span aria-hidden="true" class="dots"></span>
+      <span class="mono">gameclub.example/shelf</span>
+    </div>
+    <div class="panel">
+      <div class="title">
+        <h3>Game night</h3>
+        <button type="button" class="add" aria-expanded="false" aria-controls="filter" data-add>
+          <span aria-hidden="true">+</span> <span data-label>Add player filter</span>
+        </button>
+      </div>
+      <div id="filter" hidden>
+        <label for="players">Players</label>
+        <input type="range" min="2" max="8" value="5" id="players" />
+        <span data-count>5</span>
+      </div>
+      <ul>
+        {games.map(({title, min, max}, i) => (
+          <li data-min={min} data-max={max}>
+            <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+              {i === 0 ? (
+                <>
+                  <rect width="40" height="40" fill="#acdfff"/>
+                  <path d="M0 30q6-6 12 0t12 0 16-1v11H0" fill="#fff"/>
+                  <path d="M22 5 11 12l5 16 12-12Z" fill="#2349ed"/>
+                  <path d="m22 5-6 23-5-16Z" fill="#10131c"/>
+                  <path d="M16 28q-1 6 6 5t6 7" fill="none" stroke="#10131c"/>
+                </>
+              ) : i === 1 ? (
+                <>
+                  <rect width="40" height="40" fill="#211e42"/>
+                  <circle cx="22" cy="17" r="12" fill="#ff6946"/>
+                  <path d="M0 26 9 20l6 6 6-3 8 5 11-9v21H0Z" fill="#a24959"/>
+                  <path d="M0 23 17 34l5-4 7 3 11-7v14H0Z" fill="#10131c"/>
+                </>
+              ) : (
+                <>
+                  <rect width="40" height="40" fill="#3448c4"/>
+                  <circle cx="29" cy="11" r="6" fill="#fff0b3"/>
+                  <path d="M0 26h40v14H0Z" fill="#69bae9"/>
+                  <path d="M5 22h29l-6 7H10Z" fill="#10131c"/>
+                  <path d="M10 17h17v5H10zm3-4h5v4h-5Z" fill="white"/>
+                  <path d="M0 32h15m4 4h13m-7-5h15" stroke="white"/>
+                </>
+              )}
+            </svg>
+            <strong>{title}</strong>
+            <span>{min}–{max} players</span>
+          </li>
+        ))}
+      </ul>
+      <span class="sr-only" role="status" data-results></span>
+    </div>
+    <figcaption class="mono"><strong>GET</strong> /v1/shelf<span data-path></span></figcaption>
+  </div>
+</figure>
+
+<script>
+  const shelf = document.querySelector<HTMLElement>('[data-shelf]');
+  if (shelf) {
+    const toggle = shelf.querySelector<HTMLButtonElement>('[data-add]')!;
+    const filter = shelf.querySelector<HTMLElement>('#filter')!;
+    const input = shelf.querySelector<HTMLInputElement>('#players')!;
+    const games = [...shelf.querySelectorAll<HTMLElement>('[data-min]')];
+    const render = () => {
+      const active = !filter.hidden;
+      const count = input.valueAsNumber;
+      toggle.setAttribute('aria-expanded', String(active));
+      toggle.querySelector('[data-label]')!.textContent = active ? 'Remove filter' : 'Add player filter';
+      toggle.firstElementChild!.textContent = active ? '−' : '+';
+      shelf.querySelector('[data-count]')!.textContent = String(count);
+      shelf.querySelector('[data-path]')!.textContent = active ? ':fits?input=' + count : '';
+      const matches = games.filter(game => {
+        game.hidden = active && (count < Number(game.dataset.min) || count > Number(game.dataset.max));
+        return !game.hidden;
+      });
+      shelf.querySelector('[data-results]')!.textContent = active
+        ? 'For ' + count + ' players: ' + matches.map(game => game.querySelector('strong')!.textContent).join(', ')
+        : 'Filter removed. Showing all games.';
+    };
+    toggle.addEventListener('click', () => {
+      filter.hidden = !filter.hidden;
+      render();
+    });
+    input.addEventListener('input', render);
+  }
+</script>
+
+<style>
+  .shelf { min-width: 0; }
+  .window {
+    background: var(--ground);
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 5px 5px 0 var(--ink);
+    overflow: hidden;
+  }
+  .toolbar, figcaption {
+    padding: 12px 24px;
+    background: var(--sunk);
+    font-size: .8125rem;
+    color: var(--ink-2);
+  }
+  .toolbar {
+    display: flex;
+    gap: 38px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .dots {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 14px 0 var(--ink), 28px 0 var(--ink);
+    margin-right: 12px;
+  }
+  .panel { padding: 24px 30px 12px; min-height: 296px; }
+  .title, li, #filter:not([hidden]) { display: flex; align-items: center; gap: 14px; }
+  .title { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  h3 { font-size: 1.52rem; }
+  .add {
+    border: 1px solid var(--signal); border-radius: 6px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 14px; font-size: .92rem; font-weight: 620;
+    background: var(--ground); color: var(--signal);
+  }
+  .add:hover { background: var(--surface-2); }
+  .add span:first-child { font-size: 1.25rem; }
+  :global(html:not(.js)) .add { display: none; }
+  #filter { min-height: 64px; font-size: 1rem; font-weight: 600; }
+  input { flex: 1; min-width: 0; height: 44px; cursor: pointer; accent-color: var(--signal); }
+  ul { list-style: none; margin: 12px 0 0; padding: 0; }
+  li { min-height: 66px; border-top: 1px solid var(--hair); font-size: 1rem; }
+  li[hidden] { display: none; }
+  li svg { border-radius: 5px; flex-shrink: 0; }
+  li span { margin-left: auto; color: var(--ink-3); font-size: .92rem; }
+  figcaption { border-top: 1px solid var(--line); font-size: .9rem; }
+  figcaption strong, [data-path] { color: var(--signal); }
+  @media (max-width: 540px) {
+    .toolbar, figcaption { padding: 11px 15px; font-size: .795rem; }
+    .panel { padding-inline: 14px; }
+    h3 { font-size: 1.2rem; }
+    .add { font-size: .875rem; padding: 0 9px; }
+    li { gap: 10px; }
+    li span { font-size: .84rem; }
+  }
+</style>

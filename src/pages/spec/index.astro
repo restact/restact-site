@@ -124,6 +124,7 @@ const documents = [
   { name: 'How it works', href: '/how-it-works/', status: 'Explanatory', covers: 'The model in prose, with diagrams' },
 ];
 const implementations = [
+  { name: 'restact-js', href: GITHUB.js, status: 'TypeScript server, pre-release', covers: 'Embed REST:ACT in a Hono, Express or Fetch application.' },
   { name: 'restactd', href: '/restactd/', status: 'Reference server, pre-1.0', covers: 'Rust on Wasmtime. Lists the optional features it supports in its discovery document.' },
   {
     name: 'restact-conformance',
@@ -149,8 +150,8 @@ const registries = [
   <section class="container opening">
     <h1>Specification</h1>
     <p class="lede">
-      The normative text is written as an individual Internet-Draft with intended category Experimental, on the
-      independent stream. It has not yet been submitted to the IETF, and it is not a standard. The key words <span class="kw">MUST</span>, <span class="kw">SHOULD</span> and{' '}
+      REST:ACT is an experimental proposal. The core draft and its extensions describe what servers
+      and clients must do to work together. The drafts haven’t been submitted to the IETF or adopted as standards. The key words <span class="kw">MUST</span>, <span class="kw">SHOULD</span> and{' '}
       <span class="kw">MAY</span> are used as BCP 14 defines them (RFC 2119, RFC 8174) when they appear in capitals.
     </p>
   </section>
@@ -251,7 +252,7 @@ const registries = [
           <input type="search" id="token-filter" placeholder={`Filter ${tokens.length} tokens`} aria-label="Filter feature tokens" autocomplete="off" />
         </label>
       </div>
-      <div class="tokens-scroll" tabindex="0" role="region" aria-label="Feature tokens">
+      <div class="tokens-scroll" tabindex="0" role="region" aria-label="Available feature tokens">
         <ul class="tokens" id="token-list">
           {
             tokens.map((t) => (
@@ -293,7 +294,7 @@ const registries = [
   </section>
 
   <section class="container sect" id="implementations" aria-labelledby="implementations-h">
-    <h2 id="implementations-h">Implementation and tests</h2>
+    <h2 id="implementations-h">Implementations and tests</h2>
     <p class="measure body">
       restact-conformance is the executable form of the draft’s requirements, and restactd is the server it is developed
       against. Point the suite at any server to see which checks it passes.
@@ -356,7 +357,7 @@ const registries = [
   h1 {
     font-size: clamp(32px, 3.4vw, 46px);
     line-height: 1.12;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.045em;
   }
   .opening .lede {
     max-width: 62ch;

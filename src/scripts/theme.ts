@@ -14,9 +14,9 @@ function sync() {
     b.setAttribute('aria-label', `Switch to the ${next} theme`);
   });
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', current());
-  // The browser chrome matches the masthead band, which is the brand colour in either theme.
-  const brand = getComputedStyle(root).getPropertyValue('--brand').trim();
-  if (brand) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', brand));
+  // The browser chrome matches the page background.
+  const ground = getComputedStyle(root).getPropertyValue('--ground').trim();
+  if (ground) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', ground));
 }
 
 document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {

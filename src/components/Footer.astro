@@ -1,80 +1,59 @@
 ---
-import { DRAFT, GITHUB, RESTACTD_DOCS } from '../site.config';
-/**
- * Site footer: one quiet row. The source repositories and the restactd documentation on the left,
- * the draft's docname on the right. Every protocol page is already in the header nav.
- */
-interface Props {
-  wide?: boolean;
-}
+import Wordmark from './Wordmark.astro';
+import { GITHUB, RESTACTD_DOCS } from '../site.config';
+interface Props { wide?: boolean }
 const { wide = false } = Astro.props;
-const sources = [
-  { label: 'Specification repository', href: GITHUB.specs },
-  { label: 'restactd', href: GITHUB.restactd },
-  { label: 'restactd documentation', href: RESTACTD_DOCS.home },
+const groups = [
+  {title: 'Protocol', links: [
+    ['The mutable web', '/introduction/'], ['How it works', '/how-it-works/'],
+    ['Presentation verbs', '/presentation-verbs/'], ['Security', '/security/'], ['Compare', '/compare/'],
+  ]},
+  {title: 'Build', links: [
+    ['Get started', '/start/'], ['restactd', '/restactd/'], ['restact-js', GITHUB.js],
+    ['Server docs', RESTACTD_DOCS.home], ['AI agents', RESTACTD_DOCS.aiAgents],
+  ]},
+  {title: 'Contribute', links: [
+    ['Specification', '/spec/'], ['Read the draft', '/spec/draft/'],
+    ['Conformance tests', RESTACTD_DOCS.conformance], ['GitHub', GITHUB.specs], ['Give feedback', GITHUB.specsNewIssue],
+  ]},
 ];
 ---
-
-<footer class="site-footer">
-  <div class:list={['row', { wide }]}>
-    <nav aria-label="Source and documentation">
-      <ul>
-        {
-          sources.map((s) => (
-            <li>
-              <a href={s.href}>{s.label}</a>
-            </li>
-          ))
-        }
-      </ul>
+<footer>
+  <div class:list={['container', { wide }]}>
+    <div><Wordmark /></div>
+    <nav aria-label="Footer">
+      {groups.map(({title, links}) => (
+        <div>
+          <strong>{title}</strong>
+          {links.map(([label, href]) => <a href={href}>{label}</a>)}
+        </div>
+      ))}
     </nav>
-    <p class="docname mono">{DRAFT.docname}</p>
   </div>
 </footer>
-
 <style>
-  .site-footer {
-    background: var(--band);
-    border-top: 1px solid var(--line);
-    font-size: 15px;
+  footer { background: var(--band); border-top: 1px solid var(--line); }
+  .container {
+    padding-block: clamp(36px, 5vw, 68px);
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 24px;
+  }
+  .wide { --measure: 1360px; --gutter: clamp(16px, 3vw, 32px); }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; font-size: .94rem; }
+  nav div { display: flex; flex-direction: column; align-items: start; }
+  strong { padding: 10px 0; }
+  nav a {
     color: var(--ink-2);
-  }
-  .row {
-    max-width: calc(var(--measure) + 2 * var(--gutter));
-    margin: 0 auto;
-    padding: 22px var(--gutter);
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: 4px 32px;
+    min-height: 40px;
+    text-decoration: none;
   }
-  .row.wide {
-    max-width: calc(1360px + 2 * var(--gutter));
-  }
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 28px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  .docname {
-    font-size: 13.5px;
-    color: var(--ink-3);
-  }
-  @media (max-width: 560px) {
-    .row {
-      padding-block: 16px 24px;
-    }
-    ul {
-      gap: 0 22px;
-    }
+  nav a:hover { text-decoration: underline; }
+  @media (max-width: 820px) { .container { grid-template-columns: 1fr; } }
+  @media (max-width: 540px) {
+    nav { grid-template-columns: 1fr 1fr; gap: 20px 14px; }
+    nav a { min-height: 44px; }
   }
 </style>

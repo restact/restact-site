@@ -8,10 +8,9 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Tagline from '../components/Tagline.astro';
 import { INDEXABLE, SITE, THEME_KEY } from '../site.config';
 /**
- * The page shell every page uses: head, theme pre-paint script, skip link, Header, the tagline bar,
+ * The page shell every page uses: head, theme pre-paint script, skip link, Header,
  * <main>, Footer.
  *
  * Props
@@ -23,7 +22,6 @@ import { INDEXABLE, SITE, THEME_KEY } from '../site.config';
  *   jsonLd       structured data for this page: one schema.org object or a list of them
  *   canonical    emit the canonical link and og:url (default true; the 404 page turns it off)
  *   wide         use the 1360px docs width in the frame (the Docs layout sets this)
- *   tagline      show the tagline bar (default true; the home page sets its sentence in the opening)
  * Robots: <meta name="robots"> and /robots.txt both follow INDEXABLE in site.config.ts.
  * Canonical links, og:url and og:image are absolute on `site` in astro.config.mjs (restact.org).
  */
@@ -35,7 +33,6 @@ interface Props {
   jsonLd?: object | object[];
   canonical?: boolean;
   wide?: boolean;
-  tagline?: boolean;
 }
 const {
   title,
@@ -44,7 +41,6 @@ const {
   jsonLd,
   canonical = true,
   wide = false,
-  tagline = true,
 } = Astro.props;
 const fullTitle = Astro.props.fullTitle ?? (title ? `${title} · ${SITE.name}` : SITE.name);
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -80,7 +76,7 @@ const image = new URL(SITE.image.path, Astro.site).href;
       )
     }
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#0b5560" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
@@ -105,13 +101,24 @@ const image = new URL(SITE.image.path, Astro.site).href;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header wide={wide} />
-    {tagline && <Tagline wide={wide} />}
     <main id="main">
       <slot />
     </main>
     <Footer wide={wide} />
     <script>
       import '../scripts/theme';
+
+      // Keyboard users need a tab stop only where a narrow viewport makes content scroll.
+      if ('ResizeObserver' in window) {
+        const scrollAreas = new ResizeObserver((entries) => {
+          for (const { target } of entries) {
+            if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+            else target.removeAttribute('tabindex');
+          }
+        });
+        document.querySelectorAll('main :is(pre, .prose table, .tablewrap, .tree, .req):not([tabindex])')
+          .forEach(el => scrollAreas.observe(el));
+      }
     </script>
   </body>
 </html>
