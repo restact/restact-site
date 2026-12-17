@@ -89,6 +89,7 @@ export const NAV: NavLink[] = [
   { label: 'Get started', href: '/start/' },
   { label: 'Specification', href: '/spec/' },
   { label: 'Docs', href: '/docs/' },
+  { label: 'FAQ', href: '/faq/' },
 ];
 
 /**
@@ -108,6 +109,7 @@ export const DOCS_NAV: NavGroup[] = [
       { label: 'Security', href: '/security/' },
       { label: 'Compared with other approaches', href: '/compare/' },
       { label: 'Presentation verbs', href: '/presentation-verbs/' },
+      { label: 'Frequently asked questions', href: '/faq/' },
     ],
   },
   {
