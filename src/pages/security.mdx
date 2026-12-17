@@ -19,8 +19,8 @@ import { RESTACTD_DOCS } from '../site.config';
 export const spin = term(`
 $ echo 'function invoke(input) { while (true) {} }' > spin.js
 $ curl -X POST --data-binary @spin.js \\
-    'localhost:8080/v1/modules?verb=greeter¦spin&kind=function&lang=text/javascript'
-$ curl -i localhost:8080/v1/greeter¦spin
+    'localhost:8080/act/modules?verb=greeter¦spin&kind=function&lang=text/javascript'
+$ curl -i localhost:8080/act/greeter¦spin
 «HTTP/1.1 429 Too Many Requests»
 content-type: application/problem+json
 
@@ -97,7 +97,7 @@ Some optional features let a server hold or spend a credential on someone's beha
 
 | Feature token | What it does |
 |---|---|
-| `path-scoped-tokens` | `POST /v1/tokens/sub` mints a short-lived, read-only bearer confined to one object-path prefix. The mint is refused for a prefix the caller cannot read itself, and the token can never write, deploy or mint another. |
+| `path-scoped-tokens` | `POST /act/tokens/sub` mints a short-lived, read-only bearer confined to one object-path prefix. The mint is refused for a prefix the caller cannot read itself, and the token can never write, deploy or mint another. |
 | `delegated-tokens` | One principal, the subject, lets another, the actor, act for them within bounds. Both identities stay visible. Revoking a grant stops its tokens, the schedules and subscriptions created under it, and any verb it left running as its owner or changed as a lifecycle hook. The data the actor wrote and the ordinary verbs it deployed remain. |
 | `secrets-management` | Object paths under an operator-configured mount forward a written `value` to an external secrets backend and store metadata only. No path on the server returns the value. |
 | `mediated-egress` | The server performs one bounded outbound HTTPS request for the caller through a connector object, splicing the owner's secret in at the moment of sending. The destination is limited by an operator allowlist, every resolved address is checked, one is pinned, and redirects are refused. |

@@ -36,7 +36,7 @@ Success over the next few months:
 
 REST:ACT is an HTTP protocol that lets an API's users, and the agents acting for them, add code to the server at
 runtime. A client uploads a small WebAssembly component, a **verb**, to a path in the server's object tree
-(`/v1/notes/42:wordCount`), and anyone allowed to can call it with an ordinary GET or POST. A verb runs as the
+(`/act/notes/42:wordCount`), and anyone allowed to can call it with an ordinary GET or POST. A verb runs as the
 caller by default and reaches only the host interfaces it imports. Servers limit time and memory,
 and the draft recommends a compute limit.
 
