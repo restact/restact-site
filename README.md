@@ -1,7 +1,7 @@
 # restact.org · restact.dev
 
 The REST:ACT website: a static Astro site (no adapter, no server runtime). Pages: the home page,
-The mutable web, How it works, Security, Compare, Presentation verbs, restactd, Get started, the specification hub and the
+The mutable web, How it works, Security, Compare, Presentation verbs, FAQ, restactd, Get started, the specification hub and the
 rendered specification documents under `/spec/`, and a 404 page. The docs routes are listed in
 `DOCS_NAV` in `src/site.config.ts`.
 

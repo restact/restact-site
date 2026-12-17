@@ -36,6 +36,7 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 - [Security model](${u('/security/')}): the four rules, whose authority a verb carries, and resource limits
 - [Compared with other approaches](${u('/compare/')}): REST and OpenAPI, RPC, GraphQL, serverless and Wasm platforms, MCP
 - [Presentation verbs](${u('/presentation-verbs/')}): a verb that returns a screen as data
+- [Frequently asked questions](${u('/faq/')}): community features, moderation, permissions, independent implementations, licenses and contributing
 
 ## Servers
 

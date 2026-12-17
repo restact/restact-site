@@ -73,6 +73,6 @@
   --measure: 1200px;
   --header-h: 80px;
 }
-@media (max-width: 990px) {
+@media (max-width: 1150px) {
   :root { --header-h: 68px; }
 }
