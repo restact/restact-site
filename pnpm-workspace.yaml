@@ -30,5 +30,9 @@ allowBuilds:
 # @astrojs/astro2tsx pins @emnapi/core 1.11.3 but leaves @napi-rs/wasm-runtime's @emnapi/runtime
 # peer unmet, so pnpm auto-installs the 2.0 prerelease, which breaks `astro check`. Pin the stable
 # 1.x on that one path. Remove once astro2tsx moves off wasm-runtime 1.2.4.
+#
+# css-what is a security floor (three advisories fixed in 8.1.0): svgo and css-select still pin ^7.
+# Remove once both allow the fixed version by themselves.
 overrides:
+  css-what: ^8.1.0
   '@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime': 1.11.3
