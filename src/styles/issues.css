@@ -117,3 +117,18 @@
 .tracker #panel #preview-proof {margin:4px 0 8px;font-size:.91rem;}
 .tracker #run-before {padding:0;}
 .tracker #run:focus-visible,.tracker #run-before:focus-visible {outline-offset:3px;}
+
+.tracker #comparison {background:var(--sunk);border-radius:9px;padding:16px;font-size:.89rem;}
+.tracker #comparison div {color:var(--ink-3);margin-bottom:3px;}
+.tracker #comparison div + code {display:block;color:var(--ink);}
+.tracker #comparison div:nth-child(3) {margin-top:12px;}
+.tracker #comparison #shared-ids {color:var(--signal);font-weight:650;}
+.tracker #reader-next {border-top:1px solid var(--line);margin-top:20px;padding-top:16px;}
+.tracker #compared {font-size:.9rem;color:var(--good);}
+.tracker #closed-link {padding:24px;max-width:660px;}
+.tracker #closed-link p {margin-block:10px 16px;}
+.tracker #closed-link a {display:inline-block;margin:4px 12px 4px 0;}
+@media(max-width:930px) {
+  .tracker .workspace.reading #panel {grid-row:1;}
+  .tracker #reader-next {margin-top:14px;padding-top:12px;}
+}

@@ -159,6 +159,20 @@ export function init() {
     catch (error) {
       const e = error as Error & { status?: number };
       if (e.status === 410 && !reader) return expired();
+      if (reader && (!view || e.status === 410 || e.status === 422)) {
+        show('workspace', false);
+        show('closed-link', true);
+        el('mode').classList.remove('live');
+        write('mode', 'Read only');
+        el('closed-title').after(el('problem'));
+        write('problem', e.status === 422 ? 'The saved rule did not return a valid issue list.' : e.message);
+        write('closed-reason', e.status === 410
+          ? 'Acorn projects are temporary. You can still change the ranking in your own tracker.'
+          : 'Ask the editor to check the view, or try changing how Acorn ranks its issues.');
+        el('closed-link').focus({ preventScroll: true });
+        el('closed-link').scrollIntoView({ block: 'start', behavior: 'instant' });
+        return;
+      }
       write(draft ? 'failure' : 'problem', e.message);
       if (!view || e.status === 503) {
         show('reopen', !view);
@@ -197,10 +211,14 @@ export function init() {
     show('export', !!project);
     show('run', sample());
     show('network', live);
-    const names = reader ? [view.name] : view.views;
+    show('views-label', !reader);
+    show('views', !reader);
+    show('reading-view', reader);
+    if (reader) write('reading-view', 'Shared view · ' + view.name);
+    const names = view.views;
     views.replaceChildren(...names.map(name => new Option(name, name)));
     views.value = view.name;
-    write('count', view.ids.length + ' issues');
+    write('count', view.ids.length + (view.ids.length === 1 ? ' issue' : ' issues'));
     for (const issue of issues) show('row-' + issue.id, false);
     view.ids.forEach((id, index) => {
       const row = el('row-' + id);
@@ -234,10 +252,12 @@ export function init() {
     }
   }
 
-  function panel(state: 'inspect' | 'editor' | 'result', kind: string, title: string, story: string) {
+  function panel(state: 'inspect' | 'editor' | 'result' | 'preview', kind: string, title: string, story: string) {
     const editing = state === 'editor';
-    for (const id of ['inspect', 'editor', 'result']) show(id, state === id);
+    for (const id of ['inspect', 'editor', 'result', 'preview']) show(id, state === id);
     show('outcome', state === 'result');
+    show('to-preview', reader);
+    el('workspace').classList.toggle('reading', reader);
     show('transfer', false);
     show('cancel', editing);
     show('edit', !!mode && !editing && !reader);
@@ -250,7 +270,7 @@ export function init() {
     views.inert = editing || reader;
     views.setAttribute('aria-disabled', String(editing || reader));
     for (const issue of issues) {
-      el('row-' + issue.id).querySelector('button')!.setAttribute('aria-pressed', String(state !== 'result' && selected === issue.id));
+      el('row-' + issue.id).querySelector('button')!.setAttribute('aria-pressed', String(state !== 'result' && state !== 'preview' && selected === issue.id));
     }
     requests.forEach(button => button.hidden = state === 'inspect' && Number(button.dataset.request) === selected);
     write('kind', kind);
@@ -260,11 +280,36 @@ export function init() {
     show('fallback', false);
     show('conflict', false);
   }
+  // Compare only the returned IDs and the public catalog. The reader never receives source.
+  const votes = issues.map(i => i.id);
+  const idsText = (ids: number[]) => '[' + ids.join(', ') + ']';
+  function preview(previous?: number[]) {
+    const ids = view.ids;
+    const first = issues.find(issue => issue.id === ids[0]);
+    const same = idsText(ids) === idsText(votes);
+    const title = !first ? 'No issues matched' : same ? 'The order matches the vote count'
+      : ids.length < votes.length ? ids.length + ' of ' + votes.length + ' issues returned'
+      : first.id !== votes[0] ? '#' + first.id + ' comes first' : 'The issue order changed';
+    const story = first && first.id !== votes[0]
+      ? 'By votes, #' + votes[0] + ' leads with ' + issues[0].votes + '. This view puts “' + first.title
+        + '” first with ' + first.votes + ' votes.'
+      : 'The issue IDs in the server response determine which issues appear here and in what order.';
+    panel('preview', 'Read only · Server result', title, story);
+    write('reader-path', 'GET /act/issues:' + view.name);
+    write('original-ids', idsText(votes));
+    write('shared-ids', idsText(ids));
+    const changed = previous && previous[0] && first && first.id !== previous[0]
+      ? 'The top issue changed from #' + previous[0] + ' to #' + first.id + '.'
+      : 'The server returned a different list.';
+    write('compared', !previous ? '' : idsText(previous) === idsText(ids)
+      ? 'The server returned the same IDs.' : changed);
+  }
+
   function inspect(id: number) {
     selected = id;
     const issue = issues.find(i => i.id === id)!;
     panel('inspect', 'Open · #' + issue.id + ' · ' + issue.replies + ' replies', issue.title, issue.body);
-    write('hint', reader ? 'This is a read-only view. Reload to run the saved rule again.'
+    write('hint', reader ? 'This issue appeared in the shared server result.'
       : proposals.some(p => p.id === id) ? (mode ? 'You have permission to change the server rule for this temporary project.' : 'Try the suggested change in this tab.') : 'Choose a feature request below to change the tracker.');
   }
   function destination() {
@@ -468,6 +513,16 @@ export function init() {
   el('cancel').onclick = () => { inspect(selected); focus('panel'); };
   el('edit').onclick = () => { edit(); focus('panel'); };
   el('add').onclick = () => { edit(undefined, true); focus('panel'); };
+  el('to-preview').onclick = () => { preview(); focus('panel'); };
+  el('refresh').onclick = async () => {
+    await task(async () => {
+      const previous = view.ids;
+      view = await request({ action: 'read', name: view.name });
+      render();
+      preview(previous);
+    });
+    if (!el('workspace').hidden) el('refresh').focus({ preventScroll: true });
+  };
   el('details').onclick = () => focus('panel');
   el('back').onclick = () => focus('board');
   el('suggest').onclick = () => { source.value = proposal!.source; explain(); };
@@ -526,9 +581,10 @@ export function init() {
     else view = await request({ action: start && !reader ? 'resume' : 'read', name });
     render();
     const p = start && !reader && proposals.find(p => p.id === Number(params.get('implement')));
-    if (view.error) result();
+    if (reader) preview();
+    else if (view.error) result();
     else if (p) edit(p, p.id !== 122);
-    else inspect(view.ids.includes(122) && !reader ? 122 : (view.ids[0] || 122));
+    else inspect(view.ids.includes(122) ? 122 : (view.ids[0] || 122));
   }
   views.onchange = () => task(() => open(views.value));
   const name = params.get('view');

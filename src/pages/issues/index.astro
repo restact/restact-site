@@ -24,6 +24,12 @@ import '../../styles/issues.css';
       <a id="reopen" href="/issues/">Reopen the tracker</a>
       <a id="try-guided" href="/issues/?guided=1" target="_blank" rel="noreferrer">Try the guided demo in a new tab ↗</a>
     </div>
+    <section id="closed-link" class="frame" tabindex="-1" aria-labelledby="closed-title" hidden>
+      <h2 id="closed-title">This shared view is unavailable</h2>
+      <p id="closed-reason"></p>
+      <a class="btn btn--primary" href="/issues/?implement=122" rel="noreferrer">Try the original tracker →</a>
+      <a href="/issues/build/" rel="noreferrer">How shared views work</a>
+    </section>
     <div class="workspace" id="workspace" hidden>
       <section aria-label="Issue tracker" id="board" tabindex="-1">
         <div id="outcome" hidden>
@@ -32,7 +38,8 @@ import '../../styles/issues.css';
         </div>
         <div class="frame">
           <div class="line toolbar">
-            <label for="views">View</label>
+            <label id="views-label" for="views">View</label>
+            <strong id="reading-view" hidden></strong>
             <select id="views"></select>
             <button class="btn" id="edit">Edit rule</button>
             <button id="add">+ Add view</button>
@@ -81,9 +88,25 @@ import '../../styles/issues.css';
         </div>
         <h2 id="title"></h2>
         <p id="story"></p>
+        <div id="preview" hidden>
+          <div id="comparison">
+            <div>Original order by votes</div>
+            <code id="original-ids"></code>
+            <div>Shared result · <code id="reader-path"></code></div>
+            <code id="shared-ids"></code>
+          </div>
+          <p>The server runs the saved JavaScript. Try the same request after the editor saves a change.</p>
+          <button class="btn btn--primary" id="refresh">Run again on the server</button>
+          <p id="compared" role="status"></p>
+          <div id="reader-next">
+            <h3>What would you change?</h3>
+            <a href="/issues/?implement=122" target="_blank" rel="noreferrer">Try giving older issues a boost ↗</a>
+          </div>
+        </div>
         <div id="inspect">
           <p id="hint"></p>
           <button class="btn btn--primary" id="implement">Implement this feature →</button>
+          <button id="to-preview" hidden>← Back to the shared result</button>
           <button id="back">Back to issues ↑</button>
         </div>
         <form id="editor" hidden>

@@ -48,8 +48,9 @@ paths relative to this directory.
    the highlighted line. Choose **Run the original on the server**, then
    **Open JSON**. Leave that tab open.
    Create a reader link and open it in a private window on this computer.
-2. Save to the server. Refresh both tabs. The first two IDs change from
-   124, 123 to 123, 124. **Restore previous rule** changes them back.
+2. Save to the server. Refresh the JSON tab. In the reader window choose
+   **Run again on the server**. The first two IDs change from 124, 123 to
+   123, 124. **Restore previous rule** changes them back.
 3. Open #119, implement it and choose **Add a view**. The menu gains
    `firstIssues` from server discovery. The original view keeps its URL and
    rule. #114 gives another example. Edit the full function to try your own.
@@ -83,6 +84,13 @@ JavaScript in `PUT /act/issues:priority/code`. A new view sends it in
 to the selected view, such as `GET /act/issues:unanswered`. Its JSON body
 supplies the list, including on a read-only visit. Switching views takes
 one GET. The guided version makes no API calls.
+
+A reader arriving without the editor sees the original order by votes
+alongside the IDs returned by the shared function. The website can report a
+change in order, but the IDs alone cannot tell it why the author chose that
+order. Each rerun makes one GET with reader permissions. The link to try
+editing opens the example in a separate tab without forwarding the reader
+token. Expired and revoked links lead back to the original exercise.
 
 The website only accepts the fixed upload options and exact issue paths.
 It forwards each operation with its own runtime credentials. A write returns
@@ -213,6 +221,39 @@ These runs establish that 128 independent saved projects worked together
 with eight active clients. They do not measure 128 simultaneous executions.
 The group still held 167 MiB half a second after deleting the 128 projects.
 Test repeated arrivals, cleanup and longer idle periods before sizing a VPS.
+
+### Repeated arrivals and expiry
+
+Run this from the website root with the same Linux setup. The wrapper allows
+up to eight minutes for this test. It uses the pinned restactd filesystem
+layout to count objects and measure allocated blocks under `data/store`.
+
+```sh
+bash scripts/tracker/measure.sh restactd 20 turnover 4
+```
+
+Four editors keep saving and checking the result through a separate reader.
+Each of twelve waves adds 16 fresh editors. At capacity, one more visitor
+can run the public example but gets 503 on save. The test shortens the idle
+timeout to ten seconds. It checks each expired editor session and reader
+link for 410, admits a replacement, then checks that the store contains
+only the public object and the four active projects. Ending those projects
+must leave just the public object. Shutdown must remove the temporary store
+and cache and leave no worker processes.
+
+[The twelve waves](scripts/tracker/measurements/2026-12-24-turnover.csv)
+completed with 192 expired editors and 192 expired reader links. The four
+continuing editors completed 340 save and reader checks. After each cleanup,
+the restactd process occupied 74.1–74.7 MiB of resident memory. The website
+and synthetic clients shared one Node process. Its resident size grew from
+143 MiB after the first wave to 231 MiB after wave six and 233 MiB after
+wave twelve. Measure them separately on the VPS. Process RSS counts shared
+pages differently from the cgroup, so the figures cannot be added together.
+
+The whole cgroup peaked at 289 MiB. Store allocation grew from 1,520 to
+1,544 KiB. All object counts returned to the expected values. The trial
+lasted about three minutes with accelerated expiry. Repeat for longer on
+the intended host and check storage growth across many more waves.
 
 ### Earlier dedicated host measurements, December 24, 2026
 

@@ -5,13 +5,15 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { checkTurnover } from './turnover.mjs';
 import { serve } from './server.mjs';
 import { guidedResult, modulePath, original, proposals } from '../../src/lib/issues.ts';
 
 const [, , mode, size, phase = 'warm', activity = size] = process.argv;
 const active = Number(activity);
 const shared = mode === 'restactd';
-assert(['cold', 'warm'].includes(phase));
+const turnover = phase === 'turnover';
+assert(['cold', 'warm'].includes(phase) || (shared && turnover));
 const count = Number(size);
 assert(Number.isInteger(count) && count > 0 && count <= (shared ? 128 : 32), 'Invalid project count');
 assert(Number.isInteger(active) && active > 0 && active <= Math.min(count, 24));
@@ -23,8 +25,15 @@ assert(!limits.cpu.startsWith('max') && limits.bytes !== 'max', 'Use a dedicated
 const mib = n => Math.round(Number(n) / 1024 ** 2 * 10) / 10;
 const memory = {};
 function sample(label) {
-  memory[label] = { current: mib(read('memory.current')), peak: mib(read('memory.peak')),
+  memory[label] = { nodeRss: mib(process.memoryUsage.rss()), current: mib(read('memory.current')), peak: mib(read('memory.peak')),
     anon: mib(read('memory.stat').match(/^anon (\d+)/m)[1]), tasks: Number(read('pids.current')) };
+  if (turnover && label.startsWith('reclaimed')) {
+    // All requests have settled. Only the benchmark process and restactd should remain.
+    const pids = read('cgroup.procs').split(/\s+/).filter(pid => Number(pid) !== process.pid);
+    assert.equal(pids.length, 1);
+    const status = readFileSync('/proc/' + pids[0] + '/status', 'utf8');
+    memory[label].hostRss = mib(Number(status.match(/^VmRSS:\s+(\d+)/m)[1]) * 1024);
+  }
 }
 const cpu = () => Number(read('cpu.stat').match(/^usage_usec (\d+)/m)[1]);
 const times = {};
@@ -44,7 +53,8 @@ const cpuPressure = () => Number(readFileSync('/proc/pressure/cpu', 'utf8').matc
 const pressure = [cpuPressure()];
 const scratch = await mkdtemp(join(tmpdir(), 'acorn-bench-'));
 process.env.TMPDIR = scratch;
-const server = await serve(mode, undefined, count);
+const idle = turnover ? 10_000 : undefined;
+const server = await serve(mode, undefined, count, idle);
 const priority = '/act/issues:priority';
 const js = { 'content-type': 'text/javascript' };
 function visitor() {
@@ -89,6 +99,10 @@ function visitor() {
     async overrun() {
       await request(priority, 'GET', undefined, {}, 422);
     },
+    async expired() {
+      await manage('status', 410);
+      await request(priority, 'GET', undefined, { authorization: 'Bearer ' + reader }, 410);
+    },
     save, check, manage,
   };
 }
@@ -99,7 +113,7 @@ async function batches(task) {
   for (let i = 0; i < count; i += active) await Promise.all(visitors.slice(i, i + active).map(task));
 }
 const balanced = proposals[0].source;
-try {
+async function benchmark() {
   sample('baseline');
   if (phase === 'warm') {
     const first = visitor();
@@ -158,6 +172,13 @@ try {
   await timed('replacement', () => replacement.start());
   if (shared) await replacement.edit(balanced);
   await replacement.manage('end');
+  return { openCpuMs, workCpuMs, readsPerSecond };
+}
+
+try {
+  const result = turnover
+    ? await checkTurnover({ visitor, count, active, idle, scratch, sample, timed })
+    : await benchmark();
   await server.close();
   assert.deepEqual(await readdir(scratch), []);
   assert.equal(read('cgroup.procs'), String(process.pid), 'A runtime process survived shutdown');
@@ -165,7 +186,7 @@ try {
   pressure.push(cpuPressure());
   assert.equal(Number(read('memory.events').match(/^oom (\d+)/m)[1]), 0);
   const ms = Object.fromEntries(Object.entries(times).map(([key, values]) => [key, summary(values)]));
-  console.log(JSON.stringify({ mode, count, active, phase, limits, pressure, ms, openCpuMs, workCpuMs, readsPerSecond, memory }));
+  console.log(JSON.stringify({ mode, count, active, phase, limits, pressure, ms, ...result, memory }));
 } catch (error) {
   await server.close();
   throw error;
