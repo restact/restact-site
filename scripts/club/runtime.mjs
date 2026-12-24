@@ -37,7 +37,7 @@ async function hono(key, hash) {
   };
 }
 
-async function rust(secret, cacheDir) {
+async function rust(secret, cacheDir, concurrent) {
   // The host and its JS component must agree on their WIT interfaces.
   // restact-js pins its own release which can be incompatible with a newer Rust host.
   const component = resolve(process.env.RESTACT_JS_RUNNER_WASM ||
@@ -53,7 +53,7 @@ async function rust(secret, cacheDir) {
       RESTACT_JS_RUNNER_WASM: component, RESTACT_JS_RUNNER_SHA: hash,
       RESTACT_COMPILE_CACHE_DIR: cacheDir ?? join(dir, 'cache'), RESTACT_DATA_DIR: join(dir, 'data'),
       RESTACT_ISOLATION: 'process', RESTACT_WORKER_CONFINEMENT: 'required',
-      RESTACT_MAX_WASM_INFLIGHT: '2', RESTACT_MAX_INFLIGHT: '8',
+      RESTACT_MAX_WASM_INFLIGHT: String(concurrent), RESTACT_MAX_INFLIGHT: String(Math.max(8, concurrent * 2)),
     },
   });
   async function close() {
@@ -88,14 +88,14 @@ async function rust(secret, cacheDir) {
   }
 }
 
-export async function runtime(mode, { cacheDir } = {}) {
+export async function runtime(mode, { cacheDir, concurrent = 2 } = {}) {
   if (!['restactd', 'restact-js'].includes(mode)) throw Error('Use restactd or restact-js');
   const { sha256 } = mode === 'restact-js' ? JSON.parse(await readFile(join(vendor, 'js_runner.json'))) : {};
   if (mode === 'restact-js' && createHash('sha256').update(await readFile(wasm)).digest('hex') !== sha256) throw Error('Runner mismatch');
   const { SignJWT } = createRequire(join(js, 'packages/core/package.json'))('jose');
   const secret = randomBytes(32).toString('hex');
   const key = Buffer.from(secret);
-  const engine = mode === 'restactd' ? await rust(secret, cacheDir) : await hono(key, sha256);
+  const engine = mode === 'restactd' ? await rust(secret, cacheDir, concurrent) : await hono(key, sha256);
   async function request(path, init = {}, who = 'editor') {
     const jwt = new SignJWT({ sub: who }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('2m');
     if (mode === 'restact-js') jwt.setIssuer('local').setAudience('club');

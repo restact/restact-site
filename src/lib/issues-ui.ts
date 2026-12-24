@@ -8,7 +8,7 @@ type Proposal = typeof proposals[number];
 type Change = { name: string; source?: string; action: string };
 type Project = {
   views: { name: string; source: string; tag: string; previous?: string; link?: string }[];
-  revision: string; expires: number; runs: number;
+  revision: string; generation: string; limit: number; expires: number; runs: number;
 };
 const key = 'acorn-guided-1';
 
@@ -52,7 +52,8 @@ export function init() {
   const params = new URLSearchParams(location.search);
   const hash = new URLSearchParams(location.hash.slice(1));
   const reader = hash.has('preview');
-  const mode = !params.has('guided') && document.querySelector<HTMLMetaElement>('meta[name=tracker-runtime]')?.content;
+  const marker = document.querySelector<HTMLMetaElement>('meta[name=tracker-runtime]');
+  const mode = !params.has('guided') && marker?.content;
   const simulate = mode ? undefined : guided();
   const views = el('views') as HTMLSelectElement;
   const source = el('source') as HTMLTextAreaElement;
@@ -64,28 +65,43 @@ export function init() {
   let proposal: Proposal | undefined;
   let busy = false;
 
-  let project: Project;
+  let project: Project | undefined;
+  let skew = 0;
+  let timer: number;
+  let lastActivity = 0;
+  const sample = () => !!mode && !reader && !project;
+  function example(): View {
+    return { name: initial, views: [initial], source: original, restore: false, ids: issues.map(i => i.id) };
+  }
+
+  function editorHeaders(type: string) {
+    const headers = new Headers({ 'Content-Type': type });
+    if (project) headers.set('X-Acorn-Project', project.generation);
+    return headers;
+  }
 
   async function checked(response: Response) {
+    const now = Number(response.headers.get('X-Acorn-Now'));
+    if (now) skew = now - Date.now();
     const result = await response.json();
     if (!response.ok) throw Object.assign(Error(result.error), { status: response.status });
     return result;
   }
 
   // Project administration is separate from executing the view.
-  async function manage(action: 'open' | 'share' | 'revoke' | 'end', name: string) {
+  async function manage(action: 'open' | 'resume' | 'status' | 'keep' | 'share' | 'revoke' | 'end', name: string) {
     return checked(await fetch('/_issuetracker', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: editorHeaders('application/json'),
       body: JSON.stringify({ action, name }),
     }));
   }
 
   async function save(data: Change): Promise<Project> {
     const add = data.action === 'create';
-    const headers = new Headers({ 'Content-Type': 'text/javascript' });
+    const headers = editorHeaders('text/javascript');
     headers.set(add ? 'If-None-Match' : 'If-Match', add ? '*' : view.tag!);
     const path = add ? modulePath(data.name) : '/act/issues:' + data.name + '/code';
-    const previous = project.views.find(item => item.name === data.name)?.previous;
+    const previous = project!.views.find(item => item.name === data.name)?.previous;
     return checked(await fetch(path, {
       method: add ? 'POST' : 'PUT', headers,
       body: data.action === 'restore' ? previous : data.source,
@@ -103,13 +119,14 @@ export function init() {
       const token = hash.get('preview') || '';
       if (!/^[a-f0-9]{48}$/.test(token)) throw Error('Invalid reader link.');
       headers.set('Authorization', 'Bearer ' + token);
-    } else if (data.action === 'open') {
-      project = await manage('open', name);
+    } else if (data.action === 'open' || data.action === 'resume') {
+      project = await manage(data.action, name) as Project;
       if (!project.views.some(item => item.name === name)) name = initial;
     } else if (data.action !== 'read') {
       project = await save(data);
     }
 
+    if (!reader && project) headers.set('X-Acorn-Project', project.generation);
     const response = await fetch('/act/issues:' + name, { headers, credentials: reader ? 'omit' : 'same-origin' });
     const runs = Number(response.headers.get('X-Acorn-Runs'));
     if (reader) {
@@ -118,7 +135,9 @@ export function init() {
     }
     // An edit in another tab may have changed the source or view menu.
     if (response.status !== 422 && !response.ok) await checked(response);
-    if (response.headers.get('X-Acorn-Revision') !== project.revision) project = await manage('open', name);
+    if (!project) throw Error('Open the project first.');
+    if (response.headers.get('X-Acorn-Revision') !== project.revision) project = await manage('resume', name) as Project;
+    else project.expires = Number(response.headers.get('X-Acorn-Expires'));
     const item = project.views.find(v => v.name === name);
     if (!item) throw Error('This view is unavailable. Reload the tracker.');
     const info = { ...item, views: project.views.map(v => v.name), expires: project.expires, restore: !!item.previous };
@@ -132,22 +151,31 @@ export function init() {
     busy = true;
     write('failure', '');
     write('problem', '');
+    show('fallback', false);
+    el('problem').after(el('fallback'));
     const lock = (value: boolean) => document.querySelectorAll<HTMLInputElement>(controls).forEach(e => e.disabled = value);
     lock(true);
     try { await work(); }
     catch (error) {
       const e = error as Error & { status?: number };
+      if (e.status === 410 && !reader) return expired();
       write(draft ? 'failure' : 'problem', e.message);
-      if (!view || e.status === 410) {
+      if (!view || e.status === 503) {
+        show('reopen', !view);
         show('fallback', true);
-        write('mode', reader ? 'Reader view unavailable' : 'Project unavailable');
+        const suggestion = proposals.find(p => p.id === selected);
+        link('try-guided').href = '/issues/?guided=1' + (suggestion ? '&implement=' + selected : '');
+        if (!view) write('mode', reader ? 'Reader view unavailable' : 'Project unavailable');
       }
       if (draft && e.status === 412) {
-        const snapshot: Project | null = await manage('open', view.name).catch(() => null);
+        const snapshot: Project | null = await manage('resume', view.name).catch(() => null);
         const latest = snapshot?.views.find(item => item.name === view.name);
         if (latest) { write('latest', latest.source); show('conflict', true); }
       }
       if (view) views.value = view.name;
+      if (draft && e.status === 503) {
+        el('failure').after(el('fallback'));
+      }
     } finally { busy = false; lock(false); }
   }
 
@@ -161,12 +189,14 @@ export function init() {
 
   function render(previous?: number[]) {
     show('workspace', true);
-    const expiry = new Date(view.expires || 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    write('mode', mode ? (reader ? 'Read only' : 'Your project') + ' · ' + mode + ' · Expires ' + expiry
-      : 'Guided demo · Presets only in this tab · No server');
-    el('mode').classList.toggle('live', !!mode);
-    show('end', !reader);
-    show('network', !!mode);
+    updateClock();
+    const live = !!mode && !sample();
+    el('mode').classList.toggle('live', live);
+    show('end', !reader && !sample());
+    if (!mode) write('end', 'Start over');
+    show('export', !!project);
+    show('run', sample());
+    show('network', live);
     const names = reader ? [view.name] : view.views;
     views.replaceChildren(...names.map(name => new Option(name, name)));
     views.value = view.name;
@@ -186,17 +216,20 @@ export function init() {
     link('json').href = path;
     link('compare-json').href = path;
     link('output').href = path;
-    show('output', !!mode && !view.error);
-    show('proof', !!mode && !reader);
-    show('json', !!mode && !reader);
+    show('output', live && !view.error);
+    show('proof', !!project);
+    show('json', !!project);
     write('ids', view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']');
-    write('calls', mode ? ('Server runs in this project · ' + view.runs) : 'Example response · The live server runs the JavaScript.');
+    write('calls', sample() ? 'Sample order · Run to see the server response.' : mode ? ('Server runs in this project · ' + view.runs) : 'Example response · The live server runs the JavaScript.');
     show('share', !!mode && !reader);
     if (!reader) {
       sharing();
       const url = new URL(location.href);
-      url.searchParams.delete('implement');
-      url.searchParams.set('view', view.name);
+      if (sample()) url.searchParams.delete('view');
+      else {
+        url.searchParams.delete('implement');
+        url.searchParams.set('view', view.name);
+      }
       history.replaceState(null, '', url);
     }
   }
@@ -224,6 +257,7 @@ export function init() {
     write('title', title);
     write('story', story);
     write('failure', '');
+    show('fallback', false);
     show('conflict', false);
   }
   function inspect(id: number) {
@@ -235,7 +269,8 @@ export function init() {
   }
   function destination() {
     const add = input('create').checked;
-    show('proof', !!mode && !add);
+    show('proof', !!project && !add);
+    show('preview-proof', sample() && !add);
     show('watch', !!mode);
     write('write-method', add ? 'POST' : 'PUT');
     show('naming', add);
@@ -243,7 +278,7 @@ export function init() {
     input('name').readOnly = !mode;
     const name = add ? input('name').value : view.name;
     write('audience', (add ? 'Keep ' + view.name + ' and add /act/issues:' + name : 'Replace the rule at /act/issues:' + name)
-      + (mode ? (add ? '. Share it separately.' : '. Everyone with this view link will see the change on refresh.') : ' in this tab.'));
+      + (sample() ? '. Saving starts a private server project.' : mode ? (add ? '. Share it separately.' : '. Everyone with this view link will see the change on refresh.') : ' in this tab.'));
     write('save', mode ? (add ? 'Add view on server' : 'Save to server') : 'Apply in this tab');
   }
   function explain() {
@@ -315,7 +350,111 @@ export function init() {
         : 'In a live project, clients can request this list directly from the server.');
   }
 
+  function updateClock() {
+    clearTimeout(timer);
+    show('session-note', false);
+    if (!mode) return write('mode', 'Guided demo · Presets only in this tab · No server');
+    if (sample()) return write('mode', 'Sample issues · Save to make your own copy');
+    const expires = project?.expires ?? view.expires!;
+    const time = new Date(expires - skew).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    write('mode', (reader ? 'Read only' : 'Your project') + ' · ' + mode + ' · Expires ' + time);
+    if (!project) return;
+    const left = expires - skew - Date.now();
+    if (left > 60_000) {
+      timer = window.setTimeout(updateClock, left - 60_000);
+      return;
+    }
+    const canExtend = expires < project.limit;
+    write('notice', canExtend ? 'This project and its links expire in under a minute unless you keep working.'
+      : 'This project has reached its last minute. Download your views before it ends.');
+    show('keep', canExtend);
+    show('dismiss', false);
+    show('session-note', true);
+    // Other tabs may have extended this project. Checking never renews it.
+    timer = window.setTimeout(() => checkSession('status'), Math.max(100, left));
+  }
+
+  async function checkSession(action: 'keep' | 'status') {
+    const current = project;
+    if (!current) return;
+    clearTimeout(timer);
+    if (busy) {
+      timer = window.setTimeout(() => checkSession('status'), 1000);
+      return;
+    }
+    try {
+      const { expires } = await manage(action, view.name);
+      if (current !== project) return;
+      current.expires = Math.max(current.expires, expires);
+      updateClock();
+    } catch (error) {
+      if (current !== project) return;
+      if (busy) {
+        timer = window.setTimeout(() => checkSession('status'), 1000);
+        return;
+      }
+      if ((error as { status?: number }).status === 410) return expired();
+      write('notice', 'Could not check the project. Download your work while we retry.');
+      show('session-note', true);
+      timer = window.setTimeout(() => checkSession('status'), 5000);
+    }
+  }
+
+  function typing() {
+    if (project && Date.now() - lastActivity >= 30_000) {
+      lastActivity = Date.now();
+      void checkSession('keep');
+    }
+  }
+
+  function refreshDraft() {
+    write('before', view.source);
+    show('conflict', false);
+    explain();
+    destination();
+  }
+
+  function expired() {
+    const editing = !!view && !el('editor').hidden;
+    if (editing && !input('create').checked && view.name !== initial) {
+      input('name').value = view.name;
+      input('create').checked = true;
+    }
+    project = undefined;
+    view = example();
+    render();
+    if (editing) {
+      refreshDraft();
+      if (!proposal) write('kind', 'Server function · ' + (input('create').checked ? input('name').value : initial));
+    }
+    else inspect(selected);
+    write('notice', editing ? 'Project expired. Your draft is still in this tab. Save to start a new project.'
+      : 'Project expired. Its links have closed. Run, save or share to start again.');
+    show('keep', false);
+    show('dismiss', true);
+    show('session-note', true);
+  }
+
+  async function activate() {
+    if (!sample()) return;
+    write('mode', 'Starting your project on ' + mode + '…');
+    try {
+      view = await request({ action: 'open', name: initial });
+    } catch (error) {
+      project = undefined;
+      write('mode', 'Sample issues · Save to make your own copy');
+      throw error;
+    }
+    render();
+    if (el('editor').hidden) inspect(selected);
+    else refreshDraft();
+    if (view.source !== original) {
+      throw Error('Another tab changed the rule. Review the saved function before continuing.');
+    }
+  }
+
   async function change(action: string) {
+    await activate();
     const old = view;
     view = await request({ action, name: action === 'create' ? input('name').value : view.name,
       source: action === 'restore' ? undefined : source.value });
@@ -332,21 +471,31 @@ export function init() {
   el('details').onclick = () => focus('panel');
   el('back').onclick = () => focus('board');
   el('suggest').onclick = () => { source.value = proposal!.source; explain(); };
-  source.oninput = explain;
-  input('name').oninput = input('create').onchange = input('update').onchange = destination;
+  source.oninput = () => { explain(); typing(); };
+  input('name').oninput = () => { destination(); typing(); };
+  input('create').onchange = input('update').onchange = destination;
+  el('keep').onclick = () => checkSession('keep');
+  el('dismiss').onclick = () => show('session-note', false);
+  el('run').onclick = () => task(async () => { await activate(); focus('json'); });
+  el('run-before').onclick = () => task(async () => { await activate(); focus('compare-json'); }, true);
   el('editor').onsubmit = e => {
     e.preventDefault();
     task(() => change(input('create').checked ? 'create' : 'save'), true);
   };
   el('restore').onclick = () => task(() => change('restore'));
   el('reload').onclick = () => location.reload();
-  el('download').onclick = () => {
+  el('download').onclick = () => download('issues.js', source.value, 'text/javascript');
+  el('export').onclick = () => {
+    const rules = project!.views.map(({ name, source }) => ({ name, source }));
+    download('acorn-views.json', JSON.stringify(rules, null, 2), 'application/json');
+  };
+  function download(name: string, body: string, type: string) {
     const a = document.createElement('a');
-    a.download = 'issues.js';
-    a.href = URL.createObjectURL(new Blob([source.value], { type: 'text/javascript' }));
+    a.download = name;
+    a.href = URL.createObjectURL(new Blob([body], { type }));
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
+  }
   el('end').onclick = () => {
     if (!confirm('Delete this project and all its reader links?')) return;
     task(async () => {
@@ -357,7 +506,9 @@ export function init() {
   };
   for (const action of ['share', 'revoke'] as const) {
     el(action === 'share' ? 'enable' : action).onclick = () => task(async () => {
-      project = await manage(action, view.name);
+      await activate();
+      project = await manage(action, view.name) as Project;
+      updateClock();
       view.link = project.views.find(item => item.name === view.name)?.link;
       sharing();
     });
@@ -371,7 +522,8 @@ export function init() {
   });
 
   async function open(name: string, start = false) {
-    view = await request({ action: start && !reader ? 'open' : 'read', name });
+    if (start && sample() && !marker?.hasAttribute('data-resume')) view = example();
+    else view = await request({ action: start && !reader ? 'resume' : 'read', name });
     render();
     const p = start && !reader && proposals.find(p => p.id === Number(params.get('implement')));
     if (view.error) result();

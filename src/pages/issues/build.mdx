@@ -15,7 +15,7 @@ In the [Acorn tracker](/issues/?implement=122), #124 has twice as many votes as 
 
 Acorn lets the contributor edit **one server function**. The site keeps its page, issue records and deployment. Every client that asks for the priority list gets the new order on its next request.
 
-On a live tracker, open **View JSON**, leave the tab open and save the change in the tracker. Refresh the JSON tab. It has no tracker code to sort the issues. You can also use a read-only link in a private window. The guided demo illustrates the same steps using presets in one tab.
+On a live tracker, choose **Run the original on the server**, then **Open JSON**. Leave that tab open and save the change in the tracker. Refresh the JSON tab. It has no tracker code to sort the issues. You can also use a read-only link in a private window. The guided demo illustrates the same steps using presets in one tab.
 
 ## What goes over the wire?
 
@@ -25,7 +25,9 @@ Open **Developer Tools → Network** on the live tracker. Filter by `/act/` and 
 2. Select the next `GET /act/issues:priority` and open **Response**. The server returns an array of IDs. Compare the first two with the issue list.
 3. Implement #114 with **Add a view**. Look for `POST /act/modules?verb=issues:unanswered…` and `GET /act/issues:unanswered`. Switch between the two views. Each selection makes one GET.
 
-The browser calls these routes on the website. The website checks permissions, forwards the request to the project’s REST:ACT server and checks the IDs it gets back. You may also see `/_issuetracker` for project setup and sharing. The website keeps runtime credentials, discovery and policy management on the server.
+The browser calls these routes on the website. The website checks the session and maps the public URL to an object on the server. REST:ACT enforces permissions and the website checks the IDs it gets back. You may also see `/_issuetracker` for project setup and sharing. The website keeps runtime credentials, discovery and policy management on the server.
+
+**How can two people change the same URL?** On the shared restactd host, everyone starts with the same sample rule. Your first save creates a separate issue object with its own editor and reader. The browser still requests `/act/issues:priority`. The website selects your object using your session or the reader link, and restactd checks that identity against the object and verb policies. A link you created before saving now shows your version. Another visitor starting from the homepage still sees the original.
 
 To try the requests against a standalone example, use a fresh, disposable <a href={GITHUB.js + '/tree/main/examples/hono-node#run'}>Hono example</a> on loopback. Copy its printed `TOKEN` into a second terminal. Keep it out of the page.
 

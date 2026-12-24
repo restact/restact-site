@@ -2,8 +2,9 @@
 
 The live experience begins at **Implement this feature** on the homepage.
 The visitor only needs a browser. The website serves the built Astro files,
-creates an isolated sample project on the first visit to `/issues/` and
-routes a small set of operations to REST:ACT. Keep this launcher on loopback.
+shows a sample on the first visit to `/issues/` and routes a small set of
+operations to REST:ACT. On restactd the first save creates a private copy.
+Keep this launcher on loopback.
 
 ## Run it
 
@@ -44,7 +45,8 @@ paths relative to this directory.
 ## See the effect
 
 1. Choose **Implement this feature** on #122. Compare the sample JSON with
-   the highlighted line. Open the JSON response in a new tab and leave it open.
+   the highlighted line. Choose **Run the original on the server**, then
+   **Open JSON**. Leave that tab open.
    Create a reader link and open it in a private window on this computer.
 2. Save to the server. Refresh both tabs. The first two IDs change from
    124, 123 to 123, 124. **Restore previous rule** changes them back.
@@ -52,13 +54,26 @@ paths relative to this directory.
    `firstIssues` from server discovery. The original view keeps its URL and
    rule. #114 gives another example. Edit the full function to try your own.
 4. Revoke a reader link. Check that the old link no longer works on refresh.
-   **Start over** discards the whole project. Download any JavaScript you
-   want to keep first. A project lasts 45 minutes or until the process stops.
+   **Download views** saves the names and source of the saved views as JSON.
+   **Download JS** saves the current draft. **End project** removes the
+   project and its links.
+
+Browsing, selecting an issue and drafting code leave the server alone. The
+first run, share or save opens a session and runs the original rule. Saving
+directly also sends the change and requests the new result. An editor can
+resume a live session on reload. After five idle minutes or 20 minutes total,
+the session and its links expire. A warning appears in the last minute.
+Typing, editor requests and **Keep working** extend the idle deadline.
+A reader refresh and the automatic deadline check leave it unchanged.
+Drafts survive expiry in the open tab only. Save again to start over, or
+download before reloading. When editing is full, the guided link opens a
+separate tab so the visitor can retry their draft later.
 
 For the Chromium checks set `PLAYWRIGHT_CORE` to the absolute path of Playwright
 Core’s `index.mjs` and `CHROMIUM` to your browser executable. Run
 `pnpm test:tracker` after a website build. Append a runtime name to test only
-one. Set `SCREENSHOTS` to an existing directory to save screenshots.
+one. The restactd checks also test permissions on the host directly.
+Set `SCREENSHOTS` to an existing directory to save screenshots.
 
 ## Inspect the browser requests
 
@@ -72,23 +87,43 @@ one GET. The guided version makes no API calls.
 The website only accepts the fixed upload options and exact issue paths.
 It forwards each operation with its own runtime credentials. A write returns
 updated editor metadata, including discovered views and previous source.
-`POST /_issuetracker` opens or refreshes that metadata, manages sharing and
-ends a project. None of those operations executes an issue view. The browser
-sends the read-only token in an Authorization header and omits cookies on
+`POST /_issuetracker` opens or refreshes that metadata, checks or extends
+the session deadline, manages sharing and ends a project. None of those
+operations executes an issue view. The browser sends the read-only token
+in an Authorization header and omits cookies on
 reader requests. Keep reader tokens private when sharing network captures.
 
 ## What the launcher does
 
-Each browser project owns a separate temporary runtime, data store, signing
-key and HTTP-only editor cookie. The site checks the host and origin. A
-shared URL carries a random token in the fragment. The reader submits that
-token to the website for one view and receives validated IDs. No runtime
-bearer token reaches either browser. The editor’s JSON tab also validates
-the server result before returning it. All display text comes from the fixed
-catalog. There is no general proxy to the engine.
+The default launcher starts one restactd process on demand. It uses strict
+object binding and requires confined, per-invocation workers. The original
+`issues` object and its priority function grant public read and execution.
+Only the owner can change them. Visitors use distinct temporary subjects
+even when running the same public example. Normal per-principal limits apply.
+
+On the first save, the launcher creates a separate object with the same seven
+issues and initial rule, then applies the edit. Only the new owner can change
+the object or read and change its source. That project's reader can read the
+issue data and run its views. The website maps a reader token to one view and
+passes the corresponding identity to restactd. A link made before the first
+save follows that session to the private copy. Other visitors keep seeing
+the original. Expiry deletes the object and its bound verbs.
+
+The browser sees a stable URL such as `/act/issues:priority`. The website
+chooses the internal object and identities from an HTTP-only cookie or a
+reader token. It checks the host, origin and request shape. Readers get
+validated IDs. All display text comes from the fixed catalog. No runtime
+credentials reach the browser. There is no general proxy to the engine.
+
+For the local trial, allow 64 private objects, up to 320 sessions including
+previews, four concurrent operations on the shared host and 24 waiting.
+An extra visitor can run the original even when all private copies are in use.
+The comparison modes (`pnpm tracker restactd-dedicated` or
+`pnpm tracker restact-js`) create a runtime per project on first use and retain
+the three-project default. The static site offers the guided version only.
 
 The UI handles only functions returning a unique subset of seven public IDs.
-The service allows three simultaneous projects, one request per project,
+The service allows one view operation at a time per project,
 six views each and 4 KiB of source per function. It reads exact definitions
 and uses conditional creation and source edits when supported. Otherwise
 the single writer compares the previous source. A view starts with owner
@@ -99,11 +134,9 @@ A runtime without private upload defaults may expose source during creation.
 
 The Rust launcher creates a private, temporary compile cache for the lifetime
 of the launcher. One host compiles the pinned JavaScript runner on the first
-open. Concurrent arrivals wait for that host to start. Later projects use the
-same cached image. Only the compiled runner needs to be reusable. The website
-accepts JavaScript functions and gives every project its own host process,
-store and credentials. Shutdown removes the cache. Run only one version of
-the host and runner in a launcher.
+open. Concurrent arrivals wait for that host to start. In dedicated mode,
+later hosts can use the same cached image. Shutdown removes the cache. Run
+only one version of the host and runner in a launcher.
 
 Build the site and both runtimes as above. Use a release build and a matching
 runner for Rust. Use the Node worker pool for the local restact-js comparison.
@@ -115,12 +148,16 @@ On a Linux machine with cgroup v2, a systemd user manager, CPUs 0–3 available
 and Node 24 on PATH, run from the site directory. The wrapper accepts the same
 environment settings as the launcher. Each command starts a fresh service with
 four CPUs, 3 GiB of RAM, no swap, 512 tasks and a 150-second timeout. These are
-test limits. Only the benchmark changes the three-project default.
+test limits. The last argument sets the number of active clients. For
+example, the second command creates 128 saved projects in batches of eight,
+then has eight clients edit, read and share while the remaining 120 sit idle.
 
 ```sh
-bash scripts/tracker/measure.sh restactd 3 cold
+bash scripts/tracker/measure.sh restactd 64 warm 4
+bash scripts/tracker/measure.sh restactd 128 warm 8
+bash scripts/tracker/measure.sh restactd-dedicated 3 cold
 for count in 1 3 8 16; do
-  for mode in restactd restact-js; do
+  for mode in restactd-dedicated restact-js; do
     bash scripts/tracker/measure.sh "$mode" "$count" warm || break 2
   done
 done
@@ -136,15 +173,19 @@ Cloudflare, rendering and human pauses.
 - `cold` starts all projects immediately. `warm` opens, runs and deletes one
   project first. `ms.firstResult` includes setup, seeding and the first
   `GET /act/issues:priority`. It measures a fresh project in either case.
-- Each editor saves six times, alternating the two rankings, and checks the
+- On shared restactd, `ms.firstSave` includes creating the private object
+  and retrieving the first changed result. `memory.idle` samples the group
+  500 ms after everyone has saved. `memory.open` precedes those copies.
+- Each active editor saves six times, alternating the two rankings, and checks the
   result. `ms.saveToResult` includes the PUT and GET. `ms.reader` measures
   a separate read-only request without the editor cookie. Each editor also
   adds an unanswered view. `readsPerSecond` covers a separate burst of 20
   reads per project with one outstanding request per project.
-- An extra project must receive 503 while the guided page stays available.
+- The first excess save (or open in dedicated modes) must receive 503
+  while the guided page stays available.
   One looping function must fail, other readers must get the right answers,
   and the editor must be able to recover. Ending all projects must release
-  slots and delete stores. A replacement must see the original order.
+  slots and delete private projects. A replacement must see the original order.
   Shutdown must remove the cache and leave no child processes.
 - `memory` reports cgroup MiB and task counts at checkpoints. `peak` is
   cumulative, including the first compilation. `current` includes file cache.
@@ -154,7 +195,26 @@ Cloudflare, rendering and human pauses.
   cgroup CPU milliseconds for opening and for the edit/reader loop.
   `pressure` samples host-wide CPU pressure (10-second average) at both ends.
 
-### Local measurements, December 24, 2026
+### Shared host trial, December 24, 2026
+
+[Three exploratory runs](scripts/tracker/measurements/2026-12-24-shared.csv)
+used the same Rust build and resource limits as the dedicated runs below.
+Each row is one warm run. The first save creates a copy. Both save columns
+include the result GET. All latencies are 95th percentiles.
+
+| Saved projects | Active clients | Idle group | Peak group | First save | Later saves |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 4 | 85 MiB | 145 MiB | 487 ms | 436 ms |
+| 64 | 4 | 121 MiB | 179 MiB | 580 ms | 521 ms |
+| 128 | 8 | 153 MiB | 218 MiB | 1,066 ms | 972 ms |
+
+The host was under heavy CPU pressure, especially for the last run.
+These runs establish that 128 independent saved projects worked together
+with eight active clients. They do not measure 128 simultaneous executions.
+The group still held 167 MiB half a second after deleting the 128 projects.
+Test repeated arrivals, cleanup and longer idle periods before sizing a VPS.
+
+### Earlier dedicated host measurements, December 24, 2026
 
 [The 27 runs](scripts/tracker/measurements/2026-12-24.csv) used Node 24.22.3
 on x86-64 Linux, with the limits above and temporary files on tmpfs.
@@ -194,7 +254,6 @@ Only the guided mode ships in static `dist/`. The local server injects a
 runtime marker when serving HTML. A public version needs a trusted HTTPS
 origin and secure session handling, admission checks, resource and rate limits,
 abuse controls, failure recovery and measured capacity for the chosen host.
-Keep the guided route `/issues/?guided=1` available independently. The
-prototype creates a runtime per project to separate data. Measure startup
-and memory on the intended host before choosing an isolation model or
-advertising a visitor count. See `EXPERIENCE_PLAN.md` in the protocol repo.
+Keep the guided route `/issues/?guided=1` available independently. Check
+the policy defaults on initial upload, test permissions across projects and
+measure sustained use, cleanup and host failure on the intended VPS. See `EXPERIENCE_PLAN.md` in the protocol repo.

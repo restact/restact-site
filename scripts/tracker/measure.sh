@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # One fresh cgroup per point. Run from the site root after building dist/.
 set -euo pipefail
-if [[ $# -lt 2 || $# -gt 3 ]]; then
-  echo "usage: bash scripts/tracker/measure.sh restactd|restact-js PROJECTS [warm|cold]" >&2
+if [[ $# -lt 2 || $# -gt 4 ]]; then
+  echo "usage: bash scripts/tracker/measure.sh restactd|restactd-dedicated|restact-js PROJECTS [warm|cold] [ACTIVE]" >&2
   exit 2
 fi
 env_args=()

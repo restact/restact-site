@@ -8,10 +8,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { serve } from './server.mjs';
 import { guidedResult, modulePath, original, proposals } from '../../src/lib/issues.ts';
 
-const [, , mode, size, phase = 'warm'] = process.argv;
+const [, , mode, size, phase = 'warm', activity = size] = process.argv;
+const active = Number(activity);
+const shared = mode === 'restactd';
 assert(['cold', 'warm'].includes(phase));
 const count = Number(size);
-assert(Number.isInteger(count) && count > 0 && count <= 32, 'Choose 1–32 projects');
+assert(Number.isInteger(count) && count > 0 && count <= (shared ? 128 : 32), 'Invalid project count');
+assert(Number.isInteger(active) && active > 0 && active <= Math.min(count, 24));
 const group = readFileSync('/proc/self/cgroup', 'utf8').match(/^0::(.+)$/m)?.[1];
 assert(group, 'Use Linux with cgroup v2');
 const read = file => readFileSync(join('/sys/fs/cgroup', group, file), 'utf8').trim();
@@ -60,7 +63,7 @@ function visitor() {
   }
   const manage = (action, status) => request('/_issuetracker', 'POST',
     JSON.stringify({ action, name: 'priority' }), { 'content-type': 'application/json' }, status);
-  const save = source => request(priority + '/code', 'PUT', source, { ...js, 'if-match': tag });
+  const save = (source, status) => request(priority + '/code', 'PUT', source, { ...js, 'if-match': tag }, status);
   const check = async (source, shared = false) => {
     const headers = shared ? { authorization: 'Bearer ' + reader } : {};
     assert.deepEqual(await request(priority, 'GET', undefined, headers), guidedResult(source));
@@ -86,12 +89,15 @@ function visitor() {
     async overrun() {
       await request(priority, 'GET', undefined, {}, 422);
     },
-    check, manage,
+    save, check, manage,
   };
 }
 
 const visitors = Array.from({ length: count }, visitor);
-const all = task => Promise.all(visitors.map(task));
+const all = task => Promise.all(visitors.slice(0, active).map(task));
+async function batches(task) {
+  for (let i = 0; i < count; i += active) await Promise.all(visitors.slice(i, i + active).map(task));
+}
 const balanced = proposals[0].source;
 try {
   sample('baseline');
@@ -102,10 +108,18 @@ try {
     sample('primed');
   }
   const startCpu = cpu();
-  await all(v => timed('firstResult', () => v.start()));
+  await batches(v => timed('firstResult', () => v.start()));
   const openCpuMs = Math.round((cpu() - startCpu) / 1000);
   sample('open');
-  await visitor().manage('open', 503);
+  if (shared) {
+    await batches(v => timed('firstSave', () => v.edit(balanced)));
+    await sleep(500);
+    sample('idle');
+    const extra = visitor();
+    await extra.start();
+    await extra.save(balanced, 503);
+    await extra.manage('end');
+  } else await visitor().manage('open', 503);
   const guided = await fetch(server.origin + '/issues/?guided=1');
   assert.equal(guided.status, 200);
   assert.match(await guided.text(), /id="implement"/);
@@ -125,22 +139,24 @@ try {
   await all(async (v, i) => {
     for (let j = 0; j < 20; j++) await timed('get', () => v.check(i % 2 ? balanced : original));
   });
-  const readsPerSecond = Math.round(count * 20000 / (performance.now() - before));
+  const readsPerSecond = Math.round(active * 20000 / (performance.now() - before));
   sample('reads');
   await visitors[0].setLoop();
   await Promise.all([
     timed('overrun', () => visitors[0].overrun()),
-    ...visitors.slice(1).map((v, i) => timed('neighbour', () => v.check(i % 2 ? original : balanced, true))),
+    ...visitors.slice(1, active).map((v, i) => timed('neighbour', () => v.check(i % 2 ? original : balanced, true))),
   ]);
   await visitors[0].edit(original);
   sample('recovered');
-  await all(v => timed('end', () => v.manage('end')));
+  await batches(v => timed('end', () => v.manage('end')));
   await sleep(500);
   sample('ended');
   const left = await readdir(scratch);
-  assert.deepEqual(left.map(name => name.startsWith('acorn-cache-')), mode === 'restactd' ? [true] : []);
+  assert.equal(left.filter(name => name.startsWith('acorn-cache-')).length, mode === 'restact-js' ? 0 : 1);
+  assert.equal(left.length, shared ? 2 : mode === 'restact-js' ? 0 : 1);
   const replacement = visitor();
   await timed('replacement', () => replacement.start());
+  if (shared) await replacement.edit(balanced);
   await replacement.manage('end');
   await server.close();
   assert.deepEqual(await readdir(scratch), []);
@@ -149,7 +165,7 @@ try {
   pressure.push(cpuPressure());
   assert.equal(Number(read('memory.events').match(/^oom (\d+)/m)[1]), 0);
   const ms = Object.fromEntries(Object.entries(times).map(([key, values]) => [key, summary(values)]));
-  console.log(JSON.stringify({ mode, count, phase, limits, pressure, ms, openCpuMs, workCpuMs, readsPerSecond, memory }));
+  console.log(JSON.stringify({ mode, count, active, phase, limits, pressure, ms, openCpuMs, workCpuMs, readsPerSecond, memory }));
 } catch (error) {
   await server.close();
   throw error;

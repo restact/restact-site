@@ -106,3 +106,14 @@
   .tracker .mast {margin-bottom:16px;}
   .tracker {padding-top:24px;}
 }
+
+.tracker #fallback {display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px;}
+.tracker #session-note {
+  position:sticky;top:calc(var(--header-h) + 8px);z-index:2;padding:10px 16px;margin-bottom:16px;
+  background:var(--surface-2);border-left:3px solid var(--signal);border-radius:4px;
+  color:var(--ink);font-size:.94rem;box-shadow:0 3px 12px #1324460d;
+}
+.tracker #notice {flex:1 1 220px;}
+.tracker #panel #preview-proof {margin:4px 0 8px;font-size:.91rem;}
+.tracker #run-before {padding:0;}
+.tracker #run:focus-visible,.tracker #run-before:focus-visible {outline-offset:3px;}

@@ -9,12 +9,21 @@ import '../../styles/issues.css';
     <div class="line mast">
       <h1><Acorn /> Acorn <span>/</span> Issues</h1>
       <div class="line"><span id="mode" role="status">Opening the tracker…</span>
-        <button id="end" hidden>Start over</button>
+        <button id="export" hidden>Download views</button>
+        <button id="end" hidden>End project</button>
       </div>
     </div>
     <noscript>Enable JavaScript to try the tracker, or follow the <a href="/issues/build/">HTTP walkthrough</a>.</noscript>
     <p id="problem" role="alert"></p>
-    <div hidden id="fallback"><a href="/issues/">Reopen the tracker</a> · <a href="/issues/?guided=1">Try the guided demo</a></div>
+    <div class="line" id="session-note" hidden>
+      <span id="notice" role="status"></span>
+      <button id="keep" hidden>Keep working</button>
+      <button id="dismiss" hidden>Dismiss</button>
+    </div>
+    <div hidden id="fallback">
+      <a id="reopen" href="/issues/">Reopen the tracker</a>
+      <a id="try-guided" href="/issues/?guided=1" target="_blank" rel="noreferrer">Try the guided demo in a new tab ↗</a>
+    </div>
     <div class="workspace" id="workspace" hidden>
       <section aria-label="Issue tracker" id="board" tabindex="-1">
         <div id="outcome" hidden>
@@ -47,7 +56,8 @@ import '../../styles/issues.css';
         </div>
         <div class="wire">
           <div class="line"><code><b>GET</b> <span id="path"></span></code>
-            <a id="json" target="_blank" rel="noreferrer">View JSON ↗</a>
+            <button id="run" hidden>Run on server →</button>
+            <a id="json" target="_blank" rel="noreferrer" hidden>View JSON ↗</a>
           </div>
           <code id="ids"></code>
           <p id="calls"></p>
@@ -99,6 +109,7 @@ import '../../styles/issues.css';
           <details id="current"><summary>Compare with the saved function</summary><pre id="before"></pre></details>
           <p id="reason"></p>
           <p id="watch" hidden>Open <strong>DevTools → Network</strong> and filter by <code>/act/</code>. Save to see the <b id="write-method"></b> send JavaScript and the GET return issue IDs.</p>
+          <p id="preview-proof" hidden><button id="run-before" type="button">Run the original on the server →</button> Compare the JSON before and after saving.</p>
           <p id="proof" hidden><a id="compare-json" target="_blank" rel="noreferrer">Open JSON ↗</a> before saving. Refresh it after.</p>
           <fieldset>
             <legend>Where should this change go?</legend>

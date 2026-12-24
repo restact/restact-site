@@ -1,3 +1,5 @@
+import { checkPermissions } from './permissions.mjs';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { serve } from './server.mjs';
 import { issues, proposals, guidedResult, modulePath, original } from '../../src/lib/issues.ts';
@@ -44,6 +46,11 @@ async function check(mode) {
     await shot(page, 'home');
     await page.click('a[href*="implement=122"]');
     await page.waitForSelector('#diff', { timeout: 60000 });
+    await order(page, votes);
+    expectTraffic(history);
+    await shot(page, 'sample');
+    await page.click('#run-before');
+    await page.waitForSelector('#compare-json', { timeout: 60000 });
     await order(page, votes);
     assert.deepEqual(await history.at(-1).json(), votes);
     assert.equal(history.at(-1).headers()['x-acorn-runs'], '1');
@@ -133,7 +140,8 @@ async function check(mode) {
     await reader.waitForSelector('#problem:not(:empty)');
     assert.match(await reader.textContent('#problem'), /revoked/);
     await reader.goto(server.origin + '/issues/');
-    await reader.waitForSelector('#workspace', { timeout: 60000 });
+    await reader.click('#run');
+    await reader.waitForSelector('#json', { timeout: 60000 });
     await order(reader, votes);
     const run = (action, name, extra = {}) => editor.request.post(server.origin + '/_issuetracker', {
       data: { action, name, ...extra }, headers: { Origin: server.origin },
@@ -186,7 +194,7 @@ async function check(mode) {
     assert.deepEqual(errors, []);
     console.log('Guided tracker passed');
   } catch (error) {
-    console.log((await page.locator('main').innerText()).slice(0,1600), errors);
+    console.log((await page.locator('body').innerText()).slice(0,1600), errors);
     throw error;
   } finally {
     await editor.close();
@@ -194,6 +202,81 @@ async function check(mode) {
     await server.close();
   }
 }
+async function lifecycle(mode) {
+  const server = await serve(mode, 120_000, 1, 10_000);
+  const first = await browser.newContext();
+  const second = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await first.newPage();
+  const other = await second.newPage();
+  const url = server.origin + '/issues/';
+  const status = () => first.request.post(server.origin + '/_issuetracker', {
+    data: { action: 'status', name: 'priority' }, headers: { Origin: server.origin },
+  });
+  const draft = 'function invoke(){return [110,124]}';
+  try {
+    await other.goto(url);
+    await other.click('#edit');
+    await other.fill('#source', draft);
+    assert.equal((await second.cookies()).length, 0);
+    await shot(other, 'draft');
+    await page.goto(url + '?implement=122');
+    await page.click('#enable');
+    const href = await page.locator('#reader:visible').getAttribute('href', { timeout: 60000 });
+    const reader = await second.newPage();
+    await reader.goto(server.origin + href);
+    await order(reader, votes);
+    await page.click('#save');
+    await order(page, ranked);
+    await reader.reload();
+    await order(reader, ranked);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
+    assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), [{ name: 'priority', source: proposals[0].source }]);
+    await page.click('#edit');
+    await page.fill('#source', draft);
+    await page.waitForSelector('#keep');
+    const { expires } = await (await status()).json();
+    const [kept] = await Promise.all([page.waitForResponse(r => r.request().postData()?.includes('"keep"')), page.click('#keep')]);
+    const extended = await kept.json();
+    assert(extended.expires > expires && extended.expires <= extended.limit);
+    await other.click('#save');
+    await other.waitForSelector('#try-guided');
+    assert.equal(await other.inputValue('#source'), draft);
+    assert.equal(await other.getAttribute('#try-guided', 'target'), '_blank');
+    if (mode === 'restactd') {
+      // Even at the private object limit a fresh visitor can run the shared original.
+      assert(await other.isVisible('#json'));
+      await order(other, votes);
+    }
+    await reader.reload();
+    await order(reader, ranked);
+    assert.equal((await (await status()).json()).expires, extended.expires);
+    await page.waitForSelector('#dismiss');
+    assert.match(await page.innerText('#notice'), /draft/);
+    assert.equal(await page.inputValue('#source'), draft);
+    assert.equal((await status()).status(), 410);
+    await reader.reload();
+    await reader.waitForSelector('#problem:not(:empty)');
+    assert.match(await reader.innerText('#problem'), /expired/);
+    await other.click('#save');
+    await order(other, [110,124]);
+    assert(!await other.isVisible('#fallback'));
+    other.once('dialog', dialog => dialog.accept());
+    await other.click('#end');
+    await other.waitForSelector('#run');
+    await page.click('#save');
+    await order(page, [110,124]);
+    console.log(mode, 'one editing slot, expiry, retry and read-only sharing passed');
+  } finally {
+    await first.close();
+    await second.close();
+    await server.close();
+  }
+}
+
 try {
-  for (const mode of process.argv.length > 2 ? process.argv.slice(2) : ['restactd', 'restact-js']) await check(mode);
+  for (const mode of process.argv.length > 2 ? process.argv.slice(2) : ['restactd', 'restact-js']) {
+    if (mode === 'restactd') await checkPermissions();
+    await check(mode);
+    await lifecycle(mode);
+  }
 } finally { await browser.close(); }
