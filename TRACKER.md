@@ -138,6 +138,75 @@ the single writer compares the previous source. A view starts with owner
 execution and gets a separate reader policy. Use synthetic code and data.
 A runtime without private upload defaults may expose source during creation.
 
+## Admission and overload
+
+Without hosting settings, use the printed loopback URL. The launcher listens
+on 127.0.0.1 in every mode. For a private trial behind a tunnel, set the
+following on the launcher and run `pnpm tracker`. Keep credentials outside
+the repository, client bundle, screenshots and logs.
+
+| Variable | Meaning |
+|---|---|
+| `ACORN_PORT` | Optional fixed local TCP port for the tunnel. Omit for a free port. |
+| `ACORN_PUBLIC_ORIGIN` | Exact HTTPS origin, such as `https://demo.example.org`, without a trailing slash. |
+| `ACORN_TURNSTILE_SITE_KEY` | Public key for the configured hostname. |
+| `ACORN_TURNSTILE_SECRET` | Corresponding server-side key for Siteverify. |
+| `ACORN_GUIDED_ONLY` | Set to `1` and restart to serve the guided experience and refuse live operations. |
+
+For hosted live sessions configure the origin and both keys together. Partial
+configuration stops startup. Only shared restactd supports this mode. Keep
+the HTTPS origin configured when switching a tunnel to guided-only mode.
+Restarting ends every temporary project. The tunnel must preserve the public
+Host and the browser's Origin. The site ignores forwarded host and IP headers.
+Keep the actual runtime listener private. Route `/issues/`, `/_issuetracker`
+and `/act/` to the launcher without shared caching. The HTML reflects session
+state. Keep a static guided copy available independently for launcher outages.
+
+The first run, share or save loads the [Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/).
+Before creating a session, the launcher checks the proof with
+[Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/),
+including the expected hostname and `acorn_open` action. Six checks can run at
+once with a five-second verification timeout. A failure leaves the draft in
+the open tab. The hosted editor gets a Secure, HttpOnly, SameSite=Strict
+cookie. Static browsing, guided mode, existing sessions and reader links
+skip verification.
+
+The launcher's in-memory limits are trial settings. Each bucket starts full
+and refills continuously. Reader traffic has a separate allowance so a reader
+cannot spend the editor's per-session budget.
+
+| Operation | Initial burst | Refill per second |
+|---|---:|---:|
+| All valid live requests except ending a session | 180 | 60 |
+| New session attempts across the launcher | 24 | 2 |
+| Editor operations per session | 30 | 5 |
+| Saves and new views per session, also charged as editor operations | 16 | 1 |
+| Reader calls per session across all its links | 15 | 3 |
+
+One launcher admits four concurrent operations and queues up to 24 for at
+most four seconds. Session status, extensions and ending a project bypass
+that queue. The server returns 429 for a depleted bucket or 503 for live
+capacity problems with `Retry-After` in seconds. Wait and retry explicitly.
+If a write succeeded but its result GET failed, **Request the saved result
+again** sends only a GET. A connection failure during the write can leave
+the outcome unknown. Download the draft and inspect the saved view before
+sending another edit.
+
+If shared restactd exits, the website invalidates all projects and links.
+A new admission can start a fresh host after a delay of one second, doubling
+on repeated early failures up to 30 seconds. The website never replays
+uploads. An editor who still has the page open can download the last saved
+views known to that tab when it detects expiry. The unsaved draft remains in
+the form. Reloading loses this local copy. This recovery covers the shared
+child process. Use external supervision for the launcher itself.
+
+After a build, run `pnpm test:admission` and `pnpm test:tracker`. The tests
+simulate Turnstile without sending proofs to Cloudflare. They cover admission
+failures, queue deadlines, independent reader limits and guided-only mode.
+The browser test stops its own disposable host and checks draft recovery,
+a new save and invalidation of the old link. Repeat with the actual hostname,
+keys and tunnel in a private environment before public access.
+
 ## Measure a local hosting trial
 
 The Rust launcher creates a private, temporary compile cache for the lifetime
@@ -156,7 +225,9 @@ On a Linux machine with cgroup v2, a systemd user manager, CPUs 0–3 available
 and Node 24 on PATH, run from the site directory. The wrapper accepts the same
 environment settings as the launcher. Each command starts a fresh service with
 four CPUs, 3 GiB of RAM, no swap, 512 tasks and a 150-second timeout. These are
-test limits. The last argument sets the number of active clients. For
+test limits. The benchmark disables the launcher's rate buckets so it can
+measure saturation. It still uses the bounded execution queue and the project
+cap. The last argument sets the number of active clients. For
 example, the second command creates 128 saved projects in batches of eight,
 then has eight clients edit, read and share while the remaining 120 sit idle.
 
@@ -291,10 +362,11 @@ how the system behaves under sustained use.
 
 ## Before a public launch
 
-Only the guided mode ships in static `dist/`. The local server injects a
-runtime marker when serving HTML. A public version needs a trusted HTTPS
-origin and secure session handling, admission checks, resource and rate limits,
-abuse controls, failure recovery and measured capacity for the chosen host.
-Keep the guided route `/issues/?guided=1` available independently. Check
-the policy defaults on initial upload, test permissions across projects and
-measure sustained use, cleanup and host failure on the intended VPS. See `EXPERIENCE_PLAN.md` in the protocol repo.
+Keep access private until the actual tunnel and verification flow are tested.
+Set service-level CPU, memory, process, log and disk limits. Arrange edge
+limits for repeated admissions and abusive traffic. The in-process buckets
+cover this launcher and its temporary sessions. They do not track a person
+across new sessions or protect the network. Verify private upload defaults
+and permissions on the chosen build. Exercise crash cleanup, operator
+revocation and abuse reporting. Measure sustained load from another machine.
+See `EXPERIENCE_PLAN.md` in the protocol repo.

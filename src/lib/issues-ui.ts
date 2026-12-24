@@ -1,8 +1,9 @@
+import { visitorCheck } from './visitor-check';
 import { issues, initial, original, proposals, modulePath, validName, guidedResult, maxViews } from './issues';
 
 type View = {
   name: string; ids: number[]; views: string[]; source: string; restore: boolean;
-  error?: string; link?: string; runs?: number; expires?: number; tag?: string;
+  error?: string; pending?: boolean; link?: string; runs?: number; expires?: number; tag?: string;
 };
 type Proposal = typeof proposals[number];
 type Change = { name: string; source?: string; action: string };
@@ -83,16 +84,20 @@ export function init() {
   async function checked(response: Response) {
     const now = Number(response.headers.get('X-Acorn-Now'));
     if (now) skew = now - Date.now();
-    const result = await response.json();
-    if (!response.ok) throw Object.assign(Error(result.error), { status: response.status });
-    return result;
+    if (response.ok) return response.json();
+    const result = await response.json().catch(() => ({}));
+    const seconds = Number(response.headers.get('Retry-After'));
+    const retry = seconds > 0 ? ' Retry in ' + seconds + (seconds === 1 ? ' second.' : ' seconds.') : '';
+    throw Object.assign(Error((result.error || 'Request failed.') + retry), { status: response.status });
   }
 
   // Project administration is separate from executing the view.
   async function manage(action: 'open' | 'resume' | 'status' | 'keep' | 'share' | 'revoke' | 'end', name: string) {
+    const siteKey = marker?.dataset.siteKey;
+    const proof = action === 'open' && siteKey ? await visitorCheck(siteKey) : undefined;
     return checked(await fetch('/_issuetracker', {
       method: 'POST', headers: editorHeaders('application/json'),
-      body: JSON.stringify({ action, name }),
+      body: JSON.stringify({ action, name, proof }),
     }));
   }
 
@@ -114,6 +119,7 @@ export function init() {
       return simulate(data);
     }
     let name = data.name;
+    let saved = false;
     const headers = new Headers({ Accept: 'application/json' });
     if (reader) {
       const token = hash.get('preview') || '';
@@ -124,17 +130,27 @@ export function init() {
       if (!project.views.some(item => item.name === name)) name = initial;
     } else if (data.action !== 'read') {
       project = await save(data);
+      saved = true;
     }
 
     if (!reader && project) headers.set('X-Acorn-Project', project.generation);
-    const response = await fetch('/act/issues:' + name, { headers, credentials: reader ? 'omit' : 'same-origin' });
+    let response: Response;
+    try {
+      response = await fetch('/act/issues:' + name, { headers, credentials: reader ? 'omit' : 'same-origin' });
+      if (!response.ok && response.status !== 422) await checked(response);
+    } catch (error) {
+      // A successful write followed by a failed read must never prompt another upload.
+      if (!saved || !project || (error as { status?: number }).status === 410) throw error;
+      const item = project.views.find(v => v.name === name)!;
+      return { ...item, views: project.views.map(v => v.name), restore: !!item.previous,
+        pending: true, ids: [], runs: project.runs, error: 'Saved on the server. The result is unavailable. ' + (error as Error).message };
+    }
     const runs = Number(response.headers.get('X-Acorn-Runs'));
     if (reader) {
       return { name, ids: await checked(response), runs, expires: Number(response.headers.get('X-Acorn-Expires')),
         views: [name], source: '', restore: false };
     }
     // An edit in another tab may have changed the source or view menu.
-    if (response.status !== 422 && !response.ok) await checked(response);
     if (!project) throw Error('Open the project first.');
     if (response.headers.get('X-Acorn-Revision') !== project.revision) project = await manage('resume', name) as Project;
     else project.expires = Number(response.headers.get('X-Acorn-Expires'));
@@ -159,7 +175,8 @@ export function init() {
     catch (error) {
       const e = error as Error & { status?: number };
       if (e.status === 410 && !reader) return expired();
-      if (reader && (!view || e.status === 410 || e.status === 422)) {
+      const temporary = e.status === 429 || e.status === 503 || e.status === 502 || e.status === 504 || e instanceof TypeError;
+      if (reader && ((!view && !temporary) || e.status === 410 || e.status === 422)) {
         show('workspace', false);
         show('closed-link', true);
         el('mode').classList.remove('live');
@@ -173,9 +190,13 @@ export function init() {
         el('closed-link').scrollIntoView({ block: 'start', behavior: 'instant' });
         return;
       }
-      write(draft ? 'failure' : 'problem', e.message);
-      if (!view || e.status === 503) {
+      write(draft ? 'failure' : 'problem', e instanceof TypeError ? 'Connection lost. Check the saved view before resubmitting a change.' : e.message);
+      if (!view || temporary || (e.status === 403 && sample())) {
         show('reopen', !view);
+        if (reader) {
+          write('reopen', 'Retry this reader link');
+          link('reopen').onclick = event => { event.preventDefault(); location.reload(); };
+        }
         show('fallback', true);
         const suggestion = proposals.find(p => p.id === selected);
         link('try-guided').href = '/issues/?guided=1' + (suggestion ? '&implement=' + selected : '');
@@ -187,7 +208,7 @@ export function init() {
         if (latest) { write('latest', latest.source); show('conflict', true); }
       }
       if (view) views.value = view.name;
-      if (draft && e.status === 503) {
+      if (draft && !el('fallback').hidden) {
         el('failure').after(el('fallback'));
       }
     } finally { busy = false; lock(false); }
@@ -237,7 +258,7 @@ export function init() {
     show('output', live && !view.error);
     show('proof', !!project);
     show('json', !!project);
-    write('ids', view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']');
+    write('ids', view.pending ? 'Awaiting server response' : view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']');
     write('calls', sample() ? 'Sample order · Run to see the server response.' : mode ? ('Server runs in this project · ' + view.runs) : 'Example response · The live server runs the JavaScript.');
     show('share', !!mode && !reader);
     if (!reader) {
@@ -366,9 +387,10 @@ export function init() {
     const first = view.ids[0];
     const summary = old?.ids[0] !== first && first ? '#' + first + ' now comes first.' : 'The view returns ' + view.ids.length + ' issues.';
     panel('result', mode ? 'Server · ' + mode : 'Guided demo · This tab only',
-      view.error ? 'The saved rule needs a fix' : view.name + ' ' + verb,
+      view.pending ? 'Rule saved' : view.error ? 'The saved rule needs a fix' : view.name + ' ' + verb,
       view.error || summary + (added ? ' Choose ' + old?.name + ' in the view menu to compare.' : ' The URL stayed the same.'));
-    write('mobile-summary', view.error ? 'Check the saved rule.' : (mode ? 'Saved on the server. ' : 'Applied in this tab. ') + summary);
+    show('retry-result', !!view.pending);
+    write('mobile-summary', view.pending ? 'Rule saved. Request the result again.' : view.error ? 'Check the saved rule.' : (mode ? 'Saved on the server. ' : 'Applied in this tab. ') + summary);
     show('transfer', !view.error && !restored);
     const example = link('example-link');
     if (view.source === proposals[1].source) {
@@ -389,8 +411,8 @@ export function init() {
       example.textContent = 'See a rule that updates a record →';
     }
     write('operation', added ? 'POST /act/modules?verb=issues:' + view.name + '…' : 'PUT ' + route + '/code');
-    write('change', 'GET ' + route + ' → ' + (view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']'));
-    write('verify', view.error ? 'Edit the rule or return to a working view.'
+    write('change', 'GET ' + route + ' → ' + (view.pending ? 'Unavailable' : view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']'));
+    write('verify', view.pending ? 'Retrying only reads the saved rule.' : view.error ? 'Edit the rule or return to a working view.'
       : mode ? (view.link ? 'Refresh your reader link. It runs the saved JavaScript with reader permissions.' : 'The server ran your JavaScript. Try the same request without the tracker, or create a read-only link for another browser.')
         : 'In a live project, clients can request this list directly from the server.');
   }
@@ -398,6 +420,7 @@ export function init() {
   function updateClock() {
     clearTimeout(timer);
     show('session-note', false);
+    show('recover', false);
     if (!mode) return write('mode', 'Guided demo · Presets only in this tab · No server');
     if (sample()) return write('mode', 'Sample issues · Save to make your own copy');
     const expires = project?.expires ?? view.expires!;
@@ -465,6 +488,7 @@ export function init() {
       input('name').value = view.name;
       input('create').checked = true;
     }
+    const snapshot = project?.views.map(({ name, source }) => ({ name, source }));
     project = undefined;
     view = example();
     render();
@@ -477,6 +501,8 @@ export function init() {
       : 'Project expired. Its links have closed. Run, save or share to start again.');
     show('keep', false);
     show('dismiss', true);
+    show('recover', !!snapshot);
+    el('recover').onclick = () => download('acorn-views.json', JSON.stringify(snapshot, null, 2), 'application/json');
     show('session-note', true);
   }
 
@@ -537,6 +563,7 @@ export function init() {
     e.preventDefault();
     task(() => change(input('create').checked ? 'create' : 'save'), true);
   };
+  el('retry-result').onclick = () => task(() => open(view.name));
   el('restore').onclick = () => task(() => change('restore'));
   el('reload').onclick = () => location.reload();
   el('download').onclick = () => download('issues.js', source.value, 'text/javascript');

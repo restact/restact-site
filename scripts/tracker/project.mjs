@@ -17,7 +17,10 @@ export async function project(request, { object = 'issues', reader = 'reader', s
   const previous = new Map();
   const names = new Set();
   async function checked(path, init, who) {
-    const response = await request(path, init, who);
+    let response;
+    try { response = await request(path, init, who); }
+    catch { fail(503, 'The live server is unavailable. Try again shortly.'); }
+    if (response.status === 429 || response.status === 503) fail(503, 'The live server is busy. Try again shortly.');
     if (!response.ok) {
       const problem = await response.json().catch(() => ({}));
       fail(response.status, problem.detail?.slice(0, 300) || 'The server refused this request.');
@@ -77,6 +80,7 @@ export async function project(request, { object = 'issues', reader = 'reader', s
       if (!validResult(ids)) throw Error('Return a list of unique numeric IDs from the issue catalog.');
       return ids;
     } catch (error) {
+      if (error.status === 503) throw error;
       fail(422, reader ? 'This view is unavailable.' : error.message);
     }
   }

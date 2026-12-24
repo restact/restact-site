@@ -1,0 +1,150 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { request } from 'node:http';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { bucket, listenerPort, settings, workQueue } from './admission.mjs';
+import { serve } from './server.mjs';
+
+const origin = 'https://acorn.example';
+const config = { ACORN_PUBLIC_ORIGIN: origin, ACORN_TURNSTILE_SITE_KEY: 'public_key', ACORN_TURNSTILE_SECRET: 'server-only' };
+
+test('the tunnel can target a fixed loopback port', () => {
+  assert.equal(listenerPort(), 0);
+  assert.equal(listenerPort('9090'), 9090);
+  for (const invalid of ['0', '', '65536', '-12', 'localhost:9000']) assert.throws(() => listenerPort(invalid));
+});
+
+test('hosted mode requires a single exact HTTPS origin and both keys', () => {
+  for (const url of ['http://acorn.example', 'https://acorn.example/x', 'https://user@acorn.example', '']) {
+    assert.throws(() => settings({ ...config, ACORN_PUBLIC_ORIGIN: url }));
+  }
+  for (const key of Object.keys(config)) assert.throws(() => settings({ ...config, [key]: undefined }));
+  assert.throws(() => settings({ ...config, ACORN_TURNSTILE_SITE_KEY: 'invalid"key' }));
+  assert.deepEqual(settings({}), { guidedOnly: false });
+});
+
+test('check token, hostname and action and reject provider failures', async () => {
+  const valid = { success: true, hostname: 'acorn.example', action: 'acorn_open' };
+  let reply = valid;
+  const access = settings(config, async (url, init) => {
+    assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    assert.equal(init.body.get('secret'), config.ACORN_TURNSTILE_SECRET);
+    assert.equal(init.body.get('response'), 'proof');
+    return Response.json(reply);
+  });
+  await access.verify('proof');
+  for (const token of [null, '', [], 'x'.repeat(2049)]) await assert.rejects(access.verify(token), { status: 403 });
+  for (const field of [{ success: false }, { hostname: 'other.example' }, { action: 'other' }]) {
+    reply = { ...valid, ...field };
+    await assert.rejects(access.verify('proof'), { status: 403 });
+  }
+  await assert.rejects(settings(config, async () => { throw Error('offline'); }).verify('proof'), { status: 503 });
+});
+
+test('bursts, refill, queue overflow, deadline and cancellation', async () => {
+  let now = 0;
+  const take = bucket(2, 1, () => now);
+  take(); take();
+  now = 999;
+  assert.throws(take, { status: 429, retry: 1 });
+  now++;
+  take();
+  const queue = workQueue(1, 1, 50);
+  const signal = new AbortController().signal;
+  const gate = Promise.withResolvers();
+  const running = queue(() => gate.promise, signal);
+  let called = false;
+  const work = () => { called = true; };
+  const controller = new AbortController();
+  const queued = queue(work, controller.signal);
+  await assert.rejects(queue(work, signal), { status: 503 });
+  controller.abort();
+  await assert.rejects(queued, { name: 'AbortError' });
+  await assert.rejects(queue(work, signal), { status: 503 });
+  gate.resolve();
+  await running;
+  assert(!called);
+  await queue(work, signal);
+  assert(called);
+});
+
+// The test client acts as the local tunnel. Test keys and proofs never leave loopback.
+function send(server, path, body, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const req = request(server.origin + path, { method: body ? 'POST' : 'GET',
+      headers: { Host: 'acorn.example', Origin: origin, 'Content-Type': 'application/json', ...headers } }, res => {
+      let text = '';
+      res.setEncoding('utf8');
+      res.on('data', chunk => { text += chunk; });
+      res.on('end', () => resolve({ text, status: res.statusCode, headers: res.headers }));
+    });
+    req.on('error', reject);
+    req.end(body && JSON.stringify(body));
+  });
+}
+const open = { action: 'open', name: 'priority' };
+test('a stalled verification cannot fill the runtime queue, bad proofs never boot a host', async t => {
+  const gate = Promise.withResolvers();
+  const ready = Promise.withResolvers();
+  let checks = 0, boots = 0;
+  const access = settings(config, async () => {
+    if (++checks === 6) ready.resolve();
+    await gate.promise;
+    return Response.json({ success: false });
+  });
+  const server = await serve('restactd', undefined, 1, undefined, { access, startHost: () => { boots++; throw Error(); } });
+  t.after(() => { gate.resolve(); return server.close(); });
+  const page = await send(server, '/issues/');
+  assert.match(page.text, /data-site-key="public_key"/);
+  assert(!page.text.includes(config.ACORN_TURNSTILE_SECRET));
+  assert.equal((await send(server, '/issues/', null, { Host: 'untrusted.example' })).status, 403);
+  assert.equal((await send(server, '/_issuetracker', open, { Origin: 'https://other.example' })).status, 403);
+  assert.equal((await send(server, '/_issuetracker', open)).status, 403);
+  const attempt = () => send(server, '/_issuetracker', { ...open, proof: 'fake' });
+  const pending = Array.from({ length: 6 }, attempt);
+  await Promise.race([ready.promise, sleep(5000, null, { ref: false }).then(() => assert.fail('checks never started'))]);
+  const full = await attempt();
+  assert.equal(full.status, 503);
+  assert(full.headers['retry-after']);
+  assert.equal((await send(server, '/issues/?guided=1')).status, 200);
+  gate.resolve();
+  for (const response of await Promise.all(pending)) assert.equal(response.status, 403);
+  assert.equal(boots, 0);
+});
+
+test('a verified session uses a secure cookie, rate limits independently, and can always end', async t => {
+  let checks = 0;
+  const access = settings(config, async () => {
+    checks++;
+    return Response.json({ success: true, action: 'acorn_open', hostname: 'acorn.example' });
+  });
+  const server = await serve('restactd', undefined, 1, undefined, { access });
+  t.after(() => server.close());
+  const session = await send(server, '/_issuetracker', { ...open, proof: 'test' });
+  assert.equal(session.status, 200);
+  const cookie = session.headers['set-cookie'][0];
+  assert.match(cookie, /^__Host-acorn=.*; HttpOnly; SameSite=Strict; Path=\/; Secure;/);
+  const headers = { Cookie: cookie.split(';')[0] };
+  const manage = action => send(server, '/_issuetracker', { ...open, action }, headers);
+  assert.equal((await manage('resume')).status, 200);
+  const link = JSON.parse((await manage('share')).text).views[0].link;
+  assert.equal(checks, 1);
+  const attempts = await Promise.all(Array.from({ length: 40 }, () => manage('status')));
+  const limited = attempts.find(r => r.status === 429);
+  assert(limited?.headers['retry-after']);
+  assert.equal((await send(server, '/act/issues:priority', null, { Authorization: 'Bearer ' + link })).status, 200);
+  await sleep(250);
+  assert.equal((await manage('status')).status, 200);
+  assert.equal((await manage('end')).status, 200);
+});
+
+test('guided-only switch leaves the static exercise available and rejects all live operations', async t => {
+  const access = settings({ ACORN_PUBLIC_ORIGIN: origin, ACORN_GUIDED_ONLY: '1' });
+  const server = await serve('restactd', undefined, 1, undefined, { access });
+  t.after(() => server.close());
+  const page = await send(server, '/issues/');
+  assert.equal(page.status, 200);
+  assert.doesNotMatch(page.text, /name="tracker-runtime"/);
+  assert.equal((await send(server, '/_issuetracker', open)).status, 503);
+  assert.equal((await send(server, '/act/issues:priority')).status, 503);
+});

@@ -14,9 +14,16 @@ import '../../styles/issues.css';
       </div>
     </div>
     <noscript>Enable JavaScript to try the tracker, or follow the <a href="/issues/build/">HTTP walkthrough</a>.</noscript>
+    <dialog id="visitor-check" aria-labelledby="check-title">
+      <h2 id="check-title">Start a live project</h2>
+      <p>Complete this check to run JavaScript on the shared server. Your draft stays in this tab.</p>
+      <div></div>
+      <button type="button">Cancel</button>
+    </dialog>
     <p id="problem" role="alert"></p>
     <div class="line" id="session-note" hidden>
       <span id="notice" role="status"></span>
+      <button id="recover" hidden>Download last saved views</button>
       <button id="keep" hidden>Keep working</button>
       <button id="dismiss" hidden>Dismiss</button>
     </div>
@@ -151,6 +158,7 @@ import '../../styles/issues.css';
         </form>
         <div id="result" hidden>
           <div id="receipt"><code id="operation"></code><code id="change"></code></div>
+          <button id="retry-result" hidden>Request the saved result again →</button>
           <p id="verify"></p>
           <div class="line">
             <a class="btn btn--primary" id="output" target="_blank" rel="noreferrer">Open server response ↗</a>

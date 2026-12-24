@@ -1,3 +1,4 @@
+import { recovery } from './recovery.mjs';
 import { checkPermissions } from './permissions.mjs';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -315,5 +316,6 @@ try {
     if (mode === 'restactd') await checkPermissions();
     await check(mode);
     await lifecycle(mode);
+    if (mode === 'restactd') await recovery(browser);
   }
 } finally { await browser.close(); }

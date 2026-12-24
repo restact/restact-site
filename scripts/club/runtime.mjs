@@ -78,8 +78,13 @@ async function rust(secret, cacheDir, concurrent) {
         });
       }
     });
+    const exited = new Promise(resolve => child.once('exit', resolve));
     return {
-      send: (path, init) => fetch(url + path, { ...init, redirect: 'error', signal: AbortSignal.timeout(15000) }),
+      exited,
+      send(path, init) {
+        if (child.exitCode !== null || child.signalCode !== null) throw Error('Host stopped.');
+        return fetch(url + path, { ...init, redirect: 'error', signal: AbortSignal.timeout(15000) });
+      },
       close,
     };
   } catch (error) {
@@ -103,5 +108,5 @@ export async function runtime(mode, { cacheDir, concurrent = 2 } = {}) {
     headers.set('Authorization', 'Bearer ' + await jwt.sign(key));
     return engine.send(path, { ...init, headers });
   }
-  return { request, close: engine.close };
+  return { request, close: engine.close, exited: engine.exited };
 }

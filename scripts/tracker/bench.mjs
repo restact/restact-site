@@ -54,7 +54,7 @@ const pressure = [cpuPressure()];
 const scratch = await mkdtemp(join(tmpdir(), 'acorn-bench-'));
 process.env.TMPDIR = scratch;
 const idle = turnover ? 10_000 : undefined;
-const server = await serve(mode, undefined, count, idle);
+const server = await serve(mode, undefined, count, idle, { benchmark: true });
 const priority = '/act/issues:priority';
 const js = { 'content-type': 'text/javascript' };
 function visitor() {

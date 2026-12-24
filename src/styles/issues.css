@@ -132,3 +132,10 @@
   .tracker .workspace.reading #panel {grid-row:1;}
   .tracker #reader-next {margin-top:14px;padding-top:12px;}
 }
+
+.tracker #visitor-check {background:var(--surface);color:var(--ink);margin:auto;padding:20px;border:1px solid var(--line);border-radius:12px;width:min(410px,96vw);}
+.tracker #visitor-check::backdrop {background:#0d18388c;}
+.tracker #visitor-check h2 {font-size:1.3rem;}
+.tracker #visitor-check p {margin:10px 0 14px;font-size:.94rem;}
+.tracker #visitor-check div {min-height:70px;}
+@media(max-width:350px) { .tracker #visitor-check {padding:10px;} }
