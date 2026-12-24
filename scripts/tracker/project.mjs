@@ -20,9 +20,13 @@ export async function project(request, { object = 'issues', reader = 'reader', s
     let response;
     try { response = await request(path, init, who); }
     catch { fail(503, 'The live server is unavailable. Try again shortly.'); }
-    if (response.status === 429 || response.status === 503) fail(503, 'The live server is busy. Try again shortly.');
     if (!response.ok) {
       const problem = await response.json().catch(() => ({}));
+      // A rule that exhausted its own CPU allowance needs an edit, not a retry.
+      if (response.status === 429 && problem.restact_code === 'cpu-budget') {
+        fail(422, 'The rule exceeded its CPU budget. Check for loops or reduce the work it does.');
+      }
+      if (response.status === 429 || response.status === 503) fail(503, 'The live server is busy. Try again shortly.');
       fail(response.status, problem.detail?.slice(0, 300) || 'The server refused this request.');
     }
     return response;

@@ -148,3 +148,17 @@ test('guided-only switch leaves the static exercise available and rejects all li
   assert.equal((await send(server, '/_issuetracker', open)).status, 503);
   assert.equal((await send(server, '/act/issues:priority')).status, 503);
 });
+
+test('runtime capacity failures permit retry, but a CPU overrun needs an edit', async () => {
+  const { project } = await import('./project.mjs');
+  let code = 'quota';
+  const app = await project(async path => {
+    if (path === '/.well-known/restact') return Response.json({ service: { features: [] } });
+    if (path === '/act/issues:priority') return Response.json({ restact_code: code }, { status: 429 });
+    return new Response(null, { status: 204 });
+  });
+  await assert.rejects(app.run('priority', false), { status: 503 });
+  code = 'cpu-budget';
+  await assert.rejects(app.run('priority', false), { status: 422, message: /CPU budget/ });
+  await assert.rejects(app.run('priority', true), { status: 422, message: 'This view is unavailable.' });
+});
