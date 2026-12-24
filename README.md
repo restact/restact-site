@@ -5,6 +5,17 @@ The mutable web, How it works, Security, Compare, Presentation verbs, FAQ, resta
 rendered specification documents under `/spec/`, and a 404 page. The docs routes are listed in
 `DOCS_NAV` in `src/site.config.ts`.
 
+## Test the getting started guides
+
+The app and client downloads on `/start/app/` and `/start/client/` come from
+`src/tutorial/`. With Node 24, pnpm 12 and a POSIX shell, build the trusted
+restact-js checkout as described on the app page. Set `RESTACT_JS` to that
+directory (default `../restact-js`) and run `pnpm test:start` with loopback
+port 8787 free. This optional check packs the local libraries, installs the
+sample dependencies in temporary directories and runs the downloaded client
+against both Express and Hono. It checks the published fields, both rankings,
+a repeated edit and the original app route. It can require registry access.
+
 ## Try the issue tracker
 
 Open `/issues/` for the guided demo or see [Acorn](TRACKER.md) for the real server.

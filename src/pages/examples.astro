@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import ExampleList from '../components/ExampleList.astro';
 import { examples, callPath, commands, type Example } from '../lib/examples';
-import { GITHUB } from '../site.config';
 
 // One record per line makes it easy to compare the input fields with the rule.
 function sample(data: Example['data']) {
@@ -48,7 +47,7 @@ function sample(data: Example['data']) {
             </details>
             <details>
               <summary>Run it on a local server</summary>
-              <p>Start a fresh <a href="/start/">local restactd</a> with JavaScript enabled. In a second terminal, paste the commands below. They replace the sample object and verb. Keep this unauthenticated server on loopback.</p>
+              <p>Start a fresh <a href="/start/#server">local restactd</a> with JavaScript enabled. In a second terminal, paste the commands below. They replace the sample object and verb. Keep this unauthenticated server on loopback.</p>
               <CodeBlock variant="terminal" code={commands(item)} />
               <p><strong>Try a change</strong> {item.experiment}</p>
               {item.id === 'project' && <p>Check the saved stage with <code>curl http://127.0.0.1:8080/act/task</code>.</p>}
@@ -61,7 +60,7 @@ function sample(data: Example['data']) {
           <p>Find a rule someone already keeps in a spreadsheet or script. Give it a small sample record, a result your app can validate and a URL. Test it as a second user before sharing it.</p>
           <div class="other">
             <a href="/issues/build/">Follow the issue tracker walkthrough →</a>
-            <a href={GITHUB.js + '/blob/main/docs/getting-started.md'}>Embed REST:ACT in a TypeScript app</a>
+            <a href="/start/app/">Add REST:ACT to Express or Hono</a>
             <a href="/security/">Decide what a verb can access</a>
           </div>
         </section>

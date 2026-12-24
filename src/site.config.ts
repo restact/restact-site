@@ -120,6 +120,8 @@ export const DOCS_NAV: NavGroup[] = [
       { label: 'Build the issue tracker', href: '/issues/build/' },
       { label: 'Build the game filter', href: '/club/build/' },
       { label: 'Get started', href: '/start/' },
+      { label: 'Add to an existing app', href: '/start/app/' },
+      { label: 'Write a client', href: '/start/client/' },
       { label: 'restactd, the reference server', href: '/restactd/' },
     ],
   },

@@ -48,6 +48,8 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 - [restact-js](${GITHUB.js}): the embeddable TypeScript server for Hono, Express and Fetch
 - [restactd](${u('/restactd/')}): the reference server, in Rust on Wasmtime
 - [Get started](${u('/start/')}): run restactd and deploy a first verb
+- [Add to an existing app](${u('/start/app/')}): mount REST:ACT in Express or Hono and publish selected fields
+- [Write a client](${u('/start/client/')}): discover, create, call and edit a function from Node
 - [restactd documentation](${u(RESTACTD_DOCS.home)}): served under /docs, with its own llms.txt
 
 ## Optional

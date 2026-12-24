@@ -1,0 +1,80 @@
+---
+layout: ../../layouts/MdPage.astro
+title: Add REST:ACT to an existing app
+description: Keep your Express or Hono routes. Give a maintainer a way to change how the server ranks issues without redeploying the app.
+section: Build
+next:
+  label: Write a client
+  href: /start/client/
+---
+
+import { GITHUB } from '../../site.config';
+import AppSetup from '../../components/AppSetup.astro';
+import TutorialFile from '../../components/TutorialFile.astro';
+import serverCore from '../../tutorial/restact.mjs?raw';
+
+## What changes in my app?
+
+In [Acorn](/issues/?implement=122), the dark theme has 84 votes. A broken export has 42 and has waited 90 days. Who gets to decide which comes first?
+
+Keep **`GET /issues`** for titles and records. Mount REST:ACT at **`/restact`** in the same Node process. Give it a snapshot with three fields per public issue.
+
+```json
+{"items":[
+  {"id":124,"votes":84,"daysOpen":6},
+  {"id":123,"votes":42,"daysOpen":90}
+]}
+```
+
+The maintainer can now add **`GET /restact/act/issues:priority`**. It returns IDs in order. Your UI still chooses the titles, links and layout. The initial integration takes an app deployment. Later edits to the ranking travel over HTTP.
+
+## Try it in a small app
+
+Use Node 24, pnpm 12, Git and a POSIX shell. Start in a scratch directory. The packages are still distributed from source. Build the pinned revision once, then install its local packages in a separate app.
+
+```sh
+git clone https://github.com/restact/restact-js
+RESTACT_JS="$PWD/restact-js"
+(
+  cd "$RESTACT_JS" &&
+  git checkout --detach ae0095db3fc7723c0fea87b56d125a40738d3230 &&
+  pnpm install --frozen-lockfile &&
+  pnpm build
+)
+```
+
+<AppSetup />
+
+## Give the maintainer an identity
+
+Save **restact.mjs** beside **server.mjs**. It creates one core and one worker pool for the app. On startup, the app publishes the two rows using a local maintainer token. The maintainer owns the object and can install a function on it. No site-wide operator grant is needed.
+
+<TutorialFile name="restact.mjs" source={serverCore} />
+
+```sh
+node server.mjs
+```
+
+Keep the server running. Paste the printed **export TOKEN** line into a second terminal. Keep that line private. The token lasts an hour. Restarting clears the in-memory store and gives you a new token.
+
+## Compare the two routes
+
+Run these in the second terminal.
+
+```sh
+curl -fsS http://127.0.0.1:8787/issues
+curl -fsS -H "Authorization: Bearer $TOKEN" \
+  http://127.0.0.1:8787/restact/act/issues
+```
+
+The first response includes titles. The second matches the snapshot above. The uploaded function will read `obj.get("items")` from that snapshot. It gets no database connection. The snapshot stays fixed until the app refreshes it.
+
+**[Install the ranking and change it from a client →](/start/client/)** Choose the Express or Hono instructions there. Keep this server running.
+
+## Bring it into your project
+
+- **Routes.** Add the three REST:ACT packages to your Node ESM project. Use the imports and mount from the sample. In Express, mount before body parsers so the adapter can read the original request. In Hono, put the mount before a catch-all route. Match the mount to `basePath`.
+- **Identity.** Replace the sample key and token printer with your verified <a href={GITHUB.js + '/blob/main/docs/mounting.md#build-the-core'}>bearer provider</a> or <a href={GITHUB.js + '/blob/main/docs/mounting.md#cookie-sessions'}>session lookup</a>. Decide who may publish data, edit rules and run them. Test with a separate reader before sharing.
+- **Data.** Start with public rows. For live or private data, a <a href={GITHUB.js + '/blob/main/docs/existing-data.md'}>host-written verb</a> can check each caller and query your existing database. Keep credentials and SQL in the app. The sample’s create-only PUT is for an empty store.
+- **Rendering.** Check for unique IDs from the caller’s visible list. If the result is invalid or the request fails, show the original list. Keep rendering titles from your own records.
+- **Deployment.** Replace the memory store with <a href={GITHUB.js + '/tree/main/packages/store-sql'}>persistent storage</a> to retain edits. Use a stable secret for entity tags. Configure allowed hosts, origins and limits, ship the <a href={GITHUB.js + '/blob/main/docs/mounting.md#bundle-the-server'}>runner files</a> and close the pool on shutdown.
