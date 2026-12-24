@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import WebIllustration from '../components/WebIllustration.astro';
-import GameShelf from '../components/GameShelf.astro';
+import ExampleList from '../components/ExampleList.astro';
+import FeatureRequest from '../components/FeatureRequest.astro';
 import { GITHUB, RESTACTD_DOCS, SITE } from '../site.config';
 
 const jsonLd = {
@@ -20,65 +20,48 @@ const jsonLd = {
     <div>
       <h1 id="title">A web you <br />can shape<span>.</span></h1>
       <p>
-        REST:ACT is an open-source HTTP protocol that lets people add and share new features on the sites they use.
+        REST:ACT is an open HTTP protocol. With a site’s permission, you can add a feature that runs on its server.
       </p>
+      <p class="challenge">Ever filed a feature request you could build yourself?</p>
       <div class="actions">
-        <a class="btn btn--primary" href="/start/">
-          <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" aria-hidden="true">
-            <path d="m3 5 7 7-7 7m9 0h9"/>
-          </svg>
-          Get started
-        </a>
-        <a class="btn" href="/spec/">
-          <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15"/>
-          </svg>
-          Read the spec
-        </a>
+        <a class="btn" href="/issues/">Explore the tracker <span aria-hidden="true">→</span></a>
+        <a href="#verbs">How it works</a>
       </div>
     </div>
-    <div class="art"><WebIllustration /></div>
-  </section>
-
-  <section class="story" aria-labelledby="mutable-web">
-    <div class="container split">
-      <div class="copy">
-        <h2 id="mutable-web">The mutable web</h2>
-        <p>Your game club keeps a list of board games online. Five people are coming tonight.
-          Which games can you play?</p>
-        <p>With the club’s permission, you can add a player filter to the site. Next week,
-          whoever hosts can use it with a different head count, even if the club has added new games.</p>
-        <p class="try">Add the filter, then change the group size.</p>
-        <noscript><p>For five players, the filter returns Kites and Night Ferry. With four, Red Moon replaces Night Ferry.</p></noscript>
-        <a href={GITHUB.js + '#try-it'}>Build this filter with restact-js</a>
-      </div>
-      <GameShelf />
-    </div>
+    <div class="art" id="mutable-web"><FeatureRequest /></div>
   </section>
 
   <section class="container split mechanics" aria-labelledby="verbs">
     <div class="copy">
       <h2 id="verbs">How it works</h2>
-      <p>The filter is a small program called a <strong>verb</strong>. A member with permission
-        saves it on the club’s server, alongside the list of games.</p>
-      <p>The verb gets its own URL. A link, a button on the club page or another app can call it
-        with an ordinary HTTP request.</p>
-      <a href="/how-it-works/">Explore objects and verbs</a>
+      <p>The tracker asks the server for issue IDs in priority order. A small JavaScript function called a <strong>verb</strong> decides which comes first.</p>
+      <p>Save a new scoring rule on the server. Every client using the same URL gets the new order on its next request. Want to keep both? Give the new rule its own URL.</p>
+      <a href="/issues/build/">Build the tracker step by step</a>
     </div>
     <div class="requests">
       <div>
-        <h3>Read the whole shelf</h3>
-        <code>GET /v1/shelf</code>
+        <h3>Ask the server for the highest priorities</h3>
+        <code><strong>GET</strong> /act/issues:priority<br />[124, 123, 122, 119, 116, 114, 110]</code>
       </div>
       <div>
-        <h3>Find games for five players</h3>
-        <code>GET /v1/shelf<strong>:fits</strong>?input=5</code>
+        <h3>Give each day open the same weight as a vote</h3>
+        <code><strong>PUT</strong> /act/issues:priority/code</code>
       </div>
       <div>
-        <h3>Get the matching titles</h3>
-        <code>["Kites", "Night Ferry"]</code>
+        <h3>Open the same link again</h3>
+        <code><strong>GET</strong> /act/issues:priority<br />[123, 124, 114, 116, 122, 119, 110]</code>
       </div>
     </div>
+  </section>
+
+  <section class="container split examples" aria-labelledby="ideas">
+    <div class="copy">
+      <h2 id="ideas">What could you build?</h2>
+      <p>A support lead wants urgent tickets flagged after two hours. Give her a way to change the rule once, and both the inbox and the shift report can use it.</p>
+      <p>Each example starts with a feature request and includes sample data, JavaScript and commands to try it locally.</p>
+      <a href="/examples/">Explore all five examples →</a>
+    </div>
+    <ExampleList />
   </section>
 
   <section class="container split limits" aria-label="Ways to use REST:ACT">
@@ -87,10 +70,9 @@ const jsonLd = {
         <rect x="3" y="5" width="26" height="22" rx="3"/>
         <path d="M3 12h26M12 12v15M7 8.5h2"/>
       </svg>
-      <h2>A page of your own</h2>
-      <p>A reader could turn a library’s catalog into a short list of books for the train ride home.
-        Other readers could try that view or keep their usual layout.</p>
-      <a href="/presentation-verbs/">How custom views work</a>
+      <h2>Why use REST:ACT?</h2>
+      <p>If your team owns every rule, an ordinary endpoint may be enough. REST:ACT lets a person using your API install a new rule that other clients can discover and call.</p>
+      <a href="/compare/">Compare REST, GraphQL and plug-ins</a>
     </div>
     <div class="copy">
       <svg aria-hidden="true" viewBox="0 0 32 32">
@@ -139,9 +121,9 @@ const jsonLd = {
     align-items: center;
     gap: 5%;
   }
-  .hero { padding-block: clamp(54px, 5vw, 72px) clamp(60px, 5.6vw, 82px); gap: 2%; }
+  .hero { padding-block: clamp(54px, 5vw, 72px) clamp(60px, 5.6vw, 82px); gap: 6%; }
   h1 {
-    font-size: clamp(4rem, 7.55vw, 6.65rem);
+    font-size: clamp(3.65rem, 7vw, 6.1rem);
     font-weight: 750;
     line-height: .99;
     letter-spacing: -.057em;
@@ -156,23 +138,25 @@ const jsonLd = {
     margin-top: 28px;
     max-width: 42ch;
   }
-  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
   .actions .btn { min-height: 54px; border-radius: 8px; }
-  .art { position: relative; }
+  .hero .challenge { margin-top: 18px; color: var(--ink); font-size: 1.12rem; max-width: 39ch; }
+  .art { position: relative; min-width: 0; width: calc(100% - 5px); }
+  .mechanics { border-top: 1px solid var(--line); }
+  .examples {position:relative;}
   .art::before {
     content: '';
     position: absolute;
     z-index: -1;
-    inset: -7% -4%;
+    inset: -10% -7%;
     background: radial-gradient(var(--line-strong) .9px, transparent 1.1px) center / 19px 19px;
     opacity: .6;
-    mask-image: radial-gradient(ellipse, black 46%, transparent 72%);
+    mask-image: radial-gradient(ellipse, black 65%, transparent 99%);
   }
-  .story, .project {
+  .project {
     background: var(--band);
     border-top: 1px solid var(--line);
   }
-  .story { border-bottom: 1px solid var(--line); }
   .split { padding-block: clamp(58px, 5.5vw, 80px); gap: 8%; }
   .copy { max-width: 49ch; }
   h2 {
@@ -185,19 +169,17 @@ const jsonLd = {
   .split p { color: var(--ink-2); font-size: 1.125rem; line-height: 1.62; }
   p + p { margin-top: 16px; }
   .copy > a { display: inline-block; padding-block: 10px; margin-top: 12px; font-weight: 620; }
-  .split .try { color: var(--ink); font-weight: 580; }
-  :global(html:not(.js)) .try { display: none; }
   .requests { border-left: 2px solid var(--signal); padding-left: 32px; }
   .requests div + div { margin-top: 24px; }
   .requests h3 { font-size: 1rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-bottom: 5px; }
-  .requests code { font-size: clamp(1rem, 1.55vw, 1.32rem); overflow-wrap: anywhere; }
+  .requests code { font-size: clamp(.83rem, 1.31vw, 1.14rem); overflow-wrap: anywhere; }
   .requests strong { color: var(--signal); }
   .limits { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5%; align-items: start; }
   .limits svg {
     width: 36px; height: 36px; fill: none; stroke: var(--signal); stroke-width: 2;
     stroke-linecap: round; stroke-linejoin: round; margin-bottom: 16px;
   }
-  .limits::before {
+  .examples::before, .limits::before {
     content: ''; position: absolute; inset: 0 var(--gutter) auto; border-top: 1px solid var(--line);
   }
   .limits h2 { font-size: clamp(1.55rem, 2.25vw, 1.95rem); margin-bottom: 16px; }
@@ -209,12 +191,14 @@ const jsonLd = {
   }
   @media (max-width: 800px) {
     .hero, .split, .limits { grid-template-columns: 1fr; gap: 32px; }
-    .hero { padding-block: 52px 44px; }
+    .hero { padding-block: 26px 44px; gap: 24px; }
     h1 { font-size: clamp(3.5rem, 16vw, 5.5rem); }
-    .hero p { margin-top: 22px; max-width: 45ch; font-size: 1.125rem; }
-    .actions { gap: 10px; margin-top: 24px; }
+    .hero p { margin-top: 16px; max-width: 45ch; font-size: 1.125rem; }
+    .hero .challenge { margin-top: 12px; font-size: 1rem; }
+    .actions { gap: 10px; margin-top: 18px; }
     .actions .btn { min-height: 50px; }
-    .art { width: min(100%, 480px); justify-self: center; }
+    .art::before { inset: -7% -4%; }
+    .art { width: min(calc(100% - 5px), 520px); justify-self: center; }
     .split { padding-block: 52px; }
     h2 { margin-bottom: 18px; }
     .split p { font-size: 1.0625rem; }

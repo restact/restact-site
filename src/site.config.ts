@@ -11,7 +11,7 @@ export const SITE = {
   name: 'REST:ACT',
   /** The default meta description: under 160 characters, so search results show it whole. */
   description:
-    'REST:ACT is an open-source HTTP protocol that lets people add features to the sites they use. Try a game club demo and explore the draft and both servers.',
+    'REST:ACT is an open-source HTTP protocol that lets people add features to the sites they use. Change a rule in an issue tracker and explore both servers.',
   /** The link-preview image (public/og.png, made with scripts/og/og-image.css). */
   image: { path: '/og.png', width: 1200, height: 630, alt: 'REST:ACT — A web you can shape. An open-source HTTP protocol.' },
 };
@@ -84,7 +84,8 @@ export interface NavLink {
 
 /** The header navigation, in order. A link is current when the page path starts with its href. */
 export const NAV: NavLink[] = [
-  { label: 'The mutable web', href: '/introduction/' },
+  { label: 'Try the demo', href: '/issues/' },
+  { label: 'Examples', href: '/examples/' },
   { label: 'How it works', href: '/how-it-works/' },
   { label: 'Get started', href: '/start/' },
   { label: 'Specification', href: '/spec/' },
@@ -115,6 +116,9 @@ export const DOCS_NAV: NavGroup[] = [
   {
     title: 'Build',
     items: [
+      { label: 'What could you build?', href: '/examples/' },
+      { label: 'Build the issue tracker', href: '/issues/build/' },
+      { label: 'Build the game filter', href: '/club/build/' },
       { label: 'Get started', href: '/start/' },
       { label: 'restactd, the reference server', href: '/restactd/' },
     ],

@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import ExampleList from '../components/ExampleList.astro';
+import { examples, callPath, commands, type Example } from '../lib/examples';
+import { GITHUB } from '../site.config';
+
+// One record per line makes it easy to compare the input fields with the rule.
+function sample(data: Example['data']) {
+  const entries = Object.entries(data);
+  const [name, records] = entries[0];
+  if (entries.length !== 1 || !Array.isArray(records)) return JSON.stringify(data, null, 2);
+  return ['{', '  "' + name + '": [', records.map(item => '    ' + JSON.stringify(item)).join(',\n'), '  ]', '}'].join('\n');
+}
+---
+<Base title="Five REST:ACT examples" description="See how to add a feature to a support inbox, marketplace, project board, release process or community calendar. Try each server rule with sample data.">
+  <div class="container examples">
+    <header>
+      <h1>What could you build?</h1>
+      <p>Pick a feature request. See what the site provides, who writes the rule and what the server returns. Each example includes a script you can run locally.</p>
+    </header>
+    <div class="layout">
+      <aside id="ideas">
+        <ExampleList local />
+        <div class="other">
+          <a href="/issues/?implement=122">Try the issue tracker →</a>
+          <a href="/compare/">When does REST:ACT fit?</a>
+        </div>
+      </aside>
+      <div>
+        {examples.map(item => (
+          <article id={item.id} aria-labelledby={item.id + '-title'}>
+            <div class="type">{item.label}<span aria-hidden="true">/</span>{item.method === 'POST' ? 'Action' : 'Function'}</div>
+            <h2 id={item.id + '-title'}>{item.title}</h2>
+            <p class="request">{item.request}</p>
+            <p><strong>What the site provides</strong> {item.site}</p>
+            <p><strong>Who writes the rule</strong> {item.author}</p>
+            <div class="wire">
+              <code><b>{item.method}</b> {callPath(item)}</code>
+              <code><span>Example response</span>{JSON.stringify(item.result)}</code>
+            </div>
+            <p>{item.outcome}</p>
+            {item.id === 'project' && <p class="note">This action changes the record. If every update must follow this rule, the site must also restrict direct writes and other ways to change the stage.</p>}
+            <details>
+              <summary>See the sample data and JavaScript</summary>
+              <CodeBlock label={'/act/' + item.object} lang="json" code={sample(item.data)} wrap />
+              <CodeBlock label={item.verb + '.js'} lang="js" code={item.source} wrap />
+            </details>
+            <details>
+              <summary>Run it on a local server</summary>
+              <p>Start a fresh <a href="/start/">local restactd</a> with JavaScript enabled. In a second terminal, paste the commands below. They replace the sample object and verb. Keep this unauthenticated server on loopback.</p>
+              <CodeBlock variant="terminal" code={commands(item)} />
+              <p><strong>Try a change</strong> {item.experiment}</p>
+              {item.id === 'project' && <p>Check the saved stage with <code>curl http://127.0.0.1:8080/act/task</code>.</p>}
+            </details>
+            <a class="back" href="#ideas">All five examples ↑</a>
+          </article>
+        ))}
+        <section class="finish">
+          <h2>Choose a first feature</h2>
+          <p>Find a rule someone already keeps in a spreadsheet or script. Give it a small sample record, a result your app can validate and a URL. Test it as a second user before sharing it.</p>
+          <div class="other">
+            <a href="/issues/build/">Follow the issue tracker walkthrough →</a>
+            <a href={GITHUB.js + '/blob/main/docs/getting-started.md'}>Embed REST:ACT in a TypeScript app</a>
+            <a href="/security/">Decide what a verb can access</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+<style>
+  .examples {padding-block:clamp(32px,5vw,64px) 75px;}
+  header {margin-bottom:clamp(30px,4vw,56px);}
+  h1 {font-size:clamp(2.4rem,5vw,4.4rem);line-height:1.05;letter-spacing:-.048em;}
+  header p {max-width:64ch;font-size:clamp(1.1rem,1.55vw,1.3rem);margin-top:16px;}
+  .layout {display:grid;grid-template-columns:minmax(260px, 31%) minmax(0,1fr);gap:7%;align-items:start;}
+  aside {position:sticky;top:calc(var(--header-h) + 24px);}
+  article,.finish {max-width:73ch;}
+  article+article,.finish {margin-top:44px;border-top:1px solid var(--line);padding-top:44px;}
+  .type {display:flex;gap:12px;color:var(--signal);font-size:.93rem;font-weight:600;}
+  .type span {color:var(--line-strong);}
+  h2 {font-size:clamp(1.7rem,2.6vw,2.3rem);letter-spacing:-.035em;margin-top:7px;}
+  .request {font-size:1.19rem;line-height:1.48;color:var(--ink);margin-bottom:24px;}
+  p {color:var(--ink-2);margin-top:14px;}
+  strong {display:block;color:var(--ink);font-weight:650;}
+  .wire {background:var(--sunk);border-radius:8px;margin-top:22px;padding:16px 20px;}
+  code {overflow-wrap:anywhere;font-size:.94rem;}
+  .wire code {display:block;}
+  .wire b {color:var(--signal);}
+  .wire span {display:block;margin:13px 0 2px;color:var(--ink-3);font:500 .83rem var(--font-sans);}
+  .note {font-size:.94rem;border-left:2px solid var(--warn);padding-left:14px;}
+  details {border-bottom:1px solid var(--hair);}
+  details:first-of-type {margin-top:16px;border-top:1px solid var(--hair);}
+  details[open] {padding-bottom:22px;}
+  summary {cursor:pointer;font-weight:600;padding:13px 0;color:var(--signal);}
+  summary+p {margin-top:0;}
+  details :global(figure) {margin-top:12px;}
+  details :global(pre) {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .other {display:grid;justify-items:start;gap:10px;margin-top:24px;font-weight:570;font-size:1rem;}
+  .back {display:none;}
+  @media(max-height:730px) {aside {position:static;}}
+  @media(max-width:860px) {
+    .layout {grid-template-columns:minmax(0,1fr);gap:40px;}
+    .examples {max-width:740px;}
+    aside {position:static;}
+    article+article,.finish {margin-top:30px;padding-top:26px;}
+    .back {display:inline-block;margin-top:16px;font-size:.94rem;}
+    .wire {padding:12px;}
+    .wire code {font-size:.84rem;}
+  }
+</style>
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-example-index] a')];
+  const articles = links.map(link => document.getElementById(link.hash.slice(1))!);
+  const highlight = () => {
+    const index = articles.findLastIndex(article => article.getBoundingClientRect().top <= innerHeight * .36);
+    links.forEach((link, i) => {
+      if (index === i) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  highlight();
+  window.addEventListener('scroll', highlight, { passive: true });
+  window.addEventListener('resize', highlight);
+</script>

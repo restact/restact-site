@@ -34,39 +34,39 @@ interface Req {
 }
 const reqs: Req[] = [
   {
-    method: 'PUT', methodTone: 'soft', path: '/v1/notes/42', short: 'data',
+    method: 'PUT', methodTone: 'soft', path: '/act/notes/42', short: 'data',
     parts: [
       { text: 'PUT', caption: 'method', tone: 'soft', rule: 'line', gap: true },
-      { text: '/v1/notes/42', caption: 'object path: the noun', tone: 'ink', rule: 'line' },
+      { text: '/act/notes/42', caption: 'object path: the noun', tone: 'ink', rule: 'line' },
     ],
     kind: 'data', kindTone: 'soft', gist: 'The object’s data, a JSON document',
     desc: 'Plain HTTP on the object path reads and writes its data. No verb is named, so a client that only reads and writes data sees an ordinary REST API.',
   },
   {
-    method: 'GET', methodTone: 'sig', path: '/v1/notes/42:wordCount', short: 'function',
+    method: 'GET', methodTone: 'sig', path: '/act/notes/42:wordCount', short: 'function',
     parts: [
       { text: 'GET', caption: 'method', tone: 'sig', rule: 'sig', gap: true },
-      { text: '/v1/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
+      { text: '/act/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
       { text: 'wordCount', caption: 'verb', tone: 'ink', rule: 'sig', lead: ':' },
     ],
     kind: 'function', kindTone: 'sig', gist: 'Safe and cacheable',
     desc: 'A function is called with GET. The server refuses any write it attempts, and a function may not call an action, so the response can be cached.',
   },
   {
-    method: 'POST', methodTone: 'act', path: '/v1/notes/42:archive', short: 'action',
+    method: 'POST', methodTone: 'act', path: '/act/notes/42:archive', short: 'action',
     parts: [
       { text: 'POST', caption: 'method', tone: 'act', rule: 'act', gap: true },
-      { text: '/v1/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
+      { text: '/act/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
       { text: 'archive', caption: 'verb', tone: 'ink', rule: 'sig', lead: ':' },
     ],
     kind: 'action', kindTone: 'act', gist: 'May change state',
     desc: 'An action is called with POST. It can write the data of the object it is bound to, with the caller’s permissions, and its compute is charged to the caller.',
   },
   {
-    method: 'GET', methodTone: 'sig', path: '/v1/notes/42:archive/meta', short: 'verb property',
+    method: 'GET', methodTone: 'sig', path: '/act/notes/42:archive/meta', short: 'verb property',
     parts: [
       { text: 'GET', caption: 'method', tone: 'sig', rule: 'sig', gap: true },
-      { text: '/v1/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
+      { text: '/act/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
       { text: 'archive', caption: 'verb', tone: 'ink', rule: 'sig', lead: ':' },
       { text: '/meta', caption: 'property', tone: 'soft', rule: 'line' },
     ],

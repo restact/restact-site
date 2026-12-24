@@ -1,0 +1,95 @@
+import { createHash } from 'node:crypto';
+import { modulePath, initial, issues, maxViews, original, validName, validResult } from '../../src/lib/issues.ts';
+
+export function fail(status, message) {
+  throw Object.assign(Error(message), { status });
+}
+
+const audience = ['owner', 'sub:reader'];
+const json = data => ({
+  method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+});
+const script = { 'Content-Type': 'text/javascript' };
+
+export async function project(request) {
+  const previous = new Map();
+  const names = new Set();
+  async function checked(path, init, who) {
+    const response = await request(path, init, who);
+    if (!response.ok) {
+      const problem = await response.json().catch(() => ({}));
+      fail(response.status, problem.detail?.slice(0, 300) || 'The server refused this request.');
+    }
+    return response;
+  }
+  const discover = async () => (await checked('/.well-known/restact')).json();
+  const { service } = await discover();
+  const conditional = service.features.includes('verb-conditional-requests');
+  await checked('/act/issues', json({ items: issues, $policy: { read: audience, write: ['owner'] } }));
+
+  async function create(name, body) {
+    if (!validName(name)) fail(400, 'Start the name with a lowercase letter. Use up to 24 letters or digits.');
+    if (names.has(name)) fail(409, 'This name is taken. Choose another name.');
+    if (names.size >= maxViews) fail(409, 'This project has six views. Edit an existing one.');
+    await checked(modulePath(name), {
+      method: 'POST', body, headers: conditional ? { ...script, 'If-None-Match': '*' } : script,
+    });
+    await checked('/act/issues:' + name + '/policy', json({ execute: audience, read: 'owner', write: 'owner' }));
+    names.add(name);
+  }
+  await create(initial, original);
+
+  async function definition(name) {
+    if (!names.has(name)) fail(404, 'This view is unavailable.');
+    const path = '/act/issues:' + name;
+    const meta = await (await checked(path + '/meta')).json();
+    if (meta.route !== 'issues:' + name || meta.verb.kind !== 'function') fail(409, 'Expected a local function.');
+    const code = await checked(path + '/code', { headers: { Accept: 'text/javascript' } });
+    const tag = code.headers.get('etag');
+    if (conditional && !tag) fail(409, 'Missing source version.');
+    const source = await code.text();
+    // A single writer can compare a source digest on hosts without conditional writes.
+    const version = conditional ? tag : '"' + createHash('sha256').update(source).digest('hex') + '"';
+    return { source, tag: version, previous: previous.get(name) };
+  }
+
+  async function change({ action, name, source, tag }) {
+    if (typeof source !== 'string' || !source.trim() || Buffer.byteLength(source) > 4096) {
+      fail(400, 'Use a JavaScript function of up to 4 KiB.');
+    }
+    if (action === 'create') return create(name, source);
+    if (action !== 'save') fail(400, 'Unknown change.');
+    const current = await definition(name);
+    if (tag !== current.tag) fail(412, 'The saved rule has changed.');
+    await checked('/act/issues:' + name + '/code', {
+      method: 'PUT', body: source, headers: conditional ? { ...script, 'If-Match': current.tag } : script,
+    });
+    previous.set(name, current.source);
+  }
+
+  async function run(name, reader) {
+    if (!names.has(name)) fail(404, 'This view is unavailable.');
+    try {
+      const output = await checked('/act/issues:' + name, {}, reader ? 'reader' : 'editor');
+      const ids = await output.json();
+      if (!validResult(ids)) throw Error('Return a list of unique numeric IDs from the issue catalog.');
+      return ids;
+    } catch (error) {
+      fail(422, reader ? 'This view is unavailable.' : error.message);
+    }
+  }
+
+  // Editor state only. A view is never executed while describing the project.
+  async function describe() {
+    const { verbs } = await discover();
+    const views = [];
+    for (const { route } of verbs) {
+      if (!route.startsWith('issues:')) continue;
+      const name = route.slice(7);
+      if (names.has(name)) views.push({ name, ...await definition(name) });
+    }
+    if (views.length !== names.size) fail(503, 'The server has not listed all views yet. Reload to check again.');
+    return views;
+  }
+  return { describe, run, change, has: name => names.has(name) };
+}

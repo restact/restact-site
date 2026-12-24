@@ -6,11 +6,31 @@ description: Who can add features to a site, how can a community moderate them a
 
 import { GITHUB, RESTACTD_DOCS } from '../site.config';
 
+## Why wouldn’t I add an ordinary API endpoint?
+
+If your team owns the rule, that may be the easiest choice. In the [support inbox example](/examples/#support), the people answering tickets decide when to escalate. REST:ACT gives them a way to install a rule that multiple clients can discover and run. [Compare the alternatives](/compare/) before deciding how much control to offer.
+
 ## Why let people add features to my site?
 
-For much the same reason you let them post content. The person who writes your game club’s most popular reviews might also be the first to think of a [filter for games that fit tonight’s group](/#mutable-web). Give them a way to build it and the whole club can use it next week.
+For much the same reason you let them post content. The person who writes your game club’s most popular reviews might also be the first to think of a [filter for games that fit tonight’s group](/club/). Give them a way to build it and the whole club can use it next week.
 
 People might follow a favorite feature creator the way they follow a reviewer. A useful tool gives them a reason to come back, which can help sites that earn revenue from repeat visits. Your community might invent the feature your site becomes known for.
+
+## How can I tell where the JavaScript runs?
+
+In the live [issue tracker](/issues/), open **Developer Tools → Network** and filter by `/act/` to see the server requests. Open **View JSON** before editing. Save a new priority rule, then refresh that same URL. The server returns a different list of IDs even when the tracker page is closed. You can also create a read-only link and open it in a private window. The static guided demo only simulates preset changes in one tab.
+
+## Why wouldn’t I put the filter in the page?
+
+For one page, a few lines of client-side JavaScript might be all you need. The club also sends a link to members and wants a phone app to get the same answer. With REST:ACT, one authorized member can change the server’s rule for all three. The site developer still decides where to put that control and what the rule may do.
+
+## Can I use this on an existing site?
+
+The site needs to support REST:ACT. Start with [one read-only rule](/issues/build/) beside a result that people already use. Decide who may edit it and which results the page will accept. A new rule can have a separate URL so people can opt in.
+
+## What if my edit breaks the page?
+
+In the [game club](/club/), a failed save leaves your draft open. A valid program can still return the wrong answer. Check the result as a reader and use **Restore previous rule** if needed. That restores the code and keeps later changes to the game record. Each site chooses what history and recovery tools it offers.
 
 ## How can I moderate features on my site?
 
@@ -48,7 +68,7 @@ If you build with REST:ACT, we’d appreciate a link to [restact.org](/) in your
 
 ## How can I contribute?
 
-Share the [game club demo](/#mutable-web) with your community, give the <a href={GITHUB.specs}>project a star on GitHub</a> or tell us about a feature you’d like to build. We welcome examples, bug reports, documentation fixes and code.
+Share the [issue tracker](/issues/) with your community, give the <a href={GITHUB.specs}>project a star on GitHub</a> or tell us about a feature you’d like to build. We welcome examples, bug reports, documentation fixes and code.
 
 - **Protocol** · <a href={GITHUB.specs + '/blob/main/CONTRIBUTING.md'}>Specification contribution guide</a> · <a href={GITHUB.specs + '/issues'}>Draft issues</a>
 - **Rust server** · <a href={GITHUB.restactd + '/blob/main/CONTRIBUTING.md'}>restactd contribution guide</a> · <a href={GITHUB.restactd + '/issues'}>restactd issues</a>

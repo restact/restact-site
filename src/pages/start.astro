@@ -44,8 +44,8 @@ function invoke(input) {
 
 const helloShell = term(`
 $ curl -X POST --data-binary @hello.js \\
-    'localhost:8080/v1/modules?verb=greeter¦hello&kind=function&lang=text/javascript'
-$ curl 'localhost:8080/v1/greeter¦hello?input=Ada'
+    'localhost:8080/act/modules?verb=greeter¦hello&kind=function&lang=text/javascript'
+$ curl 'localhost:8080/act/greeter¦hello?input=Ada'
 «Hello, Ada!»
 `);
 
@@ -58,20 +58,20 @@ function invoke(input) {
 
 const visitShell = term(`
 $ curl -g -X POST --data-binary @visit.js \\
-    'localhost:8080/v1/modules?verb=pages/{id}¦visit&kind=action&lang=text/javascript'
-$ curl -X POST localhost:8080/v1/pages/home¦visit
+    'localhost:8080/act/modules?verb=pages/{id}¦visit&kind=action&lang=text/javascript'
+$ curl -X POST localhost:8080/act/pages/home¦visit
 «{"visits":1}»
-$ curl -X POST localhost:8080/v1/pages/home¦visit
+$ curl -X POST localhost:8080/act/pages/home¦visit
 «{"visits":2}»
-$ curl localhost:8080/v1/pages/home
+$ curl localhost:8080/act/pages/home
 «{"visits":2}»
 `);
 
 const spinShell = term(`
 $ echo 'function invoke(input) { while (true) {} }' > spin.js
 $ curl -X POST --data-binary @spin.js \\
-    'localhost:8080/v1/modules?verb=greeter¦spin&kind=function&lang=text/javascript'
-$ curl -i localhost:8080/v1/greeter¦spin
+    'localhost:8080/act/modules?verb=greeter¦spin&kind=function&lang=text/javascript'
+$ curl -i localhost:8080/act/greeter¦spin
 «HTTP/1.1 429 Too Many Requests»
 ⟨…⟩
 { …, «"restact_code"»: ‹"cpu-budget"› }
@@ -80,7 +80,7 @@ $ curl -i localhost:8080/v1/greeter¦spin
 const endpoints = [
   { route: '/.well-known/restact', note: 'features, languages, default limits, verbs' },
   { route: '/openapi.json', note: 'OpenAPI 3.1 of the live surface' },
-  { route: '/v1', note: 'the objects you can read' },
+  { route: '/act', note: 'the objects you can read' },
 ];
 
 // The home page's hairline link lists, in two untitled columns.
@@ -134,7 +134,7 @@ const next = [
         You’ll need a terminal and a few minutes for the first build.
       </p>
       <p>
-        Adding REST:ACT to a TypeScript app? Build the game club filter with Hono in the <a href={GITHUB.js + '#try-it'}>restact-js quickstart</a>.
+        Coming from the <a href="/issues/">demo</a>? <a href="/issues/build/">Build the tracker</a>, <a href="/examples/">try another example</a> or <a href={GITHUB.js + '/blob/main/docs/getting-started.md#mounting'}>add REST:ACT to a TypeScript app</a>.
       </p>
     </header>
 
@@ -153,7 +153,7 @@ const next = [
             </Fragment>
             <Fragment slot="source">
               <p class="note-text">
-                You need rustup 1.28 or later, git, make, curl and a C toolchain. The checkout pins Rust 1.99.1 and the <span class="code-inline">wasm32-wasip2</span> target, and installing <span class="code-inline">cargo-component</span> compiles it from source.
+                You need rustup 1.28 or later, git, make, curl and a C toolchain. The checkout pins the Rust toolchain and the <span class="code-inline">wasm32-wasip2</span> target, and installing <span class="code-inline">cargo-component</span> compiles it from source.
               </p>
               <CodeBlock variant="terminal" html={sourceShell} />
             </Fragment>

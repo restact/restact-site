@@ -31,6 +31,11 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 
 ## Explanations
 
+- [What could you build?](${u('/examples/')}): five runnable examples with sample objects, JavaScript, HTTP requests and expected results
+- [Try the issue tracker](${u('/issues/')}): change a ranking rule or add a new view
+- [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
+- [Try the game club](${u('/club/')}): change a shared filter, restore it or add another rule
+- [Build the game filter](${u('/club/build/')}): JavaScript and HTTP walkthrough for an existing application
 - [The mutable web](${u('/introduction/')}): what REST:ACT is, why it exists, its design goals and the draft's status
 - [How REST:ACT works](${u('/how-it-works/')}): objects, data and verbs, addressing, and what a verb can reach
 - [Security model](${u('/security/')}): the four rules, whose authority a verb carries, and resource limits

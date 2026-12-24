@@ -5,6 +5,11 @@
   "type": "module",
   "description": "restact.org and restact.dev: the REST:ACT protocol site",
   "scripts": {
+    "tracker": "node --env-file-if-exists=.env.tracker.local scripts/tracker/server.mjs",
+    "test:tracker": "node --env-file-if-exists=.env.tracker.local scripts/tracker/browser.mjs",
+    "test:examples": "node --env-file-if-exists=.env.tracker.local scripts/test-examples.mjs",
+    "club": "node scripts/club/server.mjs",
+    "test:club": "node scripts/club/browser.mjs",
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",

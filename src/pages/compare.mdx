@@ -12,13 +12,24 @@ import Callout from '../components/Callout.astro';
 import InRestactd from '../components/InRestactd.astro';
 import { RESTACTD_DOCS } from '../site.config';
 
-With REST:ACT, someone who uses an API can install a verb on a server that allows uploads. The verb gets a URL on the resource it works with and runs as each caller by default.
+## When does REST:ACT fit?
 
-| Approach | Who defines behavior, and when | What it provides that REST:ACT leaves out |
+Take the [support inbox](/examples/#support). Which tickets need a team lead? The answer depends on who sets the rule and who needs to use it.
+
+- **One person wants a different sort order.** A browser filter or a saved search may cover it.
+- **The application team owns the rule.** An ordinary endpoint can serve every client. A GraphQL query can combine fields the API already exposes.
+- **Customers need one specific customization.** A configuration setting or a plug-in with a narrow interface can be easier to review and support.
+- **A support lead wants to write a rule and share it across clients.** REST:ACT gives the lead a way to install that rule over HTTP. Other clients can discover its URL and run it with their own permissions by default.
+
+The trade-off is running someone else’s code. A site needs a [sandbox and permissions](/security/), limits on resource use, and a plan for reviewing and recovering from mistakes. If a setting covers the request, start there.
+
+## Compare the approaches
+
+| Approach | Who defines behavior, and when | What you get |
 |---|---|---|
-| REST and OpenAPI | The API's developers, before release | Behavior its developers fix before release |
+| REST and OpenAPI | The API’s developers define the operations | A documented contract for HTTP clients |
 | RPC and gRPC | The developers, in an IDL compiled into the server | Code generation, bidirectional streaming, a binary wire format |
-| GraphQL | The developers write resolvers; the client picks the shape of each read | Ad hoc reads with no deployment |
+| GraphQL | The developers write resolvers and the client picks the shape of each read | Ad hoc reads with no deployment |
 | Serverless platforms | The account that deploys the function | Outbound network access and any library |
 | Wasm platforms | The application's developers or platform team | Packaging, workload placement, multi-host distribution |
 | Extism | The host's developers define extension points; users write plug-ins | Host SDKs for several environments |

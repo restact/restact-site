@@ -1,0 +1,42 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<svg aria-hidden="true" viewBox="0 0 240 132" width="240" height="132" xmlns="http://www.w3.org/2000/svg">
+  {id === 'kites' ? <>
+    <rect width="240" height="132" fill="#87ceff"/>
+    <path fill="#c8ecff" d="M0 40q8-12 23-9c2-27 40-23 39-4q15-5 20 9h16l-98 8zm149 47q5-15 21-12c-1-23 32-30 39-5q19-5 24 12h7v6Z"/>
+    <circle cx="192" cy="31" r="16" fill="#fff8cd"/>
+    <path d="M0 83Q58 77 117 111Q167 86 240 95V132H0" fill="#fffdeb"/>
+    <path d="M0 92Q73 100 111 121Q173 94 240 104V132H0" fill="#3e89d6"/>
+    <path d="M0 131Q52 87 136 112T240 115V132H0" fill="#163897"/>
+    <path d="M100 87C79 113 52 71 26 106S-10 127-20 120" stroke="#101944" stroke-width="1.6" fill="none"/>
+    <path d="M100 87 84 38 133 9 155 54Z" fill="#fffdf1"/>
+    <path d="M100 87 84 38 117 45Z" fill="#162d7b"/>
+    <path d="M84 38 133 9 117 45ZM117 45 155 54 100 87Z" fill="#244af1"/>
+    <path d="m78 87 5 7-8 6zm-5 13-5-8 9-5zM45 87l7 5-4 8zm1 13-6-5 5-8Z" fill="#ff542b"/>
+    <path d="m174 55 6-4 6 1m-25 12 5-3 5 1" stroke="#162d7b" stroke-width="1.7" fill="none"/>
+  </> : id === 'red-moon' ? <>
+    <rect width="240" height="132" fill="#1b204c"/>
+    <circle cx="127" cy="62" r="48" fill="#ff7658"/>
+    <path d="M81 50h16l5-5h70l3 19H79zm-1 25h60l-9 6h40l-16 26H97Z" fill="#ff553a"/>
+    <path d="M0 73 40 50 65 71 75 65 99 87 132 66 167 80 204 47 240 70V132H0" fill="#9c3c58"/>
+    <path d="M0 73 40 50 31 64 36 63 26 78 75 65 48 94 132 66 122 74 127 73 112 91 204 47 186 76 240 70V132H0" fill="#582951"/>
+    <path d="M0 76 57 89 82 103 151 93 191 101 240 74V132H0" fill="#2c2150"/>
+    <path d="M110 132 143 116 106 111 157 98 127 110 172 114 148 132Z" fill="#ff7258"/>
+    <path d="M0 87 65 106 102 132H0zm240-2-35 17-42 30h77Z" fill="#0e1633"/>
+    <path d="M24 30h3m28-16h2m-1 22h2m120-22h2m23 14h2m15 14h3M9 52h2M74 22h2" stroke="#ffe6ac" stroke-width="2"/>
+    <path d="m190 29 1 6 6 1-6 1-1 6-1-6-6-1 6-1Z" fill="#ffe6ac"/>
+  </> : <>
+    <rect width="240" height="132" fill="#303690"/>
+    <circle cx="174" cy="39" r="23" fill="#ffe4a1"/>
+    <path fill="#161f57" d="M0 55 49 70 69 68 104 81 151 71 170 77 240 43V132H0"/>
+    <path fill="#397ce1" d="M0 85h240v47H0Z"/>
+    <path d="M150 90h47m-42 6h28m-2 7h17m-39 0h17m-34 9h47m-34 7h12m13 5h25" stroke="#ffe4a1" stroke-width="3"/>
+    <path fill="#fff5ca" d="M58 64h70v14H58zm14-12h43v12H72z"/>
+    <path fill="#151a43" d="M42 76h106l-16 16H60Zm38-38h11v14H80z"/>
+    <path d="M66 70h55M78 58h32M8 107h25m74 8h20M31 97h48m-25 25h39" stroke="#151a43" stroke-width="3" stroke-dasharray="6 4"/>
+    <path d="M30 27h3m21-11h2m63 12h2m84 11h2m13-22h3" stroke="white" stroke-width="2"/>
+  </>}
+</svg>
+<style>svg { display: block; width: 100%; height: auto; }</style>

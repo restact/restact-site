@@ -83,6 +83,10 @@ const path = Astro.url.pathname;
     padding: 0;
   }
   [aria-expanded=false] .close, [aria-expanded=true] .menu { display: none; }
+  @media (min-width: 1151px) and (max-width: 1320px) {
+    nav {gap: clamp(16px, calc(10vw - 99px), 32px);}
+    .github::before {margin-right: 10px;}
+  }
   @media (max-width: 1150px) {
     .site-header { max-height: 100dvh; overflow: auto; }
     .bar { flex-wrap: wrap; gap: 0 14px; padding-block: 12px; }

@@ -5,6 +5,25 @@ The mutable web, How it works, Security, Compare, Presentation verbs, FAQ, resta
 rendered specification documents under `/spec/`, and a 404 page. The docs routes are listed in
 `DOCS_NAV` in `src/site.config.ts`.
 
+## Try the issue tracker
+
+Open `/issues/` for the guided demo or see [Acorn](TRACKER.md) for the real server.
+The live version runs in a browser with no visitor setup. Try #122, keep the JSON tab
+open and check a reader link after saving. The walkthrough is at `/issues/build/`.
+
+## Examples for other apps
+
+The homepage and tracker point to `/examples/`. The five requests, sample objects,
+programs and expected responses live in `src/lib/examples.ts`. With the same runtime
+setup as the [tracker](TRACKER.md), run `pnpm test:examples` to check both servers.
+Pass `restactd` or `restact-js` to check one. This optional test uses disposable projects.
+The static page needs neither runtime and includes copyable commands for local restactd.
+
+## Smaller example
+
+The game club at `/club/` also works as static assets. See [Friday Game Club](CLUB.md) to run the
+optional local editor with restactd or restact-js, check a reader link and test the mobile demo.
+
 ## Run
 
 ```sh
@@ -69,7 +88,9 @@ release's. From a checkout, it runs restactd's docs gate there (`make docs-site-
 Docker; `C4_EXPORT=skip` builds only, with diagram placeholders). It scans the copy for addresses
 and names that must not be published, replaces `public/docs/` wholesale, and writes
 `public/docs/SOURCE.json` (the release or commit, and a hash of the tree). `pnpm verify` recomputes
-that hash, so a hand edit under `public/docs/` fails it. The docs carry their own `404.html`:
+that hash, so a hand edit under `public/docs/` fails it. When the website is closed to
+indexing, the Astro build applies its noindex policy to `dist/docs/` and verifies that this is the
+only difference from the original files. The docs carry their own `404.html`:
 Cloudflare serves the nearest one, so a missing `/docs/…` page gets the docs' 404 and the rest of
 the site keeps its own.
 
