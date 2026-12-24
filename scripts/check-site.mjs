@@ -23,7 +23,7 @@
 //     their own 404 page and agree with INDEXABLE on noindex; the page rules above skip them
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { FORBIDDEN, findEmail, scanText, treeHash, walk } from './vendored.mjs';
+import { docsOutput, FORBIDDEN, findEmail, scanText, treeHash, walk } from './vendored.mjs';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const CONFIG = new URL('../src/site.config.ts', import.meta.url).pathname;
@@ -191,7 +191,10 @@ for (const m of llms.matchAll(/\]\((https?:[^)\s]+)\)/g)) {
 // name in any text file, a 404 page of their own, and noindex agreeing with INDEXABLE.
 if (existsSync(DOCS)) {
   const src = existsSync(join(DOCS, 'SOURCE.json')) ? JSON.parse(readFileSync(join(DOCS, 'SOURCE.json'), 'utf8')) : {};
-  if (src.tree_sha256 !== treeHash(DOCS, ['SOURCE.json'])) err('/docs/', 'files differ from SOURCE.json; re-run `pnpm sync:docs` rather than editing public/docs/');
+  const original = new URL('../public/docs/', import.meta.url).pathname;
+  const expected = treeHash(original, [], (path, bytes) => docsOutput(path, bytes, indexable));
+  if (treeHash(DOCS) !== expected) err('/docs/', 'built docs differ from the vendored copy and site indexing policy');
+  if (src.tree_sha256 !== treeHash(original, ['SOURCE.json'])) err('/docs/', 'files differ from SOURCE.json; re-run `pnpm sync:docs` rather than editing public/docs/');
   for (const [f, what] of scanText(DOCS)) err(`/docs/${f}`, what);
   if (!existsSync(join(DOCS, '404.html'))) err('/docs/', 'no 404.html of its own');
   for (const f of walk(DOCS)) {

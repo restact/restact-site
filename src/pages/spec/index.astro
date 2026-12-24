@@ -12,7 +12,7 @@ const doc = renderDraft();
 const f = doc.front;
 const source = JSON.parse(readSpec('SOURCE.json')) as { commit: string; date: string };
 
-// The mandatory core is the list in "Conformance and Feature Discovery". The page words it in eleven
+// The mandatory core is the list in "Conformance and Feature Discovery". The page words it in twelve
 // lines; fail the build if the draft's list stops saying these things.
 const conformance = plain(sectionText(doc, 'conformance')).replace(/\s+/g, ' ');
 for (const phrase of [
@@ -27,12 +27,12 @@ for (const phrase of [
 ]) {
   if (!conformance.includes(phrase)) throw new Error(`spec hub: the draft's conformance text no longer contains "${phrase}"`);
 }
-// The list itself: exactly ten bullets between the lead-in and "Optional features, each implemented",
-// and the same words in the same order, so an eleventh item or a reordering also fails the build.
+// The list itself: exactly eleven bullets between the lead-in and "Optional features, each implemented",
+// and the same words in the same order, so a twelfth item or a reordering also fails the build.
 const coreList = sectionText(doc, 'conformance').split('the mandatory core of a server is:')[1]?.split('Optional features, each implemented')[0] ?? '';
 const bullets = coreList.split('\n').filter((l) => /^\* /.test(l));
-if (bullets.length !== 10) throw new Error(`spec hub: the draft's mandatory core now has ${bullets.length} bullets (the page words ten); update the page`);
-const order = ['addressing grammar', 'capability confinement', 'runs-as-caller', 'Problem Details', '`OPTIONS`', 'discovery', '`strict` default', 'operator subject', 'cross-origin', 'TLS'];
+if (bullets.length !== 11) throw new Error(`spec hub: the draft's mandatory core now has ${bullets.length} bullets (the page words eleven); update the page`);
+const order = ['addressing grammar', 'capability confinement', 'runs-as-caller', 'Problem Details', '`OPTIONS`', 'discovery', '`strict` default', 'operator subject', 'cross-origin', 'preflight answer', 'TLS'];
 const at = order.map((w) => bullets.findIndex((b) => b.includes(w)));
 if (at.some((n, i) => n < 0 || (i > 0 && n < at[i - 1]))) throw new Error('spec hub: the mandatory core bullets no longer match the page');
 const core = [
@@ -46,6 +46,7 @@ const core = [
   'The strict default under authentication, where a strict binding mode is supported',
   'Only an operator defines, replaces or rolls back a root-scope verb, where authentication is configured',
   'Refusal of a cross-origin request, where a browser credential or an anonymous write is accepted',
+  'Preflight responses and allowed and exposed headers where cross-origin scripts may call the server',
   'TLS on the transport, except over loopback',
 ];
 
@@ -118,7 +119,7 @@ const documents = [
     covers: 'The application/vnd.restact.ui+json media type',
     mono: true,
   },
-  { name: 'Registries', href: REGISTRIES_PATH, status: 'Normative initial contents', covers: 'Feature tokens, interfaces, languages, property names, catalog nodes, LLM providers' },
+  { name: 'Registries', href: REGISTRIES_PATH, status: 'Normative initial contents', covers: 'Feature tokens, interfaces, languages, property names, catalog nodes, LLM providers, webhook schemes and CORS fields' },
   { name: 'WIT package', href: `${DRAFT_PATH}#appendix-wit`, status: 'Normative, draft appendix', covers: 'The host interfaces a verb may import' },
   { name: 'x-restact OpenAPI extension', href: `${GITHUB.restactd}/tree/main/openapi`, status: 'Companion schema', covers: 'The schema of the x-restact extension in an OpenAPI document' },
   { name: 'How it works', href: '/how-it-works/', status: 'Explanatory', covers: 'The model in prose, with diagrams' },
@@ -139,6 +140,10 @@ const registries = [
   ['capability-interfaces', 'Capability interfaces'],
   ['verb-property-names', 'Verb property names'],
   ['ui-catalog-nodes', 'UI catalog nodes'],
+  ['source-language-javascript', 'JavaScript guest contract'],
+  ['source-language-python', 'Python guest contract'],
+  ['webhook-schemes', 'Webhook schemes'],
+  ['cors-header-fields', 'CORS header fields'],
   ['llm-providers', 'LLM providers'],
 ];
 ---

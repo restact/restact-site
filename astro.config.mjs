@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { INDEXABLE } from './src/site.config.ts';
+import { setDocsIndexing } from './scripts/vendored.mjs';
 import { restactTheme } from './src/lib/shiki-theme.mjs';
 
 // A static site: no server runtime and no adapter. Cloudflare serves `dist/` as static assets
@@ -27,7 +29,17 @@ export default defineConfig({
   site: 'https://restact.org',
   output: 'static',
   build: { inlineStylesheets: 'always' },
-  integrations: [mdx()],
+  integrations: [
+    mdx(),
+    {
+      name: 'docs-indexing',
+      hooks: {
+        'astro:build:done'({ dir }) {
+          setDocsIndexing(dir, INDEXABLE);
+        },
+      },
+    },
+  ],
   vite: { plugins: [docsIndex] },
   markdown: {
     // The theme's colours are the site's CSS custom properties (see src/lib/shiki-theme.mjs), so
