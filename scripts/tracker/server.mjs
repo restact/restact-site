@@ -2,7 +2,8 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runtime } from '../club/runtime.mjs';
@@ -59,23 +60,45 @@ async function operation(req, url, origin) {
   fail(405, 'Method unavailable.');
 }
 
-export async function serve(mode, lifetime = 45 * 60_000) {
+export async function serve(mode, lifetime = 45 * 60_000, maxProjects = 3) {
   if (!['restactd', 'restact-js'].includes(mode)) throw Error('Choose restactd or restact-js.');
+  // All hosts use the same pinned runner. Share only its compiled image within this launcher.
+  const cacheDir = mode === 'restactd' ? await mkdtemp(join(tmpdir(), 'acorn-cache-')) : undefined;
+  // Let a single host compile the runner on a cold start. Store no session or engine on the barrier.
+  let firstBoot;
+  async function startEngine() {
+    if (!cacheDir) return runtime(mode);
+    if (firstBoot) {
+      await firstBoot;
+      return runtime(mode, { cacheDir });
+    }
+    const first = runtime(mode, { cacheDir });
+    firstBoot = first.then(() => {}, () => { firstBoot = undefined; });
+    return first;
+  }
+
   const projects = new Map();
+  const closing = new Set();
   const cookie = 'acorn_' + token() + '=';
   let starting = 0;
   let stopping = false;
 
   async function dispose(session) {
     projects.delete(session.id);
-    await session.engine.close();
+    const done = session.engine.close();
+    closing.add(done);
+    try {
+      await done;
+    } finally {
+      closing.delete(done);
+    }
   }
   async function open(res) {
-    if (stopping || projects.size + starting >= 3) fail(503, 'All three projects are in use. Try the guided demo.');
+    if (stopping || projects.size + starting + closing.size >= maxProjects) fail(503, 'All projects are in use. Try the guided demo.');
     starting++;
     let engine;
     try {
-      engine = await runtime(mode);
+      engine = await startEngine();
       const app = await project(engine.request);
       if (stopping) fail(503, 'Server stopping.');
       const id = token();
@@ -165,7 +188,12 @@ export async function serve(mode, lifetime = 45 * 60_000) {
     }
   });
   server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
+  try {
+    await once(server, 'listening');
+  } catch (error) {
+    if (cacheDir) await rm(cacheDir, { recursive: true, force: true });
+    throw error;
+  }
   const origin = 'http://127.0.0.1:' + server.address().port;
   const sweep = setInterval(() => {
     for (const session of projects.values()) {
@@ -178,7 +206,8 @@ export async function serve(mode, lifetime = 45 * 60_000) {
       stopping = true;
       clearInterval(sweep);
       await new Promise(resolve => server.close(resolve));
-      await Promise.all([...projects.values()].map(dispose));
+      await Promise.all([...closing, ...Array.from(projects.values(), dispose)]);
+      if (cacheDir) await rm(cacheDir, { recursive: true, force: true });
     },
   };
 }

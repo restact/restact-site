@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# One fresh cgroup per point. Run from the site root after building dist/.
+set -euo pipefail
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+  echo "usage: bash scripts/tracker/measure.sh restactd|restact-js PROJECTS [warm|cold]" >&2
+  exit 2
+fi
+env_args=()
+for name in RESTACT_JS RESTACTD_BIN RESTACT_JS_RUNNER_WASM RESTACT_JS_RUNNER_SHA; do
+  if [[ -n ${!name:-} ]]; then env_args+=("--setenv=$name"); fi
+done
+exec systemd-run --user --quiet --pipe --wait --collect --working-directory="$PWD" \
+  -p CPUQuota=400% -p CPUAffinity=0-3 -p MemoryMax=3G -p MemorySwapMax=0 \
+  -p TasksMax=512 -p RuntimeMaxSec=150 "${env_args[@]}" \
+  "$(command -v node)" --env-file-if-exists=.env.tracker.local scripts/tracker/bench.mjs "$@"

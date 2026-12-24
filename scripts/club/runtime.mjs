@@ -37,7 +37,7 @@ async function hono(key, hash) {
   };
 }
 
-async function rust(secret) {
+async function rust(secret, cacheDir) {
   // The host and its JS component must agree on their WIT interfaces.
   // restact-js pins its own release which can be incompatible with a newer Rust host.
   const component = resolve(process.env.RESTACT_JS_RUNNER_WASM ||
@@ -51,7 +51,7 @@ async function rust(secret) {
       PATH: process.env.PATH, HOME: dir, RESTACT_BIND: '127.0.0.1:0',
       RESTACT_OBJECT_BINDING: 'strict', RESTACT_JWT_SECRET: secret,
       RESTACT_JS_RUNNER_WASM: component, RESTACT_JS_RUNNER_SHA: hash,
-      RESTACT_COMPILE_CACHE_DIR: join(dir, 'cache'), RESTACT_DATA_DIR: join(dir, 'data'),
+      RESTACT_COMPILE_CACHE_DIR: cacheDir ?? join(dir, 'cache'), RESTACT_DATA_DIR: join(dir, 'data'),
       RESTACT_ISOLATION: 'process', RESTACT_WORKER_CONFINEMENT: 'required',
       RESTACT_MAX_WASM_INFLIGHT: '2', RESTACT_MAX_INFLIGHT: '8',
     },
@@ -88,14 +88,14 @@ async function rust(secret) {
   }
 }
 
-export async function runtime(mode) {
+export async function runtime(mode, { cacheDir } = {}) {
   if (!['restactd', 'restact-js'].includes(mode)) throw Error('Use restactd or restact-js');
   const { sha256 } = mode === 'restact-js' ? JSON.parse(await readFile(join(vendor, 'js_runner.json'))) : {};
   if (mode === 'restact-js' && createHash('sha256').update(await readFile(wasm)).digest('hex') !== sha256) throw Error('Runner mismatch');
   const { SignJWT } = createRequire(join(js, 'packages/core/package.json'))('jose');
   const secret = randomBytes(32).toString('hex');
   const key = Buffer.from(secret);
-  const engine = mode === 'restactd' ? await rust(secret) : await hono(key, sha256);
+  const engine = mode === 'restactd' ? await rust(secret, cacheDir) : await hono(key, sha256);
   async function request(path, init = {}, who = 'editor') {
     const jwt = new SignJWT({ sub: who }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('2m');
     if (mode === 'restact-js') jwt.setIssuer('local').setAudience('club');
