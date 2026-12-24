@@ -111,6 +111,10 @@ If other pages or programs call `rules:rank` directly, the club needs the check 
 
 The check can read the club’s list with the reader’s permissions. If the club then removes a game or changes who may see the list, the change applies from the next call. A call already under way can finish with the list it started with.
 
+Checks can also apply more broadly. The club might require every suggestion to be an eligible game and also refuse any answer on the site that contains a word from its banned list. An answer has to pass every check that covers it.
+
+A broad check can judge error messages, stored objects, custom HTTP responses and the results of actions as well as function answers. A refusal withholds the content. It doesn’t stop someone from saving it, and it can’t always undo what an action has already done.
+
 <Callout title="What supports this">
   Applications that embed <a href={GITHUB.js + '/blob/main/packages/core/README.md#site-checks'}>restact-js</a> or <a href={RESTACTD_DOCS.buildingApplications}>restactd</a> can register these checks. The standalone restactd program has no setting for them, so a site that runs it uses a function like `shelf:suggest`. Both servers follow a <a href={GITHUB.specs + '/blob/main/USAGE-CONSTRAINTS.md#shared-contract-for-embedding-applications'}>shared design</a>, which is separate from the protocol: a client can’t discover from a server whether it applies a check.
 </Callout>
