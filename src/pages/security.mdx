@@ -14,7 +14,13 @@ import Venn from '../components/Venn.astro';
 import BudgetFigure from '../components/BudgetFigure.astro';
 import { term } from '../lib/term';
 import InRestactd from '../components/InRestactd.astro';
-import { RESTACTD_DOCS } from '../site.config';
+import { GITHUB, RESTACTD_DOCS } from '../site.config';
+
+export const rank = `function invoke(input) {
+  return JSON.parse(input)
+    .sort((a, b) => a.minutes - b.minutes)
+    .map((game) => game.id);
+}`;
 
 export const spin = term(`
 $ echo 'function invoke(input) { while (true) {} }' > spin.js
@@ -76,6 +82,40 @@ Every invocation in a request tree draws on one shared budget. A sub-invocation 
 Depth and fan-out are bounded and cycles are detected. Exceeding the depth or finding a cycle returns `508`.
 
 A function may not call an action, and may not write: `object.set` and `event.publish` from a function return `403` with `restact_code` `forbidden-side-effect`. A `GET` therefore stays free of side effects and safe to cache. A server should also refuse at deploy, with `400 invalid-call-graph`, a function that declares a call to an action it already knows.
+
+### Checking what an editable function returns
+
+Take the game club from the [home page illustration](/#mutable-web). The club lets a member decide how tonight’s games are ranked, and it still wants to decide which games appear. Ordinary verbs can do this today, and the recipe has been <a href={GITHUB.specs + '/blob/main/interop/usage-constraints/README.md#what-ran'}>tested on restactd and restact-js</a>.
+
+1. A reader calls the club’s function, `shelf:suggest`. It reads the games this reader may see, saves that list for the call and passes a copy to the member’s function, `rules:rank`.
+2. The member’s function returns game IDs in the order it prefers.
+3. The club’s function compares those IDs with its saved list. If an ID isn’t on the list or appears twice, it refuses the whole answer. The page draws the cards from the club’s own data.
+
+A member who likes to start with the shortest game could write this:
+
+<CodeBlock code={rank} lang="js" label="rules:rank" />
+
+The club chooses how strict its check is. Suppose the member’s function suggests both Kites, which takes 45 minutes, and Red Moon, which takes 90.
+
+- **A fixed list.** The club names the allowed games in its function. If both are on the list, the answer passes. A game added to the shelf later is refused until the club updates the list.
+- **This reader’s games.** The answer passes if this reader may see both games at the time of the call.
+- **This reader’s games, within two hours.** The answer is refused. The reader may see both games, but together they take 135 minutes.
+
+The check only protects people who call `shelf:suggest`. Anyone allowed to call `rules:rank` directly can send it a different list and get an unchecked answer. Making `rules:rank` private can break the feature: the call runs with the reader’s permissions, so the reader needs permission to run both functions.
+
+An [output schema](/spec/draft/#deployment) doesn’t close that gap. It describes the answer callers should expect, and the server doesn’t enforce it.
+
+### Checking at the editable address
+
+If other pages or programs call `rules:rank` directly, the club needs the check at that address. This is optional and needs explicit support from the server. The application that embeds the server registers the check in its own code at startup, so a member who edits or replaces the function can’t remove it. The server runs the check before a direct caller or a calling verb gets the answer. It covers `:rank` at that address and every address below it.
+
+The check can read the club’s list with the reader’s permissions. If the club then removes a game or changes who may see the list, the change applies from the next call. A call already under way can finish with the list it started with.
+
+<Callout title="What supports this">
+  Applications that embed <a href={GITHUB.js + '/blob/main/packages/core/README.md#site-checks'}>restact-js</a> or <a href={RESTACTD_DOCS.buildingApplications}>restactd</a> can register these checks. The standalone restactd program has no setting for them, so a site that runs it uses a function like `shelf:suggest`. Both servers follow a <a href={GITHUB.specs + '/blob/main/USAGE-CONSTRAINTS.md#shared-contract-for-embedding-applications'}>shared design</a>, which is separate from the protocol: a client can’t discover from a server whether it applies a check.
+</Callout>
+
+Either kind of check judges only the answer. A site still needs to set what each function can read, because even a valid choice between two games can reveal something private. Moderation still decides which features stay listed. Pages should show their own error messages instead of text from a member’s function, and draw cards from data the site trusts.
 
 ## Resource limits
 
