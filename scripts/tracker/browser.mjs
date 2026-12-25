@@ -37,6 +37,67 @@ async function order(page, ids) {
     && !document.querySelector('#edit').disabled, '[' + ids.join(', ') + ']');
   assert.deepEqual(await page.locator('#list li:visible button').evaluateAll(rows => rows.map(r => Number(r.dataset.issue))), ids);
 }
+// Follow the same public link twice in one browser. Only the first visit should write.
+async function revisit(origin, guided) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const edits = [];
+  page.on('request', r => {
+    if (r.url().startsWith(origin + '/act/') && r.method() !== 'GET') edits.push(r.method());
+  });
+  const visit = id => page.goto(origin + '/issues/?implement=' + id + (guided ? '&guided=1' : ''));
+  try {
+    await visit(122);
+    await page.click('#save');
+    await order(page, ranked);
+    assert.deepEqual(edits.splice(0), guided ? [] : ['PUT']);
+    await visit(122);
+    await page.waitForSelector('#result');
+    assert.match(await page.innerText('#title'), /#122 is already/);
+    assert(!await page.isVisible('#operation'));
+    assert(!await page.isVisible('#prior'));
+    if (!guided) {
+      await page.click('#edit');
+      assert(await page.isDisabled('#save'));
+      await page.click('#cancel');
+    }
+    assert.deepEqual(edits, []);
+    await page.click('#restore');
+    await order(page, votes);
+
+    await visit(119);
+    await page.click('#save');
+    await order(page, [116,110]);
+    assert.deepEqual(edits.splice(0), guided ? [] : ['PUT', 'POST']);
+    await visit(119);
+    await page.waitForSelector('#result');
+    assert.equal(await page.inputValue('#views'), 'firstIssues');
+    assert.match(await page.innerText('#title'), /#119 is already/);
+    assert.deepEqual(edits, []);
+
+    if (!guided) {
+      await page.click('#edit');
+      await page.fill('#source', 'function invoke(){return [110]}');
+      await page.click('#save');
+      await order(page, [110]);
+      await visit(119);
+      await page.waitForSelector('#naming');
+      assert.equal(await page.inputValue('#name'), 'firstIssues2');
+      await page.click('#save');
+      await order(page, [116,110]);
+      await visit(119);
+      await page.waitForSelector('#result');
+      assert.equal(await page.inputValue('#views'), 'firstIssues2');
+      assert.deepEqual(edits, ['PUT', 'POST']);
+      await page.selectOption('#views', 'firstIssues');
+      await order(page, [110]);
+    }
+    await page.click('[data-request="122"]');
+    await page.click('#implement');
+    await page.waitForSelector('#diff');
+    assert.equal(await page.inputValue('#views'), 'priority');
+  } finally { await page.close(); }
+}
+
 async function check(mode) {
   const server = await serve(mode);
   const editor = await browser.newContext({ viewport: { width: 1366, height: 768 } });
@@ -418,6 +479,9 @@ async function check(mode) {
     }
     assert.deepEqual(errors, []);
     console.log('Guided tracker passed');
+    await revisit(server.origin, true);
+    await revisit(server.origin, false);
+    console.log(mode, 'return visits, original restore and custom names passed');
   } catch (error) {
     console.log((await page.locator('body').innerText()).slice(0,1600), errors);
     throw error;

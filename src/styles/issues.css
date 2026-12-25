@@ -10,6 +10,7 @@
 .tracker button:not(.btn,.issue):hover,.tracker summary:hover {text-decoration:underline;}
 .tracker .btn {min-height:41px; padding:6px 14px; font-size:.94rem;}
 .tracker :disabled {opacity:.55; cursor:wait;}
+.tracker #save:disabled {cursor:default;}
 .tracker #mode,.tracker #kind {font-size:.9rem; font-weight:600;}
 .tracker #mode.live,.tracker #kind {color:var(--good);}
 .tracker #mode.live::before {content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;}

@@ -22,7 +22,7 @@ function guided() {
       if (validName(name) && guidedResult(rule.source)) saved.set(name, rule);
     }
   } catch { /* Continue in memory when storage is unavailable. */ }
-  return ({ action, name, source }: Change): View => {
+  const run = ({ action, name, source }: Change): View => {
     if (action === 'end') {
       saved.clear();
       saved.set(initial, { source: original });
@@ -39,6 +39,7 @@ function guided() {
     const rule = saved.get(name)!;
     return { name, views: [...saved.keys()], source: rule.source, restore: !!rule.previous, ids: guidedResult(rule.source) };
   };
+  return { run, find: (p: Proposal) => [...saved].find(([, rule]) => rule.source === p.source)?.[0] };
 }
 
 export function init() {
@@ -126,10 +127,10 @@ export function init() {
     }));
   }
 
-  async function request(data: Change): Promise<View> {
+  async function request(data: Change, exercise?: Proposal): Promise<View> {
     if (simulate) {
       if (reader) throw Error('This link needs the live server.');
-      return simulate(data);
+      return simulate.run(data);
     }
     let name = data.name;
     let saved = false;
@@ -140,6 +141,8 @@ export function init() {
       headers.set('Authorization', 'Bearer ' + token);
     } else if (data.action === 'open' || data.action === 'resume') {
       project = await manage(data.action, name) as Project;
+      // Only the resumed project can tell us whether the visitor renamed a view.
+      if (exercise) name = target(exercise);
       if (!project.views.some(item => item.name === name)) name = initial;
     } else if (data.action !== 'read') {
       project = await save(data);
@@ -225,7 +228,11 @@ export function init() {
       if (draft && !el('fallback').hidden) {
         el('failure').after(el('fallback'));
       }
-    } finally { busy = false; lock(false); }
+    } finally {
+      busy = false;
+      lock(false);
+      if (view && !el('editor').hidden) updateSave();
+    }
   }
 
   function sharing() {
@@ -368,13 +375,25 @@ export function init() {
     selected = id;
     const issue = issues.find(i => i.id === id)!;
     panel('inspect', 'Open · #' + issue.id + ' · ' + issue.replies + ' replies', issue.title, issue.body);
+    const p = proposals.find(p => p.id === id);
+    const applied = p && view.name === target(p) && view.source === p.source;
+    write('implement', applied ? 'Open saved result →' : 'Implement this feature →');
     write('hint', reader ? 'This issue appeared in the shared server result.'
-      : proposals.some(p => p.id === id) ? (mode ? 'You have permission to change the server rule for this temporary project.' : 'Try the suggested change in this tab.') : 'Choose another feature request under “What’s next?” to change the tracker.');
+      : applied ? 'This view already uses the suggested rule.'
+      : p ? (mode ? 'You have permission to change the server rule for this temporary project.' : 'Try the suggested change in this tab.') : 'Choose another feature request under “What’s next?” to change the tracker.');
   }
   function options(open: boolean) {
     show('destination', open);
     el('options').setAttribute('aria-expanded', String(open));
     write('options', open ? 'Hide options' : 'Save options');
+  }
+
+  function updateSave() {
+    const add = input('create').checked;
+    const unchanged = !add && source.value === view.source;
+    (el('save') as HTMLButtonElement).disabled = busy || unchanged;
+    write('save', unchanged ? 'No changes to save'
+      : mode ? (add ? 'Add view on server' : 'Save to server') : 'Apply in this tab');
   }
 
   function destination() {
@@ -386,9 +405,10 @@ export function init() {
     write('audience', add ? 'Keep ' + view.name + (mode ? ' and give this view its own URL.' : ' and add a view in this tab.')
       : view.link ? 'Readers of ' + view.name + ' will see the change on refresh.'
       : !el('destination').hidden ? 'Replace the rule for ' + view.name + ' in ' + (mode ? 'your project.' : 'this tab.') : '');
-    write('save', mode ? (add ? 'Add view on server' : 'Save to server') : 'Apply in this tab');
+    updateSave();
   }
   function explain() {
+    updateSave();
     const suggested = proposal && source.value === proposal.source;
     show('diff', !!suggested && proposal?.id === 122 && view.source === original);
     show('current', !suggested || view.source !== original || proposal?.id !== 122);
@@ -417,20 +437,40 @@ export function init() {
     options(false);
     input('create').checked = add;
     input('update').checked = !add;
-    input('name').value = p?.name || 'custom' + view.views.length;
+    // A visitor may already have a different rule under the suggested name.
+    const base = p?.name || 'custom' + view.views.length;
+    let name = base;
+    for (let n = 2; view.views.includes(name); n++) name = base + n;
+    input('name').value = name;
     explain();
     destination();
+  }
+
+  function target(p: Proposal) {
+    return project?.views.find(item => item.source === p.source)?.name
+      ?? simulate?.find(p) ?? (p.id === 122 ? initial : p.name);
+  }
+
+  function offer(p: Proposal) {
+    if (view.name === target(p) && view.source === p.source) {
+      proposal = p;
+      selected = p.id;
+      result(undefined, 'reopen');
+    } else edit(p, p.id !== 122);
   }
 
   function result(old?: View, action?: string) {
     const added = action === 'create';
     const restored = action === 'restore';
-    const title = !mode ? 'Example applied in this tab'
+    const reopened = action === 'reopen';
+    const title = reopened ? 'The rule for #' + selected + (mode ? ' is already saved' : ' is already applied')
+      : !mode ? 'Example applied in this tab'
       : restored ? 'Previous rule restored' : added ? 'New view saved on the server' : 'Your code is running on the server';
     const route = '/act/issues:' + view.name;
     const first = view.ids[0];
     const previous = !added && old && !old.error && !view.error ? old.ids : undefined;
-    const summary = first && previous?.[0] && first !== previous[0]
+    const summary = reopened && first ? 'The ' + view.name + ' view puts #' + first + ' first.'
+      : first && previous?.[0] && first !== previous[0]
       ? '“' + issues.find(issue => issue.id === first)!.title + '” now leads the list.'
       : view.ids.length === 1 ? 'Only #' + first + ' matched.' : 'The view returns ' + view.ids.length + ' issues.';
     panel('result', mode ? 'View · ' + view.name : 'Guided demo',
@@ -438,7 +478,8 @@ export function init() {
       view.error || summary + (added ? ' Choose ' + old?.name + ' in the view menu to compare.' : mode && previous ? ' The URL stayed the same.' : ''));
     show('retry-result', !!view.pending);
     write('details', mode && previous ? 'Compare ↓' : 'Details ↓');
-    write('mobile-summary', view.pending ? 'Rule saved. Request the result again.' : view.error ? 'Check the saved rule.' : (mode ? 'Saved on the server. ' : 'Applied in this tab. ') + summary);
+    write('mobile-summary', view.pending ? 'Rule saved. Request the result again.' : view.error ? 'Check the saved rule.'
+      : reopened ? title + '. ' + summary : (mode ? 'Saved on the server. ' : 'Applied in this tab. ') + summary);
     show('transfer', !view.error && !restored);
     show('examples', !!view.error || restored);
     const example = link('example-link');
@@ -459,8 +500,9 @@ export function init() {
       example.href = '/examples/#project';
       example.textContent = 'See a rule that updates a record →';
     }
-    show('operation', !!mode && !!action);
-    if (!action) write('network', 'Select the GET and inspect the response to see why the view failed.');
+    show('operation', !!mode && !!action && !reopened);
+    if (reopened) write('network', 'The GET reads the saved view. No code was uploaded.');
+    else if (!action) write('network', 'Select the GET and inspect the response to see why the view failed.');
     write('operation', added ? 'POST /act/modules?verb=issues:' + view.name + '…' : 'PUT ' + route + '/code');
     write('change', mode ? 'GET ' + route : 'Example only · No request sent');
     show('prior', !!previous);
@@ -599,7 +641,13 @@ export function init() {
     focus('board');
   }
 
-  el('implement').onclick = () => { edit(proposals.find(p => p.id === selected), selected !== 122); focus('panel'); };
+  el('implement').onclick = () => task(async () => {
+    const p = proposals.find(p => p.id === selected)!;
+    const name = target(p);
+    if (view.views.includes(name) && (view.name !== name || view.source === p.source)) await open(name, false, p);
+    else offer(p);
+    focus(el('editor').hidden ? 'board' : 'panel');
+  });
   el('cancel').onclick = () => { inspect(selected); focus('panel'); };
   el('edit').onclick = () => { edit(); focus('panel'); };
   el('add').onclick = () => { edit(undefined, true); focus('panel'); };
@@ -649,7 +697,7 @@ export function init() {
   el('end').onclick = () => {
     if (!confirm('Delete this project and all its reader links?')) return;
     task(async () => {
-      if (simulate) simulate({ action: 'end', name: view.name });
+      if (simulate) simulate.run({ action: 'end', name: view.name });
       else await manage('end', view.name);
       location.replace(mode ? '/issues/' : '/issues/?guided=1');
     });
@@ -686,18 +734,18 @@ export function init() {
     button.onclick = () => { inspect(Number(button.dataset.request || button.dataset.issue)); focus('panel'); };
   });
 
-  async function open(name: string, start = false) {
+  async function open(name: string, start = false, exercise?: Proposal) {
     if (start && sample() && !marker?.hasAttribute('data-resume')) view = example();
-    else view = await request({ action: start && !reader ? 'resume' : 'read', name });
+    else view = await request({ action: start && !reader ? 'resume' : 'read', name }, exercise);
     render();
-    const p = start && !reader && proposals.find(p => p.id === Number(params.get('implement')));
     if (reader) preview();
     else if (view.error) result();
-    else if (p) edit(p, p.id !== 122);
+    else if (exercise) offer(exercise);
     else inspect(view.ids.includes(122) ? 122 : (view.ids[0] || 122));
   }
   views.onchange = () => task(() => open(views.value));
   const name = params.get('view');
   if (mode) write('mode', reader ? 'Opening reader view…' : 'Opening your project on ' + mode + '…');
-  task(() => open(validName(name) ? name : initial, true));
+  const exercise = reader ? undefined : proposals.find(p => p.id === Number(params.get('implement')));
+  task(() => open(exercise ? target(exercise) : validName(name) ? name : initial, true, exercise));
 }

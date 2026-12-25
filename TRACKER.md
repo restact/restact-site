@@ -90,6 +90,17 @@ If clipboard access is blocked, select the displayed address. A loopback
 link works only on the same machine. To show a specific saved result, use
 **Try it in another browser** and create a temporary reader link instead.
 
+A fresh browser starts with the original ranking. In an active project or
+guided tab, reopening an exercise looks for the exact suggested source,
+including in views saved under another name. A match opens the result
+without saving again, so **Restore previous rule** still works. If a
+custom rule already uses the suggested name for #119 or #114, the editor
+offers an unused name for the new view.
+
+For a first-visit review, start at the homepage in a fresh browser profile.
+Keep your own walkthrough in a different profile so the reviewer can make
+the first change themselves.
+
 ## Follow a saved view into another app
 
 After saving #122, choose **Run the triage bot** beside the JSON link.
