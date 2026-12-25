@@ -79,7 +79,9 @@
 .tracker #exercise {width:100%;font-family:var(--font-mono);font-size:.9rem;}
 .tracker #try-live {font-weight:600;font-size:.92rem;}
 .tracker .next a {font-size:.95rem;font-weight:600;}
-.tracker .next #bot {display:block;margin-bottom:6px;}
+.tracker .next #app-guide {display:block;margin-bottom:6px;}
+.tracker #panel #verify-links {justify-content:flex-start;gap:8px 16px;font-size:.94rem;}
+.tracker #mobile-bot {font-weight:650;}
 .tracker .next #examples {display:block;margin-top:8px;}
 .tracker #transfer p {font-size:.95rem;margin:14px 0 6px;max-width:52ch;}
 .tracker #back,.tracker #outcome {display:none;}
@@ -103,6 +105,8 @@
   .tracker .mast {gap:6px; margin-bottom:12px;}
   .tracker #panel {padding:14px;}
   .tracker #mode {font-size:.83rem;}
+  .tracker #outcome {gap:2px 12px;padding:10px 12px;}
+  .tracker #outcome a,.tracker #outcome button {font-size:.875rem;padding-block:6px;}
 }
 .tracker #receipt > div {display:flex; flex-wrap:wrap; gap:0 10px; margin-top:5px; align-items:baseline;}
 .tracker #receipt span {min-width:3.3rem;}

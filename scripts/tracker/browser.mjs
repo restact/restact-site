@@ -143,6 +143,7 @@ async function check(mode) {
     assert.equal(await page.getAttribute('#example-link', 'href'), '/examples/#support');
     await shot(page, 'saved');
     await inView(page, '#output');
+    await inView(page, '#bot');
     // The public exercise is safe to pass on even when the editor has created a reader link.
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
       configurable: true, value: { writeText: text => { window.copiedDemo = text; } },
@@ -265,6 +266,7 @@ async function check(mode) {
     assert.equal(await bot.innerText('#bot-ids'), '');
     assert.equal(await bot.innerText('#bot-previous'), '');
     assert(!await page.isVisible('#output'));
+    assert(!await page.isVisible('#bot'));
     assert(!await page.isVisible('#prior'));
     await reader.click('#refresh');
     await reader.waitForSelector('#closed-link');
@@ -329,6 +331,8 @@ async function check(mode) {
       'PUT /act/issues:priority/code', 'GET /act/issues:priority');
     await shot(page, 'phone-saved');
     await inView(page, '#mobile-output');
+    await inView(page, '#mobile-bot');
+    assert.equal(await page.getAttribute('#mobile-bot', 'href'), '/start/app/?view=priority#triage');
     const [raw] = await Promise.all([page.waitForEvent('popup'), page.click('#mobile-output')]);
     assert.equal(raw.url(), api);
     assert.deepEqual(JSON.parse(await raw.innerText('body')), ranked);
@@ -352,7 +356,9 @@ async function check(mode) {
     assert(!await page.isVisible('#proof'));
     assert(!await page.isVisible('#share'));
     assert.match(await page.innerText('#change'), /No request sent/);
-    assert.equal(await page.getAttribute('#bot', 'href'), '/start/app/');
+    assert(!await page.isVisible('#mobile-bot'));
+    assert(!await page.isVisible('#bot'));
+    assert.equal(await page.getAttribute('#app-guide', 'href'), '/start/app/');
     await page.reload();
     await order(page, ranked);
     await page.evaluate(() => localStorage.setItem('restact-theme', 'dark'));
@@ -372,6 +378,7 @@ async function check(mode) {
     for (const example of examples) {
       const article = page.locator('#' + example.id);
       const choices = casesFor(example);
+      assert.equal(await article.locator('.adapt a').getAttribute('href'), example.adapt.href);
       const tab = article.getByRole('tab', { selected: true });
       for (const choice of choices) {
         assert.equal(await tab.innerText(), choice.label);

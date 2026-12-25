@@ -92,8 +92,8 @@ link works only on the same machine. To show a specific saved result, use
 
 ## Follow a saved view into another app
 
-After saving #122, choose **Run the triage bot with this view** under
-**What’s next?** Leave the guide open. Restore the rule in Acorn and
+After saving #122, choose **Run the triage bot** beside the JSON link.
+Leave the guide open. Restore the rule in Acorn and
 choose **Run the bot again** in the guide. The bot's headline should change
 from the export bug to the dark theme. Try a second view to see its own
 `/act/issues:…` URL.

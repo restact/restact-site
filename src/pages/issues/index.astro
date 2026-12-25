@@ -44,7 +44,8 @@ import '../../styles/issues.css';
       <section aria-label="Issue tracker" id="board" tabindex="-1">
         <div id="outcome" hidden>
           <strong id="mobile-summary"></strong>
-          <a id="mobile-output" target="_blank" rel="noreferrer" hidden>Open raw JSON ↗</a>
+          <a id="mobile-bot" target="_blank" rel="noreferrer" hidden>Run triage bot ↗</a>
+          <a id="mobile-output" target="_blank" rel="noreferrer" hidden>Raw JSON ↗</a>
           <button id="details">See details ↓</button>
         </div>
         <div class="frame">
@@ -150,9 +151,12 @@ import '../../styles/issues.css';
           </div>
           <button id="retry-result" hidden>Request the saved result again →</button>
           <div id="proof" hidden>
-            <Callout icon tone="success" title="See for yourself"><span id="verify"></span></Callout>
+            <Callout icon tone="success" title="One rule, two clients"><span id="verify"></span></Callout>
           </div>
-          <a class="btn btn--primary" id="output" target="_blank" rel="noreferrer" hidden>Open raw JSON ↗</a>
+          <div class="line" id="verify-links">
+            <a class="btn btn--primary" id="bot" target="_blank" rel="noreferrer" hidden>Run the triage bot ↗</a>
+            <a id="output" target="_blank" rel="noreferrer" hidden>Open raw JSON ↗</a>
+          </div>
         </div>
         <button id="restore" hidden>Restore previous rule</button>
         <details id="wire" class="extra" name="inspection" hidden>
@@ -201,7 +205,7 @@ import '../../styles/issues.css';
         </div>
         <div>
           <h3>Use the rule in your app</h3>
-          <a id="bot" href="/start/app/">Add REST:ACT to Express or Hono →</a>
+          <a id="app-guide" href="/start/app/">Add REST:ACT to Express or Hono →</a>
           <a href="/issues/build/">Build the tracker step by step →</a>
           <div id="transfer" hidden>
             <p id="related"></p>

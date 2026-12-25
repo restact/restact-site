@@ -2,8 +2,8 @@
 import CodeBlock from './CodeBlock.astro';
 import { callPath, commands, type Scenario } from '../lib/examples';
 
-interface Props { item: Scenario }
-const { item } = Astro.props;
+interface Props { item: Scenario; site: string }
+const { item, site } = Astro.props;
 
 // One record per line makes it easy to compare the input fields with the rule.
 function sample(data: Scenario['data']) {
@@ -23,6 +23,8 @@ function sample(data: Scenario['data']) {
 </div>
 <details>
   <summary>See the sample data and JavaScript</summary>
+  <p>{site}</p>
+  {item.method === 'POST' && <p>If every update must follow this rule, the site must also restrict direct writes and other ways to change the stage.</p>}
   <CodeBlock label={'/act/' + item.object} lang="json" code={sample(item.data)} wrap />
   <CodeBlock label={item.verb + '.js'} lang="js" code={item.source} wrap />
 </details>

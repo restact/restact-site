@@ -320,12 +320,6 @@ export function init() {
     write('copy-demo', proposal ? 'Copy exercise link for #' + proposal.id : '');
     write('copied-demo', '');
     show('demo-address', false);
-    const bot = link('bot');
-    const savedView = !!mode && !!project && state === 'result' && !view.error;
-    bot.href = savedView ? '/start/app/?view=' + view.name + '#triage' : '/start/app/';
-    bot.target = savedView ? '_blank' : '_self';
-    bot.rel = 'noreferrer';
-    bot.textContent = savedView ? 'Run the triage bot with this view ↗' : 'Add REST:ACT to Express or Hono →';
     show('examples', true);
     show('restore', !editing && !!view.restore && !reader);
     show('implement', !reader && proposals.some(p => p.id === selected));
@@ -443,7 +437,7 @@ export function init() {
       view.pending ? 'Rule saved' : view.error ? 'The saved rule needs a fix' : title,
       view.error || summary + (added ? ' Choose ' + old?.name + ' in the view menu to compare.' : mode && previous ? ' The URL stayed the same.' : ''));
     show('retry-result', !!view.pending);
-    write('details', mode && previous ? 'Compare responses ↓' : 'See details ↓');
+    write('details', mode && previous ? 'Compare ↓' : 'Details ↓');
     write('mobile-summary', view.pending ? 'Rule saved. Request the result again.' : view.error ? 'Check the saved rule.' : (mode ? 'Saved on the server. ' : 'Applied in this tab. ') + summary);
     show('transfer', !view.error && !restored);
     show('examples', !!view.error || restored);
@@ -473,11 +467,19 @@ export function init() {
     write('prior-ids', previous ? idsText(previous) : '');
     write('result-label', previous ? 'After' : 'Result');
     write('result-ids', view.pending ? 'Unavailable' : view.error ? 'Invalid result' : idsText(view.ids));
-    show('proof', !!mode && !view.error);
+    const savedView = !!mode && !!project && !view.error;
+    show('proof', savedView);
+    for (const id of ['bot', 'mobile-bot']) {
+      show(id, savedView);
+      if (savedView) link(id).href = '/start/app/?view=' + view.name + '#triage';
+      else link(id).removeAttribute('href');
+    }
     el('outcome').classList.toggle('problem', !!view.error);
-    write('verify', view.restore
-      ? 'Open the JSON in a new tab. Restore the previous rule here, then refresh that tab to check the server’s answer.'
-      : 'Open the JSON to see what the server returns without Acorn. Try the read-only link in another browser.');
+    write('verify', !view.ids.length
+      ? 'The bot asks the server for the same list. What will it say when no issues match?'
+      : view.restore
+        ? 'The bot requests the same list and uses the first ID. Run it, restore the rule here, then run it again.'
+        : 'The bot requests the same list and uses the first ID. Edit this rule to change its next message.');
   }
 
   function updateClock() {

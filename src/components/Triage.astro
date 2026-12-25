@@ -63,7 +63,7 @@ import { headline } from '../tutorial/bot.mjs';
         previous = current;
         write('ids', '[' + ids.join(', ') + ']');
         write('state', 'Live response');
-        write('note', 'Acorn shows the full list. This bot uses the first ID. Try changing the rule in your Acorn tab, then run the bot again.');
+        write('note', 'This is a preview. Nothing was posted. Change the rule in your Acorn tab, then run the bot again.');
       } catch {
         write('state', 'No result');
         write('headline', 'The bot couldn’t read this view.');

@@ -17,14 +17,14 @@ import CodeBlock from '../../components/CodeBlock.astro';
 In <a href={DEMO_URL}>issue #122</a>, a bug with 42 votes has waited 90 days. Change `return issue.votes` to `return issue.votes + issue.daysOpen`. The bug scores 132, enough to beat the dark theme’s 90.
 
 1. In the live tracker, choose **Save to server** if you haven’t already.
-2. Choose **Open raw JSON**. The new tab requests `GET /act/issues:priority` directly. The bug leads the list, `[123,124,…]`.
-3. Back in Acorn, choose **Restore previous rule**. Refresh the JSON tab. The same URL now returns `[124,123,…]`.
+2. Choose **Open raw JSON** (**Raw JSON** on a phone). The new tab requests `GET /act/issues:priority` directly. The bug leads the list, `[123,124,…]`.
+3. Back in Acorn, choose **Restore previous rule**. On a phone, choose **Compare** to find it. Refresh the JSON tab. The same URL now returns `[124,123,…]`.
 
 <Callout icon tone="success" title="Same URL, different answer">
   The JSON tab has no tracker code to sort the list. The server runs your function on each request. Acorn uses the IDs to display the titles.
 </Callout>
 
-After a save, choose **Run the triage bot with this view** under **What’s next?** The bot opens in a new tab. Restore the rule in Acorn and run the bot again. Its morning message follows the first ID in the response.
+For a second check, open #122 and save the suggestion again. Choose **Run the triage bot** beside the JSON link. Its preview should lead with the export bug. Restore the previous rule in Acorn, then choose **Run the bot again** in the other tab. The same bot now leads with the dark theme.
 
 To let someone else read the view, expand **Try it in another browser**, create a read-only link and open it in a private window.
 

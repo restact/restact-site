@@ -34,11 +34,14 @@ import { examples, casesFor } from '../lib/examples';
                 { id: 'first', label: first.label },
                 { id: 'second', label: second.label },
               ]}>
-                <ExampleCase slot="first" item={first} />
-                <ExampleCase slot="second" item={second} />
+                <ExampleCase slot="first" item={first} site={item.site} />
+                <ExampleCase slot="second" item={second} site={item.site} />
               </Tabs>
-              <p class="site"><strong>What the site provides</strong> {item.site}</p>
-              {item.id === 'project' && <p class="note">If every update must follow this rule, the site must also restrict direct writes and other ways to change the stage.</p>}
+              <div class="adapt">
+                <h3>{item.adapt.question}</h3>
+                <p>{item.adapt.idea}</p>
+                <a href={item.adapt.href}>{item.adapt.link} →</a>
+              </div>
               <a class="back" href="#ideas">All five examples ↑</a>
             </article>
           );
@@ -71,9 +74,10 @@ import { examples, casesFor } from '../lib/examples';
   .request {font-size:1.19rem;line-height:1.48;color:var(--ink);margin-bottom:24px;}
   p {color:var(--ink-2);margin-top:14px;}
   h3 {font-size:1.05rem;margin:24px 0 10px;line-height:1.4;}
-  .site {font-size:.95rem;margin-top:18px;}
-  .site strong {display:block;color:var(--ink);font-weight:650;}
-  .note {font-size:.94rem;border-left:2px solid var(--warn);padding-left:14px;}
+  .adapt {margin-top:24px;border-left:3px solid var(--signal);padding-left:16px;}
+  .adapt h3 {margin:0;}
+  .adapt p {margin:6px 0 8px;font-size:1rem;}
+  .adapt a {font-weight:600;font-size:.96rem;}
   .other {display:grid;justify-items:start;gap:10px;margin-top:24px;font-weight:570;font-size:1rem;}
   .back {display:none;}
   @media(max-height:730px) {aside {position:static;}}

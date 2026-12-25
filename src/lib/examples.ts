@@ -53,6 +53,11 @@ export const examples = [
     request: '“Let our team set a shorter deadline for urgent tickets. Give everything else a day.”',
     site: 'The inbox supplies ticket IDs, urgency and hours since the customer asked for help. It keeps messages and names private.',
     author: 'A support lead sets the two deadlines. A change to the rule reaches the inbox and the shift handover report together.',
+    adapt: {
+      question: 'Where does your team make the same decision twice?',
+      idea: 'A warehouse might flag late shipments on a dashboard and in a daily email. Let the dispatch lead set the deadline. Both clients can use the same list of shipment IDs.',
+      href: '/start/app/', link: 'Connect a tracker and a bot to one rule',
+    },
     compare: 'Change the rule for urgent tickets',
     cases: [
       { label: 'After 2 hours', data: tickets, source: escalation(2), result: [41, 57],
@@ -70,6 +75,11 @@ export const examples = [
     request: '“Which pieces of furniture will fit through my door with room for my hands?”',
     site: 'The market supplies the packed width of each visible listing in centimetres. It checks returned IDs before showing prices and photos.',
     author: 'A buyer adds a search that leaves ten centimetres of clearance. Neighbours use the same search with their own door widths.',
+    adapt: {
+      question: 'What would your users filter by?',
+      idea: 'A reader could find articles short enough for a train ride. Pass the minutes available with each request and let everyone share the same reading-time rule.',
+      href: '/club/build/#add-a-read-only-function', link: 'See how a game filter takes a player count',
+    },
     compare: 'Try the same search with a different door width',
     cases: [
       { label: '80 cm', data: listings, source: fits, input: '80', result: ['desk', 'bench'],
@@ -87,6 +97,11 @@ export const examples = [
     request: '“Move a draft to review only when the tests pass and someone has agreed to review it.”',
     site: 'The board owns the task record. It decides who can edit the rule, who can invoke the action and who can write to this task.',
     author: 'A maintainer adds an action that checks both fields before changing the stage. The board and a command-line client can request the same transition.',
+    adapt: {
+      question: 'Which button in your app needs a rule?',
+      idea: 'A club might let members publish an event once a venue is confirmed. Try a draft with and without a venue. Read the record after each attempt to check what changed.',
+      href: '/start/#action', link: 'See how a visit counter saves a change',
+    },
     compare: 'Change the test result on a draft assigned to Mira',
     cases: [
       { label: 'Tests pass', source: requestReview, data: task(true), result: { stage: 'review' },
@@ -104,6 +119,11 @@ export const examples = [
     request: '“Write a rule that lists user-facing changes without a release note, oldest first.”',
     site: 'The project supplies changes in merge order. A maintainer reviews the suggested JavaScript and decides whether to install it.',
     author: 'An assistant drafts the check once. The release page and a build job can run the saved function on new changes without another prompt or model call.',
+    adapt: {
+      question: 'Which check do you ask an assistant to repeat?',
+      idea: 'A shop owner might check for missing image descriptions before publishing a catalog. Ask the assistant to draft the check once. Test it on a few products, then call it from the publishing tool.',
+      href: '/start/client/', link: 'Call a saved rule from a Node client',
+    },
     compare: 'Change the release note for #31',
     cases: [
       { label: 'No note', source: missingNotes, data: changes(''), result: [31],
@@ -121,6 +141,11 @@ export const examples = [
     request: '“Can we share the shifts that need help, without sending around the volunteer roster?”',
     site: 'The calendar publishes counts for each shift and keeps volunteer names separate. It lets members choose which shared views to display.',
     author: 'A coordinator adds a coverage view and shares its URL. Members can check where to help as people sign up. The original calendar stays available.',
+    adapt: {
+      question: 'What could you share without sharing the whole record?',
+      idea: 'A tool library could publish how many drills are available. Give the rule counts for each tool and keep borrower names in a separate record. Check the result as a visitor.',
+      href: '/security/#whose-authority-a-verb-carries', link: 'Check what a caller can access',
+    },
     compare: 'Change how many people Sunday needs',
     cases: [
       { label: '4 people', source: gaps, data: rota(4), result: [{ day: 'Sat', missing: 2 }],
