@@ -57,13 +57,35 @@ async function check(mode) {
     expectTraffic(history);
     await shot(page, 'sample');
     await inView(page, '#save');
-    await page.click('#run-before');
-    await page.waitForSelector('#compare-json', { timeout: 60000 });
+    assert(!await page.isVisible('#destination'));
+    assert(!await page.isVisible('#next'));
+    assert(!await page.isVisible('#sample'));
+    assert(!await page.isVisible('#network'));
+    assert(!await page.isVisible('#enable'));
+    assert(await page.isVisible('#prediction'));
+    await page.click('#program > summary');
+    assert(await page.isVisible('#sample'));
+    await page.click('#program > summary');
+    await page.click('#options');
+    assert(await page.isChecked('#update'));
+    await page.check('#create');
+    assert(await page.isVisible('#name'));
+    assert(!await page.isVisible('#share'));
+    await page.locator('#wire summary').press('Enter');
+    assert.match(await page.innerText('#network'), /POST/);
+    await page.check('#update');
+    await page.click('#options');
+    assert.match(await page.innerText('#network'), /PUT/);
+    assert.equal((await page.innerText('#workspace')).match(/Developer Tools/g)?.length, 1);
+    expectTraffic(history);
+    await page.click('#run');
+    await page.waitForSelector('#json', { timeout: 60000 });
     await order(page, votes);
     assert.deepEqual(await history.at(-1).json(), votes);
     assert.equal(history.at(-1).headers()['x-acorn-runs'], '1');
     expectTraffic(history, 'POST /_issuetracker', 'GET /act/issues:priority');
     await shot(page, 'edit');
+    await page.click('#share summary');
     await page.click('#enable');
     const href = await page.locator('#reader:visible').getAttribute('href');
     assert.match(await page.innerText('#audience'), /Readers of/);
@@ -98,6 +120,9 @@ async function check(mode) {
     assert.equal(await page.getAttribute('#example-link', 'href'), '/examples/#support');
     await shot(page, 'saved');
     await inView(page, '#output');
+    assert(await page.isVisible('#proof'));
+    assert(await page.isVisible('#next'));
+    assert(await page.isVisible('#next a[href="/issues/build/"]'));
     assert.equal(await page.innerText('#change'), 'GET /act/issues:priority');
     assert.deepEqual(JSON.parse(await page.innerText('#prior-ids')), votes);
     assert.deepEqual(JSON.parse(await page.innerText('#result-ids')), ranked);
@@ -151,6 +176,7 @@ async function check(mode) {
     await order(page, votes);
     await page.click('#edit');
     await page.fill('#source', 'function invoke(');
+    assert(!await page.isVisible('#prediction'));
     await page.click('#save');
     await page.waitForSelector('#failure:not(:empty)');
     assert.equal(await page.inputValue('#source'), 'function invoke(');
@@ -187,6 +213,7 @@ async function check(mode) {
     await order(page, [119,114]);
     await reader.reload();
     await order(reader, [119,114]);
+    if (!await page.isVisible('#revoke')) await page.click('#share summary');
     await page.click('#revoke');
     await page.waitForSelector('#enable');
     await reader.click('#refresh');
@@ -194,6 +221,7 @@ async function check(mode) {
     assert(!await reader.isVisible('#workspace'));
     assert.match(await reader.textContent('#problem'), /revoked/);
     await reader.goto(server.origin + '/issues/');
+    await reader.click('#wire summary');
     await reader.click('#run');
     await reader.waitForSelector('#json', { timeout: 60000 });
     await order(reader, votes);
@@ -250,6 +278,9 @@ async function check(mode) {
     await order(page, ranked);
     assert(!await page.isVisible('#mobile-output'));
     assert(!await page.isVisible('#operation'));
+    assert(!await page.isVisible('#wire'));
+    assert(!await page.isVisible('#proof'));
+    assert(!await page.isVisible('#share'));
     assert.match(await page.innerText('#change'), /No request sent/);
     await page.reload();
     await order(page, ranked);
@@ -310,6 +341,7 @@ async function lifecycle(mode) {
     assert.equal((await second.cookies()).length, 0);
     await shot(other, 'draft');
     await page.goto(url + '?implement=122');
+    await page.click('#share summary');
     await page.click('#enable');
     const href = await page.locator('#reader:visible').getAttribute('href', { timeout: 60000 });
     const reader = await second.newPage();
@@ -322,10 +354,13 @@ async function lifecycle(mode) {
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
     assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), [{ name: 'priority', source: proposals[0].source }]);
     await page.click('#edit');
-    await page.fill('#source', draft);
+    // The first keystroke renews the project too. Wait for that request before testing the button.
+    const renewal = () => page.waitForResponse(r => r.request().postData()?.includes('"keep"'));
+    const [typed] = await Promise.all([renewal(), page.fill('#source', draft)]);
+    assert(typed.ok());
     await page.waitForSelector('#keep');
     const { expires } = await (await status()).json();
-    const [kept] = await Promise.all([page.waitForResponse(r => r.request().postData()?.includes('"keep"')), page.click('#keep')]);
+    const [kept] = await Promise.all([renewal(), page.click('#keep')]);
     const extended = await kept.json();
     assert(extended.expires > expires && extended.expires <= extended.limit);
     await other.click('#save');
@@ -334,6 +369,7 @@ async function lifecycle(mode) {
     assert.equal(await other.getAttribute('#try-guided', 'target'), '_blank');
     if (mode === 'restactd') {
       // Even at the private object limit a fresh visitor can run the shared original.
+      await other.click('#wire summary');
       assert(await other.isVisible('#json'));
       await order(other, votes);
     }
@@ -352,6 +388,7 @@ async function lifecycle(mode) {
     assert(!await other.isVisible('#fallback'));
     other.once('dialog', dialog => dialog.accept());
     await other.click('#end');
+    await other.click('#wire summary');
     await other.waitForSelector('#run');
     await page.click('#save');
     await order(page, [110,124]);

@@ -44,20 +44,23 @@ paths relative to this directory.
 
 ## See the effect
 
-1. Choose **Implement this feature** on #122. Compare the sample JSON with
-   the highlighted line. Choose **Run original first**, then
-   **Open JSON**. Leave that tab open.
-   Create a reader link and open it in a private window on this computer.
+1. Choose **Implement this feature** on #122. Review the scoring change.
+   **Edit full JavaScript** includes the sample record. To compare the raw
+   responses, expand **Under the hood**, choose **Run original first**,
+   then **Open JSON**. Leave that tab open. Expand **Try it in another
+   browser**, create a reader link and open it in a private window.
 2. Save to the server. Refresh the JSON tab. In the reader window choose
    **Run again on the server**. The first two IDs change from 124, 123 to
    123, 124. **Restore previous rule** changes them back.
-3. Open #119, implement it and choose **Add a view**. The menu gains
+3. Under **What’s next?**, open #119 and implement it. This request
+   defaults to a new view. **Save options** lets you change that choice.
+   Choose **Add view on server**. The menu gains
    `firstIssues` from server discovery. The original view keeps its URL and
    rule. #114 gives another example. Edit the full function to try your own.
 4. Revoke a reader link. Check that the old link no longer works on refresh.
    **Download views** saves the names and source of the saved views as JSON.
-   Under **Edit full JavaScript**, **Download JS** saves the current draft. **End project** removes the
-   project and its links.
+   Under **Edit full JavaScript**, **Download JS** saves the current draft.
+   **End project** removes the project and its links.
 
 Browsing, selecting an issue and drafting code leave the server alone. The
 first run, share or save opens a session and runs the original rule. Saving

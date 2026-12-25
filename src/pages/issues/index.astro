@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
 import Acorn from '../../components/Acorn.astro';
 import { issues, proposals } from '../../lib/issues';
 import '../../styles/issues.css';
@@ -69,26 +70,6 @@ import '../../styles/issues.css';
           </ol>
           <p id="empty" hidden></p>
         </div>
-        <div class="wire" id="wire">
-          <div class="line"><code><b id="read-label">GET</b> <span id="path"></span></code>
-            <button id="run" hidden>Run on server →</button>
-            <a id="json" target="_blank" rel="noreferrer" hidden>View JSON ↗</a>
-          </div>
-          <code id="ids"></code>
-          <p id="calls"></p>
-          <details id="network" hidden>
-            <summary>Check the request in DevTools</summary>
-            <p>Open Developer Tools → Network, filter by <code>/act/</code> and reload. Select the GET request and open Response. Those IDs set the order of the list above.</p>
-          </details>
-          <div id="share" hidden>
-            <button id="enable">Create read-only link</button>
-            <div id="shared" class="line" hidden>
-              <a id="reader" target="_blank" rel="noreferrer">Open reader view ↗</a>
-              <button id="copy">Copy link</button><button id="revoke">Revoke</button>
-            </div>
-            <p>Open on this computer in a private window. Refresh after saving to see what another reader gets.</p>
-          </div>
-        </div>
       </section>
       <section id="panel" tabindex="-1" class="frame" aria-label="Issue and server rule">
         <div class="line" id="context">
@@ -118,13 +99,6 @@ import '../../styles/issues.css';
           <button id="back">Back to issues ↑</button>
         </div>
         <form id="editor" hidden>
-          <div id="sample">
-            <strong><code>issue</code> from <code>obj.get("items")</code></strong>
-            <code id="excerpt"></code>
-            <details><summary>See the full issue</summary>
-              <pre id="full-issue"></pre>
-            </details>
-          </div>
           <div class="line">
             <strong id="where"></strong><button type="button" id="suggest">Use suggestion</button>
           </div>
@@ -134,13 +108,23 @@ import '../../styles/issues.css';
           </div>
           <details id="program">
             <summary id="source-label">Edit full JavaScript</summary>
+            <div id="sample">
+              <strong><code>issue</code> from <code>obj.get("items")</code></strong>
+              <code id="excerpt"></code>
+              <details><summary>See the full issue</summary>
+                <pre id="full-issue"></pre>
+              </details>
+            </div>
             <textarea id="source" aria-label="JavaScript source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="9"></textarea>
             <p>Return a list of unique issue IDs. The page supplies the titles and labels.</p>
             <button type="button" id="download">Download JS</button>
           </details>
           <details id="current"><summary>Compare with the saved function</summary><pre id="before"></pre></details>
-          <p id="reason"></p>
-          <fieldset aria-label="Where should this change go?">
+          <div id="prediction" hidden>
+            <Callout icon title="What will change?"><span id="reason"></span></Callout>
+          </div>
+          <fieldset id="destination" hidden>
+            <legend>Where should this change go?</legend>
             <label><input type="radio" name="action" value="save" id="update" checked /> Update this view</label>
             <label><input type="radio" name="action" value="create" id="create" /> Add a view</label>
           </fieldset>
@@ -148,13 +132,8 @@ import '../../styles/issues.css';
           <p id="audience"></p>
           <div class="line" id="save-actions">
             <button type="submit" class="btn btn--primary" id="save"></button>
-            <button id="run-before" type="button" hidden>Run original first</button>
-            <a id="compare-json" target="_blank" rel="noreferrer" hidden>Open JSON ↗</a>
+            <button id="options" type="button" aria-controls="destination" aria-expanded="false">Save options</button>
           </div>
-          <details id="watch" hidden>
-            <summary>Watch the requests in DevTools</summary>
-            <p>Open <strong>Developer Tools → Network</strong> and filter by <code>/act/</code>. Save to see the <b id="write-method"></b> send JavaScript and the GET return issue IDs.</p>
-          </details>
           <p id="failure" role="alert"></p>
           <div hidden id="conflict">
             <strong>The latest server version</strong><pre id="latest"></pre>
@@ -163,40 +142,59 @@ import '../../styles/issues.css';
         </form>
         <div id="result" hidden>
           <div id="receipt">
-            <code id="operation"></code>
             <code id="change"></code>
             <div id="prior"><span>Before</span> <code id="prior-ids"></code></div>
             <div id="latest-result"><span id="result-label"></span> <code id="result-ids"></code></div>
           </div>
           <button id="retry-result" hidden>Request the saved result again →</button>
-          <p id="verify"></p>
-          <div class="line">
-            <a class="btn btn--primary" id="output" target="_blank" rel="noreferrer">Open raw JSON ↗</a>
-            <a class="btn" href="/issues/build/">Build this tracker →</a>
+          <div id="proof" hidden>
+            <Callout icon tone="success" title="See for yourself"><span id="verify"></span></Callout>
           </div>
+          <a class="btn btn--primary" id="output" target="_blank" rel="noreferrer" hidden>Open raw JSON ↗</a>
         </div>
         <button id="restore" hidden>Restore previous rule</button>
-        <div id="transfer" hidden>
-          <h3>Where else could this work?</h3>
-          <p id="related"></p>
-          <a id="example-link" href="/examples/">Explore five examples →</a>
-        </div>
-        <div id="more">
-          <h3>More feature requests</h3>
-          {proposals.map(p => <button data-request={p.id}>#{p.id} · {issues.find(i => i.id === p.id)?.title}</button>)}
-        </div>
+        <details id="wire" class="extra" name="inspection" hidden>
+          <summary>Under the hood · HTTP requests</summary>
+          <div id="request-log">
+            <code id="operation" hidden></code>
+            <div id="read"><code><b id="read-label">GET</b> <span id="path"></span></code>
+              <code id="ids"></code>
+            </div>
+            <p id="calls"></p>
+          </div>
+          <p>Open <strong>Developer Tools → Network</strong> and filter by <code>/act/</code>. <span id="network"></span></p>
+          <button id="run" hidden>Run original first</button>
+          <a id="json" target="_blank" rel="noreferrer" hidden>Open JSON ↗</a>
+        </details>
+        <details id="share" class="extra" name="inspection" hidden>
+          <summary id="share-label">Try it in another browser</summary>
+          <p>Open the read-only link in a private window. Refresh there after saving to see what a reader gets.</p>
+          <button id="enable">Create read-only link</button>
+          <div id="shared" class="line" hidden>
+            <a id="reader" target="_blank" rel="noreferrer">Open reader view ↗</a>
+            <button id="copy">Copy link</button><button id="revoke">Revoke</button>
+          </div>
+        </details>
       </section>
     </div>
-    <div class="next">
-      <div><h2>How would this fit my app?</h2>
-      <p>Keep the parts your app already handles, like sign-in and display. Choose one decision to open up. Which records can the rule read? What answer would your app accept?</p></div>
-      <div><a href="/examples/">Explore five example features →</a>
-        <a href="/issues/build/">Build the tracker step by step</a>
-        <a href="/compare/">When is an ordinary endpoint enough?</a>
-        <a href="/club/">Try a smaller example with a game club</a>
-        <a href="/security/">What can a function access?</a>
+    <section class="next" id="next" aria-labelledby="next-heading" hidden>
+      <h2 id="next-heading">What’s next?</h2>
+      <div class="choices">
+        <div id="more">
+          <h3>Try another feature request</h3>
+          {proposals.map(p => <button data-request={p.id}>#{p.id} · {issues.find(i => i.id === p.id)?.title}</button>)}
+        </div>
+        <div>
+          <h3>Build it yourself</h3>
+          <a href="/issues/build/">Build the tracker step by step →</a>
+          <div id="transfer" hidden>
+            <p id="related"></p>
+            <a id="example-link" href="/examples/">Explore five examples →</a>
+          </div>
+          <a id="examples" href="/examples/">Explore five examples →</a>
+        </div>
       </div>
-    </div>
+    </section>
   </div>
 </Base>
 <script>

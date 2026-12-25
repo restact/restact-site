@@ -5,6 +5,7 @@ type View = {
   name: string; ids: number[]; views: string[]; source: string; restore: boolean;
   error?: string; pending?: boolean; link?: string; runs?: number; expires?: number; tag?: string;
 };
+type Panel = 'editor' | 'inspect' | 'result' | 'preview';
 type Proposal = typeof proposals[number];
 type Change = { name: string; source?: string; action: string };
 type Project = {
@@ -48,7 +49,9 @@ export function init() {
   const write = (id: string, text: string) => { el(id).textContent = text; };
   const focus = (id: string) => {
     el(id).focus({ preventScroll: true });
-    if (matchMedia('(max-width:930px)').matches) el(id).scrollIntoView({ block: 'start' });
+    if (matchMedia('(max-width:930px)').matches || el(id).getBoundingClientRect().top < 70) {
+      el(id).scrollIntoView({ block: 'start' });
+    }
   };
   const params = new URLSearchParams(location.search);
   const hash = new URLSearchParams(location.hash.slice(1));
@@ -215,6 +218,7 @@ export function init() {
   }
 
   function sharing() {
+    write('share-label', view.link ? 'Manage read-only link' : 'Try it in another browser');
     show('enable', !view.link);
     show('shared', !!view.link);
     write('copy', 'Copy link');
@@ -230,8 +234,7 @@ export function init() {
     show('end', !reader && !sample());
     if (!mode) write('end', 'Start over');
     show('export', !!project);
-    show('run', sample());
-    show('network', live);
+    show('wire', !!mode);
     show('views-label', !reader);
     show('views', !reader);
     show('reading-view', reader);
@@ -254,15 +257,12 @@ export function init() {
     write('read-label', live ? 'GET' : 'Example');
     write('path', path);
     link('json').href = path;
-    link('compare-json').href = path;
     for (const id of ['output', 'mobile-output']) {
       link(id).href = path;
       show(id, live && !view.error);
     }
-    show('json', !!project && !view.error);
     write('ids', view.pending ? 'Awaiting server response' : view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']');
-    write('calls', sample() ? 'Sample order · Run to see the server response.' : mode ? ('Server runs in this project · ' + view.runs) : 'Example only · No request sent.');
-    show('share', !!mode && !reader);
+    write('calls', sample() ? 'Sample order · No request sent yet.' : mode ? 'Server runs in this project · ' + view.runs : '');
     if (!reader) {
       sharing();
       const url = new URL(location.href);
@@ -275,18 +275,37 @@ export function init() {
     }
   }
 
-  function panel(state: 'inspect' | 'editor' | 'result' | 'preview', kind: string, title: string, story: string) {
+  function updateDetails(state: Panel, add = false) {
+    const editing = state === 'editor';
+    const saved = state === 'result';
+    show('read', !saved);
+    show('operation', false);
+    show('run', sample() && !add);
+    write('run', editing ? 'Run original first' : 'Run on server →');
+    show('json', !!project && !add && !view.error && !saved);
+    show('share', !!mode && !reader && !add);
+    write('network', editing
+      ? 'Save to see the ' + (add ? 'POST register a new view' : 'PUT replace the JavaScript') + ' and the GET return issue IDs.'
+      : saved ? 'Inspect the uploaded JavaScript in the request body. The next GET returns the issue IDs.'
+      : sample() ? 'Run the original to see the GET return the issue IDs.'
+      : 'Reload and select the GET. The IDs in Response set the order of the list.');
+  }
+
+  function panel(state: Panel, kind: string, title: string, story: string) {
     const editing = state === 'editor';
     for (const id of ['inspect', 'editor', 'result', 'preview']) show(id, state === id);
     show('outcome', state === 'result');
-    el(state === 'result' ? 'result' : 'wire').append(el('share'));
+    if (!editing) updateDetails(state);
+    if (state === 'result') el('board').setAttribute('aria-describedby', 'mobile-summary');
+    else el('board').removeAttribute('aria-describedby');
     show('to-preview', reader);
     el('workspace').classList.toggle('reading', reader);
     show('transfer', false);
     show('cancel', editing);
     show('edit', !!mode && !editing && !reader);
     show('add', !!mode && !editing && !reader && view.views.length < maxViews);
-    show('more', !editing && !reader);
+    show('next', !editing && !reader && !view.error);
+    show('examples', true);
     show('restore', !editing && !!view.restore && !reader);
     show('implement', !reader && proposals.some(p => p.id === selected));
     el('workspace').classList.toggle('editing', editing);
@@ -296,7 +315,7 @@ export function init() {
     for (const issue of issues) {
       el('row-' + issue.id).querySelector('button')!.setAttribute('aria-pressed', String(state !== 'result' && state !== 'preview' && selected === issue.id));
     }
-    requests.forEach(button => button.hidden = state === 'inspect' && Number(button.dataset.request) === selected);
+    requests.forEach(button => button.hidden = Number(button.dataset.request) === selected && (state === 'inspect' || !!proposal));
     write('kind', kind);
     write('title', title);
     write('story', story);
@@ -330,28 +349,28 @@ export function init() {
   }
 
   function inspect(id: number) {
+    proposal = undefined;
     selected = id;
     const issue = issues.find(i => i.id === id)!;
     panel('inspect', 'Open · #' + issue.id + ' · ' + issue.replies + ' replies', issue.title, issue.body);
     write('hint', reader ? 'This issue appeared in the shared server result.'
-      : proposals.some(p => p.id === id) ? (mode ? 'You have permission to change the server rule for this temporary project.' : 'Try the suggested change in this tab.') : 'Choose a feature request below to change the tracker.');
+      : proposals.some(p => p.id === id) ? (mode ? 'You have permission to change the server rule for this temporary project.' : 'Try the suggested change in this tab.') : 'Choose another feature request under “What’s next?” to change the tracker.');
   }
+  function options(open: boolean) {
+    show('destination', open);
+    el('options').setAttribute('aria-expanded', String(open));
+    write('options', open ? 'Hide options' : 'Save options');
+  }
+
   function destination() {
     const add = input('create').checked;
-    show('compare-json', !!project && !add && !view.error);
-    show('run-before', sample() && !add);
-    show('watch', !!mode);
-    write('write-method', add ? 'POST' : 'PUT');
+    updateDetails('editor', add);
     show('naming', add);
     input('name').required = add;
     input('name').readOnly = !mode;
-    const name = add ? input('name').value : view.name;
-    const route = '/act/issues:' + name;
-    write('audience', !mode ? 'This example changes only in this tab.'
-      : add ? 'Keep ' + view.name + ' and add ' + route + ' to your project.'
-      : view.link ? 'Readers of ' + route + ' will see the change on refresh.'
-      : project && !view.error ? 'Open the JSON for ' + route + ' now. Refresh it after saving.'
-      : 'Only your copy of ' + route + ' will change.');
+    write('audience', add ? 'Keep ' + view.name + (mode ? ' and give this view its own URL.' : ' and add a view in this tab.')
+      : view.link ? 'Readers of ' + view.name + ' will see the change on refresh.'
+      : !el('destination').hidden ? 'Replace the rule for ' + view.name + ' in ' + (mode ? 'your project.' : 'this tab.') : '');
     write('save', mode ? (add ? 'Add view on server' : 'Save to server') : 'Apply in this tab');
   }
   function explain() {
@@ -359,6 +378,7 @@ export function init() {
     show('diff', !!suggested && proposal?.id === 122 && view.source === original);
     show('current', !suggested || view.source !== original || proposal?.id !== 122);
     show('suggest', !!proposal && !suggested);
+    show('prediction', !!suggested);
     write('reason', suggested ? proposal!.reason : '');
   }
   function edit(p?: Proposal, add = false) {
@@ -378,7 +398,8 @@ export function init() {
     const fields = p?.id === 119 ? { id, label } : p?.id === 114 ? { id, replies, daysOpen } : { id, votes, daysOpen };
     write('excerpt', JSON.stringify(fields).replaceAll(',', ', '));
     write('full-issue', JSON.stringify(example, null, 2));
-    write('where', mode ? 'Server-side JavaScript · ' + mode : 'Suggested server code');
+    write('where', mode ? 'Server-side JavaScript' : 'Suggested server code');
+    options(false);
     input('create').checked = add;
     input('update').checked = !add;
     input('name').value = p?.name || 'custom' + view.views.length;
@@ -389,20 +410,22 @@ export function init() {
   function result(old?: View, action?: string) {
     const added = action === 'create';
     const restored = action === 'restore';
-    const verb = added ? 'added' : restored ? 'restored' : 'updated';
+    const title = !mode ? 'Example applied in this tab'
+      : restored ? 'Previous rule restored' : added ? 'New view saved on the server' : 'Your code is running on the server';
     const route = '/act/issues:' + view.name;
     const first = view.ids[0];
     const previous = !added && old && !old.error && !view.error ? old.ids : undefined;
     const summary = first && previous?.[0] && first !== previous[0]
-      ? '#' + first + ' replaced #' + previous[0] + ' at the top.'
+      ? '“' + issues.find(issue => issue.id === first)!.title + '” now leads the list.'
       : view.ids.length === 1 ? 'Only #' + first + ' matched.' : 'The view returns ' + view.ids.length + ' issues.';
-    panel('result', mode ? 'Server · ' + mode : 'Guided demo · This tab only',
-      view.pending ? 'Rule saved' : view.error ? 'The saved rule needs a fix' : view.name + ' ' + verb,
+    panel('result', mode ? 'View · ' + view.name : 'Guided demo',
+      view.pending ? 'Rule saved' : view.error ? 'The saved rule needs a fix' : title,
       view.error || summary + (added ? ' Choose ' + old?.name + ' in the view menu to compare.' : mode && previous ? ' The URL stayed the same.' : ''));
     show('retry-result', !!view.pending);
     write('details', mode && previous ? 'Compare responses ↓' : 'See details ↓');
     write('mobile-summary', view.pending ? 'Rule saved. Request the result again.' : view.error ? 'Check the saved rule.' : (mode ? 'Saved on the server. ' : 'Applied in this tab. ') + summary);
     show('transfer', !view.error && !restored);
+    show('examples', !!view.error || restored);
     const example = link('example-link');
     if (view.source === proposals[1].source) {
       write('related', 'A buyer could add a search for furniture that fits through a doorway. Each neighbour supplies a different width.');
@@ -422,16 +445,18 @@ export function init() {
       example.textContent = 'See a rule that updates a record →';
     }
     show('operation', !!mode && !!action);
+    if (!action) write('network', 'Select the GET and inspect the response to see why the view failed.');
     write('operation', added ? 'POST /act/modules?verb=issues:' + view.name + '…' : 'PUT ' + route + '/code');
     write('change', mode ? 'GET ' + route : 'Example only · No request sent');
     show('prior', !!previous);
     write('prior-ids', previous ? idsText(previous) : '');
     write('result-label', previous ? 'After' : 'Result');
     write('result-ids', view.pending ? 'Unavailable' : view.error ? 'Invalid result' : idsText(view.ids));
-    write('verify', view.pending ? 'Retrying only reads the saved rule.' : view.error ? 'Edit the rule or return to a working view.'
-      : !mode ? 'This tab uses a preset. The tutorial shows how to run the function on a server.'
-      : view.restore ? 'Open the JSON in a new tab. Restore the previous rule here, then refresh that tab to see what the server returns.'
-      : 'Open the JSON to see what the server returns without the tracker. Share this view to try it in another browser.');
+    show('proof', !!mode && !view.error);
+    el('outcome').classList.toggle('problem', !!view.error);
+    write('verify', view.restore
+      ? 'Open the JSON in a new tab. Restore the previous rule here, then refresh that tab to check the server’s answer.'
+      : 'Open the JSON to see what the server returns without Acorn. Try the read-only link in another browser.');
   }
 
   function updateClock() {
@@ -549,7 +574,6 @@ export function init() {
     render(old.ids);
     result(old, action);
     focus('board');
-    if (el('board').getBoundingClientRect().top < 0) el('board').scrollIntoView({ block: 'start' });
   }
 
   el('implement').onclick = () => { edit(proposals.find(p => p.id === selected), selected !== 122); focus('panel'); };
@@ -570,12 +594,16 @@ export function init() {
   el('back').onclick = () => focus('board');
   el('suggest').onclick = () => { source.value = proposal!.source; explain(); };
   source.oninput = () => { explain(); typing(); };
-  input('name').oninput = () => { destination(); typing(); };
+  input('name').oninput = typing;
   input('create').onchange = input('update').onchange = destination;
   el('keep').onclick = () => checkSession('keep');
   el('dismiss').onclick = () => show('session-note', false);
-  el('run').onclick = () => task(async () => { await activate(); focus('json'); });
-  el('run-before').onclick = () => task(async () => { await activate(); focus('compare-json'); }, true);
+  el('options').onclick = () => {
+    options(!!el('destination').hidden);
+    destination();
+    if (!el('destination').hidden) input(input('create').checked ? 'create' : 'update').focus();
+  };
+  el('run').onclick = () => task(async () => { await activate(); focus('json'); }, !el('editor').hidden);
   el('editor').onsubmit = e => {
     e.preventDefault();
     task(() => change(input('create').checked ? 'create' : 'save'), true);

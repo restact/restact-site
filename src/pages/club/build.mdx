@@ -7,13 +7,16 @@ section: Build
 
 import { GITHUB } from '../../site.config';
 import { starter, skip, extra, games } from '../../lib/club';
+import Callout from '../../components/Callout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 
 ## What belongs on the server?
 
 Try the [game club](/club/) first. Four players can play Kites or Red Moon. The club would like to skip last week’s game. Who should be able to change that rule?
 
-The club picks an editor. The **site** owns the page, the catalog and the decision to offer an edit button. The **editor** supplies a function that returns game IDs. The **server** stores it and checks who may run it. The **page** draws the matching games from its catalog.
+<Callout icon title="Who controls the rule?">
+  The club picks an editor to write the filter. The server stores it and checks who can run it. The page uses the IDs it gets back to display the matching games.
+</Callout>
 
 If you’re building a shift calendar, substitute available shifts for games, a volunteer’s free hours for player count and shift IDs for game IDs. Start with a read-only suggestion. Claiming a shift would need a separate action with its own permission checks.
 
@@ -75,7 +78,11 @@ curl -fsS -X PUT "$BASE/act/shelf:fits/code" -H "Authorization: Bearer $TOKEN" \
 curl -fsS "$BASE/act/shelf:fits?input=4"
 ```
 
-Now expect `["red-moon"]`. Reload the bookmark. The page can keep using the same GET and the club didn’t have to publish a new version of the site. To restore the code, repeat the PUT with `@original.js`. Later edits to the shelf stay in place.
+<Callout icon tone="success" title="Check the same bookmark">
+  Reload it. The server now returns `["red-moon"]`. The club changed its rule without publishing a new version of the site.
+</Callout>
+
+To restore the code, repeat the PUT with `@original.js`. Later edits to the shelf stay in place.
 
 **Before allowing multiple writers**, check for `verb-conditional-requests` in discovery. When available, include `If-None-Match: *` on creation and `If-Match` with the current code’s own ETag on each edit and restore. On 412, keep the draft and compare the new source. Without that support, keep this exercise to one writer and fresh names.
 

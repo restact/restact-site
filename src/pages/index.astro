@@ -1,5 +1,6 @@
 ---
 import { guidedResult, original, proposals } from '../lib/issues';
+import Callout from '../components/Callout.astro';
 import Base from '../layouts/Base.astro';
 import ExampleList from '../components/ExampleList.astro';
 import FeatureRequest from '../components/FeatureRequest.astro';
@@ -38,7 +39,9 @@ const jsonLd = {
     <div class="copy">
       <h2 id="verbs">How it works</h2>
       <p>The tracker asks the server for issue IDs in priority order. A small JavaScript function called a <strong>verb</strong> decides which comes first.</p>
-      <p>Save a new scoring rule on the server. Every client with access to your project gets the new order from the same URL. Want to keep both? Give the new rule its own URL.</p>
+      <Callout icon title="One change, two clients">
+        Save the rule in Acorn. A script calling the same URL in your project gets the new order too.
+      </Callout>
       <a href="/issues/build/">Build the tracker step by step</a>
     </div>
     <div class="requests">
@@ -175,8 +178,9 @@ const jsonLd = {
   .split p { color: var(--ink-2); font-size: 1.125rem; line-height: 1.62; }
   p + p { margin-top: 16px; }
   .copy > a { display: inline-block; padding-block: 10px; margin-top: 12px; font-weight: 620; }
-  .requests { border-left: 2px solid var(--signal); padding-left: 32px; }
-  .requests div + div { margin-top: 24px; }
+  .mechanics .copy > p { margin-bottom: 20px; }
+  .requests { background: var(--sunk); padding: clamp(18px, 2vw, 30px); border-radius: 12px; }
+  .requests div + div { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
   .requests h3 { font-size: 1rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-bottom: 5px; }
   .requests code { font-size: clamp(.83rem, 1.31vw, 1.14rem); overflow-wrap: anywhere; }
   .requests strong { color: var(--signal); }
@@ -208,7 +212,6 @@ const jsonLd = {
     h2 { margin-bottom: 18px; }
     .split p { font-size: 1.0625rem; }
     .copy { max-width: 60ch; }
-    .requests { padding-left: 18px; }
   }
   @media (max-width: 360px) {
     h1 { font-size: 3.125rem; }

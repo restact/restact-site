@@ -7,6 +7,7 @@ section: Build
 
 import { GITHUB } from '../../site.config';
 import { issues, original, proposals } from '../../lib/issues';
+import Callout from '../../components/Callout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 
 [Try it in the browser](#check-it-without-the-tracker) · [Run it locally](#run-it-locally) · [Adapt it to your app](#bring-it-to-an-existing-app)
@@ -15,11 +16,15 @@ import CodeBlock from '../../components/CodeBlock.astro';
 
 In [issue #122](/issues/?implement=122), a bug with 42 votes has waited 90 days. Change `return issue.votes` to `return issue.votes + issue.daysOpen`. The bug scores 132, enough to beat the dark theme’s 90.
 
-1. In the live tracker, choose **Save to server** if you haven’t already. Keep **Update this view** selected.
+1. In the live tracker, choose **Save to server** if you haven’t already.
 2. Choose **Open raw JSON**. The new tab requests `GET /act/issues:priority` directly. The bug leads the list, `[123,124,…]`.
 3. Back in Acorn, choose **Restore previous rule**. Refresh the JSON tab. The same URL now returns `[124,123,…]`.
 
-The JSON tab has no tracker code to sort the list. The server runs your function on each request. Acorn uses the IDs to display the titles. For a second client, open a read-only link in a private window.
+<Callout icon tone="success" title="Same URL, different answer">
+  The JSON tab has no tracker code to sort the list. The server runs your function on each request. Acorn uses the IDs to display the titles.
+</Callout>
+
+To try another client, expand **Try it in another browser**, create a read-only link and open it in a private window.
 
 **Using the guided demo?** Its presets run in this tab only. [Run the exercise locally](#run-it-locally) to send real requests.
 
@@ -27,15 +32,25 @@ The JSON tab has no tracker code to sort the list. The server runs your function
 
 Open **Developer Tools → Network** on the live tracker. Filter by `/act/` and try these steps.
 
-1. Save #122 with **Update this view**. Select `PUT /act/issues:priority/code` and inspect its request body. You’ll see the JavaScript you saved.
+1. Save #122 with the default settings. Select `PUT /act/issues:priority/code` and inspect its request body. You’ll see the JavaScript you saved.
 2. Select the next `GET /act/issues:priority` and open **Response**. The server returns an array of IDs. Compare the first two with the issue list.
-3. Implement #114 with **Add a view**. Look for `POST /act/modules?verb=issues:unanswered…` and `GET /act/issues:unanswered`. Switch between the two views. Each selection makes one GET.
+3. Implement #114 and choose **Add view on server**. Look for `POST /act/modules?verb=issues:unanswered…` and `GET /act/issues:unanswered`. Switch between the two views. Each selection makes one GET.
 
-**Why two ways to save?** A PUT replaces the code of an existing verb. A POST to `/act/modules` registers a new verb, so the URL also supplies its name, language and other settings. Both send the function as the request body.
+<details>
+<summary>Why two ways to save?</summary>
+
+In Acorn, **Save options** lets you update a view or add one. A PUT replaces the code of an existing verb. A POST to `/act/modules` registers a new verb, so the URL also supplies its name, language and other settings. Both send the function as the request body.
+
+</details>
+
+<details>
+<summary>How can two people change the same URL?</summary>
 
 The browser calls these routes on the website. The website checks the session and maps the public URL to an object on the server. REST:ACT enforces permissions and the website checks the IDs it gets back. You may also see `/_issuetracker` for project setup and sharing. The website keeps runtime credentials, discovery and policy management on the server.
 
-**How can two people change the same URL?** On the shared restactd host, everyone starts with the same sample rule. Your first save creates a separate issue object with its own editor and reader. The browser still requests `/act/issues:priority`. The website selects your object using your session or the reader link, and restactd checks that identity against the object and verb policies. A link you created before saving now shows your version. Another visitor starting from the homepage still sees the original.
+On the shared restactd host, everyone starts with the same sample rule. Your first save creates a separate issue object with its own editor and reader. The browser still requests `/act/issues:priority`. The website selects your object using your session or the reader link, and restactd checks that identity against the object and verb policies. A link you created before saving now shows your version. Another visitor starting from the homepage still sees the original.
+
+</details>
 
 ## Run it locally
 
@@ -100,7 +115,9 @@ curl -fsS -X PUT "$BASE/act/issues:priority/code" \
 curl -fsS -H "$auth" "$BASE/act/issues:priority"
 ```
 
-Now expect `[123,124,114,116,122,119,110]`. Run the GET from any authorized client. To undo the change, repeat the PUT with `@original.js`.
+<Callout icon tone="success" title="Check the result">
+  Run the GET from any authorized client. Expect `[123,124,114,116,122,119,110]`. To undo the change, repeat the PUT with `@original.js`.
+</Callout>
 
 When discovery advertises `verb-conditional-requests`, send `If-None-Match: *` on creation and `If-Match` with the code response’s ETag on edits and restores. A 412 means you should keep the draft and compare the latest source. Without this feature, stick to a single writer and unused names.
 

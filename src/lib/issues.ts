@@ -29,7 +29,7 @@ function invoke() {
 export const proposals = [
   { id: 122, name: 'balanced', label: 'Votes + age',
     source: original.replace('issue.votes;', 'issue.votes + issue.daysOpen;'),
-    reason: '#123 scores 42 + 90 = 132 points. That beats #124 with 84 + 6 = 90.' },
+    reason: 'The export bug (#123) gets 42 votes + 90 days = 132 points. It passes the dark theme (#124) with 90 points.' },
   { id: 119, name: 'firstIssues', label: 'Good first issues',
     source: `function invoke() {
   return obj.get("items")

@@ -1,7 +1,7 @@
 .tracker {padding-block:30px 72px; font-size:1rem; color:var(--ink-2); line-height:1.48; overflow-wrap:anywhere;}
 .tracker [hidden] {display:none!important;}
 .tracker .line,.tracker h1,.tracker .title,.tracker .meta {display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
-.tracker .mast,.tracker .wire .line,.tracker #panel .line {justify-content:space-between;}
+.tracker .mast,.tracker #panel .line {justify-content:space-between;}
 .tracker .mast {margin-bottom:20px;}
 .tracker h1 {font-size:1.85rem;}
 .tracker h1 span {color:var(--line-strong); font-weight:400;}
@@ -13,7 +13,7 @@
 .tracker #mode,.tracker #kind {font-size:.9rem; font-weight:600;}
 .tracker #mode.live,.tracker #kind {color:var(--good);}
 .tracker #mode.live::before {content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;}
-.tracker .workspace,.tracker .next {display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:clamp(20px,3vw,44px); align-items:start;}
+.tracker .workspace,.tracker .choices {display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:clamp(20px,3vw,44px); align-items:start;}
 .tracker .frame {border:1px solid var(--line); border-radius:13px; background:var(--surface);}
 .tracker .toolbar {padding:14px 16px; gap:10px;}
 .tracker .toolbar .btn {min-height:35px; padding:4px 10px;}
@@ -35,17 +35,30 @@
 .tracker [data-label=bug] {color:var(--danger);}
 .tracker [data-label=feature],.tracker .move {color:var(--signal);}
 .tracker [data-label="good first issue"] {color:var(--good);}
-.tracker .wire,.tracker #sample,.tracker #receipt {background:var(--sunk); padding:14px 18px; border-radius:9px; margin-top:14px; font-size:.88rem;}
-.tracker .wire b {color:var(--signal);}
-.tracker #ids,.tracker #change,.tracker #sample > code {display:block; margin-top:5px;}
+.tracker #request-log,.tracker #sample,.tracker #receipt {background:var(--sunk); padding:14px 18px; border-radius:9px; margin-top:14px; font-size:.88rem;}
+.tracker #read b {color:var(--signal);}
+.tracker #ids,.tracker #sample > code {display:block; margin-top:5px;}
 .tracker #sample > code {color:var(--ink);}
 .tracker #calls,.tracker #share p,.tracker #program p,.tracker #audience {font-size:.87rem;color:var(--ink-3);margin-top:5px;}
-.tracker #share,.tracker #more {border-top:1px solid var(--line);margin-top:14px;padding-top:10px;}
+.tracker #prediction,.tracker #proof {margin:15px 0 18px;}
+.tracker #panel #story {margin-bottom:18px;}
+.tracker #panel #audience:not(:empty) {margin-block:6px 14px;}
+.tracker #panel #options,.tracker #panel #cancel {color:var(--ink-2);}
+.tracker .extra {border-top:1px solid var(--hair); font-size:.93rem;}
+.tracker .extra:first-of-type {margin-top:20px;}
+.tracker .extra > summary {padding:12px 0; color:var(--ink-2);}
+.tracker .extra:last-child:not([open]) > summary {padding-bottom:0;}
+.tracker .extra[open] {padding-bottom:12px;}
+.tracker .extra[open] > summary {color:var(--signal);}
+.tracker #request-log {margin:0;}
+.tracker #panel #request-log p {margin:4px 0 0;}
+.tracker #panel .extra > p {margin:8px 0;}
+.tracker #naming {display:block;margin-top:14px;}
+.tracker #save-actions {margin-top:16px;}
 .tracker #panel {padding:clamp(18px,2vw,30px); box-shadow:0 8px 25px #13244609;}
 .tracker #panel h2 {font-size:clamp(1.45rem,2vw,1.8rem);margin:8px 0 10px;}
 .tracker #panel p:not(:empty) {margin-block:10px 14px;}
-.tracker #sample,.tracker #reason {margin-block:14px;}
-.tracker #diff {margin-block:8px 4px;}
+.tracker #diff {margin-block:8px 4px;border-radius:6px;overflow:hidden;}
 .tracker #diff code {display:block;font-size:.91rem;padding:6px 10px;color:var(--danger);background:color-mix(in srgb,currentColor 8%,transparent);}
 .tracker #diff code+code {color:var(--good);}
 .tracker #diff b {background:color-mix(in srgb,currentColor 15%,transparent);}
@@ -55,23 +68,22 @@
 .tracker fieldset label {display:inline-flex;align-items:center;gap:6px; margin:0 12px 0 0; font-size:.95rem; cursor:pointer;}
 .tracker input {accent-color:var(--brand);margin:0;}
 .tracker #panel #save-actions {justify-content:flex-start; gap:6px 16px; font-size:.91rem;}
-.tracker #more {margin-top:23px;padding-top:18px;}
 .tracker h3 {font-size:1rem;margin-bottom:8px;}
 .tracker #more button {display:block; margin-top:5px;}
 .tracker #empty {padding:24px;}
 .tracker [role=alert]:not(:empty) {color:var(--danger);margin:12px 0;}
-.tracker .next {margin-top:40px; border-top:1px solid var(--line);padding-top:32px;}
-.tracker .next a {display:block;margin-bottom:10px;}
-.tracker .next p {margin-top:10px;}
-.tracker #transfer {border-top:1px solid var(--line);padding-top:18px;margin-top:18px;}
-.tracker #panel #transfer p {font-size:.95rem;margin:4px 0 8px;}
-.tracker #transfer a {font-size:.94rem;font-weight:600;}
+.tracker .next {margin-top:36px;border-top:1px solid var(--line);padding-top:26px;}
+.tracker .next h2 {font-size:1.45rem;margin-bottom:18px;}
+.tracker .next a {font-size:.95rem;font-weight:600;}
+.tracker .next #examples {display:block;margin-top:8px;}
+.tracker #transfer p {font-size:.95rem;margin:14px 0 6px;max-width:52ch;}
 .tracker #back,.tracker #outcome {display:none;}
 @media(max-width:930px) {
   .tracker {max-width:690px;padding-top:18px;}
-  .tracker .workspace,.tracker .next {grid-template-columns:minmax(0,1fr);}
+  .tracker .workspace,.tracker .choices {grid-template-columns:minmax(0,1fr);}
   .tracker .workspace.editing #panel {grid-row:1;}
-  .tracker #outcome {display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;padding:10px 14px;margin-bottom:12px;border-radius:8px;background:var(--surface-2);font-size:.93rem;}
+  .tracker #outcome {display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;padding:10px 14px;margin-bottom:12px;border-radius:8px;background:color-mix(in srgb,var(--good) 8%,var(--surface));font-size:.93rem;}
+  .tracker #outcome.problem {background:color-mix(in srgb,var(--warn) 8%,var(--surface));}
   .tracker #back {display:block;margin-top:12px;}
 }
 @media(max-width:550px) {
@@ -80,7 +92,7 @@
   .tracker .toolbar {padding:10px;}
   .tracker .title {gap:6px;}
   .tracker .dot {width:12px;height:12px;}
-  .tracker .wire,.tracker #sample {padding:12px;}
+  .tracker #request-log,.tracker #sample {padding:12px;}
   .tracker #diff code {font-size:.78rem;}
   .tracker .meta {gap:4px;}
   .tracker .mast {gap:6px; margin-bottom:12px;}
@@ -90,18 +102,12 @@
 .tracker #receipt > div {display:flex; flex-wrap:wrap; gap:0 10px; margin-top:5px; align-items:baseline;}
 .tracker #receipt span {min-width:3.3rem;}
 .tracker #receipt #latest-result {font-weight:650; color:var(--signal);}
-.tracker #receipt #change {color:var(--ink);font-weight:600;}
+.tracker #receipt #change {display:block;margin-bottom:9px;color:var(--ink);font-weight:600;}
 .tracker #outcome strong {width:100%;}
-.tracker #panel .line:has(#output) {justify-content:flex-start;}
-.tracker #restore {margin-top:10px;}
+.tracker #restore {display:block;margin-top:10px;}
 .tracker #sample {display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;padding:10px 14px;}
 .tracker #sample > code {margin:0;}
 .tracker #sample details[open] {width:100%;}
-.tracker #watch {font-size:.91rem;}
-.tracker #panel #watch {margin:8px 0 4px;}
-.tracker #panel #reason {margin-bottom:8px;}
-.tracker #panel #audience {margin-block:6px 14px;}
-.tracker #panel #story {margin-bottom:10px;}
 .tracker #panel #sample {margin-block:10px;}
 .tracker #panel fieldset {margin-top:12px;}
 .tracker #panel .line:has(#suggest) {gap:4px;}
@@ -115,11 +121,11 @@
 .tracker #fallback {display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px;}
 .tracker #session-note {
   position:sticky;top:calc(var(--header-h) + 8px);z-index:2;padding:10px 16px;margin-bottom:16px;
-  background:var(--surface-2);border-left:3px solid var(--signal);border-radius:4px;
+  background:color-mix(in srgb,var(--warn) 8%,var(--surface));border-left:3px solid var(--warn);border-radius:4px;
   color:var(--ink);font-size:.94rem;box-shadow:0 3px 12px #1324460d;
 }
 .tracker #notice {flex:1 1 220px;}
-.tracker #run:focus-visible,.tracker #run-before:focus-visible {outline-offset:3px;}
+.tracker #run:focus-visible {outline-offset:3px;}
 
 .tracker #comparison {background:var(--sunk);border-radius:9px;padding:16px;font-size:.89rem;}
 .tracker #comparison div {color:var(--ink-3);margin-bottom:3px;}

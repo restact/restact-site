@@ -76,6 +76,7 @@ export async function recovery(browser) {
     await challenge('approved');
     await page.waitForSelector('#result', { timeout: 60000 });
     assert.deepEqual(traffic.splice(0), ['GET', 'PUT', 'GET']);
+    await page.click('#share summary');
     await page.click('#enable');
     const href = await page.locator('#reader:visible').getAttribute('href');
     await reader.goto(server.origin + href);
@@ -99,6 +100,8 @@ export async function recovery(browser) {
     await page.click('#retry-result');
     await page.waitForSelector('#inspect');
     assert.deepEqual(traffic.splice(0), ['PUT', 'GET', 'GET']);
+    await page.click('#wire summary');
+    await page.waitForSelector('#ids');
     assert.equal(await page.innerText('#ids'), '[110]');
     await page.click('#edit');
     await page.fill('#source', source);
@@ -117,7 +120,8 @@ export async function recovery(browser) {
     await challenge('approved');
     await page.waitForSelector('#result', { timeout: 60000 });
     assert.equal(hosts.length, 2);
-    assert.equal(await page.innerText('#ids'), '[119, 114]');
+    await page.waitForSelector('#result-ids');
+    assert.equal(await page.innerText('#result-ids'), '[119, 114]');
     await reader.reload();
     await reader.waitForSelector('#closed-link');
     assert.deepEqual(errors, []);
