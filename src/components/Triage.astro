@@ -1,0 +1,95 @@
+---
+import Acorn from './Acorn.astro';
+import { DEMO_URL } from '../site.config';
+import { issues } from '../lib/issues';
+import { headline } from '../tutorial/bot.mjs';
+---
+<section id="triage" class="triage" tabindex="-1" aria-label="Acorn triage bot">
+  <header>
+    <span><Acorn /> Morning triage</span>
+    <small id="bot-state">Sample output</small>
+  </header>
+  <div class="message" role="status">
+    <strong id="bot-headline">{headline(issues, [124, 123])}</strong>
+    <div id="bot-previous"></div>
+    <div id="bot-wire"><b>GET</b> <span id="bot-path">/act/issues:priority</span>
+      <span id="bot-ids">[124, 123]</span>
+    </div>
+  </div>
+  <p id="bot-note">With one extra point per day, the server returns [123, 124]. The bot would lead with the export bug.</p>
+  <button id="bot-run" class="btn" hidden>Run the bot again</button>
+  <a id="bot-demo" href={DEMO_URL}>Change the rule in Acorn →</a>
+</section>
+<script>
+  import { issues, validName } from '../lib/issues';
+  import { headline } from '../tutorial/bot.mjs';
+
+  // Only a live editor opens the guide with a view. The URL carries no token or code.
+  const params = new URLSearchParams(location.search);
+  const view = params.get('view');
+  if (!params.has('guided') && validName(view) && document.querySelector('meta[name="tracker-runtime"]')) {
+    const path = '/act/issues:' + view;
+    const button = document.querySelector<HTMLButtonElement>('#bot-run')!;
+    const demo = document.querySelector<HTMLAnchorElement>('#bot-demo')!;
+    const write = (part: string, text: string) => {
+      document.getElementById('bot-' + part)!.textContent = text;
+    };
+    write('path', path);
+    button.hidden = false;
+    let previous = '';
+    const run = async () => {
+      demo.hidden = true;
+      button.disabled = true;
+      write('state', 'Requesting…');
+      write('headline', 'Checking your saved view…');
+      write('ids', '');
+      write('previous', '');
+      write('note', '');
+      try {
+        const response = await fetch(path, { redirect: 'error', signal: AbortSignal.timeout(20000) });
+        if (response.status === 410 || response.status === 404) {
+          write('state', 'Unavailable');
+          write('headline', 'This view is no longer available.');
+          write('note', 'Open Acorn and save a view in this browser to try the bot.');
+          button.hidden = true;
+          demo.hidden = false;
+          return;
+        }
+        if (!response.ok) throw Error();
+        const ids = await response.json();
+        const current = headline(issues, ids);
+        write('headline', current);
+        if (previous) write('previous', previous === current ? 'Same headline as last time.' : 'Previously ' + previous);
+        previous = current;
+        write('ids', '[' + ids.join(', ') + ']');
+        write('state', 'Live response');
+        write('note', 'Acorn shows the full list. This bot uses the first ID. Try changing the rule in your Acorn tab, then run the bot again.');
+      } catch {
+        write('state', 'No result');
+        write('headline', 'The bot couldn’t read this view.');
+        write('note', 'Check that this view runs in Acorn, then try again.');
+      } finally {
+        button.disabled = false;
+      }
+    };
+    button.addEventListener('click', run);
+    void run();
+  }
+</script>
+<style>
+  .triage {border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,24px);background:var(--surface);}
+  header,header span,#bot-wire {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+  header {justify-content:space-between;font-weight:650;color:var(--ink);}
+  header span :global(svg) {width:25px;height:25px;}
+  small {color:var(--ink-3);font-weight:500;}
+  .message {border-left:3px solid var(--signal);padding-left:14px;margin:16px 0 12px;}
+  #bot-headline {font-size:1.2rem;line-height:1.35;display:block;}
+  #bot-previous {font-size:.95rem;color:var(--ink-3);}
+  #bot-wire {font: .86rem/1.55 var(--font-mono);gap:2px 8px;margin-top:8px;}
+  #bot-path,#bot-ids {overflow-wrap:anywhere;min-width:0;}
+  b {color:var(--signal);}
+  p {font-size:1rem;margin-bottom:12px;}
+  a {font-weight:600;}
+  button[hidden] {display:none;}
+  button:disabled {opacity:.65;cursor:wait;}
+</style>

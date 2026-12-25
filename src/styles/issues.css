@@ -75,6 +75,7 @@
 .tracker .next {margin-top:36px;border-top:1px solid var(--line);padding-top:26px;}
 .tracker .next h2 {font-size:1.45rem;margin-bottom:18px;}
 .tracker .next a {font-size:.95rem;font-weight:600;}
+.tracker .next #bot {display:block;margin-bottom:6px;}
 .tracker .next #examples {display:block;margin-top:8px;}
 .tracker #transfer p {font-size:.95rem;margin:14px 0 6px;max-width:52ch;}
 .tracker #back,.tracker #outcome {display:none;}

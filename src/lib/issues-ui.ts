@@ -311,6 +311,12 @@ export function init() {
     show('edit', !!mode && !editing && !reader);
     show('add', !!mode && !editing && !reader && view.views.length < maxViews);
     show('next', !editing && !reader && !view.error);
+    const bot = link('bot');
+    const savedView = !!mode && !!project && state === 'result' && !view.error;
+    bot.href = savedView ? '/start/app/?view=' + view.name + '#triage' : '/start/app/';
+    bot.target = savedView ? '_blank' : '_self';
+    bot.rel = 'noreferrer';
+    bot.textContent = savedView ? 'Run the triage bot with this view ↗' : 'Add REST:ACT to Express or Hono →';
     show('examples', true);
     show('restore', !editing && !!view.restore && !reader);
     show('implement', !reader && proposals.some(p => p.id === selected));

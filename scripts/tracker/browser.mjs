@@ -128,6 +128,25 @@ async function check(mode) {
     assert.equal(await page.innerText('#change'), 'GET /act/issues:priority');
     assert.deepEqual(JSON.parse(await page.innerText('#prior-ids')), votes);
     assert.deepEqual(JSON.parse(await page.innerText('#result-ids')), ranked);
+    const [bot] = await Promise.all([editor.waitForEvent('page'), page.click('#bot')]);
+    const message = async title => {
+      await bot.waitForFunction(expected => document.querySelector('#bot-headline')?.innerText === expected, title);
+      assert.equal(await bot.innerText('#bot-state'), 'Live response');
+      assert.equal(await bot.innerText('#bot-path'), '/act/issues:priority');
+    };
+    await message('#123 · Export fails on large projects');
+    assert.equal(bot.url(), server.origin + '/start/app/?view=priority#triage');
+    assert.equal(await bot.evaluate(() => document.referrer), '');
+    await shot(bot, 'triage');
+    await bot.setViewportSize({ width: 390, height: 844 });
+    await bot.locator('#triage').evaluate(node => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await inView(bot, '#bot-run');
+    await shot(bot, 'triage-mobile');
+    const rerun = async () => {
+      const [res] = await Promise.all([bot.waitForResponse(r => r.url() === api), bot.click('#bot-run')]);
+      assert.equal(res.request().method(), 'GET');
+      return res;
+    };
     await output.reload();
     assert.deepEqual(await json(), ranked);
     await reader.click('#refresh');
@@ -154,12 +173,16 @@ async function check(mode) {
     await order(page, votes);
     assert.equal(history[0].request().postData(), original);
     expectTraffic(history, 'PUT /act/issues:priority/code', 'GET /act/issues:priority');
+    assert.deepEqual(await (await rerun()).json(), votes);
+    await message('#124 · Add a dark theme');
+    assert.match(await bot.innerText('#bot-previous'), /Previously #123/);
     await page.click('[data-request="114"]');
     await page.click('#implement');
     await page.click('#save');
     await order(page, [114,116,110]);
     assert(!await page.isVisible('#prior'));
     assert.equal(await page.innerText('#change'), 'GET /act/issues:unanswered');
+    assert.equal(await page.getAttribute('#bot', 'href'), '/start/app/?view=unanswered#triage');
     assert.equal(history[0].request().postData(), proposals[2].source);
     assert.deepEqual(await history[1].json(), [114,116,110]);
     expectTraffic(history, 'POST ' + modulePath('unanswered'), 'GET /act/issues:unanswered');
@@ -194,6 +217,8 @@ async function check(mode) {
     await order(page, []);
     await reader.click('#refresh');
     await order(reader, []);
+    assert.deepEqual(await (await rerun()).json(), []);
+    await message('No issues matched today.');
     assert.match(await reader.innerText('#title'), /No issues/);
     await page.click('#restore');
     await order(page, [119,114]);
@@ -201,6 +226,10 @@ async function check(mode) {
     await page.fill('#source', 'function invoke(){return [999]}');
     await page.click('#save');
     await page.waitForSelector('#empty');
+    assert.equal((await rerun()).status(), 422);
+    await bot.waitForFunction(() => document.querySelector('#bot-state').textContent === 'No result');
+    assert.equal(await bot.innerText('#bot-ids'), '');
+    assert.equal(await bot.innerText('#bot-previous'), '');
     assert(!await page.isVisible('#output'));
     assert(!await page.isVisible('#prior'));
     await reader.click('#refresh');
@@ -241,6 +270,11 @@ async function check(mode) {
       headers: { Origin: server.origin, 'If-None-Match': '*', 'Content-Type': 'text/javascript' }, data: original,
     })).status(), 400);
     assert.equal((await run('end', 'priority')).status(), 200);
+    assert.equal((await rerun()).status(), 410);
+    await bot.waitForSelector('#bot-demo');
+    assert.equal(await bot.innerText('#bot-ids'), '');
+    assert.equal(await bot.innerText('#bot-state'), 'Unavailable');
+    await bot.close();
     assert.equal((await editor.request.get(api, { headers: auth })).status(), 410);
     assert.equal((await editor.request.get(api)).status(), 410);
     await order(reader, votes);
@@ -284,6 +318,7 @@ async function check(mode) {
     assert(!await page.isVisible('#proof'));
     assert(!await page.isVisible('#share'));
     assert.match(await page.innerText('#change'), /No request sent/);
+    assert.equal(await page.getAttribute('#bot', 'href'), '/start/app/');
     await page.reload();
     await order(page, ranked);
     await page.evaluate(() => localStorage.setItem('restact-theme', 'dark'));
@@ -302,6 +337,11 @@ async function check(mode) {
     await page.locator('#community summary').first().press('Enter');
     await page.waitForSelector('#community pre');
     await shot(page, 'example');
+    await page.goto(server.origin + '/start/app/');
+    assert.equal(await page.innerText('#bot-state'), 'Sample output');
+    assert(!await page.isVisible('#bot-run'));
+    expectTraffic(history);
+    await shot(page, 'triage-sample');
     await page.goto(server.origin + '/issues/build/');
     await shot(page, 'tutorial');
     for (const [name, body] of Object.entries({

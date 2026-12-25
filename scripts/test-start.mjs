@@ -18,7 +18,7 @@ async function check(framework) {
   console.log('Installing', framework);
   await run('sh', ['-ec', setup(framework)], { cwd: root, env: { ...process.env, RESTACT_JS } });
   const cwd = join(root, 'acorn-' + framework);
-  for (const name of ['restact', framework, 'client']) {
+  for (const name of ['restact', framework, 'client', 'bot']) {
     await copyFile('src/tutorial/' + name + '.mjs', join(cwd, (name === framework ? 'server' : name) + '.mjs'));
   }
   const server = spawn(process.execPath, ['server.mjs'], { cwd, stdio: ['ignore', 'pipe', 'inherit'], timeout: 45000 });
@@ -43,9 +43,14 @@ async function check(framework) {
     })).stdout.trim();
     const first = '/act/issues:priority [124,123]';
     const second = '/act/issues:priority [123,124]';
+    const bot = async () => (await run(process.execPath, ['bot.mjs'], {
+      cwd, env: { ...process.env, TOKEN }, timeout: 15000,
+    })).stdout.trim();
     assert.equal(await client(), first);
+    assert.equal(await bot(), '#124 · Add a dark theme');
     assert.equal(await client('--edit'), first + '\n' + second);
     assert.deepEqual(await read(':priority'), [123, 124]);
+    assert.equal(await bot(), '#123 · Export fails on large projects');
     await assert.rejects(client('--edit'), /Source changed/);
     assert.deepEqual(await rows(), original);
     console.log(framework, 'passed');

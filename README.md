@@ -24,7 +24,8 @@ directory (default `../restact-js`) and run `pnpm test:start` with loopback
 port 8787 free. This optional check packs the local libraries, installs the
 sample dependencies in temporary directories and runs the downloaded client
 against both Express and Hono. It checks the published fields, both rankings,
-a repeated edit and the original app route. It can require registry access.
+the unchanged triage bot's headline before and after the edit, a repeated
+edit and the original app route. It can require registry access.
 
 ## Try the issue tracker
 

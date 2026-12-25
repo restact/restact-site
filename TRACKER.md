@@ -81,6 +81,21 @@ Core’s `index.mjs` and `CHROMIUM` to your browser executable. Run
 one. The restactd checks also test permissions on the host directly.
 Set `SCREENSHOTS` to an existing directory to save screenshots.
 
+## Follow a saved view into another app
+
+After saving #122, choose **Run the triage bot with this view** under
+**What’s next?** Leave the guide open. Restore the rule in Acorn and
+choose **Run the bot again** in the guide. The bot's headline should change
+from the export bug to the dark theme. Try a second view to see its own
+`/act/issues:…` URL.
+
+Each run makes one GET in the same browser session. The link carries
+only the view name and a page anchor. It selects that view in the current
+project, so use the separate reader link when sharing with someone else.
+The guide displays a labeled sample when opened directly. The downloadable
+Node example uses the same headline function with two local issues.
+Neither version posts to a chat service.
+
 ## Inspect the browser requests
 
 In Developer Tools → Network, filter by `/act/`. A save sends the actual

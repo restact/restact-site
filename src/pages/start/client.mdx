@@ -84,6 +84,8 @@ curl -fsS http://127.0.0.1:8080/act/issues:priority
 
 The client prints the old and new order. **curl should return `[123,124]`**. The export bug now has 132 points and the dark theme has 90. Run the curl line again after the Node client has exited. The server still has the new rule.
 
+Using Express or Hono? [Run the triage bot](/start/app/#run-the-bot-locally) to turn that first ID into an issue title. If you already made the edit, run only `node bot.mjs` and expect the export bug.
+
 ## If a request fails
 
 - **401 or 403** — Check the maintainer token and its permissions. After restarting the sample app, export its new token.

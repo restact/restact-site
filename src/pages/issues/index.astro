@@ -192,7 +192,8 @@ import '../../styles/issues.css';
           {proposals.map(p => <button data-request={p.id}>#{p.id} · {issues.find(i => i.id === p.id)?.title}</button>)}
         </div>
         <div>
-          <h3>Build it yourself</h3>
+          <h3>Use the rule in your app</h3>
+          <a id="bot" href="/start/app/">Add REST:ACT to Express or Hono →</a>
           <a href="/issues/build/">Build the tracker step by step →</a>
           <div id="transfer" hidden>
             <p id="related"></p>
