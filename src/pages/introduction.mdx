@@ -46,7 +46,7 @@ The server treats every upload as untrusted. A verb runs in a WebAssembly sandbo
 
 ## How it relates to REST
 
-An ordinary HTTP request still reads or updates a resource. To call a verb, add a colon and its name to the resource’s address. For example, `GET /v1/shelf` reads a game collection and `GET /v1/shelf:fits?input=5` lists the games that five people can play.
+An ordinary HTTP request still reads or updates a resource. To call a verb, add a colon and its name to the resource’s address. For example, `GET /act/shelf` reads a game collection and `GET /act/shelf:fits?input=5` lists the games that five people can play.
 
 This convention builds on Google’s [AIP-136 custom methods](https://google.aip.dev/136). The [comparison guide](/compare/) covers the differences between REST:ACT, REST, GraphQL, serverless functions and other ways to extend an application.
 
