@@ -275,6 +275,7 @@ export function init() {
     });
     show('empty', !view.ids.length);
     write('empty', view.error || 'This view returned no issues.');
+    localView();
     const path = '/act/issues:' + view.name;
     write('read-label', live ? 'GET' : 'Example');
     write('path', path);
@@ -311,6 +312,42 @@ export function init() {
       : saved ? 'Inspect the uploaded JavaScript in the request body. The next GET returns the issue IDs.'
       : sample() ? 'Run the original to see the GET return the issue IDs.'
       : 'Reload and select the GET. The IDs in Response set the order of the list.');
+  }
+
+  function localView() {
+    const details = el('local-view') as HTMLDetailsElement;
+    details.open = false;
+    details.hidden = reader || !!view.error || sample() || !validName(view.name);
+    if (details.hidden) return;
+    // Only the validated route name enters the shell. Source travels as a file.
+    const name = view.name;
+    write('local-source', name + '.js ↓');
+    write('local-ids', JSON.stringify(view.ids));
+    const commands = (install: boolean) => [
+      '(',
+      'set -e',
+      'base=http://127.0.0.1:8080',
+      'curl -fsS -o /dev/null -X PUT "$base/act/issues" \\',
+      '  -H "' + (install ? 'If-None-Match' : 'If-Match') + ': *" \\',
+      '  -H "Content-Type: application/json" \\',
+      '  --data-binary @issues.json',
+      ...(install ? [
+        'curl -fsS -o /dev/null \\',
+        '  "$base' + modulePath(name) + '" \\',
+        '  -H "If-None-Match: *" \\',
+        '  -H "Content-Type: text/javascript" \\',
+        '  --data-binary @' + name + '.js',
+      ] : []),
+      'curl -fsS "$base/act/issues:' + name + '"',
+      'echo',
+      ')',
+    ].join('\n');
+    write('local-commands', commands(true));
+    write('local-update', commands(false));
+    const preset = proposals.find(p => p.source === view.source);
+    write('local-experiment', preset?.experiment ?? (view.source === original
+      ? 'Give #123 100 votes. It should take the lead.'
+      : 'Replace one issue with a sample record from your app. Keep the fields your rule reads and predict the returned IDs.'));
   }
 
   function panel(state: Panel, kind: string, title: string, story: string) {
@@ -701,6 +738,7 @@ export function init() {
   el('retry-result').onclick = () => task(() => open(view.name));
   el('restore').onclick = () => task(() => change('restore'));
   el('reload').onclick = () => location.reload();
+  el('local-source').onclick = () => download(view.name + '.js', view.source, 'text/javascript');
   el('download').onclick = () => download('issues.js', source.value, 'text/javascript');
   el('export').onclick = () => {
     const rules = project!.views.map(({ name, source }) => ({ name, source }));

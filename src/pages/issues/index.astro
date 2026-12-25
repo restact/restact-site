@@ -1,6 +1,7 @@
 ---
 import { DEMO_URL, LIVE_DEMO } from '../../site.config';
 import Base from '../../layouts/Base.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
 import Callout from '../../components/Callout.astro';
 import Acorn from '../../components/Acorn.astro';
 import { issues, proposals } from '../../lib/issues';
@@ -206,6 +207,23 @@ import '../../styles/issues.css';
         </div>
         <div>
           <h3>Use the rule in your app</h3>
+          <details id="local-view" hidden>
+            <summary>Run this view locally</summary>
+            <div>
+              <p><strong>1. Keep your view.</strong> Save the seven sample issues and the rule in one empty folder.</p>
+              <div class="line">
+                <a href="/issues/files/issues.json" download>issues.json ↓</a>
+                <button type="button" id="local-source"></button>
+              </div>
+              <p><strong>2. Check the result.</strong> Start a fresh <a href="/start/#server" target="_blank" rel="noreferrer">local restactd ↗</a> with JavaScript enabled. Keep it on loopback. In a second terminal, run these commands from that folder.</p>
+              <p class="expected">Acorn returned <code id="local-ids"></code></p>
+              <CodeBlock variant="terminal" label="Install and run" html='<span id="local-commands"></span>' />
+              <p><strong>3. Change the data.</strong> Edit <code>issues.json</code>. <span id="local-experiment"></span></p>
+              <p>Replace the sample records on that same local server and call the rule again.</p>
+              <CodeBlock variant="terminal" label="Update and run" html='<span id="local-update"></span>' />
+              <p>In your app, supply the fields the rule needs. Check each returned ID against the records the caller can see, then display the titles from your own database.</p>
+            </div>
+          </details>
           <a id="app-guide" href="/start/app/">Add REST:ACT to Express or Hono →</a>
           <a href="/issues/build/">Build the tracker step by step →</a>
           <div id="transfer" hidden>

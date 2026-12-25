@@ -67,7 +67,7 @@
 .tracker #diff code {display:block;font-size:.91rem;padding:6px 10px;color:var(--danger);background:color-mix(in srgb,currentColor 8%,transparent);}
 .tracker #diff code+code {color:var(--good);}
 .tracker #diff b {background:color-mix(in srgb,currentColor 15%,transparent);}
-.tracker #source,.tracker pre {font:.86rem/1.45 var(--font-mono);white-space:pre-wrap; background:var(--sunk); padding:10px; border:1px solid var(--line);border-radius:6px;color:var(--ink); width:100%;resize:vertical; margin:4px 0;}
+.tracker #source,.tracker #panel pre {font:.86rem/1.45 var(--font-mono);white-space:pre-wrap; background:var(--sunk); padding:10px; border:1px solid var(--line);border-radius:6px;color:var(--ink); width:100%;resize:vertical; margin:4px 0;}
 .tracker fieldset {border:0; padding:0; margin:16px 0 8px; min-width:0;}
 .tracker legend,.tracker #where {font-weight:650;color:var(--ink);padding:0;}
 .tracker fieldset label {display:inline-flex;align-items:center;gap:6px; margin:0 12px 0 0; font-size:.95rem; cursor:pointer;}
@@ -85,6 +85,16 @@
 .tracker #try-live {font-weight:600;font-size:.92rem;}
 .tracker .next a {font-size:.95rem;font-weight:600;}
 .tracker .next #app-guide {display:block;margin-bottom:6px;}
+.tracker #local-view {margin-bottom:6px;font-size:.95rem;}
+.tracker #local-view summary {font-size:inherit;}
+.tracker #local-view > div {border-left:3px solid var(--signal);padding-left:15px;margin:10px 0 18px;}
+.tracker #local-view p {margin-block:10px;}
+.tracker #local-view .expected {color:var(--good);font-weight:600;}
+.tracker #local-view figure + p {margin-top:18px;}
+.tracker #local-view pre {font-size:.79rem;line-height:1.5;padding:12px;}
+.tracker #local-view .line {gap:4px 16px;}
+.tracker #local-source {text-decoration:underline;text-underline-offset:.22em;font-size:inherit;}
+.tracker #local-ids {color:var(--ink);font-size:.9em;}
 .tracker #panel #verify-links {justify-content:flex-start;gap:8px 16px;font-size:.94rem;}
 .tracker #mobile-bot {font-weight:650;}
 .tracker .next #examples {display:block;margin-top:8px;}

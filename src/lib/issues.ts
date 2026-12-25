@@ -29,6 +29,7 @@ function invoke() {
 export const proposals = [
   { id: 122, name: 'balanced', label: 'Votes + age',
     source: original.replace('issue.votes;', 'issue.votes + issue.daysOpen;'),
+    experiment: 'Set daysOpen to 60 for #124. Its 144 points should put it ahead of #123.',
     reason: 'The export bug (#123) gets 42 votes + 90 days = 132 points. It passes the dark theme (#124) with 90 points.' },
   { id: 119, name: 'firstIssues', label: 'Good first issues',
     source: `function invoke() {
@@ -36,6 +37,7 @@ export const proposals = [
     .filter(issue => issue.label === "good first issue")
     .map(issue => issue.id);
 }`,
+    experiment: 'Change the label on #123 to “good first issue”. It should join #116 and #110.',
     reason: 'Keep only tasks marked “good first issue”. #116 and #110 have that label.' },
   { id: 114, name: 'unanswered', label: 'Needs a reply',
     source: `function invoke() {
@@ -44,6 +46,7 @@ export const proposals = [
     .sort((a, b) => b.daysOpen - a.daysOpen)
     .map(issue => issue.id);
 }`,
+    experiment: 'Set replies to 1 for #114. Only #116 and #110 should remain.',
     reason: 'Keep issues with zero replies, then put the oldest first. #114 has waited 60 days.' },
 ];
 

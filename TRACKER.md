@@ -12,6 +12,20 @@ Keep this launcher on loopback. For a private VPS trial, follow the
 [hosting guide](ops/acorn/README.md) for the supervised service, Cloudflare
 settings, project revocation and launch checks.
 
+## Take a view to a local server
+
+Under **What’s next?**, expand **Run this view locally**. Save the seven
+sample records and the JavaScript for the current view. Both the guided and
+live editors offer this step. Reader links have no access to the source.
+The commands target a fresh restactd on loopback. Only the validated view
+name goes into the commands. The JavaScript stays in its own file.
+
+The first block creates the object, registers the function and requests
+the IDs. Compare them with the result shown in Acorn. The second block
+replaces the sample records in that local object and requests the same URL
+again. For #122, change the dark theme’s age to 60 days. Its score should
+rise to 144 and put #124 ahead of #123 without uploading new code.
+
 ## Run it
 
 Use Node 24 and pnpm 12. Start in the website directory with sibling

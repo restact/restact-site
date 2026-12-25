@@ -37,6 +37,25 @@ async function order(page, ids) {
     && !document.querySelector('#edit').disabled, '[' + ids.join(', ') + ']');
   assert.deepEqual(await page.locator('#list li:visible button').evaluateAll(rows => rows.map(r => Number(r.dataset.issue))), ids);
 }
+async function localView(page, name, source, ids) {
+  const section = page.locator('#local-view');
+  const toggle = section.locator('summary');
+  assert(!await section.evaluate(details => details.open));
+  await toggle.press('Enter');
+  assert.deepEqual(JSON.parse(await page.innerText('#local-ids')), ids);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#local-source')]);
+  assert.equal(file.suggestedFilename(), name + '.js');
+  assert.equal(await readFile(await file.path(), 'utf8'), source);
+  const [setup, update] = await section.locator('pre').allTextContents();
+  assert(setup.includes(modulePath(name)) && setup.includes('@' + name + '.js'));
+  assert(!update.includes('/act/modules') && !update.includes('@' + name + '.js'));
+  for (const commands of [setup, update]) {
+    assert(commands.includes('@issues.json') && commands.includes('/act/issues:' + name + '"'));
+    assert(!commands.includes(source));
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await toggle.press('Enter');
+}
 // Follow the same public link twice in one browser. Only the first visit should write.
 async function revisit(origin, guided) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -49,6 +68,7 @@ async function revisit(origin, guided) {
     await visit(122);
     await page.click('#save');
     await order(page, ranked);
+    await localView(page, 'priority', proposals[0].source, ranked);
     assert.deepEqual(edits.splice(0), guided ? [] : ['PUT']);
     await visit(122);
     await page.waitForSelector('#result');
@@ -87,9 +107,11 @@ async function revisit(origin, guided) {
       await visit(119);
       await page.waitForSelector('#result');
       assert.equal(await page.inputValue('#views'), 'firstIssues2');
+      await localView(page, 'firstIssues2', proposals[1].source, [116,110]);
       assert.deepEqual(edits, ['PUT', 'POST']);
       await page.selectOption('#views', 'firstIssues');
       await order(page, [110]);
+      await localView(page, 'firstIssues', 'function invoke(){return [110]}', [110]);
     }
     await page.click('[data-request="122"]');
     await page.click('#implement');
@@ -177,6 +199,7 @@ async function check(mode) {
     await order(reader, votes);
     expectTraffic(reads, 'GET /act/issues:priority');
     assert.equal(await reader.isVisible('#edit'), false);
+    assert(await reader.isHidden('#local-view'));
     assert(!await reader.isVisible('#about-demo'));
     assert.match(await reader.innerText('#title'), /matches/);
     assert.equal(await reader.inputValue('#source'), '');
@@ -322,6 +345,7 @@ async function check(mode) {
     await page.fill('#source', 'function invoke(){return [999]}');
     await page.click('#save');
     await page.waitForSelector('#empty');
+    assert(await page.isHidden('#local-view'));
     assert.equal((await rerun()).status(), 422);
     await bot.waitForFunction(() => document.querySelector('#bot-state').textContent === 'No result');
     assert.equal(await bot.innerText('#bot-ids'), '');
@@ -454,6 +478,7 @@ async function check(mode) {
     await page.click('#implement');
     await page.click('#save');
     await order(page, [114,116,110]);
+    await localView(page, 'unanswered', proposals[2].source, [114,116,110]);
     expectTraffic(history);
     await page.click('#details');
     await page.click('#example-link');
