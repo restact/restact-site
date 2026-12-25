@@ -59,6 +59,11 @@ export function init() {
   const marker = document.querySelector<HTMLMetaElement>('meta[name=tracker-runtime]');
   const mode = !params.has('guided') && marker?.content;
   const simulate = mode ? undefined : guided();
+  const help = el('about-demo');
+  for (const answer of help.querySelectorAll<HTMLElement>('[data-mode]')) {
+    answer.hidden = answer.dataset.mode !== (mode ? 'live' : 'guided');
+  }
+  help.hidden = reader;
   const views = el('views') as HTMLSelectElement;
   const source = el('source') as HTMLTextAreaElement;
   const program = el('program') as HTMLDetailsElement;

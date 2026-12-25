@@ -6,71 +6,73 @@ description: Who can add features to a site, how can a community moderate them a
 
 import { DEMO_URL, GITHUB, RESTACTD_DOCS } from '../site.config';
 
-## Why wouldn’t I add an ordinary API endpoint?
+## Understanding REST:ACT
 
-If your team owns the rule, that may be the easiest choice. In the [support inbox example](/examples/#support), the people answering tickets decide when to escalate. REST:ACT gives them a way to install a rule that multiple clients can discover and run. [Compare the alternatives](/compare/) before deciding how much control to offer.
-
-## Why let people add features to my site?
+### Why let people add features to my site?
 
 For much the same reason you let them post content. The person who writes your game club’s most popular reviews might also be the first to think of a [filter for games that fit tonight’s group](/club/). Give them a way to build it and the whole club can use it next week.
 
 People might follow a favorite feature creator the way they follow a reviewer. A useful tool gives them a reason to come back, which can help sites that earn revenue from repeat visits. Your community might invent the feature your site becomes known for.
 
-## Why is it called a verb?
+### Why is it called a verb?
 
 We borrowed the term from [LambdaMOO](https://lambda.moo.mud.org/pub/MOO/html/ProgrammersManual_7.html), an early online world where players could program the objects around them. You could give a door a `knock` verb and decide what happened when the next visitor knocked.
 
 Words like “function,” “procedure” and “program” leave out an important part of the story. We wanted a name for an action that people using a site can edit with the site’s permission. In the <a href={DEMO_URL}>issue tracker</a>, `priority` is the **verb** you edit to change which issue the bot picks first.
 
-## How can I tell where the JavaScript runs?
+### Why wouldn’t I add an ordinary API endpoint?
 
-In the live <a href={DEMO_URL}>issue tracker</a>, expand **Under the hood**. Choose **Run original first**, then **Open JSON**. Leave the tab open. Save the change in Acorn and refresh the JSON tab. The first ID changes from 124 to 123. The JSON tab has no tracker code to sort the list.
+If your team owns the rule, that may be the easiest choice. In the [support inbox example](/examples/#support), the people answering tickets decide when to escalate. REST:ACT gives them a way to install a rule that multiple clients can discover and run. [Compare the alternatives](/compare/) before deciding how much control to offer.
 
-To inspect the requests, open **Developer Tools → Network** before saving and filter by `/act/`. The guided demo uses presets in one tab and sends no requests to the server for those edits.
-
-## Which demo link should I share?
-
-After trying <a href={DEMO_URL}>the feature request</a>, choose **Copy exercise link for #122** under **What’s next?** Anyone with that link can try the original exercise in their own project. To show someone your saved rule, expand **Try it in another browser** and create a read-only link. It stops working when you revoke it or the project ends.
-
-## Why wouldn’t I put the filter in the page?
+### Why wouldn’t I put the filter in the page?
 
 For one page, a few lines of client-side JavaScript might be all you need. The club also sends a link to members and wants a phone app to get the same answer. With REST:ACT, one authorized member can change the server’s rule for all three. The site developer still decides where to put that control and what the rule may do.
 
-## Can I use this on an existing site?
+### Where does my code actually run?
+
+When someone calls a verb, the REST:ACT server runs its code in a sandbox. The caller gets the result. A browser, a command-line tool and a bot can all use the same rule without each keeping a copy of the code.
+
+In the live <a href={DEMO_URL}>issue tracker</a>, the server decides which issue comes first. The page draws the list and the triage bot uses the first ID for its morning update. [Check the server’s answer without the tracker](/issues/build/#check-it-without-the-tracker).
+
+## Using REST:ACT
+
+### Can I use this on an existing site?
 
 The site needs to support REST:ACT. Start with [one read-only rule](/issues/build/) beside a result that people already use. Decide who may edit it and which results the page will accept. A new rule can have a separate URL so people can opt in.
 
-## What if my edit breaks the page?
-
-In the [game club](/club/), a failed save leaves your draft open. A valid program can still return the wrong answer. Check the result as a reader and use **Restore previous rule** if needed. That restores the code and keeps later changes to the game record. Each site chooses what history and recovery tools it offers.
-
-## How can I moderate features on my site?
-
-You can adapt the tools you use for posts. Let members vote on which features work well and report ones that break your rules. You could also scan uploads automatically and have a moderator review new features before listing them publicly. Your site provides those moderation tools.
-
-REST:ACT lets you decide who can install a feature (called a **verb**), where it can run and [what it can access](/security/). For example, you could let club members add filters to the game shelf while keeping the membership list off limits. In restactd, you can <a href={RESTACTD_DOCS.configuration + '#quotas--rate-limiting'}>set quotas</a> on how many verbs each person can install and how often people can call them.
-
-## Can I add a feature if I don’t code?
+### Can I add a feature if I don’t code?
 
 Yes, on a site that supports REST:ACT and gives you permission. Tell an <a href={RESTACTD_DOCS.aiAgents}>AI assistant</a> what you want in everyday language. For example, “Show me games for five people that we can finish in under an hour.”
 
 Ask it to write the filter and show you how to test it. Try a game that takes exactly an hour. Did the filter leave it out? Once you’ve checked the results and saved the filter, anyone with access can use it without an AI assistant.
 
-## Will my changes affect everyone?
+### Will my changes affect everyone?
 
 That depends on what you build. A [compact view of a library catalog](/presentation-verbs/) can have its own link. Other readers can keep browsing the usual way. A [shift swap](/introduction/#what-it-is), on the other hand, updates a shared calendar so everyone sees who’s on duty.
 
-## What can someone else’s feature do with my data?
+### What if my edit breaks the page?
+
+In the [game club](/club/), a failed save leaves your draft open. A valid program can still return the wrong answer. Check the result as a reader and use **Restore previous rule** if needed. That restores the code and keeps later changes to the game record. Each site chooses what history and recovery tools it offers.
+
+### How can I moderate features on my site?
+
+You can adapt the tools you use for posts. Let members vote on which features work well and report ones that break your rules. You could also scan uploads automatically and have a moderator review new features before listing them publicly. Your site provides those moderation tools.
+
+REST:ACT lets you decide who can install a feature (called a **verb**), where it can run and [what it can access](/security/). For example, you could let club members add filters to the game shelf while keeping the membership list off limits. In restactd, you can <a href={RESTACTD_DOCS.configuration + '#quotas--rate-limiting'}>set quotas</a> on how many verbs each person can install and how often people can call them.
+
+### What can someone else’s feature do with my data?
 
 By default, a verb runs with your permissions when you use it. Say a colleague writes a search tool. Their access to a private folder doesn’t give you access to it. But when you run the tool, it could search your private notes if the site allows it to read them. Check [what permissions a feature uses](/security/#whose-authority-a-verb-carries) before you run it.
 
-## What if neither restactd nor restact-js fits my project?
+## The project
+
+### What if neither restactd nor restact-js fits my project?
 
 You can build your own server from the [open specification](/spec/). Start with the core protocol and add the optional features you need. Then <a href={RESTACTD_DOCS.conformance + '#run-it-against-another-server'}>run the conformance suite against your server</a>. It checks the core behavior and the optional features your server advertises.
 
 If you get stuck, <a href={GITHUB.specsNewIssue}>ask us in the specification repository</a>. A sample request and the response you expected help us understand the problem.
 
-## Can I use REST:ACT commercially?
+### Can I use REST:ACT commercially?
 
 Yes. You can implement REST:ACT in a commercial product or use either server. Both <a href={GITHUB.restactd + '/blob/main/LICENSE'}>restactd</a> and <a href={GITHUB.js + '/blob/main/LICENSE'}>restact-js</a> use the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). If you redistribute the software, section 4 explains which notices to keep, how to mark changes and when to include a copy of the license.
 
@@ -78,7 +80,7 @@ The specification text is licensed under [Creative Commons Attribution 4.0](http
 
 If you build with REST:ACT, we’d appreciate a link to [restact.org](/) in your documentation.
 
-## How can I contribute?
+### How can I contribute?
 
 Share the <a href={DEMO_URL}>issue tracker</a> with your community, give the <a href={GITHUB.specs}>project a star on GitHub</a> or tell us about a feature you’d like to build. We welcome examples, bug reports, documentation fixes and code.
 

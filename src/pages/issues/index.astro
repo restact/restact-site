@@ -211,6 +211,47 @@ import '../../styles/issues.css';
         </div>
       </div>
     </section>
+    <details id="about-demo" hidden>
+      <summary>About this demo</summary>
+      <dl>
+        <dt>How can I tell where the JavaScript runs?</dt>
+        <dd data-mode="live">
+          In #122, expand <strong>Under the hood</strong>. Choose <strong>Run original first</strong> if offered,
+          then <strong>Open JSON</strong>. Save the suggested change and refresh the JSON tab.
+          The first ID changes from 124 to 123, even though that tab has no tracker code.
+          You can also <a href="/issues/build/#what-goes-over-the-wire">inspect the HTTP requests</a>.
+        </dd>
+        <dd data-mode="guided">
+          This guided demo shows preset results in your browser. It never runs the
+          JavaScript you see. <a href="/issues/build/#check-it-without-the-tracker">See how to check a live server’s answer</a>.
+        </dd>
+
+        <dt>Which demo link should I share?</dt>
+        <dd>After trying a feature request, choose <strong>Copy exercise link</strong> under <strong>What’s next?</strong> That link
+          opens the original exercise with none of your changes.</dd>
+
+        <dt>Can other visitors see my changes?</dt>
+        <dd data-mode="live">
+          Your project is private. To show someone a saved result,
+          expand <strong>Try it in another browser</strong> and create a read-only link. Anyone with the link
+          can see the latest result on refresh. Choose <strong>Revoke</strong> to stop sharing.
+        </dd>
+        <dd data-mode="guided">Your changes stay in this tab. The guided demo has no read-only links.</dd>
+
+        <dt>How long will my changes last?</dt>
+        <dd data-mode="live">
+          Your project and its links expire after five minutes of inactivity or 20 minutes in total.
+          Use <strong>Download views</strong> to keep your saved code. <strong>End project</strong> removes it early.
+        </dd>
+        <dd data-mode="guided">
+          The presets you apply last for this tab’s session. Choose <strong>Start over</strong> to reset them.
+        </dd>
+
+        <dt>Can I run this example myself?</dt>
+        <dd>Yes. <a href="/issues/build/#run-it-locally">Run the tracker example locally</a> to change
+          the JavaScript and call the rule from your terminal.</dd>
+      </dl>
+    </details>
   </div>
 </Base>
 <script>

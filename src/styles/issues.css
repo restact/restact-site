@@ -154,6 +154,13 @@
 .tracker #visitor-check div {min-height:70px;}
 @media(max-width:350px) { .tracker #visitor-check {padding:10px;} }
 
+.tracker #about-demo {margin-top:24px; border-top:1px solid var(--hair);}
+.tracker #about-demo summary {padding:14px 0; color:var(--ink-2);}
+.tracker #about-demo[open] summary {color:var(--signal);}
+.tracker #about-demo dl {max-width:68ch; font-size:.95rem;}
+.tracker #about-demo dt {color:var(--ink);font-weight:650;margin-bottom:5px;}
+.tracker #about-demo dt:not(:first-child) {margin-top:20px;}
+.tracker #about-demo dd {margin:0;}
 .tracker #report {margin-top:16px; max-width:60ch; font-size:.9rem;}
 .tracker #report summary {color:var(--ink-3); font-weight:500;}
 .tracker #report-id {user-select:all; font-weight:650;}

@@ -20,6 +20,17 @@ async function inView(page, selector) {
     return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
   }), selector + ' should be visible without scrolling');
 }
+async function checkDemoHelp(page, mode) {
+  const help = page.locator('#about-demo');
+  const toggle = help.locator('summary');
+  assert(!await help.evaluate(el => el.open));
+  await toggle.press('Enter');
+  const answers = help.locator('dd:visible');
+  assert.equal(await answers.count(), await help.locator('dt').count());
+  assert.match(await help.innerText(), mode === 'live' ? /Run original first/ : /Start over/);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await toggle.press('Enter');
+}
 async function order(page, ids) {
   await page.waitForFunction(expected => document.querySelector('#ids')?.textContent === expected
     && !document.querySelector('#edit').disabled, '[' + ids.join(', ') + ']');
@@ -66,6 +77,7 @@ async function check(mode) {
     await shot(page, 'sample');
     assert.equal(await page.getAttribute('#site-nav a[aria-current]', 'href'), '/issues/?implement=122');
     await inView(page, '#save');
+    await checkDemoHelp(page, 'live');
     assert(!await page.isVisible('#destination'));
     assert(!await page.isVisible('#next'));
     assert(!await page.isVisible('#sample'));
@@ -103,6 +115,7 @@ async function check(mode) {
     await order(reader, votes);
     expectTraffic(reads, 'GET /act/issues:priority');
     assert.equal(await reader.isVisible('#edit'), false);
+    assert(!await reader.isVisible('#about-demo'));
     assert.match(await reader.innerText('#title'), /matches/);
     assert.equal(await reader.inputValue('#source'), '');
     await reader.click('[data-issue="124"]');
@@ -346,6 +359,7 @@ async function check(mode) {
     await page.reload();
     await order(page, ranked);
     await shot(page, 'narrow');
+    await checkDemoHelp(page, 'guided');
     await page.click('[data-request="114"]');
     await page.click('#implement');
     await page.click('#save');
