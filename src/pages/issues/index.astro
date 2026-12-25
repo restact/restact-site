@@ -32,7 +32,7 @@ import '../../styles/issues.css';
     </div>
     <div hidden id="fallback">
       <a id="reopen" href="/issues/">Reopen the tracker</a>
-      <a id="try-guided" href="/issues/?guided=1" target="_blank" rel="noreferrer">Try the guided demo in a new tab ↗</a>
+      <a id="try-guided" href="/issues/?guided=1" target="_blank" rel="noreferrer">Open the guided demo ↗</a>
     </div>
     <section id="closed-link" class="frame" tabindex="-1" aria-labelledby="closed-title" hidden>
       <h2 id="closed-title">This shared view is unavailable</h2>
@@ -134,6 +134,7 @@ import '../../styles/issues.css';
           <label id="naming" hidden>View name <input id="name" maxlength="24" pattern="[a-z][a-zA-Z0-9]{0,23}" /></label>
           <p id="audience"></p>
           <div class="line" id="save-actions">
+            <span id="save-progress" role="status"></span>
             <button type="submit" class="btn btn--primary" id="save"></button>
             <button id="options" type="button" aria-controls="destination" aria-expanded="false">Save options</button>
           </div>

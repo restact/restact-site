@@ -55,7 +55,11 @@
 .tracker #panel #request-log p {margin:4px 0 0;}
 .tracker #panel .extra > p {margin:8px 0;}
 .tracker #naming {display:block;margin-top:14px;}
-.tracker #save-actions {margin-top:16px;}
+/* Keep the action row's height even when the buttons wrap on narrow screens. */
+.tracker #save-actions {margin-top:16px; position:relative;}
+.tracker #save-progress {position:absolute; inset-inline:0; color:var(--signal); font-weight:600; pointer-events:none;}
+.tracker #save-progress:not(:empty) ~ button {visibility:hidden;}
+.tracker #failure {scroll-margin-block:76px 16px;}
 .tracker #panel {padding:clamp(18px,2vw,30px); box-shadow:0 8px 25px #13244609;}
 .tracker #panel h2 {font-size:clamp(1.45rem,2vw,1.8rem);margin:8px 0 10px;}
 .tracker #panel p:not(:empty) {margin-block:10px 14px;}
@@ -128,7 +132,7 @@
   .tracker {padding-top:24px;}
 }
 
-.tracker #fallback {display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px;}
+.tracker #fallback {scroll-margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px;}
 .tracker #session-note {
   position:sticky;top:calc(var(--header-h) + 8px);z-index:2;padding:10px 16px;margin-bottom:16px;
   background:color-mix(in srgb,var(--warn) 8%,var(--surface));border-left:3px solid var(--warn);border-radius:4px;

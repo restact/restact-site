@@ -386,8 +386,30 @@ async function check(mode) {
     await page.waitForSelector('#diff');
     await shot(page, 'phone-edit');
     await inView(page, '#save');
+    // Observe each stage while its real request is still in flight, even on a fast host.
+    const stages = [];
+    const saveTop = await page.locator('#save-actions').evaluate(el => el.getBoundingClientRect().top);
+    const path = /\/(?:_issuetracker|act\/issues:priority(?:\/code)?)$/;
+    const observe = async route => {
+      stages.push(await page.locator('#save-progress').evaluate(status => {
+        const bounds = status.getBoundingClientRect();
+        return { text: status.innerText, top: status.parentElement.getBoundingClientRect().top,
+          visible: bounds.top >= 0 && bounds.bottom <= innerHeight && bounds.height > 0,
+          locked: document.querySelector('#save').disabled };
+      }));
+      await route.continue();
+    };
+    await page.route(path, observe);
     await page.click('#save');
     await order(page, ranked);
+    await page.unroute(path, observe);
+    assert.deepEqual(stages.map(stage => stage.text),
+      ['Opening your project…', 'Opening your project…', 'Saving JavaScript…', 'Saved. Running on the server…']);
+    for (const stage of stages) {
+      assert(stage.visible && stage.locked, stage.text);
+      assert.equal(stage.top, saveTop, 'the action row should stay in place during the save');
+    }
+    assert.equal(await page.textContent('#save-progress'), '');
     expectTraffic(history, 'POST /_issuetracker', 'GET /act/issues:priority',
       'PUT /act/issues:priority/code', 'GET /act/issues:priority');
     await shot(page, 'phone-saved');

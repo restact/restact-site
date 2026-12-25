@@ -4,6 +4,10 @@ The live experience begins at **Implement this feature** on the homepage.
 The visitor only needs a browser. The website serves the built Astro files,
 shows a sample on the first visit to `/issues/` and routes a small set of
 operations to REST:ACT. On restactd the first save creates a private copy.
+Watch the Save row as the project opens, the browser sends the JavaScript
+and the server runs the saved rule. If the write succeeds but the following
+GET fails, retrying the result only repeats the GET.
+
 Keep this launcher on loopback. For a private VPS trial, follow the
 [hosting guide](ops/acorn/README.md) for the supervised service, Cloudflare
 settings, project revocation and launch checks.

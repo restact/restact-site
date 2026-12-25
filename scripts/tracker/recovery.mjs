@@ -86,9 +86,21 @@ export async function recovery(browser) {
     await page.route('**/act/issues:priority/code', route => route.fulfill({
       status: 429, headers: { 'Retry-After': '2' }, json: { error: 'Too many saves.' },
     }), { times: 1 });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#save').evaluate(button => button.scrollIntoView({ block: 'end', behavior: 'instant' }));
     await page.click('#save');
     await page.waitForSelector('#try-guided');
     assert.match(await page.innerText('#failure'), /Retry in 2 seconds/);
+    assert.equal(await page.textContent('#save-progress'), '');
+    assert(await page.isEnabled('#save'));
+    await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished)));
+    for (const selector of ['#save', '#failure', '#try-guided']) {
+      assert(await page.locator(selector).evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.top >= 0 && box.bottom <= innerHeight;
+      }), selector + ' should be visible after a rejected save');
+    }
     assert.equal(await page.inputValue('#source'), draft);
     traffic.length = 0;
     await page.route('**/act/issues:priority', route => route.fulfill({

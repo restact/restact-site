@@ -145,7 +145,9 @@ export function init() {
       if (exercise) name = target(exercise);
       if (!project.views.some(item => item.name === name)) name = initial;
     } else if (data.action !== 'read') {
+      if (data.action !== 'restore') write('save-progress', data.action === 'create' ? 'Adding your view…' : 'Saving JavaScript…');
       project = await save(data);
+      if (data.action !== 'restore') write('save-progress', 'Saved. Running on the server…');
       saved = true;
     }
 
@@ -225,8 +227,10 @@ export function init() {
         if (latest) { write('latest', latest.source); show('conflict', true); }
       }
       if (view) views.value = view.name;
-      if (draft && !el('fallback').hidden) {
-        el('failure').after(el('fallback'));
+      if (draft) {
+        const fallback = el('fallback');
+        if (!fallback.hidden) el('failure').after(fallback);
+        (fallback.hidden ? el('failure') : fallback).scrollIntoView({ block: 'nearest', behavior: 'instant' });
       }
     } finally {
       busy = false;
@@ -613,9 +617,10 @@ export function init() {
     show('session-note', true);
   }
 
-  async function activate() {
+  async function activate(saving = false) {
     if (!sample()) return;
-    write('mode', 'Starting your project on ' + mode + '…');
+    if (saving) write('save-progress', 'Opening your project…');
+    else write('mode', 'Starting your project on ' + mode + '…');
     try {
       view = await request({ action: 'open', name: initial });
     } catch (error) {
@@ -623,6 +628,8 @@ export function init() {
       write('mode', 'Sample issues · Save to make your own copy');
       throw error;
     }
+    // A first save renders the project with its result, so the controls don't shift mid-request.
+    if (saving && view.source === original) return;
     render();
     if (el('editor').hidden) inspect(selected);
     else refreshDraft();
@@ -632,10 +639,19 @@ export function init() {
   }
 
   async function change(action: string) {
-    await activate();
+    const opening = sample();
+    await activate(true);
     const old = view;
-    view = await request({ action, name: action === 'create' ? input('name').value : view.name,
-      source: action === 'restore' ? undefined : source.value });
+    try {
+      view = await request({ action, name: action === 'create' ? input('name').value : view.name,
+        source: action === 'restore' ? undefined : source.value });
+    } catch (error) {
+      if (opening) {
+        render();
+        refreshDraft();
+      }
+      throw error;
+    }
     render(old.ids);
     result(old, action);
     focus('board');
@@ -677,7 +693,10 @@ export function init() {
   el('run').onclick = () => task(async () => { await activate(); focus('json'); }, !el('editor').hidden);
   el('editor').onsubmit = e => {
     e.preventDefault();
-    task(() => change(input('create').checked ? 'create' : 'save'), true);
+    task(async () => {
+      try { await change(input('create').checked ? 'create' : 'save'); }
+      finally { write('save-progress', ''); }
+    }, true);
   };
   el('retry-result').onclick = () => task(() => open(view.name));
   el('restore').onclick = () => task(() => change('restore'));
