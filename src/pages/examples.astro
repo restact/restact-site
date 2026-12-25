@@ -1,23 +1,16 @@
 ---
 import { DEMO_URL } from '../site.config';
 import Base from '../layouts/Base.astro';
-import CodeBlock from '../components/CodeBlock.astro';
+import Tabs from '../components/Tabs.astro';
+import ExampleCase from '../components/ExampleCase.astro';
 import ExampleList from '../components/ExampleList.astro';
-import { examples, callPath, commands, type Example } from '../lib/examples';
-
-// One record per line makes it easy to compare the input fields with the rule.
-function sample(data: Example['data']) {
-  const entries = Object.entries(data);
-  const [name, records] = entries[0];
-  if (entries.length !== 1 || !Array.isArray(records)) return JSON.stringify(data, null, 2);
-  return ['{', '  "' + name + '": [', records.map(item => '    ' + JSON.stringify(item)).join(',\n'), '  ]', '}'].join('\n');
-}
+import { examples, casesFor } from '../lib/examples';
 ---
 <Base title="Five REST:ACT examples" description="See how to add a feature to a support inbox, marketplace, project board, release process or community calendar. Try each server rule with sample data.">
   <div class="container examples">
     <header>
       <h1>What could you build?</h1>
-      <p>Pick a feature request. See what the site provides, who writes the rule and what the server returns. Each example includes a script you can run locally.</p>
+      <p>Pick a feature request and compare two sample outcomes. See what changes when someone edits a rule, supplies a different input or updates a record.</p>
     </header>
     <div class="layout">
       <aside id="ideas">
@@ -28,34 +21,28 @@ function sample(data: Example['data']) {
         </div>
       </aside>
       <div>
-        {examples.map(item => (
-          <article id={item.id} aria-labelledby={item.id + '-title'}>
-            <div class="type">{item.label}<span aria-hidden="true">/</span>{item.method === 'POST' ? 'Action' : 'Function'}</div>
-            <h2 id={item.id + '-title'}>{item.title}</h2>
-            <p class="request">{item.request}</p>
-            <p><strong>What the site provides</strong> {item.site}</p>
-            <p><strong>Who writes the rule</strong> {item.author}</p>
-            <div class="wire">
-              <code><b>{item.method}</b> {callPath(item)}</code>
-              <code><span>Example response</span>{JSON.stringify(item.result)}</code>
-            </div>
-            <p>{item.outcome}</p>
-            {item.id === 'project' && <p class="note">This action changes the record. If every update must follow this rule, the site must also restrict direct writes and other ways to change the stage.</p>}
-            <details>
-              <summary>See the sample data and JavaScript</summary>
-              <CodeBlock label={'/act/' + item.object} lang="json" code={sample(item.data)} wrap />
-              <CodeBlock label={item.verb + '.js'} lang="js" code={item.source} wrap />
-            </details>
-            <details>
-              <summary>Run it on a local server</summary>
-              <p>Start a fresh <a href="/start/#server">local restactd</a> with JavaScript enabled. In a second terminal, paste the commands below. They replace the sample object and verb. Keep this unauthenticated server on loopback.</p>
-              <CodeBlock variant="terminal" code={commands(item)} />
-              <p><strong>Try a change</strong> {item.experiment}</p>
-              {item.id === 'project' && <p>Check the saved stage with <code>curl http://127.0.0.1:8080/act/task</code>.</p>}
-            </details>
-            <a class="back" href="#ideas">All five examples ↑</a>
-          </article>
-        ))}
+        {examples.map(item => {
+          const [first, second] = casesFor(item);
+          return (
+            <article id={item.id} aria-labelledby={item.id + '-title'}>
+              <div class="type">{item.label}<span aria-hidden="true">/</span>{item.method === 'POST' ? 'Action' : 'Function'}</div>
+              <h2 id={item.id + '-title'}>{item.title}</h2>
+              <p class="request">{item.request}</p>
+              <p>{item.author}</p>
+              <h3>{item.compare}</h3>
+              <Tabs bare id={item.id} label={item.compare} tabs={[
+                { id: 'first', label: first.label },
+                { id: 'second', label: second.label },
+              ]}>
+                <ExampleCase slot="first" item={first} />
+                <ExampleCase slot="second" item={second} />
+              </Tabs>
+              <p class="site"><strong>What the site provides</strong> {item.site}</p>
+              {item.id === 'project' && <p class="note">If every update must follow this rule, the site must also restrict direct writes and other ways to change the stage.</p>}
+              <a class="back" href="#ideas">All five examples ↑</a>
+            </article>
+          );
+        })}
         <section class="finish">
           <h2>Choose a first feature</h2>
           <p>Find a rule someone already keeps in a spreadsheet or script. Give it a small sample record, a result your app can validate and a URL. Test it as a second user before sharing it.</p>
@@ -83,20 +70,10 @@ function sample(data: Example['data']) {
   h2 {font-size:clamp(1.7rem,2.6vw,2.3rem);letter-spacing:-.035em;margin-top:7px;}
   .request {font-size:1.19rem;line-height:1.48;color:var(--ink);margin-bottom:24px;}
   p {color:var(--ink-2);margin-top:14px;}
-  strong {display:block;color:var(--ink);font-weight:650;}
-  .wire {background:var(--sunk);border-radius:8px;margin-top:22px;padding:16px 20px;}
-  code {overflow-wrap:anywhere;font-size:.94rem;}
-  .wire code {display:block;}
-  .wire b {color:var(--signal);}
-  .wire span {display:block;margin:13px 0 2px;color:var(--ink-3);font:500 .83rem var(--font-sans);}
+  h3 {font-size:1.05rem;margin:24px 0 10px;line-height:1.4;}
+  .site {font-size:.95rem;margin-top:18px;}
+  .site strong {display:block;color:var(--ink);font-weight:650;}
   .note {font-size:.94rem;border-left:2px solid var(--warn);padding-left:14px;}
-  details {border-bottom:1px solid var(--hair);}
-  details:first-of-type {margin-top:16px;border-top:1px solid var(--hair);}
-  details[open] {padding-bottom:22px;}
-  summary {cursor:pointer;font-weight:600;padding:13px 0;color:var(--signal);}
-  summary+p {margin-top:0;}
-  details :global(figure) {margin-top:12px;}
-  details :global(pre) {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;}
   .other {display:grid;justify-items:start;gap:10px;margin-top:24px;font-weight:570;font-size:1rem;}
   .back {display:none;}
   @media(max-height:730px) {aside {position:static;}}
@@ -106,8 +83,7 @@ function sample(data: Example['data']) {
     aside {position:static;}
     article+article,.finish {margin-top:30px;padding-top:26px;}
     .back {display:inline-block;margin-top:16px;font-size:.94rem;}
-    .wire {padding:12px;}
-    .wire code {font-size:.84rem;}
+    .request {margin-bottom:12px;}
   }
 </style>
 <script>

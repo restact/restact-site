@@ -1,7 +1,7 @@
 // Optional integration checks. Reuse the same isolated server setup as the live demos.
 import assert from 'node:assert/strict';
 import { runtime } from './club/runtime.mjs';
-import { examples, callPath, uploadPath } from '../src/lib/examples.ts';
+import { examples, casesFor, callPath, uploadPath } from '../src/lib/examples.ts';
 
 async function check(mode) {
   const server = await runtime(mode);
@@ -11,7 +11,7 @@ async function check(mode) {
     return response;
   };
   try {
-    for (const item of examples) {
+    for (const item of examples.flatMap(casesFor)) {
       const object = '/act/' + item.object;
       await request(object, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item.data),
@@ -22,10 +22,10 @@ async function check(mode) {
       const run = async () => (await request(callPath(item), { method: item.method })).json();
       assert.deepEqual(await run(), item.result);
       if (item.method === 'POST') {
-        assert.equal((await (await request(object)).json()).stage, 'review');
+        assert.equal((await (await request(object)).json()).stage, item.result.stage);
         assert.deepEqual(await run(), item.result);
       }
-      console.log(mode, item.method, callPath(item), JSON.stringify(item.result));
+      console.log(mode, item.label, item.method, callPath(item), JSON.stringify(item.result));
     }
   } finally { await server.close(); }
 }

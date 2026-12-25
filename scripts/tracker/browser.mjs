@@ -3,6 +3,7 @@ import { checkPermissions } from './permissions.mjs';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { serve } from './server.mjs';
+import { examples, casesFor, callPath, commands } from '../../src/lib/examples.ts';
 import { issues, proposals, guidedResult, modulePath, original } from '../../src/lib/issues.ts';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
@@ -368,9 +369,29 @@ async function check(mode) {
     await page.click('#details');
     await page.click('#example-link');
     await page.waitForURL(server.origin + '/examples/#community');
-    await page.locator('#community summary').first().press('Enter');
-    await page.waitForSelector('#community pre');
-    await shot(page, 'example');
+    for (const example of examples) {
+      const article = page.locator('#' + example.id);
+      const choices = casesFor(example);
+      const tab = article.getByRole('tab', { selected: true });
+      for (const choice of choices) {
+        assert.equal(await tab.innerText(), choice.label);
+        const panel = article.getByRole('tabpanel');
+        assert.equal(await panel.locator('h4').innerText(), choice.headline);
+        const wire = await panel.locator('.wire').innerText();
+        assert(wire.includes(choice.method + ' ' + callPath(choice)));
+        assert(wire.includes(JSON.stringify(choice.result)));
+        await panel.locator('summary').first().press('Enter');
+        const blocks = panel.locator('pre code');
+        assert.deepEqual(JSON.parse(await blocks.nth(0).textContent()), choice.data);
+        assert.equal(await blocks.nth(1).textContent(), choice.source);
+        await panel.locator('summary').last().press('Enter');
+        assert.equal(await blocks.nth(2).textContent(), commands(choice));
+        if (example.id === 'community') await shot(page, 'example');
+        await tab.press('ArrowRight');
+      }
+      assert.equal(await tab.innerText(), choices[0].label);
+    }
+    expectTraffic(history);
     await page.goto(server.origin + '/start/app/');
     assert.equal(await page.innerText('#bot-state'), 'Sample output');
     assert(!await page.isVisible('#bot-run'));

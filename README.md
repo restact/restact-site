@@ -35,9 +35,11 @@ edit URL to try the presets without a runtime.
 
 ## Examples for other apps
 
-The homepage and tracker point to `/examples/`. The five requests, sample objects,
-programs and expected responses live in `src/lib/examples.ts`. With the same runtime
-setup as the [tracker](TRACKER.md), run `pnpm test:examples` to check both servers.
+The homepage and tracker point to `/examples/`. Each feature request has two sample outcomes.
+The tabs switch between prebuilt examples and make no server calls. The selected data,
+JavaScript, expected response and local commands come from `src/lib/examples.ts`.
+With the same runtime setup as the [tracker](TRACKER.md), run `pnpm test:examples`
+to check all ten cases on both servers.
 Pass `restactd` or `restact-js` to check one. This optional test uses disposable projects.
 The static page needs neither runtime and includes copyable commands for local restactd.
 

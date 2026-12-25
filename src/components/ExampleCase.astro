@@ -1,0 +1,57 @@
+---
+import CodeBlock from './CodeBlock.astro';
+import { callPath, commands, type Scenario } from '../lib/examples';
+
+interface Props { item: Scenario }
+const { item } = Astro.props;
+
+// One record per line makes it easy to compare the input fields with the rule.
+function sample(data: Scenario['data']) {
+  const entries = Object.entries(data);
+  const [name, records] = entries[0];
+  if (entries.length !== 1 || !Array.isArray(records)) return JSON.stringify(data, null, 2);
+  return ['{', '  "' + name + '": [', records.map(item => '    ' + JSON.stringify(item)).join(',\n'), '  ]', '}'].join('\n');
+}
+---
+<div class="outcome">
+  <h4>{item.headline}</h4>
+  <p>{item.outcome}</p>
+  <div class="wire">
+    <code><b>{item.method}</b> {callPath(item)}</code>
+    <code><span>Sample response</span>{JSON.stringify(item.result)}</code>
+  </div>
+</div>
+<details>
+  <summary>See the sample data and JavaScript</summary>
+  <CodeBlock label={'/act/' + item.object} lang="json" code={sample(item.data)} wrap />
+  <CodeBlock label={item.verb + '.js'} lang="js" code={item.source} wrap />
+</details>
+<details>
+  <summary>Run it on a local server</summary>
+  <p>Start a fresh <a href="/start/#server">local restactd</a> with JavaScript enabled. In a second terminal, paste the commands below. They replace the sample object and verb. Keep this unauthenticated server on loopback.</p>
+  <CodeBlock variant="terminal" code={commands(item)} />
+  {item.method === 'POST' && <p>Check the saved stage with <code>curl http://127.0.0.1:8080/act/task</code>.</p>}
+</details>
+
+<style>
+  .outcome {padding:18px 20px;background:var(--sunk);border-radius:8px;margin-bottom:16px;}
+  h4 {font-size:1.16rem;line-height:1.3;letter-spacing:-.015em;}
+  p {color:var(--ink-2);font-size:1rem;margin-top:6px;}
+  .wire {margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+  code {overflow-wrap:anywhere;font-size:.9rem;}
+  .wire code {display:block;}
+  .wire b {color:var(--signal);}
+  .wire span {display:block;margin:10px 0 2px;color:var(--ink-3);font:500 .83rem var(--font-sans);}
+  details {border-bottom:1px solid var(--hair);}
+  details:first-of-type {border-top:1px solid var(--hair);}
+  details[open] {padding-bottom:22px;}
+  summary {cursor:pointer;font-weight:600;padding:13px 0;color:var(--signal);}
+  summary+p {margin-top:0;}
+  details :global(figure) {margin-top:12px;}
+  details :global(pre) {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;}
+  @media(max-width:860px) {
+    .outcome {padding:14px;}
+    code {font-size:.84rem;}
+    summary {font-size:.95rem;}
+  }
+</style>
