@@ -160,8 +160,9 @@ stored value the site is light, whatever the OS prefers: dark applies only after
 
 ![Acorn preview showing different results from the same GET](public/og-acorn.png)
 
-The homepage, demo, tracker walkthrough and app and client guides use this
-1200 × 630 card. To regenerate it after
+The homepage uses the [project preview](public/og.png) with the headline
+**A web you can shape.** The demo, tracker walkthrough and app and client
+guides use the Acorn card above. To regenerate it after
 a visual or scoring change, run `pnpm build`, then `node scripts/og/acorn.mjs`
 with the [Chromium settings](TRACKER.md#see-the-effect) and run `pnpm verify`.
 The renderer reads the built site's fonts, wordmark and Acorn icon and
@@ -171,8 +172,8 @@ The canonical address stays at `/issues/` for all demo sessions. Share
 landing on the canonical static tracker can open the live demo from the
 header once the live build setting is enabled.
 
-The [proposed GitHub card](scripts/og/github.png) shows the second
-exercise, adding a view for unanswered issues. Run
+The [proposed GitHub card](scripts/og/github.png) pairs the homepage
+headline with the two different outcomes of the triage rule. Run
 `node scripts/og/acorn.mjs --github` after the same build to render the
 1280 × 640 PNG. It stays outside the public site. Applying the card in
 [repository settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)

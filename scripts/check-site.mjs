@@ -91,7 +91,7 @@ const fileFor = (r) => {
 };
 
 const titles = new Set();
-const acornPages = new Set(['/', '/issues/', '/issues/build/', '/start/app/', '/start/client/']);
+const acornPages = new Set(['/issues/', '/issues/build/', '/start/app/', '/start/client/']);
 const liveDemo = process.env.PUBLIC_ACORN_LIVE === '1';
 const demo = (liveDemo ? 'https://demo.restact.org' : '') + '/issues/?implement=122';
 
@@ -189,6 +189,7 @@ for (const file of pages) {
     err(page, 'demo link still opens the static copy');
   }
   if (page === '/') {
+    if (og !== new URL('/og.png', SITE_URL).href) err(page, 'use the project preview on the homepage');
     if (!html.includes('href="' + demo.replace('122', '114') + '"')) err(page, 'missing add-a-view exercise');
     for (const section of ['header', 'main', 'footer']) {
       const area = html.split('<' + section)[1]?.split('</' + section + '>')[0];

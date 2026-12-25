@@ -16,7 +16,7 @@ export const SITE = {
   name: 'REST:ACT',
   /** Keep the default description short enough for a link preview. */
   description:
-    'REST:ACT lets authorized users add sandboxed server functions over HTTP. Try changing one rule that an issue tracker and a triage bot both use.',
+    'What if you could edit what a website does as naturally as you edit what it says? REST:ACT is an open HTTP protocol for a mutable web.',
   /** Public assets only. Never build a preview from a visitor's project. */
   acornImage: {
     path: '/og-acorn.png', width: 1200, height: 630,

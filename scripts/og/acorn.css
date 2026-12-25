@@ -48,6 +48,6 @@
 
 #card.github {height:640px;grid-template-columns:1fr 488px;}
 #card.github p {font-size:30px;}
-.github #example code {font-size:26px;}
-.github #example #before, .github #example #after {margin-top:6px;}
-.github #example #after b {color:var(--signal);}
+#card.github h1 {font-size:84px;}
+.github #example strong {display:block;font-size:28px;line-height:1.3;letter-spacing:-.03em;}
+.github #example strong + div {border-top:2px solid var(--hair);padding-top:24px;}

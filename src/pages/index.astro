@@ -20,14 +20,14 @@ const jsonLd = {
 };
 ---
 
-<Base fullTitle="REST:ACT — Let users add API endpoints over HTTP" jsonLd={jsonLd}>
+<Base fullTitle="REST:ACT — A web you can shape" jsonLd={jsonLd}>
   <section class="hero container" aria-labelledby="title">
     <div>
-      <h1 id="title">Let users add <br /><span>API endpoints.</span></h1>
+      <h1 id="title">A web you <br />can shape<span>.</span></h1>
       <p>
-        REST:ACT is an open HTTP protocol. You choose who can upload a function to your server and who can call it by URL.
+        REST:ACT is an open HTTP protocol. With a site’s permission, you can change how a feature works or add one of your own.
       </p>
-      <p class="challenge">Change one line of JavaScript in the tracker. Which issue will the triage bot pick first?</p>
+      <p class="challenge">Try it here. Change one line of server-side JavaScript and see which issue the triage bot picks first.</p>
     </div>
     <div class="art" id="mutable-web"><FeatureRequest /></div>
     <div class="actions">
@@ -134,9 +134,9 @@ const jsonLd = {
   .hero .art { grid-area: 1 / 2 / 3 / 3; }
   .hero .actions { align-self: start; }
   h1 {
-    font-size: clamp(3rem, 5.65vw, 4.92rem);
+    font-size: clamp(3.65rem, 7vw, 6.1rem);
     font-weight: 750;
-    line-height: 1.04;
+    line-height: .99;
     letter-spacing: -.057em;
     margin-left: -.05em;
   }
@@ -206,7 +206,7 @@ const jsonLd = {
     .hero, .split, .limits { grid-template-columns: 1fr; gap: 32px; }
     .hero { padding-block: 24px 38px; gap: 18px; }
     .hero .art { grid-area: auto; }
-    h1 { font-size: clamp(2.45rem, 12.3vw, 4.6rem); }
+    h1 { font-size: clamp(3.125rem, 16vw, 5.5rem); }
     .hero p { margin-top: 18px; max-width: 45ch; font-size: 1.125rem; }
     .hero .challenge { display: none; }
     .actions { justify-content:center; margin:0; }
@@ -218,6 +218,7 @@ const jsonLd = {
     .copy { max-width: 60ch; }
   }
   @media (max-width: 370px) {
+    h1 {font-size:3.125rem;}
     .hero {padding-top:16px;gap:14px;}
     .hero p {font-size:1.05rem;margin-top:12px;}
   }
