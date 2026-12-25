@@ -4,7 +4,9 @@ The live experience begins at **Implement this feature** on the homepage.
 The visitor only needs a browser. The website serves the built Astro files,
 shows a sample on the first visit to `/issues/` and routes a small set of
 operations to REST:ACT. On restactd the first save creates a private copy.
-Keep this launcher on loopback.
+Keep this launcher on loopback. For a private VPS trial, follow the
+[hosting guide](ops/acorn/README.md) for the supervised service, Cloudflare
+settings, project revocation and launch checks.
 
 ## Run it
 
@@ -144,9 +146,10 @@ A runtime without private upload defaults may expose source during creation.
 ## Admission and overload
 
 Without hosting settings, use the printed loopback URL. The launcher listens
-on 127.0.0.1 in every mode. For a private trial behind a tunnel, set the
-following on the launcher and run `pnpm tracker`. Keep credentials outside
-the repository, client bundle, screenshots and logs.
+on 127.0.0.1 in every mode. For local testing, `pnpm tracker` accepts the
+settings below. On the VPS use the service template instead. Its launcher
+requires explicit settings and loads the secret from a systemd credential.
+Keep credentials outside the repository, client bundle, screenshots and logs.
 
 | Variable | Meaning |
 |---|---|
@@ -161,9 +164,9 @@ configuration stops startup. Only shared restactd supports this mode. Keep
 the HTTPS origin configured when switching a tunnel to guided-only mode.
 Restarting ends every temporary project. The tunnel must preserve the public
 Host and the browser's Origin. The site ignores forwarded host and IP headers.
-Keep the actual runtime listener private. Route `/issues/`, `/_issuetracker`
-and `/act/` to the launcher without shared caching. The HTML reflects session
-state. Keep a static guided copy available independently for launcher outages.
+Keep the actual runtime listener private. Route the entire demo hostname to
+the launcher without shared caching. The HTML reflects session state. Keep
+the static guided copy on restact.org independent of launcher outages.
 
 The first run, share or save loads the [Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/).
 Before creating a session, the launcher checks the proof with
@@ -205,7 +208,8 @@ child process. Use external supervision for the launcher itself.
 
 After a build, run `pnpm test:admission` and `pnpm test:tracker`. The tests
 simulate Turnstile without sending proofs to Cloudflare. They cover admission
-failures, queue deadlines, independent reader limits and guided-only mode.
+failures, queue deadlines, independent reader limits, guided-only mode,
+anonymous probes and operator revocation during an active read.
 The browser test stops its own disposable host and checks draft recovery,
 a new save and invalidation of the old link. Repeat with the actual hostname,
 keys and tunnel in a private environment before public access.

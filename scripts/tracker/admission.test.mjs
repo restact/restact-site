@@ -1,8 +1,16 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { configuration } from '../../ops/acorn/launcher.mjs';
+import { listen, run } from '../../ops/acorn/operator.mjs';
+import { probe } from '../../ops/acorn/probe.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { bucket, listenerPort, settings, workQueue } from './admission.mjs';
+import { modulePath, proposals } from '../../src/lib/issues.ts';
+import { runtime } from '../club/runtime.mjs';
 import { serve } from './server.mjs';
 
 const origin = 'https://acorn.example';
@@ -79,7 +87,7 @@ function send(server, path, body, headers = {}) {
       res.on('end', () => resolve({ text, status: res.statusCode, headers: res.headers }));
     });
     req.on('error', reject);
-    req.end(body && JSON.stringify(body));
+    req.end(typeof body === 'string' ? body : body && JSON.stringify(body));
   });
 }
 const open = { action: 'open', name: 'priority' };
@@ -94,6 +102,7 @@ test('a stalled verification cannot fill the runtime queue, bad proofs never boo
   });
   const server = await serve('restactd', undefined, 1, undefined, { access, startHost: () => { boots++; throw Error(); } });
   t.after(() => { gate.resolve(); return server.close(); });
+  await probe(origin, 'live', new URL(server.origin).port);
   const page = await send(server, '/issues/');
   assert.match(page.text, /data-site-key="public_key"/);
   assert(!page.text.includes(config.ACORN_TURNSTILE_SECRET));
@@ -142,6 +151,7 @@ test('guided-only switch leaves the static exercise available and rejects all li
   const access = settings({ ACORN_PUBLIC_ORIGIN: origin, ACORN_GUIDED_ONLY: '1' });
   const server = await serve('restactd', undefined, 1, undefined, { access });
   t.after(() => server.close());
+  await probe(origin, 'guided', new URL(server.origin).port);
   const page = await send(server, '/issues/');
   assert.equal(page.status, 200);
   assert.doesNotMatch(page.text, /name="tracker-runtime"/);
@@ -161,4 +171,78 @@ test('runtime capacity failures permit retry, but a CPU overrun needs an edit', 
   code = 'cpu-budget';
   await assert.rejects(app.run('priority', false), { status: 422, message: /CPU budget/ });
   await assert.rejects(app.run('priority', true), { status: 422, message: 'This view is unavailable.' });
+});
+
+test('service requires an explicit hosting configuration and fails closed without credentials', async () => {
+  const env = { ACORN_PORT: '8788', ACORN_PUBLIC_ORIGIN: origin, ACORN_GUIDED_ONLY: '1' };
+  assert.deepEqual(await configuration(env), { port: 8788, access: { origin, guidedOnly: true } });
+  for (const key of Object.keys(env)) await assert.rejects(configuration({ ...env, [key]: undefined }));
+  await assert.rejects(configuration({ ...env, ACORN_GUIDED_ONLY: '0' }), /credential/);
+});
+
+test('a report identifies just one session, and only the local socket can retire it', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'acorn-operator-'));
+  const socket = join(dir, 'operator.sock');
+  const access = settings(config, async () => Response.json({ success: true, action: 'acorn_open', hostname: 'acorn.example' }));
+  const entered = Promise.withResolvers(), gate = Promise.withResolvers();
+  let pause = false;
+  async function startHost(...args) {
+    const host = await runtime(...args);
+    return { ...host, async request(...requestArgs) {
+      if (pause && requestArgs[0].endsWith(':priority')) {
+        entered.resolve();
+        await gate.promise;
+      }
+      return host.request(...requestArgs);
+    } };
+  }
+  const server = await serve('restactd', undefined, 2, undefined, { access, startHost });
+  const operator = await listen(server, socket);
+  t.after(async () => {
+    gate.resolve();
+    operator.close();
+    await server.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const start = async () => {
+    const res = await send(server, '/_issuetracker', { ...open, proof: 'test' });
+    assert.equal(res.status, 200);
+    return { Cookie: res.headers['set-cookie'][0].split(';')[0] };
+  };
+  const first = await start(), second = await start();
+  const create = await send(server, modulePath('newView'), proposals[0].source,
+    { ...first, 'Content-Type': 'text/javascript', 'If-None-Match': '*' });
+  assert.equal(create.status, 200);
+  const share = await send(server, '/_issuetracker', { ...open, action: 'share' }, first);
+  const link = JSON.parse(share.text).views.find(view => view.name === 'priority').link;
+  const route = '/act/issues:priority';
+  const reader = { Authorization: 'Bearer ' + link };
+  const result = await send(server, route, null, reader);
+  assert.equal(result.status, 200);
+  const report = result.headers['x-acorn-report'];
+  assert.match(report, /^[a-f0-9]{20}$/);
+  assert.equal(report, share.headers['x-acorn-report']);
+  assert.notEqual(report, (await send(server, route, null, second)).headers['x-acorn-report']);
+  assert.equal((await send(server, route, null, { Authorization: 'Bearer ' + report })).status, 403);
+  assert.equal((await send(server, '/_issuetracker', { ...open, action: 'revoke-project', report }, first)).status, 403);
+  await assert.rejects(run('revoke ' + link, socket));
+  const status = await run('status', socket);
+  assert.equal(JSON.parse(status).sessions, 2);
+  for (const privateValue of [report, link, first.Cookie]) assert(!status.includes(privateValue));
+  assert.equal(JSON.parse(status).copies, 1);
+  pause = true;
+  const busy = send(server, route, null, reader);
+  await Promise.race([entered.promise, sleep(5000, null, { ref: false }).then(() => assert.fail('read never started'))]);
+  assert.equal(await run('revoke ' + report, socket), 'retiring');
+  assert.equal((await send(server, route, null, first)).status, 410);
+  pause = false;
+  gate.resolve();
+  assert.equal((await busy).status, 410);
+  assert.equal(JSON.parse(await run('status', socket)).copies, 0);
+  assert.equal(await run('revoke ' + report, socket), 'absent');
+  for (const headers of [first, reader]) assert.equal((await send(server, route, null, headers)).status, 410);
+  assert.equal((await send(server, route, null, second)).status, 200);
+  assert.equal(JSON.parse(await run('status', socket)).sessions, 1);
+  const other = (await send(server, route, null, second)).headers['x-acorn-report'];
+  assert.equal(await run('revoke ' + other, socket), 'revoked');
 });

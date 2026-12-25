@@ -10,6 +10,11 @@ restactd or restact-js. See [the tracker setup](TRACKER.md#run-it) for
 the runtime requirements and [local development](#run) for
 the static site.
 
+The [private hosting guide](ops/acorn/README.md) covers the proposed
+`demo.restact.org` service, tunnel, abuse reports and rollback. The default
+build keeps demo links on the current site. Enable `PUBLIC_ACORN_LIVE=1`
+only on the static site's build after verifying the live service separately.
+
 ## Test the getting started guides
 
 The app and client downloads on `/start/app/` and `/start/client/` come from

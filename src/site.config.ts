@@ -7,6 +7,11 @@
  */
 export const INDEXABLE = false;
 
+// Opt in only on the static site's launch build. The VPS uses the default relative links.
+export const LIVE_DEMO = import.meta.env.PUBLIC_ACORN_LIVE === '1';
+export const TRACKER_URL = (LIVE_DEMO ? 'https://demo.restact.org' : '') + '/issues/';
+export const DEMO_URL = TRACKER_URL + '?implement=122';
+
 export const SITE = {
   name: 'REST:ACT',
   /** The default meta description: under 160 characters, so search results show it whole. */
@@ -88,7 +93,7 @@ export interface NavLink {
 
 /** The header navigation, in order. A link is current when the page path starts with its href. */
 export const NAV: NavLink[] = [
-  { label: 'Try the demo', href: '/issues/?implement=122' },
+  { label: 'Try the demo', href: DEMO_URL },
   { label: 'Examples', href: '/examples/' },
   { label: 'How it works', href: '/how-it-works/' },
   { label: 'Get started', href: '/start/' },

@@ -8,12 +8,13 @@ next:
   href: /issues/build/
 ---
 
+import { DEMO_URL } from '../../site.config';
 import TutorialFile from '../../components/TutorialFile.astro';
 import client from '../../tutorial/client.mjs?raw';
 
 ## One URL, two answers
 
-This client asks a local server to rank the same two [Acorn issues](/issues/?implement=122) twice. The JavaScript it sends runs on the server. The client prints the HTTP response body as it arrives.
+This client asks a local server to rank the same two <a href={DEMO_URL}>Acorn issues</a> twice. The JavaScript it sends runs on the server. The client prints the HTTP response body as it arrives.
 
 | Rule on the server | First issue | Response |
 | --- | --- | --- |

@@ -1,0 +1,7 @@
+# Replace the UUID with the ID of your locally managed tunnel.
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
+ingress:
+  - hostname: demo.restact.org
+    service: http://127.0.0.1:8788
+  - service: http_status:404

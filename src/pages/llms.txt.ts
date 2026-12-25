@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { DRAFT_FILE, SPECS_REPO } from '../lib/specmd';
-import { DRAFT, GITHUB, RESTACTD_DOCS } from '../site.config';
+import { DEMO_URL, DRAFT, GITHUB, RESTACTD_DOCS } from '../site.config';
 
 // /llms.txt (llmstxt.org): a reading list for language models and the tools that feed them. The
 // summary is a short form of the home page's opening; the notes are short forms of each page's description.
@@ -32,7 +32,7 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 ## Explanations
 
 - [What could you build?](${u('/examples/')}): five runnable examples with sample objects, JavaScript, HTTP requests and expected results
-- [Try Acorn issue #122](${u('/issues/?implement=122')}): give older issues a point per day and compare the responses from GET /act/issues:priority
+- [Try Acorn issue #122](${u(DEMO_URL)}): give older issues a point per day and compare the responses from GET /act/issues:priority
 - [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
 - [Try the game club](${u('/club/')}): change a shared filter, restore it or add another rule
 - [Build the game filter](${u('/club/build/')}): JavaScript and HTTP walkthrough for an existing application

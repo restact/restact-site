@@ -85,6 +85,11 @@ export function init() {
   }
 
   async function checked(response: Response) {
+    const report = response.headers.get('X-Acorn-Report');
+    if (report && /^[0-9a-f]{20}$/.test(report)) {
+      write('report-id', report);
+      show('report', true);
+    }
     const now = Number(response.headers.get('X-Acorn-Now'));
     if (now) skew = now - Date.now();
     if (response.ok) return response.json();
@@ -202,7 +207,8 @@ export function init() {
         }
         show('fallback', true);
         const suggestion = proposals.find(p => p.id === selected);
-        link('try-guided').href = '/issues/?guided=1' + (suggestion ? '&implement=' + selected : '');
+        const fallback = location.origin === 'https://demo.restact.org' ? 'https://restact.org' : '';
+        link('try-guided').href = fallback + '/issues/?guided=1' + (suggestion ? '&implement=' + selected : '');
         if (!view) write('mode', reader ? 'Reader view unavailable' : 'Project unavailable');
       }
       if (draft && e.status === 412) {

@@ -5,7 +5,7 @@ import Tabs from '../components/Tabs.astro';
 import Callout from '../components/Callout.astro';
 import ReaderGroups from '../components/ReaderGroups.astro';
 import { term } from '../lib/term';
-import { RESTACTD_DOCS } from '../site.config';
+import { DEMO_URL, RESTACTD_DOCS } from '../site.config';
 
 /* Get started: a guided walk-through of restactd. Every command here is checked against the
    restactd README and its docs/start/install.md and docs/start/quickstart.md; those documents win
@@ -121,7 +121,7 @@ const next = [
   <div class="container page">
     <header class="head">
       <h1>Get started with REST:ACT</h1>
-      <p class="lede">Try a change in the <a href="/issues/?implement=122">issue tracker</a> from your browser, or choose where to run your first verb.</p>
+      <p class="lede">Try a change in the <a href={DEMO_URL}>issue tracker</a> from your browser, or choose where to run your first verb.</p>
     </header>
     <nav class="paths" aria-label="Choose a starting point">
       <a href="#server"><span>Standalone</span><strong>Run a local server ↓</strong>

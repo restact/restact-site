@@ -19,7 +19,7 @@ const path = Astro.url.pathname;
     </button>
     <nav id="site-nav" aria-label="Main" data-site-nav>
       {NAV.map((item) => (
-        <a href={item.href} aria-current={path.startsWith(item.href.split('?')[0]) ? 'page' : undefined}>{item.label}</a>
+        <a href={item.href} aria-current={path.startsWith(new URL(item.href, Astro.url).pathname) ? 'page' : undefined}>{item.label}</a>
       ))}
       <a class="github" href={GITHUB.specs}>
         <svg width="21" height="21" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">

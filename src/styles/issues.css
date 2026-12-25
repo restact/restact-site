@@ -148,3 +148,7 @@
 .tracker #visitor-check p {margin:10px 0 14px;font-size:.94rem;}
 .tracker #visitor-check div {min-height:70px;}
 @media(max-width:350px) { .tracker #visitor-check {padding:10px;} }
+
+.tracker #report {margin-top:16px; max-width:60ch; font-size:.9rem;}
+.tracker #report summary {color:var(--ink-3); font-weight:500;}
+.tracker #report-id {user-select:all; font-weight:650;}

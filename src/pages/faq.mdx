@@ -4,7 +4,7 @@ title: Frequently asked questions
 description: Who can add features to a site, how can a community moderate them and what does it take to build with REST:ACT?
 ---
 
-import { GITHUB, RESTACTD_DOCS } from '../site.config';
+import { DEMO_URL, GITHUB, RESTACTD_DOCS } from '../site.config';
 
 ## Why wouldn’t I add an ordinary API endpoint?
 
@@ -18,13 +18,13 @@ People might follow a favorite feature creator the way they follow a reviewer. A
 
 ## How can I tell where the JavaScript runs?
 
-In the live [issue tracker](/issues/?implement=122), expand **Under the hood**. Choose **Run original first**, then **Open JSON**. Leave the tab open. Save the change in Acorn and refresh the JSON tab. The first ID changes from 124 to 123. The JSON tab has no tracker code to sort the list.
+In the live <a href={DEMO_URL}>issue tracker</a>, expand **Under the hood**. Choose **Run original first**, then **Open JSON**. Leave the tab open. Save the change in Acorn and refresh the JSON tab. The first ID changes from 124 to 123. The JSON tab has no tracker code to sort the list.
 
 To inspect the requests, open **Developer Tools → Network** before saving and filter by `/act/`. The guided demo uses presets in one tab and sends no requests to the server for those edits.
 
 ## Which demo link should I share?
 
-Share [the original feature request](/issues/?implement=122) so others can try the exercise themselves. To show someone your saved rule, expand **Try it in another browser** and create a read-only link. It stops working when you revoke it or the project ends.
+Share <a href={DEMO_URL}>the original feature request</a> so others can try the exercise themselves. To show someone your saved rule, expand **Try it in another browser** and create a read-only link. It stops working when you revoke it or the project ends.
 
 ## Why wouldn’t I put the filter in the page?
 
@@ -74,7 +74,7 @@ If you build with REST:ACT, we’d appreciate a link to [restact.org](/) in your
 
 ## How can I contribute?
 
-Share the [issue tracker](/issues/?implement=122) with your community, give the <a href={GITHUB.specs}>project a star on GitHub</a> or tell us about a feature you’d like to build. We welcome examples, bug reports, documentation fixes and code.
+Share the <a href={DEMO_URL}>issue tracker</a> with your community, give the <a href={GITHUB.specs}>project a star on GitHub</a> or tell us about a feature you’d like to build. We welcome examples, bug reports, documentation fixes and code.
 
 - **Protocol** · <a href={GITHUB.specs + '/blob/main/CONTRIBUTING.md'}>Specification contribution guide</a> · <a href={GITHUB.specs + '/issues'}>Draft issues</a>
 - **Rust server** · <a href={GITHUB.restactd + '/blob/main/CONTRIBUTING.md'}>restactd contribution guide</a> · <a href={GITHUB.restactd + '/issues'}>restactd issues</a>

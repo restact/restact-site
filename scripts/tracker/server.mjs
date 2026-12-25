@@ -152,6 +152,18 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
     return session && Date.now() < session.expires ? session : undefined;
   }
 
+  // Called only from the operator socket. Retire access immediately, then let an in-flight
+  // write finish before deleting its object. Queued work rechecks membership before running.
+  async function revoke(report) {
+    const session = [...projects.values()].find(s => s.report === report);
+    if (!session) return 'absent';
+    projects.delete(session.id);
+    session.revoked = true;
+    if (session.busy) return 'retiring';
+    await dispose(session);
+    return 'revoked';
+  }
+
   function renew(session) {
     session.expires = Math.min(session.limit, Date.now() + idle);
   }
@@ -195,7 +207,8 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       const app = shared ? pool.sample() : await project(engine.request);
       if (stopping || res.destroyed) fail(503, 'Server stopping or visitor disconnected.');
       const id = token();
-      const session = { id, generation: token(), engine, app, pool,
+      // A report reference grants no authority. Never expose the cookie or a reader token to operators.
+      const session = { id, report: randomBytes(10).toString('hex'), generation: token(), engine, app, pool,
         editor: limit(30, 5), reader: limit(15, 3), writes: limit(16, 1),
         links: new Map(), limit: Date.now() + lifetime, runs: 0, revision: token() };
       renew(session);
@@ -254,6 +267,7 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
     const { action, name } = data;
     if (session.busy) fail(409, 'Another request is in progress. Try again.');
     session.busy = true;
+    if (publicOrigin) res.setHeader('X-Acorn-Report', session.report);
     try {
       const { app, links } = session;
       if (action === 'run') {
@@ -282,12 +296,17 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       return { views, generation: session.generation, revision: session.revision, ...deadlines(session), runs: session.runs };
     } finally {
       session.busy = false;
+      if (session.revoked) {
+        await dispose(session);
+        fail(410, 'This temporary project has ended.');
+      }
       if (shared && session.pool !== pool) fail(410, 'The server restarted. This temporary project has ended.');
     }
   }
 
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
+    if (publicOrigin) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
@@ -340,6 +359,12 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
   const sweep = setInterval(() => reclaim().catch(console.error), Math.min(idle, lifetime, 15000));
   return {
     origin: local,
+    revoke,
+    status: () => ({
+      mode: guidedOnly ? 'guided' : adapter,
+      sessions: projects.size, maxSessions, copies: pool?.copies ?? 0, maxProjects,
+      host: pool ? 'running' : retryAt > Date.now() ? 'backoff' : pendingPool ? 'starting' : 'idle',
+    }),
     async close() {
       stopping = true;
       clearInterval(sweep);

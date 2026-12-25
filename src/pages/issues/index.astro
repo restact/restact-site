@@ -1,4 +1,5 @@
 ---
+import { DEMO_URL } from '../../site.config';
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
 import Acorn from '../../components/Acorn.astro';
@@ -35,7 +36,7 @@ import '../../styles/issues.css';
     <section id="closed-link" class="frame" tabindex="-1" aria-labelledby="closed-title" hidden>
       <h2 id="closed-title">This shared view is unavailable</h2>
       <p id="closed-reason"></p>
-      <a class="btn btn--primary" href="/issues/?implement=122" rel="noreferrer">Try the original tracker →</a>
+      <a class="btn btn--primary" href={DEMO_URL} rel="noreferrer">Try the original tracker →</a>
       <a href="/issues/build/" rel="noreferrer">How shared views work</a>
     </section>
     <div class="workspace" id="workspace" hidden>
@@ -89,7 +90,7 @@ import '../../styles/issues.css';
           <p id="compared" role="status"></p>
           <div id="reader-next">
             <h3>What would you change?</h3>
-            <a href="/issues/?implement=122" target="_blank" rel="noreferrer">Try giving older issues a boost ↗</a>
+            <a href={DEMO_URL} target="_blank" rel="noreferrer">Try giving older issues a boost ↗</a>
           </div>
         </div>
         <div id="inspect">
@@ -177,6 +178,12 @@ import '../../styles/issues.css';
         </details>
       </section>
     </div>
+    <details id="report" hidden>
+      <summary>Report abuse</summary>
+      <p>Send the project reference <code id="report-id"></code> and a short description to the
+        <a href="/.well-known/security.txt" target="_blank" rel="noreferrer">private security contact</a>.
+        Keep reader links, cookies and code out of your report.</p>
+    </details>
     <section class="next" id="next" aria-labelledby="next-heading" hidden>
       <h2 id="next-heading">What’s next?</h2>
       <div class="choices">

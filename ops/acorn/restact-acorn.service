@@ -1,0 +1,43 @@
+[Unit]
+Description=REST:ACT Acorn demo
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=4
+
+[Service]
+Type=exec
+User=restact-acorn
+Group=restact-acorn
+WorkingDirectory=/opt/restact/site
+Environment=ACORN_PUBLIC_ORIGIN=https://demo.restact.org ACORN_PORT=8788 ACORN_GUIDED_ONLY=1
+Environment=TMPDIR=/tmp
+ExecStart=/usr/bin/node ops/acorn/launcher.mjs
+Restart=on-failure
+RestartSec=4s
+TimeoutStopSec=30s
+KillMode=mixed
+RuntimeDirectory=restact-acorn
+RuntimeDirectoryMode=0700
+UMask=0077
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,size=512M,mode=1777
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LimitCORE=0
+LimitNOFILE=4096
+TasksMax=256
+MemoryHigh=2G
+MemoryMax=3G
+MemorySwapMax=0
+CPUQuota=300%
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+
+[Install]
+WantedBy=multi-user.target

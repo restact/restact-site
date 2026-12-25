@@ -1,0 +1,166 @@
+# Acorn on a private VPS
+
+Keep the existing static site on `restact.org`. The proposed live address is
+`https://demo.restact.org/issues/?implement=122`. Use one tunnel for that
+hostname and one supervised launcher. The browser gets HTML, assets, session
+requests and `/act/` from the same origin. Only the launcher talks to restactd.
+A second launcher would lose track of cookies, reader links and quotas.
+
+Start with access restricted to testers. **The base unit serves guided
+examples only.** Enabling uploads and advertising the live URL are separate
+steps. Every service restart ends all projects and reader links.
+
+## 1. Start guided on loopback
+
+Use Linux with systemd, cgroup v2 and support for the required restactd worker
+confinement. Check that the installed Node 24 binary is at `/usr/bin/node`.
+Use a dedicated, unprivileged system account and group named `restact-acorn`,
+with no login. Keep deployed files root-owned and readable by the service.
+Do the [build and local checks](../../TRACKER.md#run-it) as a build user.
+Record the three repository revisions and the runner digest with the release.
+
+| Path on the VPS | Contents |
+|---|---|
+| `/opt/restact/site` | Website checkout and verified `dist/` from `pnpm verify` with `PUBLIC_ACORN_LIVE` unset |
+| `/opt/restact/engine` | Release `restactd` executable and `js_runner.wasm` built from the same Rust revision |
+| `/opt/restact/restact-js` | Matching checkout with locked dependencies installed so Node can resolve `jose` from `packages/core` |
+
+The last two directories are needed only for live mode. Check file permissions
+and symlinks from the service account. Its home directories are hidden.
+From `/opt/restact/site` on the trial host, with no live drop-in installed, run
+
+```sh
+sudo install -m 0644 ops/acorn/restact-acorn.service /etc/systemd/system/
+sudo systemd-analyze verify /etc/systemd/system/restact-acorn.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now restact-acorn.service
+node ops/acorn/probe.mjs https://demo.restact.org guided 8788
+```
+
+The probe sends the public Host to loopback. It checks the tracker HTML,
+an anonymous GET to the verb, cache and indexing headers and absence of
+session state. It never starts a project or tests JavaScript execution.
+
+The [service sandbox](https://man7.org/linux/man-pages/man5/systemd.exec.5.html)
+uses a private 512 MiB temporary filesystem for the store and compilation
+cache. The trial caps the group at 3 GiB RAM, three CPUs and 256 tasks to
+leave headroom on a four-vCPU, 8 GiB host. Check actual cgroup limits and
+set a journal size and retention budget. Remeasure under these limits.
+Do not disable confinement to work around a failed startup.
+
+## 2. Connect the private hostname
+
+1. Restrict the demo hostname to testers before routing DNS. Keep inbound
+   application ports closed. Place the tunnel credential outside either
+   checkout, readable only by the connector account. For a locally managed
+   tunnel, replace both UUIDs in [the template](cloudflared.yml.example).
+   Preserve Host, Origin, cookies, query strings and Authorization. Keep
+   HTTPS at the edge and the local hop on the same machine.
+2. With that file as the connector's default [tunnel configuration](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/configuration-file/),
+   run `cloudflared tunnel ingress validate` and
+   `cloudflared tunnel ingress rule https://demo.restact.org/issues/`.
+   Check that an unrelated hostname hits the 404 rule. Route only the
+   demo hostname. Leave the static site's DNS and Worker routes alone.
+3. Set a [cache rule](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/)
+   to bypass cache for the entire demo hostname. HTML can indicate that a
+   browser has an active project. Exclude this host from HTML rewriting,
+   third-party analytics and request body or header logging. Avoid storing
+   code, browser credentials, verification proofs or reader links.
+4. Test an [edge rate limit](https://developers.cloudflare.com/waf/rate-limiting-rules/)
+   for `/_issuetracker` and paths starting with `/act/`. Check which fields
+   your plan supports. On a path-only rule check for other services using
+   the same paths across the zone. Start with a private trial of 60 requests
+   per IP per 10 seconds and check shared networks before tightening it.
+   Keep the [launcher limits](../../TRACKER.md#admission-and-overload) active.
+5. Check the guided exercise through the tunnel in an authorized browser.
+   The probe without the port uses public HTTPS. It intentionally rejects
+   redirects and cookies, so a tester login gate can prevent that check.
+   Keep the gate and inspect the responses in DevTools during the trial.
+
+## 3. Enable a private live trial
+
+Register a Turnstile widget for the exact demo hostname. Allow the widget
+and outbound [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+Create a root-only `/etc/restact` directory. Put the raw secret on one line in
+`turnstile.secret` with mode 0600. systemd supplies it as a credential.
+Create `/etc/restact/acorn.env` with just these two values, replacing both
+placeholders. Compare the component with the trusted build before deployment.
+
+```ini
+ACORN_TURNSTILE_SITE_KEY=<public site key>
+RESTACT_JS_RUNNER_SHA=<64 lowercase hex digits from the release>
+```
+
+```sh
+sudo install -D -m 0644 ops/acorn/live.conf.example /etc/systemd/system/restact-acorn.service.d/live.conf
+sudo systemctl daemon-reload
+sudo systemctl restart restact-acorn.service
+node ops/acorn/probe.mjs https://demo.restact.org live 8788
+```
+
+The first live operation starts the engine. A green probe alone cannot
+confirm worker startup, Turnstile or correct permissions.
+
+## Respond to a report
+
+Ask for the 20-character reference under **Report abuse** and a short
+description. The editor and reader see the same reference. It grants no
+access. Check aggregate counts and revoke from the host, substituting the
+reference supplied privately.
+
+```sh
+sudo -u restact-acorn /usr/bin/node ops/acorn/operator.mjs status
+sudo -u restact-acorn /usr/bin/node ops/acorn/operator.mjs revoke 0123456789abcdef0123
+```
+
+The socket lives under `/run/restact-acorn/` with a private parent directory.
+`revoked` means cleanup finished. `retiring` means access has ended and an
+active operation will finish before cleanup. Its result is discarded.
+`absent` means the session is already gone or the reference is unknown.
+Check the copy count and service logs if cleanup fails. Revocation covers
+one temporary project. A visitor can still complete a fresh challenge.
+
+## Pause or roll back
+
+For widespread abuse or suspected compromise, restrict traffic at the edge
+and stop the demo service first. For an ordinary pause, remove just the live
+drop-in and restart in guided mode.
+
+```sh
+sudo mv /etc/systemd/system/restact-acorn.service.d/live.conf /etc/restact/live.conf.disabled
+sudo systemctl daemon-reload
+sudo systemctl restart restact-acorn.service
+node ops/acorn/probe.mjs https://demo.restact.org guided 8788
+```
+
+If the host is down, the independent exercise is
+`https://restact.org/issues/?implement=122&guided=1`. Rebuild and deploy the
+static site without `PUBLIC_ACORN_LIVE` to send all new visitors there.
+Restore a known-good site, engine and component together. Repeat private
+checks before reopening.
+
+## Launch checklist
+
+- [ ] Confirm fixed monthly cost, traffic terms and log limits. Verify the
+      private report contact at `/.well-known/security.txt` reaches an operator.
+- [ ] Run `pnpm test:admission` and `pnpm test:tracker restactd` on the chosen
+      build. Verify private upload defaults and cross-project permissions.
+- [ ] Test cold start, sustained arrivals, expiry and storage pressure on
+      the VPS. [Measure locally](../../TRACKER.md#measure-a-local-hosting-trial)
+      and separately test the actual tunnel with normal admission enabled.
+- [ ] In a clean browser, check the challenge on first run, a failed challenge
+      and a retry. Verify the secure host-only cookie. Save #122, refresh raw
+      JSON and see 123 replace 124. Confirm a new browser gets 124. Check
+      that the edge passes JavaScript PUT and POST bodies unchanged.
+- [ ] Open a reader link in a separate profile. Revoke by reference and
+      verify both sessions lose that project while a second project works.
+      Check for cache leaks between profiles on HTML and JSON.
+- [ ] Rehearse launcher crash and restart with disposable projects. Confirm
+      old links fail, workers exit, temporary storage clears and a new save
+      works. Rehearse the pause and a complete tunnel outage.
+- [ ] Once public access is approved, run
+      `node ops/acorn/probe.mjs https://demo.restact.org live` from outside.
+      Repeat the browser checks. Only then set `PUBLIC_ACORN_LIVE=1` on the
+      static site's build, run `PUBLIC_ACORN_LIVE=1 pnpm verify` and deploy.
+      Check the homepage's live and guided links independently. Search
+      indexing is a separate release decision.

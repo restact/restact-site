@@ -5,7 +5,7 @@ description: Acorn asks the server which issues come first. Change the answer fo
 section: Build
 ---
 
-import { GITHUB } from '../../site.config';
+import { DEMO_URL, GITHUB } from '../../site.config';
 import { issues, original, proposals } from '../../lib/issues';
 import Callout from '../../components/Callout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
@@ -14,7 +14,7 @@ import CodeBlock from '../../components/CodeBlock.astro';
 
 ## Check it without the tracker
 
-In [issue #122](/issues/?implement=122), a bug with 42 votes has waited 90 days. Change `return issue.votes` to `return issue.votes + issue.daysOpen`. The bug scores 132, enough to beat the dark theme’s 90.
+In <a href={DEMO_URL}>issue #122</a>, a bug with 42 votes has waited 90 days. Change `return issue.votes` to `return issue.votes + issue.daysOpen`. The bug scores 132, enough to beat the dark theme’s 90.
 
 1. In the live tracker, choose **Save to server** if you haven’t already.
 2. Choose **Open raw JSON**. The new tab requests `GET /act/issues:priority` directly. The bug leads the list, `[123,124,…]`.

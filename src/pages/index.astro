@@ -4,7 +4,7 @@ import Callout from '../components/Callout.astro';
 import Base from '../layouts/Base.astro';
 import ExampleList from '../components/ExampleList.astro';
 import FeatureRequest from '../components/FeatureRequest.astro';
-import { GITHUB, RESTACTD_DOCS, SITE } from '../site.config';
+import { GITHUB, RESTACTD_DOCS, SITE, TRACKER_URL } from '../site.config';
 
 const before = guidedResult(original);
 const after = guidedResult(proposals[0].source);
@@ -31,7 +31,7 @@ const jsonLd = {
     <div class="art" id="mutable-web"><FeatureRequest /></div>
     <div class="actions">
       <a href="#verbs">How it works ↓</a>
-      <a href="/issues/">Browse all issues</a>
+      <a href={TRACKER_URL}>Browse all issues</a>
     </div>
   </section>
 

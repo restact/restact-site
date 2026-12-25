@@ -166,6 +166,21 @@ for (const file of pages) {
       err(page, `structured data does not parse: ${e.message}`);
     }
   }
+  // On the static launch build, all demo entry points use the tunnel, but the
+  // guided path must remain usable if the entire live host goes away.
+  if (process.env.PUBLIC_ACORN_LIVE === '1' && html.includes('href="/issues/?implement=122"')) {
+    err(page, 'demo link still opens the static copy');
+  }
+  if (page === '/') {
+    const demo = process.env.PUBLIC_ACORN_LIVE === '1' ? 'https://demo.restact.org/issues/?implement=122' : '/issues/?implement=122';
+    for (const section of ['header', 'main', 'footer']) {
+      const area = html.split('<' + section)[1]?.split('</' + section + '>')[0];
+      if (!area?.includes('href="' + demo + '"')) err(page, 'incorrect demo link in ' + section);
+    }
+    if (process.env.PUBLIC_ACORN_LIVE === '1' && !decode(html).includes('href="/issues/?implement=122&guided=1"')) {
+      err(page, 'live demo needs an independent guided link');
+    }
+  }
   // (f) links
   for (const m of noScripts.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
     const href = decode(m[1]);

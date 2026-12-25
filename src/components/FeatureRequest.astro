@@ -1,4 +1,5 @@
 ---
+import { DEMO_URL, LIVE_DEMO } from '../site.config';
 import Acorn from './Acorn.astro';
 import { issues } from '../lib/issues';
 const feature = issues.find(i => i.id === 122)!;
@@ -15,10 +16,11 @@ const feature = issues.find(i => i.id === 122)!;
         <span>{issue.votes} votes</span><span>{issue.daysOpen} days</span>
       </div>)}
     </div>
-    <a href="/issues/?implement=122" class="btn btn--primary">
+    <a href={DEMO_URL} class="btn btn--primary">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M15 3 9 21"/></svg>
       Implement this feature
     </a>
+    {LIVE_DEMO && <a class="guided" href="/issues/?implement=122&guided=1">Use the guided example instead</a>}
   </div>
 </article>
 <style>
@@ -39,6 +41,7 @@ const feature = issues.find(i => i.id === 122)!;
   .sample span:last-child {min-width:7ch;text-align:right;}
   strong {margin-right:auto; font-weight:600;}
   .btn {width:100%;}
+  .guided {display:block;text-align:center;font-size:.93rem;margin-top:12px;}
   @media(max-width:1060px) {
     .sample {margin:12px 0 16px;font-size:.87rem;}
     .sample div {display:grid;grid-template-columns:auto auto 1fr;gap:0 10px;padding:6px 0;}

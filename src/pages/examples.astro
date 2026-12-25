@@ -1,4 +1,5 @@
 ---
+import { DEMO_URL } from '../site.config';
 import Base from '../layouts/Base.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import ExampleList from '../components/ExampleList.astro';
@@ -22,7 +23,7 @@ function sample(data: Example['data']) {
       <aside id="ideas">
         <ExampleList local />
         <div class="other">
-          <a href="/issues/?implement=122">Try the issue tracker →</a>
+          <a href={DEMO_URL}>Try the issue tracker →</a>
           <a href="/compare/">When does REST:ACT fit?</a>
         </div>
       </aside>

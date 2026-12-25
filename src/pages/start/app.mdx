@@ -8,14 +8,14 @@ next:
   href: /start/client/
 ---
 
-import { GITHUB } from '../../site.config';
+import { DEMO_URL, GITHUB } from '../../site.config';
 import AppSetup from '../../components/AppSetup.astro';
 import TutorialFile from '../../components/TutorialFile.astro';
 import serverCore from '../../tutorial/restact.mjs?raw';
 
 ## What changes in my app?
 
-In [Acorn](/issues/?implement=122), the dark theme has 84 votes. A broken export has 42 and has waited 90 days. Who gets to decide which comes first?
+In <a href={DEMO_URL}>Acorn</a>, the dark theme has 84 votes. A broken export has 42 and has waited 90 days. Who gets to decide which comes first?
 
 Keep **`GET /issues`** for titles and records. Mount REST:ACT at **`/restact`** in the same Node process. Give it a snapshot with three fields per public issue.
 
