@@ -52,6 +52,13 @@ async function check(mode) {
     await page.goto(server.origin);
     await shot(page, 'home');
     assert.equal(await page.getAttribute('#site-nav a[href^="/issues/"]', 'href'), '/issues/?implement=122');
+    const another = await editor.newPage();
+    await another.goto(server.origin + await page.getAttribute('.mechanics a[href$="implement=114"]', 'href'));
+    await another.waitForSelector('#name');
+    assert(await another.isChecked('#create'));
+    assert.equal(await another.inputValue('#name'), 'unanswered');
+    await another.close();
+    assert.equal((await editor.cookies()).length, 0);
     await page.click('.art a[href="/issues/?implement=122"]');
     await page.waitForSelector('#diff', { timeout: 60000 });
     await order(page, votes);
@@ -122,6 +129,14 @@ async function check(mode) {
     assert.equal(await page.getAttribute('#example-link', 'href'), '/examples/#support');
     await shot(page, 'saved');
     await inView(page, '#output');
+    // The public exercise is safe to pass on even when the editor has created a reader link.
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: text => { window.copiedDemo = text; } },
+    }));
+    await page.click('#copy-demo');
+    assert.equal(await page.evaluate(() => window.copiedDemo), server.origin + '/issues/?implement=122');
+    expectTraffic(history);
+    await page.evaluate(() => { delete navigator.clipboard; });
     assert(await page.isVisible('#proof'));
     assert(await page.isVisible('#next'));
     assert(await page.isVisible('#next a[href="/issues/build/"]'));
@@ -183,6 +198,11 @@ async function check(mode) {
     assert(!await page.isVisible('#prior'));
     assert.equal(await page.innerText('#change'), 'GET /act/issues:unanswered');
     assert.equal(await page.getAttribute('#bot', 'href'), '/start/app/?view=unanswered#triage');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
+    await page.click('#copy-demo');
+    await page.waitForSelector('#exercise');
+    assert.equal(await page.inputValue('#exercise'), server.origin + '/issues/?implement=114');
+    await page.evaluate(() => { delete navigator.clipboard; });
     assert.equal(history[0].request().postData(), proposals[2].source);
     assert.deepEqual(await history[1].json(), [114,116,110]);
     expectTraffic(history, 'POST ' + modulePath('unanswered'), 'GET /act/issues:unanswered');

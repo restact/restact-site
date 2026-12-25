@@ -90,6 +90,11 @@ const fileFor = (r) => {
   return null;
 };
 
+const titles = new Set();
+const acornPages = new Set(['/', '/issues/', '/issues/build/', '/start/app/', '/start/client/']);
+const liveDemo = process.env.PUBLIC_ACORN_LIVE === '1';
+const demo = (liveDemo ? 'https://demo.restact.org' : '') + '/issues/?implement=122';
+
 for (const file of pages) {
   const page = route(file);
   const html = readFileSync(file, 'utf8');
@@ -142,12 +147,24 @@ for (const file of pages) {
   else if (!og.startsWith(SITE_URL) || !existsSync(join(DIST, new URL(og).pathname))) err(page, `og:image ${og} is not a file on the site`);
   // The shared demo card represents the exercise, never a session, query or reader link.
   if (page !== '/404') {
+    const title = decode(html.match(/<title>([^<]+)<\/title>/)?.[1] ?? '');
+    if (!title || titles.has(title)) err(page, 'expected a unique page title');
+    titles.add(title);
+    if (title.split('REST:ACT').length !== 2) err(page, 'name REST:ACT once in the page title');
+    if (!desc) err(page, 'missing meta description');
+    for (const [key, value] of [['title', title], ['description', desc]]) {
+      const ogValue = html.match(new RegExp(`<meta property="og:${key}" content="([^"]+)"`))?.[1];
+      const twitterValue = html.match(new RegExp(`<meta name="twitter:${key}" content="([^"]+)"`))?.[1];
+      if (!ogValue || !twitterValue || [ogValue, twitterValue].some(v => decode(v) !== value)) {
+        err(page, 'inconsistent or missing preview ' + key);
+      }
+    }
     const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/)?.[1];
     if (ogUrl !== canonical) err(page, 'og:url must match the public canonical URL');
     const alt = html.match(/<meta property="og:image:alt" content="([^"]+)"/)?.[1];
     if (!alt || !html.includes(`<meta name="twitter:image:alt" content="${alt}"`)) err(page, 'missing or inconsistent preview text');
     if (!html.includes(`<meta name="twitter:image" content="${og}"`)) err(page, 'preview images disagree');
-    if (page.startsWith('/issues/')) {
+    if (acornPages.has(page)) {
       if (og !== new URL('/og-acorn.png', SITE_URL).href) err(page, 'missing Acorn preview');
       const file = join(DIST, 'og-acorn.png');
       if (existsSync(file)) {
@@ -168,18 +185,22 @@ for (const file of pages) {
   }
   // On the static launch build, all demo entry points use the tunnel, but the
   // guided path must remain usable if the entire live host goes away.
-  if (process.env.PUBLIC_ACORN_LIVE === '1' && html.includes('href="/issues/?implement=122"')) {
+  if (liveDemo && /href="\/issues\/\?implement=\d+"/.test(html)) {
     err(page, 'demo link still opens the static copy');
   }
   if (page === '/') {
-    const demo = process.env.PUBLIC_ACORN_LIVE === '1' ? 'https://demo.restact.org/issues/?implement=122' : '/issues/?implement=122';
+    if (!html.includes('href="' + demo.replace('122', '114') + '"')) err(page, 'missing add-a-view exercise');
     for (const section of ['header', 'main', 'footer']) {
       const area = html.split('<' + section)[1]?.split('</' + section + '>')[0];
       if (!area?.includes('href="' + demo + '"')) err(page, 'incorrect demo link in ' + section);
     }
-    if (process.env.PUBLIC_ACORN_LIVE === '1' && !decode(html).includes('href="/issues/?implement=122&guided=1"')) {
+    if (liveDemo && !decode(html).includes('href="/issues/?implement=122&guided=1"')) {
       err(page, 'live demo needs an independent guided link');
     }
+  }
+  if (page === '/issues/') {
+    if (!html.includes(`data-demo="${demo}"`)) err(page, 'incorrect exercise sharing URL');
+    if (html.includes(`id="try-live" href="${demo}"`) !== liveDemo) err(page, 'unexpected live demo link setting');
   }
   // (f) links
   for (const m of noScripts.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {

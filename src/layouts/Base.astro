@@ -14,7 +14,7 @@ import { INDEXABLE, SITE, THEME_KEY } from '../site.config';
  * <main>, Footer.
  *
  * Props
- *   title        page name; the document title is "<title> · REST:ACT"
+ *   title        page name; the document title is "<title> · REST:ACT" unless the title already names REST:ACT
  *   fullTitle    the whole document title, used as given (the home page, and titles that already
  *                name REST:ACT); overrides `title`
  *   description  meta description, under 160 characters (default: the site description)
@@ -42,9 +42,10 @@ const {
   canonical = true,
   wide = false,
 } = Astro.props;
-const fullTitle = Astro.props.fullTitle ?? (title ? `${title} · ${SITE.name}` : SITE.name);
+const fullTitle = Astro.props.fullTitle ?? (!title ? SITE.name : title.includes(SITE.name) ? title : `${title} · ${SITE.name}`);
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const preview = Astro.url.pathname.startsWith('/issues/') ? SITE.acornImage : SITE.image;
+const acorn = ['/', '/issues/', '/issues/build/', '/start/app/', '/start/client/'].includes(Astro.url.pathname);
+const preview = acorn ? SITE.acornImage : SITE.image;
 const image = new URL(preview.path, Astro.site).href;
 ---
 
@@ -69,6 +70,8 @@ const image = new URL(preview.path, Astro.site).href;
     <meta property="og:image:alt" content={preview.alt} />
     <meta property="og:image:type" content="image/png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={preview.alt} />
     {

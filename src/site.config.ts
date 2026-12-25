@@ -14,9 +14,9 @@ export const DEMO_URL = TRACKER_URL + '?implement=122';
 
 export const SITE = {
   name: 'REST:ACT',
-  /** The default meta description: under 160 characters, so search results show it whole. */
+  /** Keep the default description short enough for a link preview. */
   description:
-    'REST:ACT is an open HTTP protocol. With a site’s permission, add a function that runs on its server and call it by URL. Try it in an issue tracker.',
+    'REST:ACT lets authorized users add sandboxed server functions over HTTP. Try changing one rule that an issue tracker and a triage bot both use.',
   /** Public assets only. Never build a preview from a visitor's project. */
   acornImage: {
     path: '/og-acorn.png', width: 1200, height: 630,

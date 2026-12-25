@@ -311,6 +311,10 @@ export function init() {
     show('edit', !!mode && !editing && !reader);
     show('add', !!mode && !editing && !reader && view.views.length < maxViews);
     show('next', !editing && !reader && !view.error);
+    show('copy-demo', state === 'result' && !view.error && !!proposal);
+    write('copy-demo', proposal ? 'Copy exercise link for #' + proposal.id : '');
+    write('copied-demo', '');
+    show('demo-address', false);
     const bot = link('bot');
     const savedView = !!mode && !!project && state === 'result' && !view.error;
     bot.href = savedView ? '/start/app/?view=' + view.name + '#triage' : '/start/app/';
@@ -653,6 +657,20 @@ export function init() {
       if (!el('editor').hidden) destination();
     });
   }
+  el('copy-demo').onclick = async () => {
+    if (!proposal) return;
+    // Use the configured public exercise, never the current URL or the private reader link.
+    const url = new URL(el('copy-demo').dataset.demo!, location.origin);
+    url.searchParams.set('implement', String(proposal.id));
+    try {
+      await navigator.clipboard.writeText(url.href);
+      write('copied-demo', 'Copied the exercise link. It gives no access to your project.');
+    } catch {
+      show('demo-address', true);
+      input('exercise').value = url.href;
+      input('exercise').select();
+    }
+  };
   el('copy').onclick = () => task(async () => {
     await navigator.clipboard.writeText(link('reader').href);
     write('copy', 'Copied');

@@ -1,16 +1,17 @@
 ---
-import { DEMO_URL } from '../../site.config';
+import { DEMO_URL, LIVE_DEMO } from '../../site.config';
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
 import Acorn from '../../components/Acorn.astro';
 import { issues, proposals } from '../../lib/issues';
 import '../../styles/issues.css';
 ---
-<Base title="Change a server rule in Acorn’s issue tracker" description="Should a 90-day-old bug outrank a popular feature? Change one line of JavaScript and compare the issue IDs returned by the same HTTP request.">
+<Base title="Issue tracker demo — Edit a server function" description="Can a 90-day-old bug beat a popular feature? Change one line of JavaScript and see what the same GET request returns in Acorn’s issue tracker.">
   <div class="container tracker">
     <div class="line mast">
       <h1><Acorn /> Acorn <span>/</span> Issues</h1>
       <div class="line"><span id="mode" role="status">Opening the tracker…</span>
+        {LIVE_DEMO && <a id="try-live" href={DEMO_URL} target="_blank" rel="noreferrer">Try #122 on the live server ↗</a>}
         <button id="export" hidden>Download views</button>
         <button id="end" hidden>End project</button>
       </div>
@@ -185,7 +186,14 @@ import '../../styles/issues.css';
         Keep reader links, cookies and code out of your report.</p>
     </details>
     <section class="next" id="next" aria-labelledby="next-heading" hidden>
-      <h2 id="next-heading">What’s next?</h2>
+      <div class="line next-heading">
+        <h2 id="next-heading">What’s next?</h2>
+        <button id="copy-demo" data-demo={DEMO_URL} hidden></button>
+      </div>
+      <div id="demo-address" hidden>
+        <label>Copy the original exercise link <input id="exercise" readonly type="text" /></label>
+      </div>
+      <p id="copied-demo" role="status"></p>
       <div class="choices">
         <div id="more">
           <h3>Try another feature request</h3>

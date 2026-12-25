@@ -45,3 +45,9 @@
 #example header + code { font-size: 26px; }
 #example div { font-size: 23px; margin: 28px 0 4px; color: var(--ink-2); }
 #example #after b { color: var(--good); }
+
+#card.github {height:640px;grid-template-columns:1fr 488px;}
+#card.github p {font-size:30px;}
+.github #example code {font-size:26px;}
+.github #example #before, .github #example #after {margin-top:6px;}
+.github #example #after b {color:var(--signal);}

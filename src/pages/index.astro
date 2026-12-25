@@ -15,18 +15,19 @@ const jsonLd = {
   alternateName: ['restact', 'The REST:ACT Protocol'],
   url: new URL('/', Astro.site).href,
   description: SITE.description,
+  sameAs: GITHUB.specs,
   inLanguage: 'en',
 };
 ---
 
-<Base fullTitle="REST:ACT — Add server-side features over HTTP" jsonLd={jsonLd}>
+<Base fullTitle="REST:ACT — Let users add API endpoints over HTTP" jsonLd={jsonLd}>
   <section class="hero container" aria-labelledby="title">
     <div>
-      <h1 id="title">A web you <br />can shape<span>.</span></h1>
+      <h1 id="title">Let users add <br /><span>API endpoints.</span></h1>
       <p>
-        REST:ACT is an open HTTP protocol. With a site’s permission, you can add a function that runs on its server. Other apps can call it too.
+        REST:ACT is an open HTTP protocol. You choose who can upload a function to your server and who can call it by URL.
       </p>
-      <p class="challenge">Try it here. Change one line to give an old bug a chance against a popular feature.</p>
+      <p class="challenge">Change one line of JavaScript in the tracker. Which issue will the triage bot pick first?</p>
     </div>
     <div class="art" id="mutable-web"><FeatureRequest /></div>
     <div class="actions">
@@ -42,6 +43,7 @@ const jsonLd = {
       <Callout icon title="One change, two clients">
         The tracker shows the whole list. A morning triage bot uses the first ID for its message. Change the rule once and both get the new order.
       </Callout>
+      <p>Want to keep the current ranking? <a href={TRACKER_URL + '?implement=114'}>Add a view for unanswered issues</a> at <code>/act/issues:unanswered</code>.</p>
       <a href="/issues/build/">Build the tracker step by step</a>
     </div>
     <div class="requests">
@@ -132,9 +134,9 @@ const jsonLd = {
   .hero .art { grid-area: 1 / 2 / 3 / 3; }
   .hero .actions { align-self: start; }
   h1 {
-    font-size: clamp(3.65rem, 7vw, 6.1rem);
+    font-size: clamp(3rem, 5.65vw, 4.92rem);
     font-weight: 750;
-    line-height: .99;
+    line-height: 1.04;
     letter-spacing: -.057em;
     margin-left: -.05em;
   }
@@ -178,7 +180,9 @@ const jsonLd = {
   .split p { color: var(--ink-2); font-size: 1.125rem; line-height: 1.62; }
   p + p { margin-top: 16px; }
   .copy > a { display: inline-block; padding-block: 10px; margin-top: 12px; font-weight: 620; }
-  .mechanics .copy > p { margin-bottom: 20px; }
+  .mechanics .copy > p:first-of-type { margin-bottom: 20px; }
+  .mechanics .copy > p:last-of-type { margin-top: 18px; }
+  .mechanics .copy code {font-size:.9em;overflow-wrap:anywhere;}
   .requests { background: var(--sunk); padding: clamp(18px, 2vw, 30px); border-radius: 12px; }
   .requests div + div { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
   .requests h3 { font-size: 1rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-bottom: 5px; }
@@ -202,7 +206,7 @@ const jsonLd = {
     .hero, .split, .limits { grid-template-columns: 1fr; gap: 32px; }
     .hero { padding-block: 24px 38px; gap: 18px; }
     .hero .art { grid-area: auto; }
-    h1 { font-size: clamp(3.5rem, 16vw, 5.5rem); }
+    h1 { font-size: clamp(2.45rem, 12.3vw, 4.6rem); }
     .hero p { margin-top: 18px; max-width: 45ch; font-size: 1.125rem; }
     .hero .challenge { display: none; }
     .actions { justify-content:center; margin:0; }
@@ -213,7 +217,8 @@ const jsonLd = {
     .split p { font-size: 1.0625rem; }
     .copy { max-width: 60ch; }
   }
-  @media (max-width: 360px) {
-    h1 { font-size: 3.125rem; }
+  @media (max-width: 370px) {
+    .hero {padding-top:16px;gap:14px;}
+    .hero p {font-size:1.05rem;margin-top:12px;}
   }
 </style>

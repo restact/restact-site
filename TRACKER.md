@@ -81,6 +81,15 @@ Core’s `index.mjs` and `CHROMIUM` to your browser executable. Run
 one. The restactd checks also test permissions on the host directly.
 Set `SCREENSHOTS` to an existing directory to save screenshots.
 
+## Invite a contributor
+
+After a successful exercise, **Copy exercise link** under **What’s next?**
+copies the original request. It uses the configured demo URL and the
+exercise number only. No project or reader session is needed to copy it.
+If clipboard access is blocked, select the displayed address. A loopback
+link works only on the same machine. To show a specific saved result, use
+**Try it in another browser** and create a temporary reader link instead.
+
 ## Follow a saved view into another app
 
 After saving #122, choose **Run the triage bot with this view** under

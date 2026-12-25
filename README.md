@@ -156,17 +156,27 @@ the MDX body.
 The theme is stored under the `restact-theme` key in `localStorage` (`light` or `dark`). With no
 stored value the site is light, whatever the OS prefers: dark applies only after a visitor picks it.
 
-## Preview an Acorn link
+## Preview a link
 
 ![Acorn preview showing different results from the same GET](public/og-acorn.png)
 
-The demo and its guide use this 1200 × 630 card. To regenerate it after
+The homepage, demo, tracker walkthrough and app and client guides use this
+1200 × 630 card. To regenerate it after
 a visual or scoring change, run `pnpm build`, then `node scripts/og/acorn.mjs`
 with the [Chromium settings](TRACKER.md#see-the-effect) and run `pnpm verify`.
 The renderer reads the built site's fonts, wordmark and Acorn icon and
 computes the example responses from the sample rules. It runs offline.
 The canonical address stays at `/issues/` for all demo sessions. Share
-`/issues/?implement=122` to open the first edit directly.
+`/issues/?implement=122` to open the first edit directly. A visitor
+landing on the canonical static tracker can open the live demo from the
+header once the live build setting is enabled.
+
+The [proposed GitHub card](scripts/og/github.png) shows the second
+exercise, adding a view for unanswered issues. Run
+`node scripts/og/acorn.mjs --github` after the same build to render the
+1280 × 640 PNG. It stays outside the public site. Applying the card in
+[repository settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)
+is a separate launch step.
 
 ## Going public
 
@@ -178,7 +188,7 @@ Once `INDEXABLE` is true, robots.txt allows every crawler and names the sitemap.
 Search and answer engines read these, all built from `site` in `astro.config.mjs` (`https://restact.org`):
 
 - a canonical link and Open Graph tags on every page but the 404, with the preview image
-  `public/og.png` or the Acorn card on the tracker and its build guide
+  `public/og.png` or the Acorn card on the pages listed above
 - `/sitemap.xml`, listing every page from the page files;
 - `/llms.txt`, a reading list for language models (`src/pages/llms.txt.ts`);
 - schema.org JSON-LD on the home page, explanatory guides, draft and /restactd/.

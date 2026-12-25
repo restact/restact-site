@@ -5,7 +5,7 @@ import { issues } from '../lib/issues';
 const feature = issues.find(i => i.id === 122)!;
 ---
 <article>
-  <header><Acorn /> Acorn <span>/</span> Issues <span>/</span> #122</header>
+  <header><Acorn /> Acorn <span>/</span> Issues <span>/</span> #122 <span class="demo">Demo</span></header>
   <div class="request">
     <div class="tags"><b>◉ &nbsp;Open</b><span>Feature request</span></div>
     <h2>{feature.title}</h2>
@@ -28,6 +28,7 @@ const feature = issues.find(i => i.id === 122)!;
   header,.tags,.sample div {display:flex; align-items:center; gap:12px;}
   header { background:var(--band); border-bottom:1px solid var(--hair); border-radius:16px 16px 0 0; padding:13px 5%; font-size:1rem; font-weight:650; }
   header span,.sample span {color:var(--ink-3);font-weight:450;}
+  .demo {margin-left:auto;font-size:.85rem;font-weight:500;}
   .request {padding:5.5%;}
   .tags {font-size: .83rem; font-weight:600; gap:8px;}
   .tags > * {padding:2px 11px; border-radius:22px; background:var(--surface-2); color:var(--signal);}
@@ -51,7 +52,7 @@ const feature = issues.find(i => i.id === 122)!;
   }
   @media(max-width:800px) {
     .btn {padding-inline:8px;font-size:.96rem;}
-    header {padding:7px 5%;}
+    header {padding:7px 5%;gap:8px;}
     h2 {margin:10px 0 6px;}
   }
 </style>

@@ -15,6 +15,12 @@ export const GET: APIRoute = ({ site }) => {
 
 Each verb is a WebAssembly component. The server runs it in a sandbox, by default with the permissions of whoever calls it, lets it use only the interfaces it imports and the server allows, and stops it when it runs out of time or memory. The protocol is specified in ${DRAFT.docname}, written as an Internet-Draft and not yet submitted to the IETF; it is not a standard. restactd is the reference server.
 
+## Start with the issue tracker
+
+- [Try Acorn issue #122](${u(DEMO_URL)}): give older issues a point per day and compare the responses from GET /act/issues:priority
+- [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
+- [Add REST:ACT to Express or Hono](${u('/start/app/')}): let the tracker and a morning triage bot use the same ranking
+
 ## Specification
 
 - [The draft](${u('/spec/draft/')}): the normative text, "${DRAFT.title}"
@@ -32,8 +38,6 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 ## Explanations
 
 - [What could you build?](${u('/examples/')}): five runnable examples with sample objects, JavaScript, HTTP requests and expected results
-- [Try Acorn issue #122](${u(DEMO_URL)}): give older issues a point per day and compare the responses from GET /act/issues:priority
-- [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
 - [Try the game club](${u('/club/')}): change a shared filter, restore it or add another rule
 - [Build the game filter](${u('/club/build/')}): JavaScript and HTTP walkthrough for an existing application
 - [The mutable web](${u('/introduction/')}): what REST:ACT is, why it exists, its design goals and the draft's status
@@ -48,7 +52,6 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 - [restact-js](${GITHUB.js}): the embeddable TypeScript server for Hono, Express and Fetch
 - [restactd](${u('/restactd/')}): the reference server, in Rust on Wasmtime
 - [Get started](${u('/start/')}): run restactd and deploy a first verb
-- [Add to an existing app](${u('/start/app/')}): mount REST:ACT in Express or Hono and publish selected fields
 - [Write a client](${u('/start/client/')}): discover, create, call and edit a function from Node
 - [restactd documentation](${u(RESTACTD_DOCS.home)}): served under /docs, with its own llms.txt
 
