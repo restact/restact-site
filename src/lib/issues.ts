@@ -5,7 +5,7 @@ export const issues = [
   { id: 123, title: 'Export fails on large projects', votes: 42, daysOpen: 90, label: 'bug', replies: 4,
     body: 'When I export more than a thousand notes, the download stops halfway through.' },
   { id: 122, title: 'Give older issues a chance', votes: 31, daysOpen: 15, label: 'feature', replies: 3,
-    body: 'Sorting by votes keeps new favorites at the top. Could we give an issue one extra point for each day it’s been open?' },
+    body: 'Could each day an issue stays open count as one extra vote?' },
   { id: 119, title: 'Help new contributors get started', votes: 24, daysOpen: 21, label: 'feature', replies: 1,
     body: 'Could we have a view that only shows issues labeled “good first issue”?' },
   { id: 116, title: 'Fix the keyboard shortcut list', votes: 18, daysOpen: 38, label: 'good first issue', replies: 0,
@@ -29,7 +29,7 @@ function invoke() {
 export const proposals = [
   { id: 122, name: 'balanced', label: 'Votes + age',
     source: original.replace('issue.votes;', 'issue.votes + issue.daysOpen;'),
-    reason: 'One point per vote and one per day. #123 gets 42 + 90 = 132 points. That beats #124 with 84 + 6 = 90.' },
+    reason: '#123 scores 42 + 90 = 132 points. That beats #124 with 84 + 6 = 90.' },
   { id: 119, name: 'firstIssues', label: 'Good first issues',
     source: `function invoke() {
   return obj.get("items")

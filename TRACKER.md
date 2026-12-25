@@ -45,7 +45,7 @@ paths relative to this directory.
 ## See the effect
 
 1. Choose **Implement this feature** on #122. Compare the sample JSON with
-   the highlighted line. Choose **Run the original on the server**, then
+   the highlighted line. Choose **Run original first**, then
    **Open JSON**. Leave that tab open.
    Create a reader link and open it in a private window on this computer.
 2. Save to the server. Refresh the JSON tab. In the reader window choose
@@ -56,7 +56,7 @@ paths relative to this directory.
    rule. #114 gives another example. Edit the full function to try your own.
 4. Revoke a reader link. Check that the old link no longer works on refresh.
    **Download views** saves the names and source of the saved views as JSON.
-   **Download JS** saves the current draft. **End project** removes the
+   Under **Edit full JavaScript**, **Download JS** saves the current draft. **End project** removes the
    project and its links.
 
 Browsing, selecting an issue and drafting code leave the server alone. The

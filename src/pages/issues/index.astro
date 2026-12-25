@@ -41,7 +41,8 @@ import '../../styles/issues.css';
       <section aria-label="Issue tracker" id="board" tabindex="-1">
         <div id="outcome" hidden>
           <strong id="mobile-summary"></strong>
-          <button id="details">See request details ↓</button>
+          <a id="mobile-output" target="_blank" rel="noreferrer" hidden>Open raw JSON ↗</a>
+          <button id="details">See details ↓</button>
         </div>
         <div class="frame">
           <div class="line toolbar">
@@ -68,8 +69,8 @@ import '../../styles/issues.css';
           </ol>
           <p id="empty" hidden></p>
         </div>
-        <div class="wire">
-          <div class="line"><code><b>GET</b> <span id="path"></span></code>
+        <div class="wire" id="wire">
+          <div class="line"><code><b id="read-label">GET</b> <span id="path"></span></code>
             <button id="run" hidden>Run on server →</button>
             <a id="json" target="_blank" rel="noreferrer" hidden>View JSON ↗</a>
           </div>
@@ -135,21 +136,25 @@ import '../../styles/issues.css';
             <summary id="source-label">Edit full JavaScript</summary>
             <textarea id="source" aria-label="JavaScript source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="9"></textarea>
             <p>Return a list of unique issue IDs. The page supplies the titles and labels.</p>
+            <button type="button" id="download">Download JS</button>
           </details>
           <details id="current"><summary>Compare with the saved function</summary><pre id="before"></pre></details>
           <p id="reason"></p>
-          <p id="watch" hidden>Open <strong>DevTools → Network</strong> and filter by <code>/act/</code>. Save to see the <b id="write-method"></b> send JavaScript and the GET return issue IDs.</p>
-          <p id="preview-proof" hidden><button id="run-before" type="button">Run the original on the server →</button> Compare the JSON before and after saving.</p>
-          <p id="proof" hidden><a id="compare-json" target="_blank" rel="noreferrer">Open JSON ↗</a> before saving. Refresh it after.</p>
-          <fieldset>
-            <legend>Where should this change go?</legend>
+          <fieldset aria-label="Where should this change go?">
             <label><input type="radio" name="action" value="save" id="update" checked /> Update this view</label>
             <label><input type="radio" name="action" value="create" id="create" /> Add a view</label>
           </fieldset>
           <label id="naming" hidden>View name <input id="name" maxlength="24" pattern="[a-z][a-zA-Z0-9]{0,23}" /></label>
           <p id="audience"></p>
-          <button type="submit" class="btn btn--primary" id="save"></button>
-          <button type="button" id="download">Download JS</button>
+          <div class="line" id="save-actions">
+            <button type="submit" class="btn btn--primary" id="save"></button>
+            <button id="run-before" type="button" hidden>Run original first</button>
+            <a id="compare-json" target="_blank" rel="noreferrer" hidden>Open JSON ↗</a>
+          </div>
+          <details id="watch" hidden>
+            <summary>Watch the requests in DevTools</summary>
+            <p>Open <strong>Developer Tools → Network</strong> and filter by <code>/act/</code>. Save to see the <b id="write-method"></b> send JavaScript and the GET return issue IDs.</p>
+          </details>
           <p id="failure" role="alert"></p>
           <div hidden id="conflict">
             <strong>The latest server version</strong><pre id="latest"></pre>
@@ -157,11 +162,16 @@ import '../../styles/issues.css';
           </div>
         </form>
         <div id="result" hidden>
-          <div id="receipt"><code id="operation"></code><code id="change"></code></div>
+          <div id="receipt">
+            <code id="operation"></code>
+            <code id="change"></code>
+            <div id="prior"><span>Before</span> <code id="prior-ids"></code></div>
+            <div id="latest-result"><span id="result-label"></span> <code id="result-ids"></code></div>
+          </div>
           <button id="retry-result" hidden>Request the saved result again →</button>
           <p id="verify"></p>
           <div class="line">
-            <a class="btn btn--primary" id="output" target="_blank" rel="noreferrer">Open server response ↗</a>
+            <a class="btn btn--primary" id="output" target="_blank" rel="noreferrer">Open raw JSON ↗</a>
             <a class="btn" href="/issues/build/">Build this tracker →</a>
           </div>
         </div>

@@ -251,15 +251,17 @@ export function init() {
     show('empty', !view.ids.length);
     write('empty', view.error || 'This view returned no issues.');
     const path = '/act/issues:' + view.name;
+    write('read-label', live ? 'GET' : 'Example');
     write('path', path);
     link('json').href = path;
     link('compare-json').href = path;
-    link('output').href = path;
-    show('output', live && !view.error);
-    show('proof', !!project);
-    show('json', !!project);
+    for (const id of ['output', 'mobile-output']) {
+      link(id).href = path;
+      show(id, live && !view.error);
+    }
+    show('json', !!project && !view.error);
     write('ids', view.pending ? 'Awaiting server response' : view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']');
-    write('calls', sample() ? 'Sample order · Run to see the server response.' : mode ? ('Server runs in this project · ' + view.runs) : 'Example response · The live server runs the JavaScript.');
+    write('calls', sample() ? 'Sample order · Run to see the server response.' : mode ? ('Server runs in this project · ' + view.runs) : 'Example only · No request sent.');
     show('share', !!mode && !reader);
     if (!reader) {
       sharing();
@@ -277,6 +279,7 @@ export function init() {
     const editing = state === 'editor';
     for (const id of ['inspect', 'editor', 'result', 'preview']) show(id, state === id);
     show('outcome', state === 'result');
+    el(state === 'result' ? 'result' : 'wire').append(el('share'));
     show('to-preview', reader);
     el('workspace').classList.toggle('reading', reader);
     show('transfer', false);
@@ -335,16 +338,20 @@ export function init() {
   }
   function destination() {
     const add = input('create').checked;
-    show('proof', !!project && !add);
-    show('preview-proof', sample() && !add);
+    show('compare-json', !!project && !add && !view.error);
+    show('run-before', sample() && !add);
     show('watch', !!mode);
     write('write-method', add ? 'POST' : 'PUT');
     show('naming', add);
     input('name').required = add;
     input('name').readOnly = !mode;
     const name = add ? input('name').value : view.name;
-    write('audience', (add ? 'Keep ' + view.name + ' and add /act/issues:' + name : 'Replace the rule at /act/issues:' + name)
-      + (sample() ? '. Saving starts a private server project.' : mode ? (add ? '. Share it separately.' : '. Everyone with this view link will see the change on refresh.') : ' in this tab.'));
+    const route = '/act/issues:' + name;
+    write('audience', !mode ? 'This example changes only in this tab.'
+      : add ? 'Keep ' + view.name + ' and add ' + route + ' to your project.'
+      : view.link ? 'Readers of ' + route + ' will see the change on refresh.'
+      : project && !view.error ? 'Open the JSON for ' + route + ' now. Refresh it after saving.'
+      : 'Only your copy of ' + route + ' will change.');
     write('save', mode ? (add ? 'Add view on server' : 'Save to server') : 'Apply in this tab');
   }
   function explain() {
@@ -369,7 +376,7 @@ export function init() {
     const example = issues.find(i => i.id === (p?.id === 119 ? 116 : p?.id === 114 ? 114 : 123))!;
     const { id, votes, daysOpen, label, replies } = example;
     const fields = p?.id === 119 ? { id, label } : p?.id === 114 ? { id, replies, daysOpen } : { id, votes, daysOpen };
-    write('excerpt', JSON.stringify(fields).replaceAll(':', ': ').replaceAll(',', ', '));
+    write('excerpt', JSON.stringify(fields).replaceAll(',', ', '));
     write('full-issue', JSON.stringify(example, null, 2));
     write('where', mode ? 'Server-side JavaScript · ' + mode : 'Suggested server code');
     input('create').checked = add;
@@ -385,11 +392,15 @@ export function init() {
     const verb = added ? 'added' : restored ? 'restored' : 'updated';
     const route = '/act/issues:' + view.name;
     const first = view.ids[0];
-    const summary = old?.ids[0] !== first && first ? '#' + first + ' now comes first.' : 'The view returns ' + view.ids.length + ' issues.';
+    const previous = !added && old && !old.error && !view.error ? old.ids : undefined;
+    const summary = first && previous?.[0] && first !== previous[0]
+      ? '#' + first + ' replaced #' + previous[0] + ' at the top.'
+      : view.ids.length === 1 ? 'Only #' + first + ' matched.' : 'The view returns ' + view.ids.length + ' issues.';
     panel('result', mode ? 'Server · ' + mode : 'Guided demo · This tab only',
       view.pending ? 'Rule saved' : view.error ? 'The saved rule needs a fix' : view.name + ' ' + verb,
-      view.error || summary + (added ? ' Choose ' + old?.name + ' in the view menu to compare.' : ' The URL stayed the same.'));
+      view.error || summary + (added ? ' Choose ' + old?.name + ' in the view menu to compare.' : mode && previous ? ' The URL stayed the same.' : ''));
     show('retry-result', !!view.pending);
+    write('details', mode && previous ? 'Compare responses ↓' : 'See details ↓');
     write('mobile-summary', view.pending ? 'Rule saved. Request the result again.' : view.error ? 'Check the saved rule.' : (mode ? 'Saved on the server. ' : 'Applied in this tab. ') + summary);
     show('transfer', !view.error && !restored);
     const example = link('example-link');
@@ -410,11 +421,17 @@ export function init() {
       example.href = '/examples/#project';
       example.textContent = 'See a rule that updates a record →';
     }
+    show('operation', !!mode && !!action);
     write('operation', added ? 'POST /act/modules?verb=issues:' + view.name + '…' : 'PUT ' + route + '/code');
-    write('change', 'GET ' + route + ' → ' + (view.pending ? 'Unavailable' : view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']'));
+    write('change', mode ? 'GET ' + route : 'Example only · No request sent');
+    show('prior', !!previous);
+    write('prior-ids', previous ? idsText(previous) : '');
+    write('result-label', previous ? 'After' : 'Result');
+    write('result-ids', view.pending ? 'Unavailable' : view.error ? 'Invalid result' : idsText(view.ids));
     write('verify', view.pending ? 'Retrying only reads the saved rule.' : view.error ? 'Edit the rule or return to a working view.'
-      : mode ? (view.link ? 'Refresh your reader link. It runs the saved JavaScript with reader permissions.' : 'The server ran your JavaScript. Try the same request without the tracker, or create a read-only link for another browser.')
-        : 'In a live project, clients can request this list directly from the server.');
+      : !mode ? 'This tab uses a preset. The tutorial shows how to run the function on a server.'
+      : view.restore ? 'Open the JSON in a new tab. Restore the previous rule here, then refresh that tab to see what the server returns.'
+      : 'Open the JSON to see what the server returns without the tracker. Share this view to try it in another browser.');
   }
 
   function updateClock() {
@@ -593,6 +610,7 @@ export function init() {
       updateClock();
       view.link = project.views.find(item => item.name === view.name)?.link;
       sharing();
+      if (!el('editor').hidden) destination();
     });
   }
   el('copy').onclick = () => task(async () => {

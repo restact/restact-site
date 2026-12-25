@@ -14,6 +14,12 @@ const shot = async (page, name) => {
   if (process.env.SCREENSHOTS) await page.screenshot({ path: process.env.SCREENSHOTS + '/tracker-' + name + '.png' });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name);
 };
+async function inView(page, selector) {
+  assert(await page.locator(selector).evaluate(element => {
+    const box = element.getBoundingClientRect();
+    return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
+  }), selector + ' should be visible without scrolling');
+}
 async function order(page, ids) {
   await page.waitForFunction(expected => document.querySelector('#ids')?.textContent === expected
     && !document.querySelector('#edit').disabled, '[' + ids.join(', ') + ']');
@@ -21,7 +27,7 @@ async function order(page, ids) {
 }
 async function check(mode) {
   const server = await serve(mode);
-  const editor = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const editor = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const other = await browser.newContext();
   const page = await editor.newPage();
   const reader = await other.newPage();
@@ -50,6 +56,7 @@ async function check(mode) {
     await order(page, votes);
     expectTraffic(history);
     await shot(page, 'sample');
+    await inView(page, '#save');
     await page.click('#run-before');
     await page.waitForSelector('#compare-json', { timeout: 60000 });
     await order(page, votes);
@@ -59,6 +66,7 @@ async function check(mode) {
     await shot(page, 'edit');
     await page.click('#enable');
     const href = await page.locator('#reader:visible').getAttribute('href');
+    assert.match(await page.innerText('#audience'), /Readers of/);
     expectTraffic(history, 'POST /_issuetracker');
     await reader.goto(server.origin + href);
     await order(reader, votes);
@@ -89,6 +97,10 @@ async function check(mode) {
     expectTraffic(history, 'PUT /act/issues:priority/code', 'GET /act/issues:priority');
     assert.equal(await page.getAttribute('#example-link', 'href'), '/examples/#support');
     await shot(page, 'saved');
+    await inView(page, '#output');
+    assert.equal(await page.innerText('#change'), 'GET /act/issues:priority');
+    assert.deepEqual(JSON.parse(await page.innerText('#prior-ids')), votes);
+    assert.deepEqual(JSON.parse(await page.innerText('#result-ids')), ranked);
     await output.reload();
     assert.deepEqual(await json(), ranked);
     await reader.click('#refresh');
@@ -119,6 +131,8 @@ async function check(mode) {
     await page.click('#implement');
     await page.click('#save');
     await order(page, [114,116,110]);
+    assert(!await page.isVisible('#prior'));
+    assert.equal(await page.innerText('#change'), 'GET /act/issues:unanswered');
     assert.equal(history[0].request().postData(), proposals[2].source);
     assert.deepEqual(await history[1].json(), [114,116,110]);
     expectTraffic(history, 'POST ' + modulePath('unanswered'), 'GET /act/issues:unanswered');
@@ -159,6 +173,8 @@ async function check(mode) {
     await page.fill('#source', 'function invoke(){return [999]}');
     await page.click('#save');
     await page.waitForSelector('#empty');
+    assert(!await page.isVisible('#output'));
+    assert(!await page.isVisible('#prior'));
     await reader.click('#refresh');
     await reader.waitForSelector('#closed-link');
     assert(!await reader.isVisible('#workspace'));
@@ -202,13 +218,39 @@ async function check(mode) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(server.origin);
     await shot(page, 'phone-home');
+    await inView(page, '.sample div:last-child');
+    await inView(page, 'a[href*="implement=122"]');
     history.length = 0;
+    await page.click('a[href*="implement=122"]');
+    await page.waitForSelector('#diff');
+    await shot(page, 'phone-edit');
+    await inView(page, '#save');
+    await page.click('#save');
+    await order(page, ranked);
+    expectTraffic(history, 'POST /_issuetracker', 'GET /act/issues:priority',
+      'PUT /act/issues:priority/code', 'GET /act/issues:priority');
+    await shot(page, 'phone-saved');
+    await inView(page, '#mobile-output');
+    const [raw] = await Promise.all([page.waitForEvent('popup'), page.click('#mobile-output')]);
+    assert.equal(raw.url(), api);
+    assert.deepEqual(JSON.parse(await raw.innerText('body')), ranked);
+    await page.click('#details');
+    await page.click('#restore');
+    await order(page, votes);
+    await raw.reload();
+    assert.deepEqual(JSON.parse(await raw.innerText('body')), votes);
+    await raw.close();
+    expectTraffic(history, 'PUT /act/issues:priority/code', 'GET /act/issues:priority');
+    assert.equal((await run('end', 'priority')).status(), 200);
     await page.goto(server.origin + '/issues/?guided=1&implement=122');
     await page.waitForSelector('#diff');
     assert(await page.locator('#source').evaluate(el => el.readOnly));
     await shot(page, 'phone');
     await page.click('#save');
     await order(page, ranked);
+    assert(!await page.isVisible('#mobile-output'));
+    assert(!await page.isVisible('#operation'));
+    assert.match(await page.innerText('#change'), /No request sent/);
     await page.reload();
     await order(page, ranked);
     await page.evaluate(() => localStorage.setItem('restact-theme', 'dark'));
@@ -229,6 +271,16 @@ async function check(mode) {
     await shot(page, 'example');
     await page.goto(server.origin + '/issues/build/');
     await shot(page, 'tutorial');
+    for (const [name, body] of Object.entries({
+      'issues.json': JSON.stringify({ items: issues }, null, 2),
+      'priority.js': original, 'balanced.js': proposals[0].source, 'first.js': proposals[1].source,
+    })) {
+      const [file] = await Promise.all([
+        page.waitForEvent('download'), page.click('a[download][href="/issues/files/' + name + '"]'),
+      ]);
+      assert.equal(file.suggestedFilename(), name);
+      assert.equal(await readFile(await file.path(), 'utf8'), body);
+    }
     assert.deepEqual(errors, []);
     console.log('Guided tracker passed');
   } catch (error) {

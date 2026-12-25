@@ -1,9 +1,12 @@
 ---
+import { guidedResult, original, proposals } from '../lib/issues';
 import Base from '../layouts/Base.astro';
 import ExampleList from '../components/ExampleList.astro';
 import FeatureRequest from '../components/FeatureRequest.astro';
 import { GITHUB, RESTACTD_DOCS, SITE } from '../site.config';
 
+const before = guidedResult(original);
+const after = guidedResult(proposals[0].source);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -20,36 +23,36 @@ const jsonLd = {
     <div>
       <h1 id="title">A web you <br />can shape<span>.</span></h1>
       <p>
-        REST:ACT is an open HTTP protocol. With a site’s permission, you can add a feature that runs on its server.
+        REST:ACT is an open HTTP protocol. With a site’s permission, you can add a function that runs on its server. Other apps can call it too.
       </p>
-      <p class="challenge">Ever filed a feature request you could build yourself?</p>
-      <div class="actions">
-        <a class="btn" href="/issues/">Explore the tracker <span aria-hidden="true">→</span></a>
-        <a href="#verbs">How it works</a>
-      </div>
+      <p class="challenge">Try it here. Change one line to give an old bug a chance against a popular feature.</p>
     </div>
     <div class="art" id="mutable-web"><FeatureRequest /></div>
+    <div class="actions">
+      <a href="#verbs">How it works ↓</a>
+      <a href="/issues/">Browse all issues</a>
+    </div>
   </section>
 
   <section class="container split mechanics" aria-labelledby="verbs">
     <div class="copy">
       <h2 id="verbs">How it works</h2>
       <p>The tracker asks the server for issue IDs in priority order. A small JavaScript function called a <strong>verb</strong> decides which comes first.</p>
-      <p>Save a new scoring rule on the server. Every client using the same URL gets the new order on its next request. Want to keep both? Give the new rule its own URL.</p>
+      <p>Save a new scoring rule on the server. Every client with access to your project gets the new order from the same URL. Want to keep both? Give the new rule its own URL.</p>
       <a href="/issues/build/">Build the tracker step by step</a>
     </div>
     <div class="requests">
       <div>
         <h3>Ask the server for the highest priorities</h3>
-        <code><strong>GET</strong> /act/issues:priority<br />[124, 123, 122, 119, 116, 114, 110]</code>
+        <code><strong>GET</strong> /act/issues:priority<br />[<strong>{before[0]}</strong>, {before.slice(1).join(', ')}]</code>
       </div>
       <div>
-        <h3>Give each day open the same weight as a vote</h3>
-        <code><strong>PUT</strong> /act/issues:priority/code</code>
+        <h3>Upload the function with this new scoring line</h3>
+        <code><strong>PUT</strong> /act/issues:priority/code<br />return issue.votes <strong>+ issue.daysOpen</strong>;</code>
       </div>
       <div>
         <h3>Open the same link again</h3>
-        <code><strong>GET</strong> /act/issues:priority<br />[123, 124, 114, 116, 122, 119, 110]</code>
+        <code><strong>GET</strong> /act/issues:priority<br />[<strong>{after[0]}</strong>, {after.slice(1).join(', ')}]</code>
       </div>
     </div>
   </section>
@@ -121,7 +124,10 @@ const jsonLd = {
     align-items: center;
     gap: 5%;
   }
-  .hero { padding-block: clamp(54px, 5vw, 72px) clamp(60px, 5.6vw, 82px); gap: 6%; }
+  .hero { padding-block: clamp(54px, 5vw, 72px) clamp(60px, 5.6vw, 82px); column-gap: 6%; row-gap: 0; }
+  .hero > div:first-child { align-self: end; }
+  .hero .art { grid-area: 1 / 2 / 3 / 3; }
+  .hero .actions { align-self: start; }
   h1 {
     font-size: clamp(3.65rem, 7vw, 6.1rem);
     font-weight: 750;
@@ -139,7 +145,7 @@ const jsonLd = {
     max-width: 42ch;
   }
   .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
-  .actions .btn { min-height: 54px; border-radius: 8px; }
+  .actions a { font-weight: 600; padding-block: 6px; }
   .hero .challenge { margin-top: 18px; color: var(--ink); font-size: 1.12rem; max-width: 39ch; }
   .art { position: relative; min-width: 0; width: calc(100% - 5px); }
   .mechanics { border-top: 1px solid var(--line); }
@@ -187,16 +193,15 @@ const jsonLd = {
   .servers p + h3 { margin-top: 26px; }
   @media (max-width: 940px) {
     .split { gap: 5%; }
-    .actions .btn { padding-inline: 16px; }
   }
   @media (max-width: 800px) {
     .hero, .split, .limits { grid-template-columns: 1fr; gap: 32px; }
-    .hero { padding-block: 26px 44px; gap: 24px; }
+    .hero { padding-block: 24px 38px; gap: 18px; }
+    .hero .art { grid-area: auto; }
     h1 { font-size: clamp(3.5rem, 16vw, 5.5rem); }
-    .hero p { margin-top: 16px; max-width: 45ch; font-size: 1.125rem; }
-    .hero .challenge { margin-top: 12px; font-size: 1rem; }
-    .actions { gap: 10px; margin-top: 18px; }
-    .actions .btn { min-height: 50px; }
+    .hero p { margin-top: 18px; max-width: 45ch; font-size: 1.125rem; }
+    .hero .challenge { display: none; }
+    .actions { justify-content:center; margin:0; }
     .art::before { inset: -7% -4%; }
     .art { width: min(calc(100% - 5px), 520px); justify-self: center; }
     .split { padding-block: 52px; }
@@ -205,11 +210,7 @@ const jsonLd = {
     .copy { max-width: 60ch; }
     .requests { padding-left: 18px; }
   }
-  @media (max-width: 420px) {
-    .actions .btn { padding-inline: 12px; gap: 7px; font-size: .9375rem; }
-  }
   @media (max-width: 360px) {
-    .actions svg { display: none; }
     h1 { font-size: 3.125rem; }
   }
 </style>

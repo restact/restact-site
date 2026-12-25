@@ -52,9 +52,9 @@
 .tracker #source,.tracker pre {font:.86rem/1.45 var(--font-mono);white-space:pre-wrap; background:var(--sunk); padding:10px; border:1px solid var(--line);border-radius:6px;color:var(--ink); width:100%;resize:vertical; margin:4px 0;}
 .tracker fieldset {border:0; padding:0; margin:16px 0 8px; min-width:0;}
 .tracker legend,.tracker #where {font-weight:650;color:var(--ink);padding:0;}
-.tracker fieldset label {display:inline-flex;align-items:center;gap:6px; margin:6px 16px 0 0; font-size:.95rem; cursor:pointer;}
+.tracker fieldset label {display:inline-flex;align-items:center;gap:6px; margin:0 12px 0 0; font-size:.95rem; cursor:pointer;}
 .tracker input {accent-color:var(--brand);margin:0;}
-.tracker #save {margin-right:14px;}
+.tracker #panel #save-actions {justify-content:flex-start; gap:6px 16px; font-size:.91rem;}
 .tracker #more {margin-top:23px;padding-top:18px;}
 .tracker h3 {font-size:1rem;margin-bottom:8px;}
 .tracker #more button {display:block; margin-top:5px;}
@@ -83,17 +83,22 @@
   .tracker .wire,.tracker #sample {padding:12px;}
   .tracker #diff code {font-size:.78rem;}
   .tracker .meta {gap:4px;}
-  .tracker .mast {gap:6px;}
+  .tracker .mast {gap:6px; margin-bottom:12px;}
+  .tracker #panel {padding:14px;}
   .tracker #mode {font-size:.83rem;}
 }
+.tracker #receipt > div {display:flex; flex-wrap:wrap; gap:0 10px; margin-top:5px; align-items:baseline;}
+.tracker #receipt span {min-width:3.3rem;}
+.tracker #receipt #latest-result {font-weight:650; color:var(--signal);}
+.tracker #receipt #change {color:var(--ink);font-weight:600;}
+.tracker #outcome strong {width:100%;}
 .tracker #panel .line:has(#output) {justify-content:flex-start;}
 .tracker #restore {margin-top:10px;}
 .tracker #sample {display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;padding:10px 14px;}
 .tracker #sample > code {margin:0;}
 .tracker #sample details[open] {width:100%;}
-.tracker #proof,.tracker #watch {font-size:.91rem;}
+.tracker #watch {font-size:.91rem;}
 .tracker #panel #watch {margin:8px 0 4px;}
-.tracker #panel #proof {margin:4px 0 8px;}
 .tracker #panel #reason {margin-bottom:8px;}
 .tracker #panel #audience {margin-block:6px 14px;}
 .tracker #panel #story {margin-bottom:10px;}
@@ -114,8 +119,6 @@
   color:var(--ink);font-size:.94rem;box-shadow:0 3px 12px #1324460d;
 }
 .tracker #notice {flex:1 1 220px;}
-.tracker #panel #preview-proof {margin:4px 0 8px;font-size:.91rem;}
-.tracker #run-before {padding:0;}
 .tracker #run:focus-visible,.tracker #run-before:focus-visible {outline-offset:3px;}
 
 .tracker #comparison {background:var(--sunk);border-radius:9px;padding:16px;font-size:.89rem;}

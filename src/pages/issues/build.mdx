@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/MdPage.astro
 title: Build the issue tracker
-description: Follow a feature request from a line of JavaScript to a shared HTTP endpoint. Add a server rule to an existing app and check it with a second client.
+description: Acorn asks the server which issues come first. Change the answer for every client in your project by editing one JavaScript function.
 section: Build
 ---
 
@@ -9,13 +9,19 @@ import { GITHUB } from '../../site.config';
 import { issues, original, proposals } from '../../lib/issues';
 import CodeBlock from '../../components/CodeBlock.astro';
 
-## Start with one decision
+[Try it in the browser](#check-it-without-the-tracker) · [Run it locally](#run-it-locally) · [Adapt it to your app](#bring-it-to-an-existing-app)
 
-In the [Acorn tracker](/issues/?implement=122), #124 has twice as many votes as #123. But #123 has waited three months. A contributor wants to give each day open the same weight as one vote.
+## Check it without the tracker
 
-Acorn lets the contributor edit **one server function**. The site keeps its page, issue records and deployment. Every client that asks for the priority list gets the new order on its next request.
+In [issue #122](/issues/?implement=122), a bug with 42 votes has waited 90 days. Change `return issue.votes` to `return issue.votes + issue.daysOpen`. The bug scores 132, enough to beat the dark theme’s 90.
 
-On a live tracker, choose **Run the original on the server**, then **Open JSON**. Leave that tab open and save the change in the tracker. Refresh the JSON tab. It has no tracker code to sort the issues. You can also use a read-only link in a private window. The guided demo illustrates the same steps using presets in one tab.
+1. In the live tracker, choose **Save to server** if you haven’t already. Keep **Update this view** selected.
+2. Choose **Open raw JSON**. The new tab requests `GET /act/issues:priority` directly. The bug leads the list, `[123,124,…]`.
+3. Back in Acorn, choose **Restore previous rule**. Refresh the JSON tab. The same URL now returns `[124,123,…]`.
+
+The JSON tab has no tracker code to sort the list. The server runs your function on each request. Acorn uses the IDs to display the titles. For a second client, open a read-only link in a private window.
+
+**Using the guided demo?** Its presets run in this tab only. [Run the exercise locally](#run-it-locally) to send real requests.
 
 ## What goes over the wire?
 
@@ -25,11 +31,17 @@ Open **Developer Tools → Network** on the live tracker. Filter by `/act/` and 
 2. Select the next `GET /act/issues:priority` and open **Response**. The server returns an array of IDs. Compare the first two with the issue list.
 3. Implement #114 with **Add a view**. Look for `POST /act/modules?verb=issues:unanswered…` and `GET /act/issues:unanswered`. Switch between the two views. Each selection makes one GET.
 
+**Why two ways to save?** A PUT replaces the code of an existing verb. A POST to `/act/modules` registers a new verb, so the URL also supplies its name, language and other settings. Both send the function as the request body.
+
 The browser calls these routes on the website. The website checks the session and maps the public URL to an object on the server. REST:ACT enforces permissions and the website checks the IDs it gets back. You may also see `/_issuetracker` for project setup and sharing. The website keeps runtime credentials, discovery and policy management on the server.
 
 **How can two people change the same URL?** On the shared restactd host, everyone starts with the same sample rule. Your first save creates a separate issue object with its own editor and reader. The browser still requests `/act/issues:priority`. The website selects your object using your session or the reader link, and restactd checks that identity against the object and verb policies. A link you created before saving now shows your version. Another visitor starting from the homepage still sees the original.
 
-To try the requests against a standalone example, use a fresh, disposable <a href={GITHUB.js + '/tree/main/examples/hono-node#run'}>Hono example</a> on loopback. Copy its printed `TOKEN` into a second terminal. Keep it out of the page.
+## Run it locally
+
+Start a fresh <a href={GITHUB.js + '/tree/main/examples/hono-node#run'}>Hono example</a> on loopback. In a second terminal, create an empty working directory and paste the entire `TOKEN=…` line the server prints. Press Enter. Keep that token local.
+
+Save each linked file below in your working directory. Run the commands in order in that same terminal.
 
 ```sh
 BASE=http://127.0.0.1:8787/restact
@@ -41,7 +53,7 @@ Check for JavaScript support. This exercise uses one local writer. For a standal
 
 ## Give the function something to read
 
-Save this as `issues.json`. The array lives in the `items` property of the `issues` object. In a real tracker, calculate the age from the opening date when you prepare the list.
+Download <a href="/issues/files/issues.json" download>issues.json</a>. The array lives in the `items` property of the `issues` object. In a real tracker, calculate the age from the opening date when you prepare the list.
 
 <details>
 <summary>Show all seven sample issues</summary>
@@ -55,7 +67,7 @@ curl -fsS -X PUT "$BASE/act/issues" -H "$auth" \
 
 ## Install the first view
 
-Save this as `priority.js`. Each call runs `invoke` in the server sandbox. It reads the object, sorts by score and returns IDs. The application looks up titles in its own catalog.
+Download <a href="/issues/files/priority.js" download>priority.js</a>. Each call runs `invoke` in the server sandbox. It reads the object, sorts by score and returns IDs. The application looks up titles in its own catalog.
 
 <CodeBlock lang="js" label="priority.js" code={original} />
 
@@ -78,7 +90,7 @@ curl -fsS -H "$auth" -H 'Accept: text/javascript' -D headers.txt \
   "$BASE/act/issues:priority/code" -o original.js
 ```
 
-Save this as `balanced.js`. Now #123 scores 42 + 90 = 132. The dark theme gets 84 + 6 = 90.
+Download <a href="/issues/files/balanced.js" download>balanced.js</a>. Now #123 scores 42 + 90 = 132. The dark theme gets 84 + 6 = 90.
 
 <CodeBlock lang="js" label="balanced.js" code={proposals[0].source} />
 
@@ -94,7 +106,7 @@ When discovery advertises `verb-conditional-requests`, send `If-None-Match: *` o
 
 ## Give contributors another option
 
-For #119, save this as `first.js`. New contributors want small tasks. Maintainers still need their priority list.
+For #119, download <a href="/issues/files/first.js" download>first.js</a>. New contributors want small tasks. Maintainers still need their priority list.
 
 <CodeBlock lang="js" label="first.js" code={proposals[1].source} />
 
