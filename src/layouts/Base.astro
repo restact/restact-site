@@ -44,7 +44,8 @@ const {
 } = Astro.props;
 const fullTitle = Astro.props.fullTitle ?? (title ? `${title} · ${SITE.name}` : SITE.name);
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL(SITE.image.path, Astro.site).href;
+const preview = Astro.url.pathname.startsWith('/issues/') ? SITE.acornImage : SITE.image;
+const image = new URL(preview.path, Astro.site).href;
 ---
 
 <!doctype html>
@@ -63,10 +64,13 @@ const image = new URL(SITE.image.path, Astro.site).href;
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={url} />}
     <meta property="og:image" content={image} />
-    <meta property="og:image:width" content={String(SITE.image.width)} />
-    <meta property="og:image:height" content={String(SITE.image.height)} />
-    <meta property="og:image:alt" content={SITE.image.alt} />
+    <meta property="og:image:width" content={String(preview.width)} />
+    <meta property="og:image:height" content={String(preview.height)} />
+    <meta property="og:image:alt" content={preview.alt} />
+    <meta property="og:image:type" content="image/png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={preview.alt} />
     {
       jsonLd && (
         <script

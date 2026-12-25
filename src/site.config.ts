@@ -11,8 +11,12 @@ export const SITE = {
   name: 'REST:ACT',
   /** The default meta description: under 160 characters, so search results show it whole. */
   description:
-    'REST:ACT is an open-source HTTP protocol that lets people add features to the sites they use. Change a rule in an issue tracker and explore both servers.',
-  /** The link-preview image (public/og.png, made with scripts/og/og-image.css). */
+    'REST:ACT is an open HTTP protocol. With a site’s permission, add a function that runs on its server and call it by URL. Try it in an issue tracker.',
+  /** Public assets only. Never build a preview from a visitor's project. */
+  acornImage: {
+    path: '/og-acorn.png', width: 1200, height: 630,
+    alt: 'Change the rule. Keep the URL. GET /act/issues:priority returns issue 123 first instead of 124 after a point is added for each day open.',
+  },
   image: { path: '/og.png', width: 1200, height: 630, alt: 'REST:ACT — A web you can shape. An open-source HTTP protocol.' },
 };
 
@@ -84,7 +88,7 @@ export interface NavLink {
 
 /** The header navigation, in order. A link is current when the page path starts with its href. */
 export const NAV: NavLink[] = [
-  { label: 'Try the demo', href: '/issues/' },
+  { label: 'Try the demo', href: '/issues/?implement=122' },
   { label: 'Examples', href: '/examples/' },
   { label: 'How it works', href: '/how-it-works/' },
   { label: 'Get started', href: '/start/' },

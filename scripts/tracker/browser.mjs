@@ -51,11 +51,13 @@ async function check(mode) {
   try {
     await page.goto(server.origin);
     await shot(page, 'home');
-    await page.click('a[href*="implement=122"]');
+    assert.equal(await page.getAttribute('#site-nav a[href^="/issues/"]', 'href'), '/issues/?implement=122');
+    await page.click('.art a[href="/issues/?implement=122"]');
     await page.waitForSelector('#diff', { timeout: 60000 });
     await order(page, votes);
     expectTraffic(history);
     await shot(page, 'sample');
+    assert.equal(await page.getAttribute('#site-nav a[aria-current]', 'href'), '/issues/?implement=122');
     await inView(page, '#save');
     assert(!await page.isVisible('#destination'));
     assert(!await page.isVisible('#next'));
@@ -247,9 +249,9 @@ async function check(mode) {
     await page.goto(server.origin);
     await shot(page, 'phone-home');
     await inView(page, '.sample div:last-child');
-    await inView(page, 'a[href*="implement=122"]');
+    await inView(page, '.art a[href="/issues/?implement=122"]');
     history.length = 0;
-    await page.click('a[href*="implement=122"]');
+    await page.click('.art a[href="/issues/?implement=122"]');
     await page.waitForSelector('#diff');
     await shot(page, 'phone-edit');
     await inView(page, '#save');

@@ -140,6 +140,24 @@ for (const file of pages) {
   const og = (html.match(/<meta property="og:image" content="([^"]*)"/) ?? [])[1];
   if (!og) err(page, 'no og:image');
   else if (!og.startsWith(SITE_URL) || !existsSync(join(DIST, new URL(og).pathname))) err(page, `og:image ${og} is not a file on the site`);
+  // The shared demo card represents the exercise, never a session, query or reader link.
+  if (page !== '/404') {
+    const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/)?.[1];
+    if (ogUrl !== canonical) err(page, 'og:url must match the public canonical URL');
+    const alt = html.match(/<meta property="og:image:alt" content="([^"]+)"/)?.[1];
+    if (!alt || !html.includes(`<meta name="twitter:image:alt" content="${alt}"`)) err(page, 'missing or inconsistent preview text');
+    if (!html.includes(`<meta name="twitter:image" content="${og}"`)) err(page, 'preview images disagree');
+    if (page.startsWith('/issues/')) {
+      if (og !== new URL('/og-acorn.png', SITE_URL).href) err(page, 'missing Acorn preview');
+      const file = join(DIST, 'og-acorn.png');
+      if (existsSync(file)) {
+        const png = readFileSync(file);
+        if (png.length < 24 || png.toString('ascii', 1, 4) !== 'PNG' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) {
+          err(page, 'Acorn preview must be a 1200 × 630 PNG');
+        }
+      }
+    }
+  }
   if (desc.length > 160) err(page, `meta description is ${desc.length} characters (at most 160)`);
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {

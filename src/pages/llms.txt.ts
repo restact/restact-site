@@ -32,7 +32,7 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 ## Explanations
 
 - [What could you build?](${u('/examples/')}): five runnable examples with sample objects, JavaScript, HTTP requests and expected results
-- [Try the issue tracker](${u('/issues/')}): change a ranking rule or add a new view
+- [Try Acorn issue #122](${u('/issues/?implement=122')}): give older issues a point per day and compare the responses from GET /act/issues:priority
 - [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
 - [Try the game club](${u('/club/')}): change a shared filter, restore it or add another rule
 - [Build the game filter](${u('/club/build/')}): JavaScript and HTTP walkthrough for an existing application

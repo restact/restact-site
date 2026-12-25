@@ -1,9 +1,14 @@
 # restact.org · restact.dev
 
-The REST:ACT website: a static Astro site (no adapter, no server runtime). Pages: the home page,
-The mutable web, How it works, Security, Compare, Presentation verbs, FAQ, restactd, Get started, the specification hub and the
-rendered specification documents under `/spec/`, and a 404 page. The docs routes are listed in
-`DOCS_NAV` in `src/site.config.ts`.
+Start with [Acorn, the issue tracker](TRACKER.md). Give a 90-day-old bug
+a chance against a popular feature. Change one scoring rule, then refresh
+the raw JSON in a second tab to see what the server returns.
+
+Astro builds the static site, including a guided version of the tracker.
+The optional live launcher serves that build and runs the demo with
+restactd or restact-js. See [the tracker setup](TRACKER.md#run-it) for
+the runtime requirements and [local development](#run) for
+the static site.
 
 ## Test the getting started guides
 
@@ -18,9 +23,9 @@ a repeated edit and the original app route. It can require registry access.
 
 ## Try the issue tracker
 
-Open `/issues/` for the guided demo or see [Acorn](TRACKER.md) for the real server.
-The live version runs in a browser with no visitor setup. Try #122, keep the JSON tab
-open and check a reader link after saving. The walkthrough is at `/issues/build/`.
+Open `/issues/?implement=122` to start the edit or `/issues/` to browse all
+issues. The walkthrough is at `/issues/build/`. Append `&guided=1` to the
+edit URL to try the presets without a runtime.
 
 ## Examples for other apps
 
@@ -145,6 +150,18 @@ the MDX body.
 The theme is stored under the `restact-theme` key in `localStorage` (`light` or `dark`). With no
 stored value the site is light, whatever the OS prefers: dark applies only after a visitor picks it.
 
+## Preview an Acorn link
+
+![Acorn preview showing different results from the same GET](public/og-acorn.png)
+
+The demo and its guide use this 1200 × 630 card. To regenerate it after
+a visual or scoring change, run `pnpm build`, then `node scripts/og/acorn.mjs`
+with the [Chromium settings](TRACKER.md#see-the-effect) and run `pnpm verify`.
+The renderer reads the built site's fonts, wordmark and Acorn icon and
+computes the example responses from the sample rules. It runs offline.
+The canonical address stays at `/issues/` for all demo sessions. Share
+`/issues/?implement=122` to open the first edit directly.
+
 ## Going public
 
 Search engines are kept out by one constant: `INDEXABLE` in `src/site.config.ts` (currently
@@ -155,7 +172,7 @@ Once `INDEXABLE` is true, robots.txt allows every crawler and names the sitemap.
 Search and answer engines read these, all built from `site` in `astro.config.mjs` (`https://restact.org`):
 
 - a canonical link and Open Graph tags on every page but the 404, with the preview image
-  `public/og.png` (render the homepage with `scripts/og/og-image.css` as described in that file);
+  `public/og.png` or the Acorn card on the tracker and its build guide
 - `/sitemap.xml`, listing every page from the page files;
 - `/llms.txt`, a reading list for language models (`src/pages/llms.txt.ts`);
 - schema.org JSON-LD on the home page, explanatory guides, draft and /restactd/.
