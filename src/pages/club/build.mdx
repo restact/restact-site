@@ -16,7 +16,7 @@ The [Friday Game Club](/club/) has four players tonight. Both Kites and Red Moon
 
 The club gives one member permission to edit a filter on the server. The page sends the player count and gets back a list of game IDs. It looks up the titles and draws the cards.
 
-You’ll save that filter, bookmark the results for four players and then edit the filter. When you refresh the bookmark, you should see only Red Moon.
+You’ll run the filter for four players, edit it and repeat the same request. The second time, you should see only Red Moon.
 
 ## Start a disposable server
 
@@ -35,7 +35,7 @@ Check which source languages and features the server offers. These examples use 
 
 Save this as `shelf.json`. Reading the shelf gives you the data that a filter will use.
 
-<CodeBlock lang="json" label="shelf.json" code={JSON.stringify({games, lastPlayed: 'Kites'}, null, 2)} />
+<CodeBlock lang="json" label="shelf.json" code={JSON.stringify({games, lastPlayed: 'Kites', $policy: { read: ['owner'], write: ['owner'] }}, null, 2)} />
 
 ```sh
 curl -fsS -X PUT "$BASE/act/shelf" -H "Authorization: Bearer $TOKEN" \
@@ -49,12 +49,12 @@ Save this as `fits.js`. The server passes the player count to `invoke` as text. 
 <CodeBlock lang="js" label="fits.js" code={starter} />
 
 ```sh
-curl -fsS "$BASE/act/modules?verb=shelf:fits&kind=function&lang=text/javascript&produces=application/json&exec=public&compose=deny" \
+curl -fsS "$BASE/act/modules?verb=shelf:fits&kind=function&lang=text/javascript&produces=application/json&exec=owner&compose=deny" \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: text/javascript' --data-binary @fits.js
-curl -fsS "$BASE/act/shelf:fits?input=4"
+curl -fsS -H "Authorization: Bearer $TOKEN" "$BASE/act/shelf:fits?input=4"
 ```
 
-Expect `["kites","red-moon"]`. Bookmark that last URL. We chose `exec=public` so anyone who can reach this local example can run the function. Source visibility depends on the server. The local website demo uses separate editor and reader identities and checks results before displaying them.
+Expect `["kites","red-moon"]`. Keep the token private. Only the owner can read this shelf and run the filter. The URL alone won’t give anyone access.
 
 ## Change the rule behind the link
 
@@ -73,11 +73,11 @@ Save the changed function as `skip.js`. The new condition reads the current reco
 ```sh
 curl -fsS -X PUT "$BASE/act/shelf:fits/code" -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: text/javascript' --data-binary @skip.js
-curl -fsS "$BASE/act/shelf:fits?input=4"
+curl -fsS -H "Authorization: Bearer $TOKEN" "$BASE/act/shelf:fits?input=4"
 ```
 
-<Callout icon tone="success" title="Check the same bookmark">
-  Reload it. The server now returns `["red-moon"]`. The club changed its rule without publishing a new version of the site.
+<Callout icon tone="success" title="Check the same request">
+  The server now returns `["red-moon"]`. The club changed its rule without publishing a new version of the site.
 </Callout>
 
 To restore the code, repeat the PUT with `@original.js`. Later edits to the shelf stay in place.
@@ -91,10 +91,10 @@ Could one more person join? Save this as `extra.js`. A game must still fit if th
 <CodeBlock lang="js" label="extra.js" code={extra} />
 
 ```sh
-curl -fsS "$BASE/act/modules?verb=shelf:roomForOneMore&kind=function&lang=text/javascript&produces=application/json&exec=public&compose=deny" \
+curl -fsS "$BASE/act/modules?verb=shelf:roomForOneMore&kind=function&lang=text/javascript&produces=application/json&exec=owner&compose=deny" \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: text/javascript' --data-binary @extra.js
-curl -fsS "$BASE/act/shelf:roomForOneMore?input=4"
-curl -fsS "$BASE/act/shelf:fits?input=4"
+curl -fsS -H "Authorization: Bearer $TOKEN" "$BASE/act/shelf:roomForOneMore?input=4"
+curl -fsS -H "Authorization: Bearer $TOKEN" "$BASE/act/shelf:fits?input=4"
 ```
 
 The new link returns `["kites"]`. Kites takes up to six players. Red Moon stops at four, so it can’t fit a fifth. Your first link still uses the rule you left there.

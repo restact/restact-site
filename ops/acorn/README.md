@@ -4,11 +4,11 @@ Keep the existing static site on `restact.org`. The proposed live address is
 `https://demo.restact.org/issues/?implement=122`. Use one tunnel for that
 hostname and one supervised launcher. The browser gets HTML, assets, session
 requests and `/act/` from the same origin. Only the launcher talks to restactd.
-A second launcher would lose track of cookies, reader links and quotas.
+A second launcher would lose track of cookies and quotas.
 
 Start with access restricted to testers. **The base unit serves guided
 examples only.** Enabling uploads and advertising the live URL are separate
-steps. Every service restart ends all projects and reader links.
+steps. Every service restart ends all projects.
 
 Prepare [SSH, the firewall, updates and monitoring](../host/README.md) before
 deployment. Enable the optional service checks as each component comes online.
@@ -72,7 +72,9 @@ Do not disable confinement to work around a failed startup.
    to bypass cache for the entire demo hostname. HTML can indicate that a
    browser has an active project. Exclude this host from HTML rewriting,
    third-party analytics and request body or header logging. Avoid storing
-   code, browser credentials, verification proofs or reader links.
+   code, browser credentials, verification proofs or custom view names.
+   Keep this bypass scoped to the demo host. The main site can serve its
+   static homepage and hashed assets from cache without looking up a visitor.
 4. Test an [edge rate limit](https://developers.cloudflare.com/waf/rate-limiting-rules/)
    for `/_issuetracker` and paths starting with `/act/`. Check which fields
    your plan supports. On a path-only rule check for other services using
@@ -88,6 +90,14 @@ Do not disable confinement to work around a failed startup.
 
 Register a Turnstile widget for the exact demo hostname. Allow the widget
 and outbound [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+
+The launcher checks Siteverify before creating an anonymous session. The
+secure host-only cookie selects the project on later requests. No device ID
+is required. If using [Turnstile pre-clearance](https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/),
+let Cloudflare validate clearance through its WAF. Keep Siteverify and the
+launcher session checks enabled. Test the initial page, widget and first
+`/_issuetracker` POST before gating subsequent API calls. The browser needs
+to reach the widget to obtain clearance.
 
 ### First activation from guided mode
 
@@ -161,7 +171,7 @@ confirm worker startup, Turnstile or correct permissions.
 ## Respond to a report
 
 Ask for the 20-character reference under **Report abuse** and a short
-description. The editor and reader see the same reference. It grants no
+description. The reference identifies one project and grants no
 access. Check aggregate counts and revoke from the host, substituting the
 reference supplied privately.
 
@@ -212,11 +222,12 @@ checks before reopening.
       and a retry. Verify the secure host-only cookie. Save #122, refresh raw
       JSON and see 123 replace 124. Confirm a new browser gets 124. Check
       that the edge passes JavaScript PUT and POST bodies unchanged.
-- [ ] Open a reader link in a separate profile. Revoke by reference and
-      verify both sessions lose that project while a second project works.
+- [ ] Save different rules in two profiles at the same URL. Check that each
+      profile sees its own results. Revoke one by reference and verify that
+      the other still works.
       Check for cache leaks between profiles on HTML and JSON.
 - [ ] Rehearse launcher crash and restart with disposable projects. Confirm
-      old links fail, workers exit, temporary storage clears and a new save
+      old sessions fail, workers exit, temporary storage clears and a new save
       works. Rehearse the pause and a complete tunnel outage.
 - [ ] Once public access is approved, run
       `node ops/acorn/probe.mjs https://demo.restact.org live` from outside.

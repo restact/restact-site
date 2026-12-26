@@ -1,0 +1,6 @@
+# The Worker serves the public build only. The demo launcher sets its own headers.
+/
+  Cache-Control: public, max-age=0, s-maxage=300, must-revalidate
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

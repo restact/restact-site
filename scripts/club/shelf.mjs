@@ -4,15 +4,15 @@ export function refuse(status, message) {
   throw Object.assign(Error(message), { status });
 }
 
-const audience = ['owner', 'sub:reader'];
+const audience = ['owner'];
 const json = data => ({
   method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
 });
 const script = { 'Content-Type': 'text/javascript' };
 
 export async function shelf(request) {
-  async function checked(path, init, who) {
-    const res = await request('/act/' + path, init, who);
+  async function checked(path, init) {
+    const res = await request('/act/' + path, init);
     if (!res.ok) {
       const problem = await res.json().catch(() => ({}));
       refuse(res.status, problem.detail?.slice(0, 300) || 'The club server refused the request.');
@@ -23,6 +23,7 @@ export async function shelf(request) {
   const features = discovery.service.features;
   const conditional = features.includes('verb-conditional-requests');
   const privateUpload = features.includes('verb-private-default');
+  if (!privateUpload) refuse(503, 'The local club requires private uploads.');
   const previous = new Map();
   const installed = new Set();
   const policy = { read: audience, write: ['owner'] };
@@ -70,23 +71,22 @@ export async function shelf(request) {
     previous.set(rule, current.source);
   }
 
-  async function view(rule, players, reader) {
+  async function view(rule, players) {
     if (!installed.has(rule) || !Number.isInteger(players) || players < 2 || players > 8) {
       refuse(400, 'Check the rule and player count.');
     }
-    const who = reader ? 'reader' : 'editor';
-    const { lastPlayed } = await (await checked('shelf', {}, who)).json();
-    const state = reader ? {} : {
+    const { lastPlayed } = await (await checked('shelf')).json();
+    const state = {
       ...await definition(rule), conditional, privateUpload,
       restore: previous.has(rule), added: installed.has('roomForOneMore'),
     };
     try {
-      const output = await checked('shelf:' + rule + '?input=' + players, {}, who);
+      const output = await checked('shelf:' + rule + '?input=' + players);
       const ids = await output.json();
       if (!valid(ids)) throw Error('Return a list of unique IDs from the three games on the shelf.');
       return { ...state, last: lastPlayed, ids };
     } catch (error) {
-      return { ...state, last: lastPlayed, ids: [], error: reader ? 'Suggestions unavailable.' : error.message };
+      return { ...state, last: lastPlayed, ids: [], error: error.message };
     }
   }
   return { change, view, conditional, privateUpload };

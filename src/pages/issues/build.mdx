@@ -36,9 +36,9 @@ Open #122 and save the suggestion again. Choose **Run the triage bot**. The prev
 </details>
 
 <details>
-<summary>What will another reader see?</summary>
+<summary>What will another visitor see?</summary>
 
-Expand **Share a read-only link**, create a link and open it in a private window. Change the rule in Acorn, then choose **Run again on the server** in the private window.
+Save the change, then open Acorn’s page in a separate browser profile. The dark theme still comes first there. The address alone can’t open your project. Tabs in your original browser profile can still use it until you choose **End project** or the session expires.
 
 </details>
 
@@ -60,9 +60,9 @@ In Acorn, **Save options** lets you update a view or add one. A PUT replaces the
 <details>
 <summary>How can two people change the same URL?</summary>
 
-The browser calls these routes on the website. The website checks the session and maps the public URL to an object on the server. REST:ACT enforces permissions and the website checks the IDs it gets back. You may also see `/_issuetracker` for project setup and sharing. The website keeps runtime credentials, discovery and policy management on the server.
+Everyone starts with the same sample. On the hosted demo, Acorn checks Turnstile when you start a live project and gives your browser a temporary session cookie. Your first save creates a private copy of the issues and the rule.
 
-On the shared restactd host, everyone starts with the same sample rule. Your first save creates a separate issue object with its own editor and reader. The browser still requests `/act/issues:priority`. The website selects your object using your session or the reader link, and restactd checks that identity against the object and verb policies. A link you created before saving now shows your version. Another visitor starting from the homepage still sees the original.
+When the tracker or the bot requests `/act/issues:priority`, Acorn uses that cookie to find your project. The server keeps the REST:ACT credentials and runs your rule as the project owner. Acorn accepts only IDs from the sample list. The bot displays its answer in your tab and sends no messages.
 
 </details>
 
@@ -107,7 +107,7 @@ curl -fsS "$BASE/act/modules?verb=issues:priority&$options" \
 curl -fsS -H "$auth" "$BASE/act/issues:priority"
 ```
 
-The response starts with `[124,123,…]`. This example limits execution to the owner. Acorn also authorizes a separate reader to run the function and read its sample data. Only the editor may change the source.
+The response starts with `[124,123,…]`. Only the owner can run or edit the rule in this example.
 
 ## Implement #122
 

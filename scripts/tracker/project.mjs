@@ -10,8 +10,8 @@ const json = data => ({
 });
 const script = { 'Content-Type': 'text/javascript' };
 
-export async function project(request, { object = 'issues', reader = 'reader', sample = false } = {}) {
-  const audience = sample ? ['public'] : ['owner', 'sub:' + reader];
+export async function project(request, { object = 'issues', sample = false } = {}) {
+  const audience = sample ? ['public'] : ['owner'];
   const noun = '/act/' + object;
   const prefix = object + ':';
   const previous = new Map();
@@ -33,6 +33,9 @@ export async function project(request, { object = 'issues', reader = 'reader', s
   }
   const discover = async () => (await checked('/.well-known/restact')).json();
   const { service } = await discover();
+  if (!service.features.includes('verb-private-default')) {
+    fail(503, 'Live projects require private uploads.');
+  }
   const conditional = service.features.includes('verb-conditional-requests');
   await checked(noun, json({ items: issues, $policy: { read: audience, write: ['owner'] } }));
 
@@ -76,7 +79,7 @@ export async function project(request, { object = 'issues', reader = 'reader', s
     previous.set(name, current.source);
   }
 
-  async function run(name, reader, principal = reader ? 'reader' : 'editor') {
+  async function run(name, principal = 'editor') {
     if (!names.has(name)) fail(404, 'This view is unavailable.');
     try {
       const output = await checked(noun + ':' + name, {}, principal);
@@ -85,7 +88,7 @@ export async function project(request, { object = 'issues', reader = 'reader', s
       return ids;
     } catch (error) {
       if (error.status === 503) throw error;
-      fail(422, reader ? 'This view is unavailable.' : error.message);
+      fail(422, error.message);
     }
   }
 

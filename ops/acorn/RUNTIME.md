@@ -70,7 +70,7 @@ a website update during a private trial, review and transfer a fresh
 bundle as above. Verify the manifest before running the following command
 from its directory, with `origin` set to the current HTTPS origin.
 
-**The restart ends all temporary projects and reader links.** Ask testers
+**The restart ends all temporary projects.** Ask testers
 to export any work first. This procedure keeps the existing Turnstile keys
 and requires an unchanged engine, component and base service unit.
 
@@ -81,8 +81,8 @@ sudo bash ./stage-runtime.sh --upgrade-live "$origin"
 The script checks the live origin, runs the candidate rehearsal and replaces
 only the live drop-in. If the restart or probe fails, it attempts to restore
 the previous release. A rollback cannot restore the sessions. Verify the
-signed-out gate again. Sign in, save the rule and test a fresh reader
-link in another authorized browser before inviting testers.
+signed-out gate again. Sign in and save the rule. Verify a separate authorized browser
+still sees the original before inviting testers.
 
 ## Check capacity before inviting more testers
 
@@ -103,7 +103,7 @@ checks that visitors can still run the original when all copies are in use.
 
 The last run shortens idle expiry to ten seconds. Four editors keep working
 while 16 other projects expire in each of 12 waves. Check that all 192
-expired projects lose editor and reader access, new editors can save and
+expired projects lose access, new editors can save and
 the store returns to five objects after each wave. Compare `storageKiB`
 and `memory.reclaimed1` through `memory.reclaimed12` for growth. Test clients
 are in the measured group. Repeat with regular admission and realistic
@@ -122,8 +122,8 @@ sudo -v && (set -o pipefail; sudo bash "$base/check-runtime.sh" --recovery "$bas
 The temporary unit checks guided and live responses on private loopback,
 rejects a mismatched Host, Origin and simulated challenge hostname, then
 runs the original and ends that session. It checks that no private copy
-or session remains. A second session saves the change for issue 122 and
-reads it through a separate link. The test kills only the restactd child
+or session remains. A second session saves the change for issue 122 while
+another session still sees the original. The test kills only the restactd child
 it created, checks both credentials expire and saves again with a fresh
 session. The replacement timing begins after the restart delay. Rehearse
 a full service restart separately during the protected trial.

@@ -6,6 +6,7 @@
   "description": "restact.org and restact.dev: the REST:ACT protocol site",
   "scripts": {
     "tracker": "node --env-file-if-exists=.env.tracker.local scripts/tracker/server.mjs",
+    "tracker:local": "pnpm run build && node --env-file-if-exists=.env.tracker.local scripts/tracker/local.mjs",
     "test:admission": "node --env-file-if-exists=.env.tracker.local --test scripts/tracker/admission.test.mjs",
     "test:tracker": "node --env-file-if-exists=.env.tracker.local scripts/tracker/browser.mjs",
     "test:examples": "node --env-file-if-exists=.env.tracker.local scripts/test-examples.mjs",

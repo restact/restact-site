@@ -92,7 +92,7 @@ Keep Access until the hostname no longer serves the application. If live
 edits were enabled, [return to guided mode](README.md#pause-or-roll-back)
 using the temporary origin in the probe. Then move `trial-origin.conf` out
 of the drop-in directory, reload systemd, restart the service and repeat
-the original guided probe. Old sessions and reader links expire on restart.
+the original guided probe. Old sessions expire on restart.
 
 If the permanent zone is in another account, create its own Access policy,
 tunnel and widget. Reuse the installed connector with the new token file

@@ -22,7 +22,7 @@ pnpm club
 ```
 
 Open the printed single-use editor URL on this computer. It sets a session cookie and redirects to
-`/club/`. Other sessions see the guided demo unless you share a reader link. Stop with Ctrl-C
+`/club/`. Other sessions see the guided demo. Stop with Ctrl-C
 and restart for a fresh club. Save your work with **Download JS** before stopping.
 
 To try the same site on restact-js, use `pnpm club restact-js`. The `RESTACT_JS` checkout and
@@ -33,12 +33,12 @@ store, process isolation, required confinement and a two-invocation limit.
 
 ## Check the experience
 
-1. Start at four players. Expect Kites and Red Moon. Create a read-only
-   link and open it in a separate browser profile. Leave it open.
+1. Start at four players. Expect Kites and Red Moon. Open `/club/` in a
+   separate browser profile and confirm it shows the guided demo.
 2. In the editor, choose **Edit rule**, **Skip the last game**, then **Save change to server**.
-   Refresh the existing reader tab. Only Red Moon remains.
+   Only Red Moon remains. Refresh the other profile and check that both games still appear.
 3. Add a second rule. Check that four plus one returns Kites and **Player count** still returns
-   Red Moon. Each rule has a separate preview. Revoke one and reload it.
+   Red Moon.
 4. On **Player count**, change the recorded game to Red Moon. Kites comes back.
    Restore the previous rule. Both games return and the record still says Red Moon.
 
@@ -52,15 +52,14 @@ demo. Set `SCREENSHOTS` to an existing folder for review images.
 Deploy only the static `dist/` as before. Keep the optional launcher on loopback.
 It assumes one trusted local user, one editor, two fixed functions, synthetic data and a fresh
 store. It does not implement public enrollment, tenancy, quotas or time-based expiry.
-A reader link grants read access to one rule until revoked or stopped. The server checks the
-viewer separately from the editor, accepts only known unique game IDs, and returns a fixed
-message on bad output. The site exposes no general REST:ACT proxy.
+The launcher requires the local editor cookie for every club operation.
+The owner alone can run or change a filter and read its source. The server
+accepts only known unique game IDs. The site exposes no general REST:ACT proxy.
 
 The editor reads the exact local definition. Where advertised, creation uses `If-None-Match: *`
 and edits and restores use the source ETag with `If-Match`. Otherwise the launcher serializes
 edits and compares the previous source to catch stale tabs. This cannot protect against another
-writer on the runtime. Uploading starts with owner execution, then the launcher sets a reader
-policy. Source can be exposed during creation on a host without private defaults. Use sample code
+writer on the runtime. The launcher requires private uploads. Use sample code
 only. Never give the browser a runtime credential.
 
 For a public trial, first measure the Rust host under a memory cap, test independent workspaces

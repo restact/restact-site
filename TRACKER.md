@@ -16,7 +16,7 @@ settings, project revocation and launch checks.
 
 Under **What’s next?**, expand **Run this view locally**. Save the seven
 sample records and the JavaScript for the current view. Both the guided and
-live editors offer this step. Reader links have no access to the source.
+live editors offer this step.
 The commands target a fresh restactd on loopback. Only the validated view
 name goes into the commands. The JavaScript stays in its own file.
 
@@ -62,33 +62,52 @@ paths relative to this directory.
 | RESTACT_JS_RUNNER_SHA | Optional expected SHA-256 for that component |
 | RESTACT_JS | TypeScript checkout with dependencies |
 
+## Test admission offline
+
+After building restact-js, run `pnpm tracker:local` with Node 24 and pnpm 12.
+It builds the site and serves [the homepage](http://127.0.0.1:4324/) on
+loopback. Set `ACORN_PORT` to change the port. Keep this preview off tunnels.
+It refuses hosted settings. Stop with Ctrl-C.
+
+1. Open the homepage in two separate browser profiles. Follow the demo link.
+   The homepage, exercise and draft require no session.
+2. Choose **Save change to server**, then **Reject**. Your draft stays open.
+   Try again and choose **Approve**. The export bug now leads in this profile.
+3. Refresh the tracker in both profiles. The other profile still sees the dark
+   theme first and can start its own project. Tabs in one profile share a
+   session. Choose **End project** and close the tabs on a shared computer.
+
+The local widget and Siteverify response are simulated. The session cookie,
+expiry, project operations and restact-js execution are real. The public
+build and hosted bundle omit the simulator. Run `pnpm test:tracker restact-js`
+for the automated check. Verify the real challenge, Secure cookie, confined
+Linux runtime and edge caching separately on the protected HTTPS host.
+
 ## See the effect
 
 1. Open #122 and choose **Review the suggested rule**. Check the scoring change.
    **Edit full JavaScript** includes the sample record. To compare the raw
    responses, expand **Under the hood**, choose **Run original first**,
-   then **Open JSON**. Leave that tab open. Expand **Share a read-only link**,
-   create a link and open it in a private window.
-2. Choose **Save change to server**. Refresh the JSON tab. In the reader window choose
-   **Run again on the server**. The first two IDs change from 124, 123 to
-   123, 124. **Restore previous rule** changes them back.
+   then **Open JSON**. Leave that tab open.
+2. Choose **Save change to server**. Refresh the JSON tab. The first two
+   IDs change from 124, 123 to 123, 124. **Restore previous rule** changes
+   them back. A separate browser profile sees the original order throughout.
 3. Under **What’s next?**, open #119 and implement it. This request
    defaults to a new view. **Save options** lets you change that choice.
    Choose **Add view on server**. The menu gains
    `firstIssues` from server discovery. The original view keeps its URL and
    rule. #114 gives another example. Edit the full function to try your own.
-4. Revoke a reader link. Check that the old link no longer works on refresh.
-   **Download views** saves the names and source of the saved views as JSON.
+4. **Download views** saves the names and source of the saved views as JSON.
    Under **Edit full JavaScript**, **Download JS** saves the current draft.
-   **End project** removes the project and its links.
+   **End project** removes the project.
 
 Browsing, selecting an issue and drafting code leave the server alone. The
-first run, share or save opens a session and runs the original rule. Saving
+first run or save opens a session and runs the original rule. Saving
 directly also sends the change and requests the new result. An editor can
 resume a live session on reload. After five idle minutes or 20 minutes total,
-the session and its links expire. A warning appears in the last minute.
+the session expires. A warning appears in the last minute.
 Typing, editor requests and **Keep working** extend the idle deadline.
-A reader refresh and the automatic deadline check leave it unchanged.
+The automatic deadline check leaves it unchanged.
 Drafts survive expiry in the open tab only. Save again to start over, or
 download before reloading. When editing is full, the guided link opens a
 separate tab so the visitor can retry their draft later.
@@ -103,10 +122,9 @@ Set `SCREENSHOTS` to an existing directory to save screenshots.
 
 After a successful exercise, **Copy exercise link** under **What’s next?**
 copies the original request. It uses the configured demo URL and the
-exercise number only. No project or reader session is needed to copy it.
-If clipboard access is blocked, select the displayed address. A loopback
-link works only on the same machine. To show a specific saved result, use
-**Share a read-only link** to create a temporary reader link.
+exercise number only. If clipboard access is blocked, select the displayed
+address. A loopback link works only on the same machine. The address carries
+no permission to see a saved result.
 
 A fresh browser starts with the original ranking. In an active project or
 guided tab, reopening an exercise looks for the exact suggested source,
@@ -129,10 +147,9 @@ from the export bug to the dark theme. Try a second view to see its own
 
 Each run makes one GET in the same browser session. The link carries
 only the view name and a page anchor. It selects that view in the current
-project, so use the separate reader link when sharing with someone else.
+project. The bot cannot post or send a message to anyone.
 The guide displays a labeled sample when opened directly. The downloadable
 Node example uses the same headline function with two local issues.
-Neither version posts to a chat service.
 
 ## Inspect the browser requests
 
@@ -140,27 +157,17 @@ In Developer Tools → Network, filter by `/act/`. A save sends the actual
 JavaScript in `PUT /act/issues:priority/code`. A new view sends it in
 `POST /act/modules?verb=issues:unanswered…`. Both are followed by a GET
 to the selected view, such as `GET /act/issues:unanswered`. Its JSON body
-supplies the list, including on a read-only visit. Switching views takes
-one GET. The guided version makes no API calls.
-
-A reader arriving without the editor sees the original order by votes
-alongside the IDs returned by the shared function. The website can report a
-change in order, but the IDs alone cannot tell it why the author chose that
-order. Each rerun makes one GET with reader permissions. The link to try
-editing opens the example in a separate tab without forwarding the reader
-token. Expired and revoked links lead back to the original exercise.
+supplies the list. Switching views takes one GET. The guided version makes
+no API calls.
 
 The website only accepts the fixed upload options and exact issue paths.
 It forwards each operation with its own runtime credentials. A write returns
 updated editor metadata, including discovered views and previous source.
 `POST /_issuetracker` opens or refreshes that metadata, checks or extends
-the session deadline, manages sharing and ends a project. None of those
-operations executes an issue view. The browser sends the read-only token
-in an Authorization header. Hosted reads also send same-origin cookies so
-the Cloudflare Access gate can verify the signed-in tester. When an
-Authorization header is present the launcher ignores editor cookies, even
-for invalid or revoked reader links. Local reader requests omit cookies.
-Keep tokens and cookies private when sharing network captures.
+the session deadline and ends a project. None of those operations executes
+an issue view. The demo API rejects Authorization headers. A Cloudflare
+Access login alone grants no project access. Keep cookies and source out of
+network captures.
 
 ## What the launcher does
 
@@ -171,21 +178,26 @@ Only the owner can change them. Visitors use distinct temporary subjects
 even when running the same public example. Normal per-principal limits apply.
 
 On the first save, the launcher creates a separate object with the same seven
-issues and initial rule, then applies the edit. Only the new owner can change
-the object or read and change its source. That project's reader can read the
-issue data and run its views. The website maps a reader token to one view and
-passes the corresponding identity to restactd. A link made before the first
-save follows that session to the private copy. Other visitors keep seeing
-the original. Expiry deletes the object and its bound verbs.
+issues and initial rule, then applies the edit. The project owner alone can
+read the object and source, change the rule and execute it. The launcher
+requires `verb-private-default` before uploading any code. It deletes the
+object and its bound verbs on expiry.
 
-The browser sees a stable URL such as `/act/issues:priority`. The website
-chooses the internal object and identities from an HTTP-only cookie or a
-reader token. It checks the host, origin and request shape. Readers get
-validated IDs. All display text comes from the fixed catalog. No runtime
-credentials reach the browser. There is no general proxy to the engine.
+The browser sees a stable URL such as `/act/issues:priority`. The launcher
+selects the project from a random HttpOnly session cookie, checks the host,
+origin and request shape and signs short-lived runtime credentials on the
+server. It accepts only unique issue IDs from the seven-item catalog. All
+issue titles and descriptions come from that catalog. There is no general
+proxy to the engine or endpoint for distributing a visitor’s results.
+
+Treat the cookie as a credential. Anyone using the same browser profile or
+holding a copy of the cookie can use that session. Keep secrets and personal
+information out of code and view names. A live project temporarily stores
+source, including the previous version for restore. Use guided-only mode
+when the service must accept no uploads.
 
 For the local trial, allow 64 private objects, up to 320 sessions including
-previews, four concurrent operations on the shared host and 24 waiting.
+visitors running the original, four concurrent operations on the shared host and 24 waiting.
 An extra visitor can run the original even when all private copies are in use.
 The comparison modes (`pnpm tracker restactd-dedicated` or
 `pnpm tracker restact-js`) create a runtime per project on first use and retain
@@ -195,9 +207,7 @@ The UI handles only functions returning a unique subset of seven public IDs.
 The service allows one view operation at a time per project,
 six views each and 4 KiB of source per function. It reads exact definitions
 and uses conditional creation and source edits when supported. Otherwise
-the single writer compares the previous source. A view starts with owner
-execution and gets a separate reader policy. Use synthetic code and data.
-A runtime without private upload defaults may expose source during creation.
+the single writer compares the previous source.
 
 ## Admission and overload
 
@@ -221,21 +231,27 @@ the HTTPS origin configured when switching a tunnel to guided-only mode.
 Restarting ends every temporary project. The tunnel must preserve the public
 Host and the browser's Origin. The site ignores forwarded host and IP headers.
 Keep the actual runtime listener private. Route the entire demo hostname to
-the launcher without shared caching. The HTML reflects session state. Keep
+the launcher with cache bypass. The tracker HTML reflects session state. Keep
 the static guided copy on restact.org independent of launcher outages.
 
-The first run, share or save loads the [Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/).
+The first run or save loads the [Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/).
 Before creating a session, the launcher checks the proof with
 [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/),
 including the expected hostname and `acorn_open` action. Six checks can run at
 once with a five-second verification timeout. A failure leaves the draft in
 the open tab. The hosted editor gets a Secure, HttpOnly, SameSite=Strict
-cookie. Static browsing, guided mode, existing sessions and reader links
-skip verification.
+cookie. Static browsing and guided mode never need verification. Once the
+session exists, requests use that cookie. Turnstile decides admission.
+A successful check, device identifier or clearance cookie alone grants no
+access to another session.
+
+The public site serves the same homepage and hashed assets for everyone.
+The launcher allows shared caching for the exact homepage path alone. It sets
+`private, no-store` on the tracker, API responses and errors. The demo host
+keeps its separate Cloudflare cache bypass during the trial.
 
 The launcher's in-memory limits are trial settings. Each bucket starts full
-and refills continuously. Reader traffic has a separate allowance so a reader
-cannot spend the editor's per-session budget.
+and refills continuously.
 
 | Operation | Initial burst | Refill per second |
 |---|---:|---:|
@@ -243,7 +259,6 @@ cannot spend the editor's per-session budget.
 | New session attempts across the launcher | 24 | 2 |
 | Editor operations per session | 30 | 5 |
 | Saves and new views per session, also charged as editor operations | 16 | 1 |
-| Reader calls per session across all its links | 15 | 3 |
 
 One launcher admits four concurrent operations and queues up to 24 for at
 most four seconds. Session status, extensions and ending a project bypass
@@ -254,7 +269,7 @@ again** sends only a GET. A connection failure during the write can leave
 the outcome unknown. Download the draft and inspect the saved view before
 sending another edit.
 
-If shared restactd exits, the website invalidates all projects and links.
+If shared restactd exits, the website invalidates all projects.
 A new admission can start a fresh host after a delay of one second, doubling
 on repeated early failures up to 30 seconds. The website never replays
 uploads. An editor who still has the page open can download the last saved
@@ -264,10 +279,10 @@ child process. Use external supervision for the launcher itself.
 
 After a build, run `pnpm test:admission` and `pnpm test:tracker`. The tests
 simulate Turnstile without sending proofs to Cloudflare. They cover admission
-failures, queue deadlines, independent reader limits, guided-only mode,
+failures, queue deadlines, independent sessions, guided-only mode,
 anonymous probes and operator revocation during an active read.
 The browser test stops its own disposable host and checks draft recovery,
-a new save and invalidation of the old link. Repeat with the actual hostname,
+a new save and expiry of the old session. Repeat with the actual hostname,
 keys and tunnel in a private environment before public access.
 
 ## Measure a local hosting trial
@@ -292,7 +307,7 @@ test limits. The benchmark disables the launcher's rate buckets so it can
 measure saturation. It still uses the bounded execution queue and the project
 cap. The last argument sets the number of active clients. For
 example, the second command creates 128 saved projects in batches of eight,
-then has eight clients edit, read and share while the remaining 120 sit idle.
+then has eight clients edit and read while the remaining 120 sit idle.
 
 ```sh
 bash scripts/tracker/measure.sh restactd 64 warm 4
@@ -319,13 +334,13 @@ Cloudflare, rendering and human pauses.
   and retrieving the first changed result. `memory.idle` samples the group
   500 ms after everyone has saved. `memory.open` precedes those copies.
 - Each active editor saves six times, alternating the two rankings, and checks the
-  result. `ms.saveToResult` includes the PUT and GET. `ms.reader` measures
-  a separate read-only request without the editor cookie. Each editor also
+  result. `ms.saveToResult` includes the PUT and GET. `ms.refresh` measures
+  a second GET in the same session. Each editor also
   adds an unanswered view. `readsPerSecond` covers a separate burst of 20
   reads per project with one outstanding request per project.
 - The first excess save (or open in dedicated modes) must receive 503
   while the guided page stays available.
-  One looping function must fail, other readers must get the right answers,
+  One looping function must fail, other sessions must get the right answers,
   and the editor must be able to recover. Ending all projects must release
   slots and delete private projects. A replacement must see the original order.
   Shutdown must remove the cache and leave no child processes.
@@ -334,7 +349,7 @@ Cloudflare, rendering and human pauses.
   `ended` samples 500 ms after ending the batch. The Node heap and allocator
   can retain memory. A longer test with repeated arrivals and expiry is
   needed to assess steady state. `openCpuMs` and `workCpuMs` are total
-  cgroup CPU milliseconds for opening and for the edit/reader loop.
+  cgroup CPU milliseconds for opening and for the edit and refresh loop.
   `pressure` samples host-wide CPU pressure (10-second average) at both ends.
 
 ### Shared host trial, December 24, 2026
@@ -366,16 +381,16 @@ layout to count objects and measure allocated blocks under `data/store`.
 bash scripts/tracker/measure.sh restactd 20 turnover 4
 ```
 
-Four editors keep saving and checking the result through a separate reader.
+Four editors keep saving and checking the result with a second GET.
 Each of twelve waves adds 16 fresh editors. At capacity, one more visitor
 can run the public example but gets 503 on save. The test shortens the idle
-timeout to ten seconds. It checks each expired editor session and reader
-link for 410, admits a replacement, then checks that the store contains
+timeout to ten seconds. It checks each expired session and its result URL
+for 410, admits a replacement, then checks that the store contains
 only the public object and the four active projects. Ending those projects
 must leave just the public object. Shutdown must remove the temporary store
 and cache and leave no worker processes.
 
-[The twelve waves](scripts/tracker/measurements/2026-12-24-turnover.csv)
+In the earlier version with reader links, [the twelve waves](scripts/tracker/measurements/2026-12-24-turnover.csv)
 completed with 192 expired editors and 192 expired reader links. The four
 continuing editors completed 340 save and reader checks. After each cleanup,
 the restactd process occupied 74.1–74.7 MiB of resident memory. The website

@@ -37,7 +37,7 @@ import { headline } from '../tutorial/bot.mjs';
     const write = (part: string, text: string) => {
       document.getElementById('bot-' + part)!.textContent = text;
     };
-    write('path', path);
+    write('path', '');
     button.hidden = false;
     let previous = '';
     const run = async () => {
@@ -61,6 +61,7 @@ import { headline } from '../tutorial/bot.mjs';
         if (!response.ok) throw Error();
         const ids = await response.json();
         const current = headline(issues, ids);
+        write('path', path);
         write('headline', current);
         if (previous) write('previous', previous === current ? 'Same headline as last time.' : 'Previously ' + previous);
         previous = current;

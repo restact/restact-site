@@ -27,7 +27,7 @@ export async function recovery(browser) {
   });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  const reader = await browser.newPage();
+  const visitor = await browser.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const traffic = [];
@@ -76,17 +76,15 @@ export async function recovery(browser) {
     await challenge('approved');
     await page.waitForSelector('#result', { timeout: 60000 });
     assert.deepEqual(traffic.splice(0), ['GET', 'PUT', 'GET']);
-    await page.click('#share summary');
-    await page.click('#enable');
-    const href = await page.locator('#reader:visible').getAttribute('href');
-    // The private preview needs its Access login cookie on the same-origin verb GET.
-    await reader.context().addCookies([{ name: 'CF_Authorization', value: 'fixture', url: server.origin, httpOnly: true }]);
-    const readRequest = reader.waitForRequest(r => r.url() === server.origin + '/act/issues:priority');
-    await reader.goto(server.origin + href);
-    const read = await readRequest;
-    assert.equal(await read.headerValue('cookie'), 'CF_Authorization=fixture');
-    assert.match(await read.headerValue('authorization'), /^Bearer [a-f0-9]{48}$/);
-    await reader.waitForSelector('#preview');
+    // Signing in to Cloudflare Access alone grants no project access.
+    await visitor.context().addCookies([{ name: 'CF_Authorization', value: 'fixture', url: server.origin, httpOnly: true }]);
+    const isolated = async () => {
+      await visitor.goto(page.url());
+      await visitor.waitForSelector('#implement');
+      const result = await visitor.request.get(server.origin + '/act/issues:priority');
+      assert.equal(result.status(), 410);
+    };
+    await isolated();
     await page.click('#edit');
     await page.fill('#source', draft);
     await page.route('**/act/issues:priority/code', route => route.fulfill({
@@ -130,8 +128,7 @@ export async function recovery(browser) {
     assert.equal(await page.inputValue('#source'), source);
     const [file] = await Promise.all([page.waitForEvent('download'), page.click('#recover')]);
     assert.deepEqual(JSON.parse(await readFile(await file.path(), 'utf8')), [{ name: 'priority', source: draft }]);
-    await reader.reload();
-    await reader.waitForSelector('#closed-link');
+    await isolated();
     assert.equal(hosts.length, 1);
     assert.deepEqual(proofs, ['rejected', 'approved']);
     await sleep(1100);
@@ -141,13 +138,12 @@ export async function recovery(browser) {
     if (!await page.isVisible('#result-ids')) await page.click('#wire summary');
     await page.waitForSelector('#result-ids');
     assert.equal(await page.innerText('#result-ids'), '[119, 114]');
-    await reader.reload();
-    await reader.waitForSelector('#closed-link');
+    await isolated();
     assert.deepEqual(errors, []);
-    console.log('Admission, throttled drafts, GET-only retry, host restart and old link invalidation passed');
+    console.log('Admission, throttled drafts, GET-only retry, host restart and session isolation passed');
   } finally {
     await context.close();
-    await reader.close();
+    await visitor.close();
     await server.close();
   }
 }

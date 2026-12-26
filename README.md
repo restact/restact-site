@@ -41,12 +41,13 @@ JavaScript, expected response and local commands come from `src/lib/examples.ts`
 With the same runtime setup as the [tracker](TRACKER.md), run `pnpm test:examples`
 to check all ten cases on both servers.
 Pass `restactd` or `restact-js` to check one. This optional test uses disposable projects.
+To try the visitor check offline, see [Test admission offline](TRACKER.md#test-admission-offline).
 The static page needs neither runtime and includes copyable commands for local restactd.
 
 ## Smaller example
 
 The game club at `/club/` also works as static assets. See [Friday Game Club](CLUB.md) to run the
-optional local editor with restactd or restact-js, check a reader link and test the mobile demo.
+optional local editor with restactd or restact-js, check browser isolation and test the mobile demo.
 
 ## Run
 
@@ -202,6 +203,15 @@ vulnerability. Its `Expires` date must stay under a year away; renew it before i
 `pnpm verify` checks them all. Two things outside this repo must be done before launch, tracked
 with the `pre-release` label: restact.dev and the www hosts redirect to restact.org (#7), and
 Cloudflare lets search and AI crawlers through (#8).
+
+## Homepage caching
+
+The homepage displays a fixed sample. It creates no visitor session and needs no
+Turnstile request. [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/)
+cache the public build across Cloudflare’s network. [The header rules](public/_headers)
+let shared caches reuse the homepage for five minutes. Browsers revalidate the
+HTML and can reuse hashed Astro files for a year. Keep the live demo on its own
+hostname with cache bypass. The launcher has its own response headers.
 
 ## Deploy (Cloudflare Workers, static assets)
 

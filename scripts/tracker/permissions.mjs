@@ -24,8 +24,8 @@ export async function checkPermissions() {
     const shared = await sharedHost(host);
     const first = shared.sample();
     const second = shared.sample();
-    await Promise.all([first.run('priority', false), second.run('priority', false), first.run('priority', true)]);
-    assert.equal(callers.size, 3);
+    await Promise.all([first.run('priority'), second.run('priority')]);
+    assert.equal(callers.size, 2);
     assert(!callers.has('editor'));
     assert.equal(nouns.length, 0);
     for (const path of ['/act/issues', '/act/issues:priority/code', '/act/issues:priority']) {
@@ -42,18 +42,16 @@ export async function checkPermissions() {
     const verb = path + ':priority';
     for (const route of [path, verb, verb + '/code']) {
       await denied(engine.request(route, {}, other.who));
-      await denied(engine.request(route, {}, other.who.replace('editor', 'reader')));
     }
     // Strict binding can hide the object before checking the verb policy.
     const write = await engine.request(verb + '/code', change, other.who);
     if (write.status === 409) assert.equal((await write.json()).restact_code, 'object-binding');
     else await denied(write);
-    await denied(engine.request(verb + '/code', change, who.replace('editor', 'reader')));
-    assert.deepEqual(await a.app.run('priority', true), guidedResult(proposals[0].source));
+    assert.deepEqual(await a.app.run('priority'), guidedResult(proposals[0].source));
     await a.close();
     assert.equal((await engine.request(verb, {}, who)).status, 404);
-    assert.deepEqual(await b.app.run('priority', true), guidedResult(proposals[1].source));
-    assert.deepEqual(await first.run('priority', false), guidedResult(original));
+    assert.deepEqual(await b.app.run('priority'), guidedResult(proposals[1].source));
+    assert.deepEqual(await first.run('priority'), guidedResult(original));
     await b.close();
     console.log('Public sample, independent callers, private objects and deletion passed');
   } finally { await engine.close(); }

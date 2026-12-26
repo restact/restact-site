@@ -27,15 +27,6 @@ import { GITHUB } from '../site.config';
             </div>
           </details>
         </GameShelf>
-        <div id="share" hidden>
-          <button id="enable">Create read-only link</button>
-          <span id="sharing">Only this computer can open the preview.</span>
-          <div class="row" id="shared" hidden>
-            <a id="reader" target="_blank" rel="noreferrer">Open reader view ↗</a>
-            <button id="copy">Copy link</button>
-            <button id="revoke">Revoke link</button>
-          </div>
-        </div>
         <p role="alert" id="problem"></p>
         <a href="/club/" id="recover" hidden>Open the player filter</a>
       </div>
@@ -113,7 +104,7 @@ import { GITHUB } from '../site.config';
 <style>
   [hidden] { display: none !important; }
   .club { padding-block: clamp(26px, 3.2vw, 52px) 70px; }
-  .intro, .row, #rules, #share { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .intro, .row, #rules { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
   .intro { margin-bottom: 26px; gap: 8px 20px; }
   #club-mode { font-size: .95rem; color: var(--signal); }
   #club-mode.live { color: var(--good); }
@@ -136,8 +127,7 @@ import { GITHUB } from '../site.config';
   #another, #http, #record { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
   #record, #http { padding-top: 8px; font-size: .95rem; }
   #record { margin-top: 14px; }
-  #record p, #http p, #shared { margin-top: 0; }
-  #share { margin-top: 24px; font-size: .9rem; }
+  #record p, #http p { margin-top: 0; }
   #rules { margin-bottom: 18px; font-size: .95rem; gap: 18px; }
   #rules [aria-current] { color: var(--ink); text-decoration: none; }
   .code, pre {
