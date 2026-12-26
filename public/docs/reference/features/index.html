@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr" data-theme="light" data-has-toc data-has-sidebar data-astro-cid-usjjunpy><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Feature flags in discovery | restactd</title><link rel="canonical" href="https://restact.org/docs/reference/features/"/><link rel="sitemap" href="/docs/sitemap-index.xml"/><link rel="shortcut icon" href="/docs/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.4.14"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="Feature flags in discovery"/><meta property="og:type" content="article"/><meta property="og:url" content="https://restact.org/docs/reference/features/"/><meta property="og:locale" content="en"/><meta property="og:description" content="A host lists the optional features it supports as strings in service.features of its discovery document. A client reads the list and uses only what it finds there; it never assumes a feature by trial."/><meta property="og:site_name" content="restactd"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="A host lists the optional features it supports as strings in service.features of its discovery document. A client reads the list and uses only what it finds there; it never assumes a feature by trial."/><meta name="robots" content="noindex, nofollow"/><script>(function(){const key = "restact-theme";
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="light" data-has-toc data-has-sidebar data-astro-cid-r4dofzjz><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Feature flags in discovery | restactd</title><link rel="canonical" href="https://restact.org/docs/reference/features/"/><link rel="sitemap" href="/docs/sitemap-index.xml"/><link rel="shortcut icon" href="/docs/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.5.3"/><meta name="generator" content="Starlight v0.43.4"/><meta property="og:title" content="Feature flags in discovery"/><meta property="og:type" content="article"/><meta property="og:url" content="https://restact.org/docs/reference/features/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Check service.features on the host you intend to call. The list depends on the build, loaded runners and operator settings. For example, a host with a scripting runner advertises source-languages.…"/><meta property="og:site_name" content="restactd"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Check service.features on the host you intend to call. The list depends on the build, loaded runners and operator settings. For example, a host with a scripting runner advertises source-languages.…"/><script>(function(){const key = "restact-theme";
 
   (function () {
     var root = document.documentElement;
@@ -9,9 +9,9 @@
     } catch (e) {}
     root.dataset.theme = t === 'dark' ? 'dark' : 'light';
   })();
-})();</script><link rel="stylesheet" href="/docs/_astro/print.C9eyqPGL.css" media="print"><link rel="stylesheet" href="/docs/_astro/common.BxtTZ6A_.css"><style>@layer starlight.components{.card[data-astro-cid-5semzbzg]{--sl-card-border:var(--sl-color-purple);--sl-card-bg:var(--sl-color-purple-low);border:1px solid var(--sl-color-gray-5);background-color:var(--sl-color-black);flex-direction:column;gap:clamp(.5rem,.125rem + 1vw,1rem);padding:clamp(1rem,.125rem + 3vw,2.5rem)}.card[data-astro-cid-5semzbzg]:nth-child(4n+1){--sl-card-border:var(--sl-color-orange);--sl-card-bg:var(--sl-color-orange-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+3){--sl-card-border:var(--sl-color-green);--sl-card-bg:var(--sl-color-green-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+4){--sl-card-border:var(--sl-color-red);--sl-card-bg:var(--sl-color-red-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+5){--sl-card-border:var(--sl-color-blue);--sl-card-bg:var(--sl-color-blue-low)}.title[data-astro-cid-5semzbzg]{font-weight:600;font-size:var(--sl-text-h4);color:var(--sl-color-white);line-height:var(--sl-line-height-headings);align-items:center;gap:1rem}.card[data-astro-cid-5semzbzg] .icon[data-astro-cid-5semzbzg]{border:1px solid var(--sl-card-border);background-color:var(--sl-card-bg);border-radius:.25rem;flex-shrink:0;padding:.2em}.card[data-astro-cid-5semzbzg] .body[data-astro-cid-5semzbzg]{font-size:clamp(var(--sl-text-sm), calc(.5rem + 1vw), var(--sl-text-body));margin:0}.card-grid[data-astro-cid-viax26rl]{grid-template-columns:100%;gap:1rem;display:grid}.card-grid[data-astro-cid-viax26rl]>*{margin-top:0!important}@media (width>=50rem){.card-grid[data-astro-cid-viax26rl]{grid-template-columns:1fr 1fr;gap:1.5rem}.stagger[data-astro-cid-viax26rl]{--stagger-height:5rem;padding-bottom:var(--stagger-height)}.stagger[data-astro-cid-viax26rl]>:nth-child(2n){transform:translateY(var(--stagger-height))}}}
-@layer starlight.components.icon{svg[data-astro-cid-pnq7anmp]{color:var(--sl-icon-color);font-size:var(--sl-icon-size,1em);width:1em;height:1em;overflow:visible}}
-</style><script type="module" src="/docs/_astro/page.cNngjUgL.js"></script></head><body data-astro-cid-usjjunpy><a class="sl-skip-link" href="#_top" data-astro-cid-ys2nhcey>Skip to content</a><div class="page sl-flex" data-astro-cid-zaivepib><header class="header" data-astro-cid-zaivepib><div class="header" data-astro-cid-xxrqvxuc><div class="title-wrapper sl-flex" data-astro-cid-xxrqvxuc><div class="site-title sl-flex" data-astro-cid-hen6hmfb><a class="wordmark" href="/" translate="no" data-astro-cid-hen6hmfb>REST:ACT</a><a class="product" href="/docs/" translate="no" data-astro-cid-hen6hmfb>restactd docs</a></div></div><div class="sl-flex print:hidden" data-astro-cid-xxrqvxuc><site-search data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-astro-cid-lcgrh4xt="true"><button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" data-astro-cid-lcgrh4xt><svg data-astro-cid-lcgrh4xt="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg><span class="sl-hidden md:sl-block" aria-hidden="true" data-astro-cid-lcgrh4xt>Search</span><kbd class="sl-hidden md:sl-flex" style="display: none" data-astro-cid-lcgrh4xt><kbd data-astro-cid-lcgrh4xt>Ctrl</kbd><kbd data-astro-cid-lcgrh4xt>K</kbd></kbd></button><dialog style="padding: 0" aria-label="Search" data-astro-cid-lcgrh4xt><div class="dialog-frame sl-flex" data-astro-cid-lcgrh4xt><button data-close-modal class="sl-flex md:sl-hidden" data-astro-cid-lcgrh4xt>Cancel</button><div class="search-container" data-astro-cid-lcgrh4xt><div id="starlight__search" data-astro-cid-lcgrh4xt></div></div></div></dialog></site-search><script>
+})();</script><link rel="stylesheet" href="/docs/_astro/print.C9eyqPGL.css" media="print"><link rel="stylesheet" href="/docs/_astro/common.CrgLsETR.css"><style>@layer starlight.components{.card[data-astro-cid-npien376]{--sl-card-border:var(--sl-color-purple);--sl-card-bg:var(--sl-color-purple-low);border:1px solid var(--sl-color-gray-5);background-color:var(--sl-color-black);flex-direction:column;gap:clamp(.5rem,.125rem + 1vw,1rem);padding:clamp(1rem,.125rem + 3vw,2.5rem)}.card[data-astro-cid-npien376]:nth-child(4n+1){--sl-card-border:var(--sl-color-orange);--sl-card-bg:var(--sl-color-orange-low)}.card[data-astro-cid-npien376]:nth-child(4n+3){--sl-card-border:var(--sl-color-green);--sl-card-bg:var(--sl-color-green-low)}.card[data-astro-cid-npien376]:nth-child(4n+4){--sl-card-border:var(--sl-color-red);--sl-card-bg:var(--sl-color-red-low)}.card[data-astro-cid-npien376]:nth-child(4n+5){--sl-card-border:var(--sl-color-blue);--sl-card-bg:var(--sl-color-blue-low)}.title[data-astro-cid-npien376]{font-weight:600;font-size:var(--sl-text-h4);color:var(--sl-color-white);line-height:var(--sl-line-height-headings);align-items:center;gap:1rem}.card[data-astro-cid-npien376] .icon[data-astro-cid-npien376]{border:1px solid var(--sl-card-border);background-color:var(--sl-card-bg);border-radius:.25rem;flex-shrink:0;padding:.2em}.card[data-astro-cid-npien376] .body[data-astro-cid-npien376]{font-size:clamp(var(--sl-text-sm), calc(.5rem + 1vw), var(--sl-text-body));margin:0}.card-grid[data-astro-cid-btz7ngsf]{grid-template-columns:100%;gap:1rem;display:grid}.card-grid[data-astro-cid-btz7ngsf]>*{margin-top:0!important}@media (width>=50rem){.card-grid[data-astro-cid-btz7ngsf]{grid-template-columns:1fr 1fr;gap:1.5rem}.stagger[data-astro-cid-btz7ngsf]{--stagger-height:5rem;padding-bottom:var(--stagger-height)}.stagger[data-astro-cid-btz7ngsf]>:nth-child(2n){transform:translateY(var(--stagger-height))}}}
+@layer starlight.components.icon{svg[data-astro-cid-s3u3a2nu]{color:var(--sl-icon-color);font-size:var(--sl-icon-size,1em);width:1em;height:1em;overflow:visible}}
+</style><script type="module" src="/docs/_astro/page.DAczVPFL.js"></script><meta name="robots" content="noindex, nofollow"/></head><body data-astro-cid-r4dofzjz><a class="sl-skip-link" href="#_top" data-astro-cid-yyo6wotb>Skip to content</a><div class="page sl-flex" data-astro-cid-fr2kyvtx><header class="header" data-astro-cid-fr2kyvtx><div class="header" data-astro-cid-rnbfuntd><div class="title-wrapper sl-flex" data-astro-cid-rnbfuntd><div class="site-title sl-flex" data-astro-cid-hen6hmfb><a class="wordmark" href="/" translate="no" data-astro-cid-hen6hmfb>REST:ACT</a><a class="product" href="/docs/" translate="no" data-astro-cid-hen6hmfb>restactd docs</a></div></div><div class="sl-flex print:hidden" data-astro-cid-rnbfuntd><site-search data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-astro-cid-4eovgpe4="true"><button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" data-astro-cid-4eovgpe4><svg data-astro-cid-4eovgpe4="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-s3u3a2nu><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg><span class="sl-hidden md:sl-block" aria-hidden="true" data-astro-cid-4eovgpe4>Search</span><kbd class="sl-hidden md:sl-flex" style="display: none" data-astro-cid-4eovgpe4><kbd data-astro-cid-4eovgpe4>Ctrl</kbd><kbd data-astro-cid-4eovgpe4>K</kbd></kbd></button><dialog style="padding: 0" aria-label="Search" data-astro-cid-4eovgpe4><div class="dialog-frame sl-flex" data-astro-cid-4eovgpe4><button data-close-modal class="sl-flex md:sl-hidden" data-astro-cid-4eovgpe4>Cancel</button><div class="search-container" data-astro-cid-4eovgpe4><div id="starlight__search" data-astro-cid-4eovgpe4></div></div></div></dialog></site-search><script>
 	(() => {
 		const openBtn = document.querySelector('button[data-open-modal]');
 		const shortcut = openBtn?.querySelector('kbd');
@@ -23,7 +23,7 @@
 		}
 		shortcut.style.display = '';
 	})();
-</script><script type="module" src="/docs/_astro/Search.astro_astro_type_script_index_0_lang.BbCxW862.js"></script></div><div class="sl-hidden md:sl-flex print:hidden right-group" data-astro-cid-xxrqvxuc><div class="sl-flex social-icons" data-astro-cid-xxrqvxuc><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button><script type="module">var e=document.documentElement,t=()=>e.dataset.theme===`dark`?`dark`:`light`;function n(){let e=t()===`dark`?`light`:`dark`;document.querySelectorAll(`[data-theme-toggle]`).forEach(t=>t.setAttribute(`aria-label`,`Switch to the ${e} theme`))}document.querySelectorAll(`[data-theme-toggle]`).forEach(r=>{r.addEventListener(`click`,()=>{let r=t()===`dark`?`light`:`dark`;e.dataset.theme=r;try{localStorage.setItem(`restact-theme`,r)}catch{}n()})}),n();</script><script type="module">var e=class extends HTMLElement{constructor(){super();let e=this.querySelector(`select`);e&&(e.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=e.currentTarget.value)}),window.addEventListener(`pageshow`,t=>{if(!t.persisted)return;let n=e.querySelector(`option[selected]`)?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}};customElements.define(`starlight-lang-select`,e);</script></div></div></header><nav class="sidebar print:hidden" aria-label="Main" data-astro-cid-zaivepib><button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden" data-astro-cid-7f3lwd57><svg class="open-menu" data-astro-cid-7f3lwd57="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg><svg class="close-menu" data-astro-cid-7f3lwd57="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg><span class="sr-only" data-astro-cid-7f3lwd57>Menu</span></button><script type="module">var e=class extends HTMLElement{constructor(){super();let e=matchMedia(`(min-width: 50em)`),t=()=>{this.popover=e.matches?null:`auto`};t(),e.addEventListener(`change`,()=>t()),this.addEventListener(`toggle`,({newState:e})=>this.trapFocus(e===`open`))}trapFocus(e){document.querySelectorAll(`.main-frame, .sl-skip-link`).forEach(t=>{t.toggleAttribute(`inert`,e)})}};customElements.define(`sl-sidebar-pane`,e);</script><sl-sidebar-pane popover id="starlight__sidebar" class="sidebar-pane" data-astro-cid-zaivepib="true"><div class="sidebar-content sl-flex" data-astro-cid-zaivepib><sl-sidebar-state-persist data-hash="1i4gebv" data-astro-cid-ouvfupjo="true"><script aria-hidden="true">
+</script><script type="module" src="/docs/_astro/Search.astro_astro_type_script_index_0_lang.Cn_i516_.js"></script></div><div class="sl-hidden md:sl-flex print:hidden right-group" data-astro-cid-rnbfuntd><div class="sl-flex social-icons" data-astro-cid-rnbfuntd><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button><script type="module">var e=document.documentElement,t=()=>e.dataset.theme===`dark`?`dark`:`light`;function n(){let e=t()===`dark`?`light`:`dark`;document.querySelectorAll(`[data-theme-toggle]`).forEach(t=>t.setAttribute(`aria-label`,`Switch to the ${e} theme`))}document.querySelectorAll(`[data-theme-toggle]`).forEach(r=>{r.addEventListener(`click`,()=>{let r=t()===`dark`?`light`:`dark`;e.dataset.theme=r;try{localStorage.setItem(`restact-theme`,r)}catch{}n()})}),n();</script><script type="module">var e=class extends HTMLElement{constructor(){super();let e=this.querySelector(`select`);e&&(e.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=e.currentTarget.value)}),window.addEventListener(`pageshow`,t=>{if(!t.persisted)return;let n=e.querySelector(`option[selected]`)?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}};customElements.define(`starlight-lang-select`,e);</script></div></div></header><nav class="sidebar print:hidden" aria-label="Main" data-astro-cid-fr2kyvtx><button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden" data-astro-cid-7blvehbg><svg class="open-menu" data-astro-cid-7blvehbg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-s3u3a2nu><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg><svg class="close-menu" data-astro-cid-7blvehbg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-s3u3a2nu><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg><span class="sr-only" data-astro-cid-7blvehbg>Menu</span></button><script type="module">var e=class extends HTMLElement{constructor(){super();let e=matchMedia(`(min-width: 50em)`),t=()=>{this.popover=e.matches?null:`auto`};t(),e.addEventListener(`change`,()=>t()),this.addEventListener(`toggle`,({newState:e})=>this.trapFocus(e===`open`))}trapFocus(e){document.querySelectorAll(`.main-frame, .sl-skip-link`).forEach(t=>{t.toggleAttribute(`inert`,e)})}};customElements.define(`sl-sidebar-pane`,e);</script><sl-sidebar-pane popover id="starlight__sidebar" class="sidebar-pane" data-astro-cid-fr2kyvtx="true"><div class="sidebar-content sl-flex" data-astro-cid-fr2kyvtx><sl-sidebar-state-persist data-hash="1rhpp45" data-astro-cid-utfp67xh="true"><script aria-hidden="true">
 		(() => {
 			try {
 				if (!matchMedia('(min-width: 50em)').matches) return;
@@ -46,568 +46,609 @@
 				);
 			} catch {}
 		})();
-	</script><ul class="top-level" data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Get started</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="0"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/start/introduction/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Introduction</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/install/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Install</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/quickstart/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Quickstart</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/tutorial/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Tutorial: build a small app</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Concepts</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="1"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/concepts/overview/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The model in one page</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/verbs-and-objects/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Verbs, objects and routes</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/capabilities-and-budgets/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Capabilities and budgets</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/identity-and-authority/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Identity and authority</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/discovery/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Discovery and optional features</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/language-tiers/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Language tiers</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Guides</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="2"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/guides/javascript/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in JavaScript</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/python/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in Python</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/rust/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in Rust</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/authoring-verbs/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Authoring reference</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/object-data/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Store and query object data</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/composition/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Compose verbs</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/lifecycle-hooks/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Lifecycle hooks</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/schedules/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Schedules and subscriptions</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/egress/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Outbound calls and secrets</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/webhooks/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Signed webhooks</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/authentication/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Add authentication</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/ai-agents/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Use restactd from AI agents</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/agent-walkthrough/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Walkthrough: an agent and an object</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/caller-walkthrough/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Walkthrough: one verb, two callers</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/embedding/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Embed restactd in a Rust app</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Operate</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="3"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/operate/docker/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Run with Docker</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/storage/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Storage and scaling</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/seeding/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Seed content at startup</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/observability/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Observability</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/performance/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Performance</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/production/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Production checklist</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/troubleshooting/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Troubleshooting</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Reference</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="4"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/reference/http-api/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>HTTP API</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/cli/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The restact command line</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/configuration/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Configuration</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/features/" aria-current="page" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Feature flags in discovery</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/wit/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>WIT interfaces</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/errors/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Errors and status codes</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/wasm-runner/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The wasm-runner</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/conformance/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Conformance suite</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/glossary/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Glossary</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Architecture</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="5"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/architecture/overview/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Overview</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-context/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>System context</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-containers/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Containers</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-components/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Host components</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-deployment/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Deployment</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-model/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>How the diagrams are made</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/security-model/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Security model</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/request-lifecycle/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Request lifecycle</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-all-views/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>All diagrams</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Project</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="6"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/project/contributing/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Contributing</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/development/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Development setup</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/faq/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>FAQ</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/stability/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Stability and versioning</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/limits/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Limits, and when not to use restactd</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/status/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Status and roadmap</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/changelog/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Changelog</span></a></li></ul></details></li></ul><script aria-hidden="true">
+	</script><ul class="top-level" data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Get started</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="0"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/start/introduction/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Introduction</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/start/install/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Install</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/start/quickstart/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Quickstart</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/start/coming-from-frameworks/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Coming from Express, FastAPI or Workers</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/start/tutorial/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Tutorial: build a small app</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Concepts</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="1"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/concepts/overview/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>The model in one page</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/verbs-and-objects/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Verbs, objects and routes</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/capabilities-and-budgets/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Capabilities and budgets</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/identity-and-authority/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Identity and authority</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/discovery/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Discovery and optional features</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/language-tiers/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Language tiers</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Guides</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="2"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/guides/javascript/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Write verbs in JavaScript</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/python/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Write verbs in Python</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/rust/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Write verbs in Rust</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/authoring-verbs/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Authoring reference</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/object-data/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Store and query object data</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/composition/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Compose verbs</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/lifecycle-hooks/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Lifecycle hooks</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/schedules/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Schedules and subscriptions</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/egress/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Outbound calls and secrets</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/webhooks/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Signed webhooks</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/authentication/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Add authentication</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/browser-apps/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Call a host from a browser app</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/ai-agents/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Use restactd from AI agents</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/agent-walkthrough/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Walkthrough: an agent and an object</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/caller-walkthrough/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Walkthrough: one verb, two callers</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/embedding/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Embed restactd in a Rust app</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Operate</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="3"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/operate/docker/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Run with Docker</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/storage/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Storage and scaling</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/seeding/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Seed content at startup</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/observability/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Observability</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/performance/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Performance</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/production/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Production checklist</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/troubleshooting/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Troubleshooting</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Reference</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="4"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/reference/http-api/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>HTTP API</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/cli/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>The restact command line</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/configuration/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Configuration</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/features/" aria-current="page" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Feature flags in discovery</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/wit/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>WIT interfaces</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/errors/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Errors and status codes</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/wasm-runner/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>The wasm-runner</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/conformance/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Conformance suite</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/glossary/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Glossary</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Architecture</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="5"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/architecture/overview/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Overview</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-context/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>System context</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-containers/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Containers</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-components/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Host components</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-deployment/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Deployment</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-model/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>How the diagrams are made</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/security-model/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Security model</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/request-lifecycle/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Request lifecycle</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-all-views/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>All diagrams</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Project</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="6"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/project/contributing/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Contributing</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/development/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Development setup</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/faq/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>FAQ</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/stability/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Stability and versioning</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/limits/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Limits, and when not to use restactd</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/status/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Status and roadmap</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/changelog/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Changelog</span></a></li></ul></details></li></ul><script aria-hidden="true">
 		(() => {
 			const scroller = document.getElementById('starlight__sidebar');
 			if (!window._starlightScrollRestore || !scroller) return;
 			scroller.scrollTop = window._starlightScrollRestore;
 			delete window._starlightScrollRestore;
 		})();
-	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-sdoyxl7k><div class="social-icons" data-astro-cid-sdoyxl7k><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-zaivepib><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-msxpkj2o><aside class="right-sidebar-container print:hidden" data-astro-cid-msxpkj2o><div class="right-sidebar" data-astro-cid-msxpkj2o><div class="lg:sl-hidden" data-astro-cid-kbhvtt54><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-ain5ifap="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-ain5ifap><details id="starlight__mobile-toc" data-astro-cid-ain5ifap><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-ain5ifap><span class="toggle sl-flex" data-astro-cid-ain5ifap>On this page<svg class="caret" data-astro-cid-ain5ifap="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-ain5ifap></span></summary><div class="dropdown" data-astro-cid-ain5ifap><ul class="isMobile" style="--depth: 0;" data-astro-cid-iex5ti4h><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#_top" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#verb-deployment-and-management" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Verb deployment and management</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#invocation" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Invocation</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#object-data" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Object data</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#access-control-and-identity" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Access control and identity</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#events-hooks-and-schedules" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Events, hooks and schedules</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#outbound-calls-and-secrets" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Outbound calls and secrets</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#operations-and-agents" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Operations and agents</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/docs/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C3fM4Kra.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-kbhvtt54><div class="sl-container" data-astro-cid-kbhvtt54><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-iex5ti4h><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#_top" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#verb-deployment-and-management" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Verb deployment and management</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#invocation" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Invocation</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#object-data" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Object data</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#access-control-and-identity" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Access control and identity</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#events-hooks-and-schedules" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Events, hooks and schedules</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#outbound-calls-and-secrets" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Outbound calls and secrets</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#operations-and-agents" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Operations and agents</span></a></li></ul></nav></starlight-toc><script type="module" src="/docs/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-msxpkj2o><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-usjjunpy><div class="content-panel" data-astro-cid-kmwi5r5j><div class="sl-container" data-astro-cid-kmwi5r5j><h1 id="_top" data-astro-cid-f5gmxhyf>Feature flags in discovery</h1></div></div><div class="content-panel" data-astro-cid-kmwi5r5j><div class="sl-container" data-astro-cid-kmwi5r5j><div class="sl-markdown-content"><p>A host lists the optional features it supports as strings in <code dir="auto">service.features</code> of its discovery document. A client reads the list and uses only what it finds there; it never assumes a feature by trial.</p>
-<div class="expressive-code"><link rel="stylesheet" href="/docs/_astro/ec.925gg.css"><script type="module" src="/docs/_astro/ec.0vx5m.js"></script><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#E7EDF0;--1:#14212A">curl</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#E7EDF0;--1:#14212A">-s</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#E7EDF0;--1:#14212A">localhost:8080/.well-known/restact</span><span style="--0:#A3B0B8;--1:#45525E"> | </span><span style="--0:#E7EDF0;--1:#14212A">jq</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#A3B0B8;--1:#45525E">'</span><span style="--0:#E7EDF0;--1:#14212A">.service.features</span><span style="--0:#A3B0B8;--1:#45525E">'</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="curl -s localhost:8080/.well-known/restact | jq &#x27;.service.features&#x27;"><div></div></button></div></figure></div>
-<p>A host with no configuration advertises 52 tokens, and 53 when a scripting runner is built, because <code dir="auto">source-languages</code> joins the list. Rows marked <strong>default</strong> are among them. Rows marked <strong>opt-in</strong> appear only after the operator sets what the third column names, and the token disappears again when it is unset. The <a href="https://github.com/restact/restact">REST:ACT specification</a> holds the registry of feature tokens and their normative meaning. See <a href="/docs/concepts/discovery/">Discovery and optional features</a> for how clients use them.</p>
-<p>Related discovery fields that are not feature tokens: <code dir="auto">consistency</code>, <code dir="auto">objectBinding</code>, <code dir="auto">accessorDispatch</code>, <code dir="auto">lifecycleHooks</code>, <code dir="auto">acceptedSourceLanguages</code> and <code dir="auto">openapi</code>.</p>
+	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-v3pnkixe><div class="social-icons" data-astro-cid-v3pnkixe><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-fr2kyvtx><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-xwfit73l><aside class="right-sidebar-container print:hidden" data-astro-cid-xwfit73l><div class="right-sidebar" data-astro-cid-xwfit73l><div class="lg:sl-hidden" data-astro-cid-mtu2eqbl><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-ngmxjegw="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-ngmxjegw><details id="starlight__mobile-toc" data-astro-cid-ngmxjegw><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-ngmxjegw><span class="toggle sl-flex" data-astro-cid-ngmxjegw>On this page<svg class="caret" data-astro-cid-ngmxjegw="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-ngmxjegw></span></summary><div class="dropdown" data-astro-cid-ngmxjegw><ul class="isMobile" style="--depth: 0;" data-astro-cid-fhim45o4><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#_top" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#verb-deployment-and-management" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Verb deployment and management</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#invocation" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Invocation</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#object-data" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Object data</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#access-control-and-identity" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Access control and identity</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#events-hooks-and-schedules" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Events, hooks and schedules</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#outbound-calls-and-secrets" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Outbound calls and secrets</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#operations-and-agents" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Operations and agents</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/docs/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C3fM4Kra.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-mtu2eqbl><div class="sl-container" data-astro-cid-mtu2eqbl><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-fhim45o4><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#_top" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#verb-deployment-and-management" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Verb deployment and management</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#invocation" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Invocation</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#object-data" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Object data</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#access-control-and-identity" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Access control and identity</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#events-hooks-and-schedules" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Events, hooks and schedules</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#outbound-calls-and-secrets" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Outbound calls and secrets</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#operations-and-agents" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Operations and agents</span></a></li></ul></nav></starlight-toc><script type="module" src="/docs/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-xwfit73l><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-r4dofzjz><div class="content-panel" data-astro-cid-yuqmrymg><div class="sl-container" data-astro-cid-yuqmrymg><h1 id="_top" data-astro-cid-cus2zvgw>Feature flags in discovery</h1></div></div><div class="content-panel" data-astro-cid-yuqmrymg><div class="sl-container" data-astro-cid-yuqmrymg><div class="sl-markdown-content"><p>Check <code dir="auto">service.features</code> on the host you intend to call. The list depends on the build,
+loaded runners and operator settings. For example, a host with a scripting runner advertises
+<code dir="auto">source-languages</code>. Check <code dir="auto">service.acceptedSourceLanguages</code> to see which scripts it accepts.</p>
+<div class="expressive-code"><link rel="stylesheet" href="/docs/_astro/ec.925gg.css"><script type="module" src="/docs/_astro/ec.0vx5m.js"></script><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#E7EDF0;--1:#14212A">curl</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#E7EDF0;--1:#14212A">-fsS</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#E7EDF0;--1:#14212A">http://127.0.0.1:8080/.well-known/restact</span><span style="--0:#A3B0B8;--1:#45525E"> | </span><span style="--0:#E7EDF0;--1:#14212A">jq</span><span style="--0:#A3B0B8;--1:#45525E"> </span><span style="--0:#A3B0B8;--1:#45525E">'</span><span style="--0:#E7EDF0;--1:#14212A">.service | {features, acceptedSourceLanguages}</span><span style="--0:#A3B0B8;--1:#45525E">'</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="curl -fsS http://127.0.0.1:8080/.well-known/restact | jq &#x27;.service | {features, acceptedSourceLanguages}&#x27;"><div></div></button></div></figure></div>
+<p>The tables show the defaults for restactd and what enables each optional feature.
+Fields such as <code dir="auto">consistency</code>, <code dir="auto">objectBinding</code>, <code dir="auto">accessorDispatch</code>, <code dir="auto">lifecycleHooks</code> and
+<code dir="auto">openapi</code> describe the service separately. See <a href="/docs/concepts/discovery/">Discovery and optional features</a>
+for how clients use the list and the <a href="https://github.com/restact/restact">REST:ACT specification</a>
+for the feature registry.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="verb-deployment-and-management">Verb deployment and management</h2><a class="sl-anchor-link" href="#verb-deployment-and-management"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Verb deployment and management”</span></a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Token</th><th>What it enables</th><th>When it is on</th><th>Guide</th></tr></thead><tbody><tr><td><code dir="auto">code-management</code></td><td>Read, replace and delete a verb’s code and properties over HTTP (<code dir="auto">:verb/code</code>, <code dir="auto">:verb/policy</code>, <code dir="auto">:verb/props</code>).</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">verb-reference-deployment</code></td><td><code dir="auto">POST /v1/modules</code> creates or replaces a verb.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">verb-private-default</code></td><td>A new verb is owner-only until the deployer widens its policy.</td><td><strong>default</strong></td><td><a href="/docs/guides/authoring-verbs/">Authoring reference</a></td></tr><tr><td><code dir="auto">verb-conditional-requests</code></td><td><code dir="auto">ETag</code> and <code dir="auto">If-Match</code> on verb code, policy and property writes, and <code dir="auto">If-None-Match: *</code> to create without replacing.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">verb-http-handler</code></td><td>A verb deployed with <code dir="auto">http=true</code> sets its own status, <code dir="auto">Location</code>, header fields and content type, and reads the request fields it declares.</td><td><strong>default</strong> (<code dir="auto">RESTACT_VERB_HTTP_HANDLERS=off</code> removes it)</td><td><a href="/docs/guides/authoring-verbs/#http-verbs-status-header-fields-and-redirects">Authoring reference</a></td></tr><tr><td><code dir="auto">webhook-verification</code></td><td>A verb deployed with <code dir="auto">verify</code> answers only deliveries whose signature the host has checked; <code dir="auto">service.httpVerbs.webhookSchemes</code> lists the schemes. Needs <code dir="auto">verb-http-handler</code> and <code dir="auto">secrets-management</code>.</td><td>opt-in: needs the secrets mount open and a durable store (<code dir="auto">RESTACT_DATA_DIR</code> or PostgreSQL); <code dir="auto">RESTACT_WEBHOOK_VERIFICATION=off</code> removes it</td><td><a href="/docs/guides/webhooks/">Receive signed webhooks</a></td></tr><tr><td><code dir="auto">verb-history</code></td><td><code dir="auto">GET :verb/history</code> and <code dir="auto">POST :verb/rollback</code>: the deployment history of a verb and a rollback to an earlier version.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">verb-schemas</code></td><td><code dir="auto">POST /v1/modules</code> takes <code dir="auto">input_schema</code> and <code dir="auto">output_schema</code> (JSON Schema 2020-12, at most 8 KiB each), carried as <code dir="auto">inputSchema</code> and <code dir="auto">outputSchema</code> in discovery and typing <code dir="auto">/openapi.json</code> and the <code dir="auto">restact mcp</code> tools. Advisory; never enforced.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">verb-owned-by-caller</code></td><td>Each discovery entry carries <code dir="auto">ownedByCaller</code> beside <code dir="auto">route</code> and <code dir="auto">verb</code>: true when the caller owns the definition at that route and its current owner made the latest write of its code, of each declaration and of its data-property declarations, false otherwise and always for the anonymous caller. Advice, never enforced.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">source-languages</code></td><td>At least one source language besides <code dir="auto">application/wasm</code> is accepted on upload. The accepted types are in <code dir="auto">acceptedSourceLanguages</code>.</td><td>opt-in: start the host with the JavaScript runner, the Python runner, or both built</td><td><a href="/docs/concepts/language-tiers/">Language tiers</a></td></tr><tr><td><code dir="auto">presentation-verbs</code></td><td>A function verb with <code dir="auto">produces=application/vnd.restact.ui+json</code> returns a declarative UI document.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">openapi-document</code></td><td><code dir="auto">service.openapi</code> points at <code dir="auto">/openapi.json</code>, a generated OpenAPI 3.1 description of the live surface.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>What it enables</th>
+<th>When it is on</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">code-management</code></td>
+<td>Read, replace and delete a verb’s code and properties over HTTP (<code dir="auto">:verb/code</code>, <code dir="auto">:verb/policy</code>, <code dir="auto">:verb/props</code>).</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-reference-deployment</code></td>
+<td><code dir="auto">POST /act/modules</code> creates or replaces a verb.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-private-default</code></td>
+<td>A new verb is owner-only until the deployer widens its policy.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/authoring-verbs/">Authoring reference</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-conditional-requests</code></td>
+<td><code dir="auto">ETag</code> and <code dir="auto">If-Match</code> on verb code, policy and property writes, and <code dir="auto">If-None-Match: *</code> to create without replacing.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-http-handler</code></td>
+<td>A verb deployed with <code dir="auto">http=true</code> sets its own status, <code dir="auto">Location</code>, header fields and content type, and reads the request fields it declares.</td>
+<td><strong>default</strong> (<code dir="auto">RESTACT_VERB_HTTP_HANDLERS=off</code> removes it)</td>
+<td><a href="/docs/guides/authoring-verbs/#http-verbs-status-header-fields-and-redirects">Authoring reference</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-http-query</code></td>
+<td>An HTTP verb declares the query parameters it reads (<code dir="auto">request_query</code>, <code dir="auto">*</code> to accept and drop the rest) and reads them with <code dir="auto">request.query</code> and <code dir="auto">query-all</code>; <code dir="auto">httpVerb.requestQuery</code> in discovery. Always advertised with <code dir="auto">verb-http-handler</code>. The refusal of an undeclared name on a verb call or an object path is a rule of the core and has no token.</td>
+<td><strong>default</strong> (<code dir="auto">RESTACT_VERB_HTTP_HANDLERS=off</code> removes it with <code dir="auto">verb-http-handler</code>)</td>
+<td><a href="/docs/guides/authoring-verbs/#http-verbs-status-header-fields-and-redirects">Authoring reference</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-relative-location</code></td>
+<td>An HTTP verb may set a relative reference as its <code dir="auto">Location</code>; the host resolves it against the request URL and sends the resolved path. Needs <code dir="auto">verb-http-handler</code>.</td>
+<td><strong>default</strong> with <code dir="auto">verb-http-handler</code></td>
+<td><a href="/docs/guides/authoring-verbs/#shape-the-response">Authoring reference</a></td>
+</tr>
+<tr>
+<td><code dir="auto">request-api-root</code></td>
+<td>An HTTP verb reads the path of the API root (<code dir="auto">request.api-root</code>), <code dir="auto">/act</code> on this host. Needs <code dir="auto">verb-http-handler</code>.</td>
+<td><strong>default</strong> with <code dir="auto">verb-http-handler</code></td>
+<td><a href="/docs/guides/authoring-verbs/#read-the-request">Authoring reference</a></td>
+</tr>
+<tr>
+<td><code dir="auto">webhook-verification</code></td>
+<td>A verb deployed with <code dir="auto">verify</code> answers only deliveries whose signature the host has checked; <code dir="auto">service.httpVerbs.webhookSchemes</code> lists the schemes. Needs <code dir="auto">verb-http-handler</code> and <code dir="auto">secrets-management</code>.</td>
+<td>opt-in: needs the secrets mount open and a durable store (<code dir="auto">RESTACT_DATA_DIR</code> or PostgreSQL); <code dir="auto">RESTACT_WEBHOOK_VERIFICATION=off</code> removes it</td>
+<td><a href="/docs/guides/webhooks/">Receive signed webhooks</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-history</code></td>
+<td><code dir="auto">GET :verb/history</code> and <code dir="auto">POST :verb/rollback</code>: the deployment history of a verb and a rollback to an earlier version.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-schemas</code></td>
+<td><code dir="auto">POST /act/modules</code> takes <code dir="auto">input_schema</code> and <code dir="auto">output_schema</code> (JSON Schema 2020-12, at most 8 KiB each), carried as <code dir="auto">inputSchema</code> and <code dir="auto">outputSchema</code> in discovery and typing <code dir="auto">/openapi.json</code> and the <code dir="auto">restact mcp</code> tools. Advisory; never enforced.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-owned-by-caller</code></td>
+<td>Each discovery entry carries <code dir="auto">ownedByCaller</code> beside <code dir="auto">route</code> and <code dir="auto">verb</code>: true when the caller owns the definition at that route and its current owner made the latest write of its code, of each declaration and of its data-property declarations, false otherwise and always for the anonymous caller. Advice, never enforced.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">source-languages</code></td>
+<td>The host accepts source code alongside <code dir="auto">application/wasm</code>. Check <code dir="auto">service.acceptedSourceLanguages</code> for the available languages.</td>
+<td>When the host has a JavaScript or Python runner registered. Release archives bundle both runners.</td>
+<td><a href="/docs/concepts/language-tiers/">Language tiers</a></td>
+</tr>
+<tr>
+<td><code dir="auto">presentation-verbs</code></td>
+<td>A function verb with <code dir="auto">produces=application/vnd.restact.ui+json</code> returns a declarative UI document.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">openapi-document</code></td>
+<td><code dir="auto">service.openapi</code> points at <code dir="auto">/openapi.json</code>, a generated OpenAPI 3.1 description of the live surface.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+</tbody>
+</table>
 <div class="sl-heading-wrapper level-h2"><h2 id="invocation">Invocation</h2><a class="sl-anchor-link" href="#invocation"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Invocation”</span></a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Token</th><th>What it enables</th><th>When it is on</th><th>Guide</th></tr></thead><tbody><tr><td><code dir="auto">composition</code></td><td>A verb can call other verbs through the <code dir="auto">compose</code> capability under a declared call graph and one shared budget.</td><td><strong>default</strong></td><td><a href="/docs/guides/composition/">Compose verbs</a></td></tr><tr><td><code dir="auto">compose-patterns</code></td><td>The call graph accepts <code dir="auto">*:&#x3C;verbName></code> edges, which name a verb on any object.</td><td><strong>default</strong></td><td><a href="/docs/guides/composition/">Compose verbs</a></td></tr><tr><td><code dir="auto">verb-not-deployed</code></td><td>A route that resolves to no verb answers <code dir="auto">404</code> with the code <code dir="auto">verb-not-deployed</code>, and a verb that ran never passes that code on to its caller.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">runs-as-owner</code></td><td>A verb deployed with <code dir="auto">runs_as=owner</code> runs with its owner’s authority; the execute policy still checks the real caller.</td><td><strong>default</strong></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">query-input</code></td><td>A function reads its input from <code dir="auto">?input=</code> as well as the request body. A core rule rather than an optional feature: every function path takes <code dir="auto">?input=</code>, and the token is advertised on every host.</td><td><strong>always</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">idempotency-key</code></td><td>The host honours <code dir="auto">Idempotency-Key</code> on an action: a repeat by the same authenticated caller on the same route replays the first result. An anonymous caller’s key is ignored.</td><td><strong>always</strong></td><td><a href="/docs/reference/http-api/#idempotency">HTTP API</a></td></tr><tr><td><code dir="auto">async-operations</code></td><td>An action <code dir="auto">POST</code> with <code dir="auto">Prefer: respond-async</code> returns <code dir="auto">202</code> and <code dir="auto">Location: /operations/{id}</code>, an operation resource to poll.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">operations-listing</code></td><td><code dir="auto">GET /operations</code> lists the caller’s own operations.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">conditional-requests</code></td><td><code dir="auto">ETag</code>, <code dir="auto">If-None-Match</code> and <code dir="auto">If-Match</code> on the data plane.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">invocation-write-scope</code></td><td>A request can send <code dir="auto">Restact-Write-Scope</code>, a list of object path prefixes or <code dir="auto">none</code>; every write the call tree makes as the caller outside them is <code dir="auto">403 forbidden</code>, and the host echoes the applied scope.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/#write-scope-invocation-write-scope">HTTP API</a></td></tr><tr><td><code dir="auto">atomic-conditional</code></td><td>A conditional write is checked inside the object’s write lock, so at most one of two racing writers succeeds.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>What it enables</th>
+<th>When it is on</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">composition</code></td>
+<td>A verb can call other verbs through the <code dir="auto">compose</code> capability under a declared call graph and one shared budget.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/composition/">Compose verbs</a></td>
+</tr>
+<tr>
+<td><code dir="auto">compose-patterns</code></td>
+<td>The call graph accepts <code dir="auto">*:&#x3C;verbName></code> edges, which name a verb on any object.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/composition/">Compose verbs</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-not-deployed</code></td>
+<td>A route that resolves to no verb answers <code dir="auto">404</code> with the code <code dir="auto">verb-not-deployed</code>, and a verb that ran never passes that code on to its caller.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">runs-as-owner</code></td>
+<td>With <code dir="auto">runs_as=owner</code>, the host checks the caller’s execute permission first, then runs the verb with the owner’s subject alone.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">query-input</code></td>
+<td>A function reads its input from <code dir="auto">?input=</code> as well as the request body. A core rule rather than an optional feature: every function path takes <code dir="auto">?input=</code>, and the token is advertised on every host.</td>
+<td><strong>always</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">idempotency-key</code></td>
+<td>The host honours <code dir="auto">Idempotency-Key</code> on an action: a repeat by the same authenticated caller on the same route replays the first result. An anonymous caller’s key is ignored.</td>
+<td><strong>always</strong></td>
+<td><a href="/docs/reference/http-api/#idempotency">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">async-operations</code></td>
+<td>An action can accept <code dir="auto">Prefer: respond-async</code> and return <code dir="auto">202</code> with a poll URL in <code dir="auto">Location</code>. HTTP verbs ignore this preference. On hosts with authentication enabled, anonymous calls also run synchronously.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">operations-listing</code></td>
+<td><code dir="auto">GET /operations</code> lists the caller’s own operations.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">conditional-requests</code></td>
+<td><code dir="auto">ETag</code>, <code dir="auto">If-None-Match</code> and <code dir="auto">If-Match</code> on the data plane.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">invocation-write-scope</code></td>
+<td>A request can send <code dir="auto">Restact-Write-Scope</code>, a list of object path prefixes or <code dir="auto">none</code>; every write the call tree makes as the caller outside them is <code dir="auto">403 forbidden</code>, and the host echoes the applied scope.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/#write-scope-invocation-write-scope">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">atomic-conditional</code></td>
+<td>A conditional write is checked inside the object’s write lock, so at most one of two racing writers succeeds.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+</tbody>
+</table>
 <div class="sl-heading-wrapper level-h2"><h2 id="object-data">Object data</h2><a class="sl-anchor-link" href="#object-data"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Object data”</span></a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Token</th><th>What it enables</th><th>When it is on</th><th>Guide</th></tr></thead><tbody><tr><td><code dir="auto">data-plane</code></td><td>Object data is readable and writable as a noun: <code dir="auto">GET</code>, <code dir="auto">PUT</code> and <code dir="auto">DELETE /v1/&#x3C;object></code>.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">data-properties</code></td><td>An object can declare named properties with a scope, a <code dir="auto">final</code> flag, access lists and a default.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-data-access</code></td><td>A verb can read and write the data of the object it is bound to through the <code dir="auto">object</code> capability.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-data-read</code></td><td>A verb can read object data through the <code dir="auto">object</code> capability: <code dir="auto">get</code> and <code dir="auto">get-at</code>. <code dir="auto">path</code>, <code dir="auto">get-bytes</code>, <code dir="auto">get-bytes-at</code> and <code dir="auto">query</code> come under their own tokens (<code dir="auto">object-self-path</code>, <code dir="auto">object-binary</code>, <code dir="auto">verb-object-query</code>). A verb that only reads requires this token. restactd always advertises it together with <code dir="auto">object-data-access</code>, because it can always write. <code dir="auto">object-self-path</code>, <code dir="auto">object-binary</code> and <code dir="auto">verb-object-query</code> are advertised only with it, and <code dir="auto">object-cas</code>, <code dir="auto">object-remove</code>, <code dir="auto">object-set-subject</code> and <code dir="auto">object-binary-write</code> only with <code dir="auto">object-data-access</code>.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-listing</code></td><td><code dir="auto">GET /v1</code> lists the objects you can read, ordered by path, with pagination.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-query</code></td><td>The listing accepts <code dir="auto">filter=</code> and <code dir="auto">read_mask=</code>.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-listing-prefix</code></td><td>The listing accepts <code dir="auto">prefix=</code>, a path prefix that ends in <code dir="auto">/</code>.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">verb-object-query</code></td><td>A verb can read a whole ordered, filtered, cursor-paginated page of objects with <code dir="auto">query</code>.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-cas</code></td><td>A verb can write a property only if its current value matches, with <code dir="auto">set-at-if</code>.</td><td><strong>default</strong>; withdrawn when <code dir="auto">RESTACT_CONSISTENCY=atomic-invocation</code></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-self-path</code></td><td>A verb can read the concrete path of the object it was invoked on with <code dir="auto">path</code>.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-remove</code></td><td>A verb can remove a property with <code dir="auto">remove</code> and <code dir="auto">remove-at</code>, under the authority that sets it.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-set-subject</code></td><td>A verb can store its caller’s real subject in a property with <code dir="auto">set-subject</code> and <code dir="auto">set-subject-at</code>, once the caller’s credential carries the <code dir="auto">identity:disclose</code> scope.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/#record-the-caller">Store and query object data</a></td></tr><tr><td><code dir="auto">typed-values</code></td><td>A property value is any JSON value, not only a string: the data plane stores and returns numbers, booleans, arrays and objects as sent, and a verb reads and writes them typed. A host without the token refuses non-string members, refuses typed writes with <code dir="auto">invalid-input</code> and returns only text.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">put-null-removes</code></td><td>A <code dir="auto">null</code> member in a <code dir="auto">PUT</code> body removes that property, under the authority that sets it.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-binary</code></td><td>A verb can read a stored binary value with <code dir="auto">get-bytes</code> and <code dir="auto">get-bytes-at</code>.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-binary-write</code></td><td>A compiled verb can write a stored binary value with <code dir="auto">set-bytes</code> and <code dir="auto">set-bytes-at</code>, authorized as a binary <code dir="auto">PUT</code> by its caller.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">binary-values</code></td><td>A non-JSON <code dir="auto">PUT</code> stores the body as a binary value, and <code dir="auto">GET</code> returns the bytes with the stored content type.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">object-binding</code></td><td>The coupled binding mode (<code dir="auto">strict</code>) is in effect: deploying a verb relates to its object’s existence and <code dir="auto">DELETE</code> cascades to every verb anchored at the object. <code dir="auto">objectBinding</code> reports the mode and is always present.</td><td><strong>only under</strong> <code dir="auto">strict</code>; the mode comes from <code dir="auto">RESTACT_OBJECT_BINDING</code> (<code dir="auto">strict</code> when authentication is on, otherwise <code dir="auto">implicit</code>)</td><td><a href="/docs/reference/configuration/">Configuration</a></td></tr><tr><td><code dir="auto">object-provenance</code></td><td><code dir="auto">GET /v1/&#x3C;object>?meta=provenance</code> reports who created and last updated the object.</td><td><strong>default</strong></td><td><a href="/docs/reference/http-api/">HTTP API</a></td></tr><tr><td><code dir="auto">active-properties</code></td><td>Accessor verbs (<code dir="auto">:get</code>, <code dir="auto">:update</code>, <code dir="auto">:create</code>, <code dir="auto">:delete</code>) mediate access to an object’s data.</td><td><strong>default</strong>; off with <code dir="auto">RESTACT_ACCESSOR_DISPATCH=off</code></td><td><a href="/docs/guides/authoring-verbs/">Authoring reference</a></td></tr><tr><td><code dir="auto">bare-path-accessor-dispatch</code></td><td>A request to a bare object path goes to the matching accessor verb instead of the stored data.</td><td><strong>default</strong>; same switch</td><td><a href="/docs/guides/authoring-verbs/">Authoring reference</a></td></tr><tr><td><code dir="auto">set-list-accessors</code></td><td>The accessor set also includes <code dir="auto">:set</code> and <code dir="auto">:list</code>.</td><td><strong>default</strong>; same switch</td><td><a href="/docs/guides/authoring-verbs/">Authoring reference</a></td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>What it enables</th>
+<th>When it is on</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">data-plane</code></td>
+<td>Object data is readable and writable as a noun: <code dir="auto">GET</code>, <code dir="auto">PUT</code> and <code dir="auto">DELETE /act/&#x3C;object></code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">data-properties</code></td>
+<td>An object can declare named properties with a scope, a <code dir="auto">final</code> flag, access lists and a default.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-data-access</code></td>
+<td>A verb can read and write the data of the object it is bound to through the <code dir="auto">object</code> capability.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-data-read</code></td>
+<td>A verb can read object data through the <code dir="auto">object</code> capability: <code dir="auto">get</code> and <code dir="auto">get-at</code>. <code dir="auto">path</code>, <code dir="auto">get-bytes</code>, <code dir="auto">get-bytes-at</code> and <code dir="auto">query</code> come under their own tokens (<code dir="auto">object-self-path</code>, <code dir="auto">object-binary</code>, <code dir="auto">verb-object-query</code>). A verb that only reads requires this token. restactd always advertises it together with <code dir="auto">object-data-access</code>, because it can always write. <code dir="auto">object-self-path</code>, <code dir="auto">object-binary</code> and <code dir="auto">verb-object-query</code> are advertised only with it, and <code dir="auto">object-cas</code>, <code dir="auto">object-remove</code>, <code dir="auto">object-delete</code>, <code dir="auto">object-set-subject</code> and <code dir="auto">object-binary-write</code> only with <code dir="auto">object-data-access</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-listing</code></td>
+<td><code dir="auto">GET /act</code> lists the objects you can read, ordered by path, with pagination.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-query</code></td>
+<td>The listing accepts <code dir="auto">filter=</code> and <code dir="auto">readMask=</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-listing-prefix</code></td>
+<td>The listing accepts <code dir="auto">prefix=</code>, a path prefix that ends in <code dir="auto">/</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-object-query</code></td>
+<td>A verb can read a whole ordered, filtered, cursor-paginated page of objects with <code dir="auto">query</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-cas</code></td>
+<td>A verb can write a property only if its current value matches, with <code dir="auto">set-at-if</code>.</td>
+<td><strong>default</strong>; withdrawn when <code dir="auto">RESTACT_CONSISTENCY=atomic-invocation</code></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-self-path</code></td>
+<td>A verb can read the concrete path of the object it was invoked on with <code dir="auto">path</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-remove</code></td>
+<td>A verb can remove a property with <code dir="auto">remove</code> and <code dir="auto">remove-at</code>, under the authority that sets it.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-delete</code></td>
+<td>A verb can delete an object with <code dir="auto">delete</code> and <code dir="auto">delete-at</code>, under the authority of a data-plane <code dir="auto">DELETE</code> by the principal it runs as; under strict binding it never removes a verb.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/#delete-an-object">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-set-subject</code></td>
+<td>A verb can store the real subject with <code dir="auto">set-subject</code> and <code dir="auto">set-subject-at</code>. On a pairwise host, calls outside the <a href="/docs/guides/authoring-verbs/#reading-the-caller-identity">owner’s own chain</a> need <code dir="auto">identity:disclose</code> on a non-delegated credential.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/#record-the-caller">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">typed-values</code></td>
+<td>A property value is any JSON value, not only a string: the data plane stores and returns numbers, booleans, arrays and objects as sent, and a verb reads and writes them typed. A host without the token refuses non-string members, refuses typed writes with <code dir="auto">invalid-input</code> and returns only text.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">put-null-removes</code></td>
+<td>A <code dir="auto">null</code> member in a <code dir="auto">PUT</code> body removes that property, under the authority that sets it.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-binary</code></td>
+<td>A verb can read a stored binary value with <code dir="auto">get-bytes</code> and <code dir="auto">get-bytes-at</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-binary-write</code></td>
+<td>A compiled verb can write a stored binary value with <code dir="auto">set-bytes</code> and <code dir="auto">set-bytes-at</code>, with the same checks as a binary <code dir="auto">PUT</code> by the principal the verb runs as. A verb of any tier can remove one with <code dir="auto">remove-bytes</code> and <code dir="auto">remove-bytes-at</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">binary-values</code></td>
+<td>A non-JSON <code dir="auto">PUT</code> stores the body as a binary value, and <code dir="auto">GET</code> returns the bytes with the stored content type.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-binding</code></td>
+<td>The coupled binding mode (<code dir="auto">strict</code>) is in effect: deploying a verb relates to its object’s existence and <code dir="auto">DELETE</code> cascades to every verb anchored at the object, but is refused while that would remove a verb that runs as its owner or has the invoker grant. <code dir="auto">objectBinding</code> reports the mode and is always present.</td>
+<td><strong>only under</strong> <code dir="auto">strict</code>; the mode comes from <code dir="auto">RESTACT_OBJECT_BINDING</code> (<code dir="auto">strict</code> when authentication is on, otherwise <code dir="auto">implicit</code>)</td>
+<td><a href="/docs/reference/configuration/">Configuration</a></td>
+</tr>
+<tr>
+<td><code dir="auto">delete-refuse-cascade</code></td>
+<td><code dir="auto">DELETE /act/&#x3C;obj>?_cascade=refuse</code> is refused <code dir="auto">409</code> <code dir="auto">object-binding</code> while it would remove any verb, and removes nothing. It has no effect where a delete removes no verb (<code dir="auto">implicit</code> binding). Check for this token before sending the parameter.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/#refusing-the-cascade-delete-refuse-cascade">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-provenance</code></td>
+<td><code dir="auto">GET /act/&#x3C;object>?meta=provenance</code> reports who created and last updated the object.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">active-properties</code></td>
+<td>Accessor verbs (<code dir="auto">:get</code>, <code dir="auto">:update</code>, <code dir="auto">:create</code>, <code dir="auto">:delete</code>) mediate access to an object’s data.</td>
+<td><strong>default</strong>; off with <code dir="auto">RESTACT_ACCESSOR_DISPATCH=off</code></td>
+<td><a href="/docs/guides/authoring-verbs/">Authoring reference</a></td>
+</tr>
+<tr>
+<td><code dir="auto">bare-path-accessor-dispatch</code></td>
+<td>A request to a bare object path goes to the matching accessor verb instead of the stored data.</td>
+<td><strong>default</strong>; same switch</td>
+<td><a href="/docs/guides/authoring-verbs/">Authoring reference</a></td>
+</tr>
+<tr>
+<td><code dir="auto">set-list-accessors</code></td>
+<td>The accessor set also includes <code dir="auto">:set</code> and <code dir="auto">:list</code>.</td>
+<td><strong>default</strong>; same switch</td>
+<td><a href="/docs/guides/authoring-verbs/">Authoring reference</a></td>
+</tr>
+</tbody>
+</table>
 <div class="sl-heading-wrapper level-h2"><h2 id="access-control-and-identity">Access control and identity</h2><a class="sl-anchor-link" href="#access-control-and-identity"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Access control and identity”</span></a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Token</th><th>What it enables</th><th>When it is on</th><th>Guide</th></tr></thead><tbody><tr><td><code dir="auto">object-policy</code></td><td>An object carries a <code dir="auto">$policy</code> record governing read, write and delete.</td><td><strong>default</strong></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">object-policy-read</code></td><td><code dir="auto">GET /v1/&#x3C;object>?meta=policy</code> returns the policy only to whoever may set it: the object’s owner, or the governing anchor’s owner under inheritance.</td><td><strong>default</strong></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">property-inheritance</code></td><td>A declared property can inherit its value from an ancestor path.</td><td><strong>default</strong></td><td><a href="/docs/guides/object-data/">Store and query object data</a></td></tr><tr><td><code dir="auto">prop-matchers</code></td><td>Object <code dir="auto">$policy</code> records and property ACLs accept <code dir="auto">prop:&#x3C;name></code>, which admits the subject named by the object’s own property. A verb policy refuses <code dir="auto">prop:</code> with <code dir="auto">400</code>.</td><td><strong>default</strong></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">readers-matchers</code></td><td>Verb policies accept <code dir="auto">readers:&#x3C;path></code>, which admits whoever can read that object.</td><td><strong>default</strong></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">object-policy-inheritance</code></td><td>A <code dir="auto">$policy</code> marked <code dir="auto">inherit: true</code> governs every object below it.</td><td>opt-in: <code dir="auto">RESTACT_POLICY_INHERITANCE=1</code></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">ancestor-creation-guard</code></td><td>A write that would create an object is refused while an object at or below that path belongs to another principal.</td><td>opt-in: authentication configured, and either <code dir="auto">RESTACT_OBJECT_BINDING</code> <code dir="auto">strict</code> (the default under authentication) or <code dir="auto">RESTACT_POLICY_INHERITANCE=1</code></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">governed-creation</code></td><td>A first write is refused unless a governing policy covers its path or the write carries its own <code dir="auto">$policy</code>.</td><td>opt-in: <code dir="auto">RESTACT_GOVERNED_CREATION=1</code>, which requires <code dir="auto">RESTACT_POLICY_INHERITANCE=1</code> or the host refuses to start</td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">caller-identity</code></td><td>A verb can read its caller through the <code dir="auto">identity</code> capability: subject, roles, scopes and claims.</td><td><strong>default</strong></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">caller-groups</code></td><td><code dir="auto">identity.groups()</code> returns the caller’s groups.</td><td><strong>default</strong></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">identity-invoker</code></td><td><code dir="auto">identity.invoker()</code> returns the originator of an authority-switched call, for a verb deployed with <code dir="auto">?invoker=1</code>.</td><td><strong>default</strong></td><td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td></tr><tr><td><code dir="auto">path-scoped-tokens</code></td><td><code dir="auto">POST /v1/tokens/sub</code> mints a short-lived read-only token limited to a path prefix.</td><td>opt-in: <code dir="auto">RESTACT_JWT_SECRET</code>, with <code dir="auto">RESTACT_SUB_TOKENS</code> not set to <code dir="auto">off</code></td><td><a href="/docs/guides/authentication/">Add authentication</a></td></tr><tr><td><code dir="auto">delegated-tokens</code></td><td>A subject can grant another party bounded authority to act for it, with both identities visible.</td><td>opt-in: <code dir="auto">RESTACT_JWT_SECRET</code>; <code dir="auto">RESTACT_DELEGATION=off</code> turns it off</td><td><a href="/docs/guides/authentication/">Add authentication</a></td></tr><tr><td><code dir="auto">delegated-client-actors</code></td><td>A grant’s actor can be a client program redeemed through a loopback code-and-PKCE flow.</td><td>with <code dir="auto">delegated-tokens</code></td><td><a href="/docs/guides/authentication/">Add authentication</a></td></tr><tr><td><code dir="auto">identity-actor</code></td><td><code dir="auto">identity.actor()</code> returns <code dir="auto">delegated</code> when a delegation bounds the call (the actor’s id on a host that discloses real identities).</td><td>with <code dir="auto">delegated-tokens</code></td><td><a href="/docs/guides/authentication/">Add authentication</a></td></tr><tr><td><code dir="auto">identity-subject-kind</code></td><td><code dir="auto">identity.subject-kind()</code> says whether the subjects a verb reads are <code dir="auto">real</code> or <code dir="auto">pairwise</code> (the default).</td><td><strong>default</strong></td><td><a href="/docs/guides/authentication/#what-a-verb-sees-of-the-caller">Add authentication</a></td></tr><tr><td><code dir="auto">identity-real</code></td><td>The operator set <code dir="auto">RESTACT_IDENTITY_DISCLOSE_REAL</code>: verbs read real subjects and every claim.</td><td>with <code dir="auto">RESTACT_IDENTITY_DISCLOSE_REAL</code></td><td><a href="/docs/reference/configuration/">Configuration</a></td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>What it enables</th>
+<th>When it is on</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">object-policy</code></td>
+<td>An object carries a <code dir="auto">$policy</code> record governing read, write and delete.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-access-read</code></td>
+<td><code dir="auto">GET /act/&#x3C;object>?meta=access</code> returns the caller’s own <code dir="auto">read</code>, <code dir="auto">write</code>, <code dir="auto">delete</code> and <code dir="auto">manage</code> decisions for the object.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/reference/http-api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-policy-read</code></td>
+<td><code dir="auto">GET /act/&#x3C;object>?meta=policy</code> returns the policy only to whoever may set it: the object’s owner, or the governing anchor’s owner under inheritance.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">property-inheritance</code></td>
+<td>A declared property can inherit its value from an ancestor path.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">prop-matchers</code></td>
+<td>Object <code dir="auto">$policy</code> records and property ACLs accept <code dir="auto">prop:&#x3C;name></code>, which admits the subject named by the object’s own property. A verb policy refuses <code dir="auto">prop:</code> with <code dir="auto">400</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">readers-matchers</code></td>
+<td>Verb policies accept <code dir="auto">readers:&#x3C;path></code>, which admits whoever can read that object.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-policy-inheritance</code></td>
+<td>A <code dir="auto">$policy</code> marked <code dir="auto">inherit: true</code> governs descendants that have no policy of their own or nearer governing ancestor.</td>
+<td>opt-in: <code dir="auto">RESTACT_POLICY_INHERITANCE=1</code></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">ancestor-creation-guard</code></td>
+<td>The host blocks creation above another principal’s objects. Under <code dir="auto">strict</code> binding, it also checks uploaded verb definitions anchored at or below the requested path.</td>
+<td>With authentication and either <code dir="auto">RESTACT_OBJECT_BINDING=strict</code> (the authenticated default) or <code dir="auto">RESTACT_POLICY_INHERITANCE=1</code>.</td>
+<td><a href="/docs/reference/configuration/#admin">Configuration and operator exemption</a></td>
+</tr>
+<tr>
+<td><code dir="auto">governed-creation</code></td>
+<td>A first write is refused unless a governing policy covers its path or the write carries its own <code dir="auto">$policy</code>.</td>
+<td>opt-in: <code dir="auto">RESTACT_GOVERNED_CREATION=1</code>, which requires <code dir="auto">RESTACT_POLICY_INHERITANCE=1</code> or the host refuses to start</td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">caller-identity</code></td>
+<td>A verb can read its effective subject, roles, scopes and permitted claims through <code dir="auto">identity</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">caller-groups</code></td>
+<td><code dir="auto">identity.groups()</code> returns the caller’s groups.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">identity-invoker</code></td>
+<td><code dir="auto">identity.invoker()</code> returns the originator of an authority-switched call, for a verb deployed with <code dir="auto">?invoker=1</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/concepts/identity-and-authority/">Identity and authority</a></td>
+</tr>
+<tr>
+<td><code dir="auto">path-scoped-tokens</code></td>
+<td><code dir="auto">POST /act/tokens/sub</code> mints a short-lived read-only token limited to a path prefix.</td>
+<td>opt-in: <code dir="auto">RESTACT_JWT_SECRET</code>, with <code dir="auto">RESTACT_SUB_TOKENS</code> not set to <code dir="auto">off</code></td>
+<td><a href="/docs/guides/authentication/">Add authentication</a></td>
+</tr>
+<tr>
+<td><code dir="auto">delegated-tokens</code></td>
+<td>A subject can grant another party bounded authority to act for it, with both identities visible.</td>
+<td>opt-in: <code dir="auto">RESTACT_JWT_SECRET</code>; <code dir="auto">RESTACT_DELEGATION=off</code> turns it off</td>
+<td><a href="/docs/guides/authentication/">Add authentication</a></td>
+</tr>
+<tr>
+<td><code dir="auto">delegated-client-actors</code></td>
+<td>A grant’s actor can be a client program redeemed through a loopback code-and-PKCE flow.</td>
+<td>with <code dir="auto">delegated-tokens</code></td>
+<td><a href="/docs/guides/authentication/">Add authentication</a></td>
+</tr>
+<tr>
+<td><code dir="auto">identity-actor</code></td>
+<td><code dir="auto">identity.actor()</code> returns <code dir="auto">delegated</code> when a delegation bounds the call (the actor’s id on a host that discloses real identities).</td>
+<td>with <code dir="auto">delegated-tokens</code></td>
+<td><a href="/docs/guides/authentication/">Add authentication</a></td>
+</tr>
+<tr>
+<td><code dir="auto">identity-subject-kind</code></td>
+<td><code dir="auto">identity.subject-kind()</code> says whether the subjects a verb reads are <code dir="auto">real</code> or <code dir="auto">pairwise</code> (the default).</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/authentication/#what-a-verb-sees-of-the-caller">Add authentication</a></td>
+</tr>
+<tr>
+<td><code dir="auto">identity-real</code></td>
+<td>The operator set <code dir="auto">RESTACT_IDENTITY_DISCLOSE_REAL</code>: verbs read real subjects and every claim.</td>
+<td>with <code dir="auto">RESTACT_IDENTITY_DISCLOSE_REAL</code></td>
+<td><a href="/docs/reference/configuration/">Configuration</a></td>
+</tr>
+</tbody>
+</table>
 <div class="sl-heading-wrapper level-h2"><h2 id="events-hooks-and-schedules">Events, hooks and schedules</h2><a class="sl-anchor-link" href="#events-hooks-and-schedules"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Events, hooks and schedules”</span></a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Token</th><th>What it enables</th><th>When it is on</th><th>Guide</th></tr></thead><tbody><tr><td><code dir="auto">lifecycle-hooks</code></td><td>A committed <code dir="auto">PUT</code> or <code dir="auto">DELETE</code> runs the object’s <code dir="auto">onCreate</code>, <code dir="auto">onChange</code> or <code dir="auto">onDelete</code> verb.</td><td><strong>default</strong>; off with <code dir="auto">RESTACT_LIFECYCLE_HOOKS=off</code></td><td><a href="/docs/guides/lifecycle-hooks/">Lifecycle hooks</a></td></tr><tr><td><code dir="auto">event-subscriptions</code></td><td>A verb can publish events and a client can tail a topic over Server-Sent Events.</td><td><strong>default</strong>; off with <code dir="auto">RESTACT_DISABLE_EVENTS=1</code></td><td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td></tr><tr><td><code dir="auto">verb-subscriptions</code></td><td>A registered subscription runs a verb when an event arrives on a topic.</td><td><strong>default</strong>; off with <code dir="auto">RESTACT_DISABLE_EVENTS=1</code></td><td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td></tr><tr><td><code dir="auto">verb-subscriptions-read-gate</code></td><td>Subscriptions are checked against the registrant’s read access at registration and at every delivery.</td><td><strong>default</strong>; same switch</td><td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td></tr><tr><td><code dir="auto">targeted-invalidation</code></td><td>Presentation responses carry <code dir="auto">Restact-Read-Set</code> headers, and SSE accepts <code dir="auto">?scope=subtree</code>. The headers are sent only while this token is advertised, never beyond it.</td><td><strong>default</strong>; same switch, and omitted under <code dir="auto">RESTACT_ISOLATION=process</code>, where a worker’s reads never reach the parent</td><td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td></tr><tr><td><code dir="auto">schedules</code></td><td>A registered schedule runs a verb on an interval.</td><td><strong>default</strong>; off with <code dir="auto">RESTACT_DISABLE_SCHEDULES=1</code></td><td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td></tr><tr><td><code dir="auto">registration-outcomes</code></td><td>A schedule or subscription records the outcome of its firings and deliveries.</td><td><strong>default</strong> while schedules or event subscriptions are on</td><td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>What it enables</th>
+<th>When it is on</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">lifecycle-hooks</code></td>
+<td>A committed <code dir="auto">PUT</code> or <code dir="auto">DELETE</code> runs the object’s <code dir="auto">onCreate</code>, <code dir="auto">onChange</code> or <code dir="auto">onDelete</code> verb.</td>
+<td><strong>default</strong>; off with <code dir="auto">RESTACT_LIFECYCLE_HOOKS=off</code></td>
+<td><a href="/docs/guides/lifecycle-hooks/">Lifecycle hooks</a></td>
+</tr>
+<tr>
+<td><code dir="auto">event-subscriptions</code></td>
+<td>A verb can publish events and a client can tail a topic over Server-Sent Events.</td>
+<td><strong>default</strong>; off with <code dir="auto">RESTACT_DISABLE_EVENTS=1</code></td>
+<td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-subscriptions</code></td>
+<td>A registered subscription runs a verb when an event arrives on a topic.</td>
+<td><strong>default</strong>; off with <code dir="auto">RESTACT_DISABLE_EVENTS=1</code></td>
+<td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td>
+</tr>
+<tr>
+<td><code dir="auto">verb-subscriptions-read-gate</code></td>
+<td>Subscriptions are checked against the registrant’s read access at registration and at every delivery.</td>
+<td><strong>default</strong>; same switch</td>
+<td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td>
+</tr>
+<tr>
+<td><code dir="auto">targeted-invalidation</code></td>
+<td>Presentation responses carry <code dir="auto">Restact-Read-Set</code> headers, and SSE accepts <code dir="auto">?scope=subtree</code>. The headers are sent only while this token is advertised, never beyond it.</td>
+<td><strong>default</strong>; same switch, and omitted under <code dir="auto">RESTACT_ISOLATION=process</code>, where a worker’s reads never reach the parent</td>
+<td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td>
+</tr>
+<tr>
+<td><code dir="auto">schedules</code></td>
+<td>A registered schedule runs a verb on an interval.</td>
+<td><strong>default</strong>; off with <code dir="auto">RESTACT_DISABLE_SCHEDULES=1</code></td>
+<td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td>
+</tr>
+<tr>
+<td><code dir="auto">registration-outcomes</code></td>
+<td>A schedule or subscription records the outcome of its firings and deliveries.</td>
+<td><strong>default</strong> while schedules or event subscriptions are on</td>
+<td><a href="/docs/guides/schedules/">Schedules and subscriptions</a></td>
+</tr>
+</tbody>
+</table>
 <div class="sl-heading-wrapper level-h2"><h2 id="outbound-calls-and-secrets">Outbound calls and secrets</h2><a class="sl-anchor-link" href="#outbound-calls-and-secrets"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Outbound calls and secrets”</span></a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Token</th><th>What it enables</th><th>When it is on</th><th>Guide</th></tr></thead><tbody><tr><td><code dir="auto">secrets-management</code></td><td>Objects under a configured mount hold secret values that are sent to a backend and never stored, logged or returned.</td><td>opt-in: <code dir="auto">RESTACT_SECRETS_URL</code> and <code dir="auto">RESTACT_SECRETS_MOUNT</code>, both set</td><td><a href="/docs/guides/egress/">Outbound calls and secrets</a></td></tr><tr><td><code dir="auto">mediated-egress</code></td><td>The host makes a bounded outbound HTTP call through a governed connector object.</td><td>opt-in: <code dir="auto">RESTACT_EGRESS_ALLOW</code> and <code dir="auto">RESTACT_EGRESS_CONNECTOR_PREFIX</code>, which need the secrets mount</td><td><a href="/docs/guides/egress/">Outbound calls and secrets</a></td></tr><tr><td><code dir="auto">llm-connector</code></td><td>A verb that imports the <code dir="auto">llm</code> interface can request a bounded text completion through a connector.</td><td>with <code dir="auto">mediated-egress</code></td><td><a href="/docs/guides/egress/">Outbound calls and secrets</a></td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>What it enables</th>
+<th>When it is on</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">secrets-management</code></td>
+<td>Objects under a configured mount hold secret values that are sent to a backend and never stored, logged or returned. A value is written only by the mount’s <a href="/docs/reference/http-api/#the-secrets-mounts-seal-verb"><code dir="auto">seal</code> verb</a>.</td>
+<td>opt-in: <code dir="auto">RESTACT_SECRETS_URL</code> and <code dir="auto">RESTACT_SECRETS_MOUNT</code>, both set</td>
+<td><a href="/docs/guides/egress/">Outbound calls and secrets</a></td>
+</tr>
+<tr>
+<td><code dir="auto">mediated-egress</code></td>
+<td>The host makes a bounded outbound HTTP call through a governed connector object.</td>
+<td>opt-in: <code dir="auto">RESTACT_EGRESS_ALLOW</code> and <code dir="auto">RESTACT_EGRESS_CONNECTOR_PREFIX</code>, which need the secrets mount</td>
+<td><a href="/docs/guides/egress/">Outbound calls and secrets</a></td>
+</tr>
+<tr>
+<td><code dir="auto">llm-connector</code></td>
+<td>A verb that imports the <code dir="auto">llm</code> interface can request a bounded text completion through a connector.</td>
+<td>with <code dir="auto">mediated-egress</code></td>
+<td><a href="/docs/guides/egress/">Outbound calls and secrets</a></td>
+</tr>
+</tbody>
+</table>
 <div class="sl-heading-wrapper level-h2"><h2 id="operations-and-agents">Operations and agents</h2><a class="sl-anchor-link" href="#operations-and-agents"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Operations and agents”</span></a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Token</th><th>What it enables</th><th>When it is on</th><th>Guide</th></tr></thead><tbody><tr><td><code dir="auto">admin-reset</code></td><td><code dir="auto">POST /admin/reset</code> wipes the host’s data.</td><td>opt-in: <code dir="auto">RESTACT_ADMIN_RESET</code> names who may call it</td><td><a href="/docs/operate/production/">Production checklist</a></td></tr><tr><td><code dir="auto">admin-reown</code></td><td><code dir="auto">POST /admin/reown</code> moves what one owner holds to another.</td><td>opt-in: <code dir="auto">RESTACT_ADMIN_REOWN</code> with <code dir="auto">sub:</code> matchers, and authentication configured</td><td><a href="/docs/operate/production/">Production checklist</a></td></tr><tr><td><code dir="auto">admin-checkpoint</code></td><td>Durable checkpoints, by <code dir="auto">POST /admin/checkpoint</code>, an interval, or both.</td><td>opt-in: <code dir="auto">RESTACT_ADMIN_CHECKPOINT</code> or <code dir="auto">RESTACT_CHECKPOINT_INTERVAL_SECS</code>; not on the PostgreSQL store</td><td><a href="/docs/operate/storage/">Storage and scaling</a></td></tr><tr><td><code dir="auto">mcp-facet</code></td><td>A Model Context Protocol server is mounted at <code dir="auto">/mcp</code>.</td><td>opt-in: <code dir="auto">RESTACT_MCP=1</code></td><td><a href="/docs/guides/ai-agents/">Use restactd from AI agents</a></td></tr><tr><td><code dir="auto">mcp-delegated-tokens</code></td><td>The <code dir="auto">/mcp</code> facet admits a delegated token, bounded as over HTTP; a read-only grant refuses actions.</td><td>with <code dir="auto">mcp-facet</code> and <code dir="auto">delegated-tokens</code></td><td><a href="/docs/guides/ai-agents/">Use restactd from AI agents</a></td></tr></tbody></table>
-<p>Every environment variable above is described in <a href="/docs/reference/configuration/">Configuration</a>.</p></div><footer class="sl-flex" data-astro-cid-enrxkitb><div class="meta sl-flex" data-astro-cid-enrxkitb><a href="https://github.com/restact/restactd/edit/main/docs/reference/features.md" class="sl-flex print:hidden" data-astro-cid-ow7sz6ii><svg data-astro-cid-ow7sz6ii="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-pnq7anmp><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-b3ud4dyk><a href="/docs/reference/configuration/" rel="prev" data-astro-cid-b3ud4dyk><svg data-astro-cid-b3ud4dyk="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-pnq7anmp><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-b3ud4dyk>Previous<br data-astro-cid-b3ud4dyk><span class="link-title" data-astro-cid-b3ud4dyk>Configuration</span></span></a><a href="/docs/reference/wit/" rel="next" data-astro-cid-b3ud4dyk><svg data-astro-cid-b3ud4dyk="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-pnq7anmp><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-b3ud4dyk>Next<br data-astro-cid-b3ud4dyk><span class="link-title" data-astro-cid-b3ud4dyk>WIT interfaces</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>What it enables</th>
+<th>When it is on</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">admin-reset</code></td>
+<td><code dir="auto">POST /admin/reset</code> wipes the host’s data.</td>
+<td>opt-in: <code dir="auto">RESTACT_ADMIN_RESET</code> names who may call it</td>
+<td><a href="/docs/operate/production/">Production checklist</a></td>
+</tr>
+<tr>
+<td><code dir="auto">admin-reown</code></td>
+<td><code dir="auto">POST /admin/reown</code> moves what one owner holds to another.</td>
+<td>opt-in: <code dir="auto">RESTACT_ADMIN_REOWN</code> with <code dir="auto">sub:</code> matchers, and authentication configured</td>
+<td><a href="/docs/operate/production/">Production checklist</a></td>
+</tr>
+<tr>
+<td><code dir="auto">admin-checkpoint</code></td>
+<td>The host can take filesystem snapshots or write diagnostic dumps of an in-memory store. Only filesystem snapshots support restore.</td>
+<td>With a valid <code dir="auto">RESTACT_ADMIN_CHECKPOINT</code> policy, a positive <code dir="auto">RESTACT_CHECKPOINT_INTERVAL_SECS</code>, or both. PostgreSQL never advertises it.</td>
+<td><a href="/docs/operate/storage/">Storage and scaling</a></td>
+</tr>
+<tr>
+<td><code dir="auto">mcp-facet</code></td>
+<td>A Model Context Protocol server is mounted at <code dir="auto">/mcp</code>.</td>
+<td>opt-in: <code dir="auto">RESTACT_MCP=1</code></td>
+<td><a href="/docs/guides/ai-agents/">Use restactd from AI agents</a></td>
+</tr>
+<tr>
+<td><code dir="auto">mcp-delegated-tokens</code></td>
+<td>The <code dir="auto">/mcp</code> facet admits a delegated token, bounded as over HTTP; a read-only grant refuses actions.</td>
+<td>with <code dir="auto">mcp-facet</code> and <code dir="auto">delegated-tokens</code></td>
+<td><a href="/docs/guides/ai-agents/">Use restactd from AI agents</a></td>
+</tr>
+</tbody>
+</table>
+<p>Every environment variable above is described in <a href="/docs/reference/configuration/">Configuration</a>.</p></div><footer class="sl-flex" data-astro-cid-pbutnfmp><div class="meta sl-flex" data-astro-cid-pbutnfmp><a href="https://github.com/restact/restactd/edit/main/docs/reference/features.md" class="sl-flex print:hidden" data-astro-cid-gw47xc4q><svg data-astro-cid-gw47xc4q="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-s3u3a2nu><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-f7sxzmob><a href="/docs/reference/configuration/" rel="prev" data-astro-cid-f7sxzmob><svg data-astro-cid-f7sxzmob="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-s3u3a2nu><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-f7sxzmob>Previous<br data-astro-cid-f7sxzmob><span class="link-title" data-astro-cid-f7sxzmob>Configuration</span></span></a><a href="/docs/reference/wit/" rel="next" data-astro-cid-f7sxzmob><svg data-astro-cid-f7sxzmob="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-s3u3a2nu><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-f7sxzmob>Next<br data-astro-cid-f7sxzmob><span class="link-title" data-astro-cid-f7sxzmob>WIT interfaces</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>
