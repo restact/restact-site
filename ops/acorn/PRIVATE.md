@@ -55,6 +55,50 @@ sudo -u restact-acorn /opt/restact/node/bin/node ops/acorn/operator.mjs status
 You can now [rehearse live execution privately](RUNTIME.md) while waiting for
 Cloudflare access. The rehearsal uses its own network and leaves port 8788 alone.
 
+## Optional temporary hostname
+
+To try the demo on a domain you already control, use the same VPS and a
+dedicated test subdomain. Use the [Cloudflare account that holds its DNS
+zone](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/dns/).
+Check for existing records, wildcard routes and Access policies first.
+Substitute the temporary hostname for `demo.restact.org` in the Access
+policy, cache bypass, route, probes and visitor checks. Keep the whole host
+behind Access. For live edits, restrict the [Turnstile widget](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/)
+to the test hostname. Leave `PUBLIC_ACORN_LIVE` unset on the static site.
+
+After the initial guided installation and before adding a route, replace
+the example hostname below. Review any existing service drop-ins first.
+This changes the one accepted HTTPS origin and ends any current sessions.
+
+```bash
+origin=https://trial.example.com
+dir=/etc/systemd/system/restact-acorn.service.d
+sudo install -d -m 0755 "$dir" &&
+sudo test ! -e "$dir/trial-origin.conf" &&
+printf '[Service]\nEnvironment=ACORN_PUBLIC_ORIGIN=%s\n' "$origin" | sudo tee "$dir/trial-origin.conf" &&
+sudo systemd-analyze verify /etc/systemd/system/restact-acorn.service &&
+sudo systemctl daemon-reload &&
+sudo systemctl restart restact-acorn.service &&
+cd /opt/restact/site &&
+/opt/restact/node/bin/node ops/acorn/probe.mjs "$origin" guided 8788
+```
+
+Verify the original Host now receives 403. Use the temporary hostname in
+every probe until the override is removed. The temporary site's guided link
+uses the same hostname, so it cannot cover a complete tunnel outage.
+
+To switch back, remove the temporary tunnel route and its DNS record first.
+Keep Access until the hostname no longer serves the application. If live
+edits were enabled, [return to guided mode](README.md#pause-or-roll-back)
+using the temporary origin in the probe. Then move `trial-origin.conf` out
+of the drop-in directory, reload systemd, restart the service and repeat
+the original guided probe. Old sessions and reader links expire on restart.
+
+If the permanent zone is in another account, create its own Access policy,
+tunnel and widget. Reuse the installed connector with the new token file
+and restart it. The first-install script refuses to overwrite an existing
+connector. Retire the test credentials and rules after the switch.
+
 ## Connect without publishing
 
 Create a fresh [dashboard-managed tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/)

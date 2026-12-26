@@ -37,12 +37,12 @@ curl --proto '=https' --max-time 60 -fsS https://registry.npmjs.org/jose/-/jose-
 [[ $(openssl dgst -sha512 -binary "$work/jose.tgz" | base64 -w0) == "$integrity" ]] || { echo 'Unexpected jose package' >&2; exit 1; }
 tar -xzf "$work/jose.tgz" -C "$core/node_modules/jose" --strip-components=1
 cp scripts/tracker/{admission.test,permissions,bench,turnover}.mjs "$work/site/scripts/tracker/"
-cp ops/acorn/check-runtime.sh "$work/"
+cp ops/acorn/{check-runtime.sh,check-recovery.mjs} "$work/"
 cp ops/acorn/stage-runtime.sh "$out/"
 cd "$work"
 printf 'restactd %s\narchive %s\nrunner %s\nrestact-js %s\njose 6.3.1\nwebsite %s\n' \
   "$tag" "$digest" "$runner" "$js" "$(cat site/REVISION)" > VERSIONS
-files=(site engine restact-js VERSIONS check-runtime.sh)
+files=(site engine restact-js VERSIONS check-runtime.sh check-recovery.mjs)
 if [[ -n $(find "${files[@]}" ! -type d ! -type f -print -quit) ]]; then
   echo 'Unexpected file type in runtime bundle' >&2
   exit 1

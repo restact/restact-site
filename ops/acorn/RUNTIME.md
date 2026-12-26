@@ -88,6 +88,30 @@ and `memory.reclaimed1` through `memory.reclaimed12` for growth. Test clients
 are in the measured group. Repeat with regular admission and realistic
 pauses through the protected hostname before raising limits.
 
+## Check cold start and engine recovery
+
+Use the same candidate path as above. For an older candidate, copy the
+current `check-runtime.sh` and `check-recovery.mjs` into a separate private
+directory together and point the command at that copy of the shell script.
+
+```bash
+sudo -v && (set -o pipefail; sudo bash "$base/check-runtime.sh" --recovery "$base" 2>&1 | tee recovery.log)
+```
+
+The temporary unit checks guided and live responses on private loopback,
+rejects a mismatched Host, Origin and simulated challenge hostname, then
+runs the original and ends that session. It checks that no private copy
+or session remains. A second session saves the change for issue 122 and
+reads it through a separate link. The test kills only the restactd child
+it created, checks both credentials expire and saves again with a fresh
+session. The replacement timing begins after the restart delay. Rehearse
+a full service restart separately during the protected trial.
+
+Before inviting testers, sign in and run the original once through the
+protected hostname, then end the project. This pays the cold-start cost
+once and tests the real challenge without leaving an edited project behind.
+The anonymous probe never starts the engine. Repeat after a service restart.
+
 ## Prepare a future live configuration
 
 After the tests pass, set `base` to the printed path on the VPS. Verify the

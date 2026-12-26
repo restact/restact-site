@@ -1,12 +1,13 @@
 #!/bin/bash
 # Rehearse the candidate in disposable network namespaces without credentials.
 set -euo pipefail
+here=$(realpath -e -- "$(dirname -- "$0")")
 if [[ $# == 0 ]]; then
-  base=$(realpath -e -- "$(dirname -- "$0")")
-elif [[ $# == 2 && $1 == --capacity ]]; then
+  base=$here
+elif [[ $# == 2 && ($1 == --capacity || $1 == --recovery) ]]; then
   base=$(realpath -e -- "$2")
 else
-  echo 'Usage: check-runtime.sh [--capacity /opt/restact/releases/acorn.XXXXXXXX]' >&2
+  echo 'Usage: check-runtime.sh [--capacity|--recovery /opt/restact/releases/acorn.XXXXXXXX]' >&2
   exit 2
 fi
 [[ $EUID == 0 && $base =~ ^/opt/restact/releases/acorn\.[a-zA-Z0-9]+$ ]] || exit 1
@@ -34,6 +35,11 @@ rehearse() {
     --setenv="RESTACT_JS_RUNNER_WASM=$base/engine/js_runner.wasm" \
     --setenv="RESTACT_JS_RUNNER_SHA=$runner" "$node" "$@"
 }
+if [[ ${1:-} == --recovery ]]; then
+  # Forward the test source to the isolated Node process, never to the active service.
+  rehearse --input-type=module - < "$here/check-recovery.mjs"
+  exit 0
+fi
 if [[ ${1:-} == --capacity ]]; then
   # Keep the copy limit fixed as client concurrency changes.
   for active in 4 8; do
