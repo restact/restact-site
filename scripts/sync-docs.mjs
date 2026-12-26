@@ -85,7 +85,10 @@ if (!indexable) {
     if (!f.endsWith('.html')) continue;
     const html = readFileSync(f, 'utf8');
     if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue;
-    if (!html.includes('</head>')) fail(`${f} has no </head> to hold a robots meta.`);
+    if (!html.includes('</head>')) {
+      rmSync(next, { recursive: true, force: true });
+      fail(`${f} has no </head> to hold a robots meta; nothing was written.`);
+    }
     writeFileSync(f, html.replace('</head>', '<meta name="robots" content="noindex, nofollow"/></head>'));
   }
   writeFileSync(join(next, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
