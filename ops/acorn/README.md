@@ -88,7 +88,51 @@ Do not disable confinement to work around a failed startup.
 
 Register a Turnstile widget for the exact demo hostname. Allow the widget
 and outbound [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
-Create a root-only `/etc/restact` directory. Put the raw secret on one line in
+
+### First activation from guided mode
+
+Confirm that signed-out visitors reach Access on both the page and the verb,
+then verify a signed-in visit reaches the guided site through the new tunnel.
+Use a [rehearsed release](RUNTIME.md). Review the [activation helper](enable-live.sh)
+and [template](live.conf.example). From the website checkout, copy both to a
+new private directory on the verified host and compare SHA-256 digests before
+running the helper.
+
+```bash
+remote=$(ssh demo-vps 'mktemp -d "$HOME/restact-live.XXXXXXXX"') &&
+scp ops/acorn/{enable-live.sh,live.conf.example} "demo-vps:$remote/" &&
+printf '%s\n' "$remote" &&
+(cd ops/acorn && sha256sum enable-live.sh live.conf.example)
+```
+
+In that directory on the VPS, set `base` to the verified absolute release path
+and `origin` to the exact HTTPS origin currently serving the guided site.
+
+```bash
+sha256sum enable-live.sh live.conf.example
+```
+
+After confirming the hashes match, run
+
+```bash
+sudo bash ./enable-live.sh "$base" "$origin"
+```
+
+Enter the site key and then the secret at the hidden prompts. Only the site
+key appears in the browser. The helper verifies the candidate and guided
+listener, refuses existing live files, installs a systemd credential and
+restarts the launcher. If activation or the live probe fails, it attempts
+to return to guided mode. Leave the hostname override in place.
+
+A passing probe checks the page and anonymous verb response. Verify the
+real keys in an authorized browser. Reload the page, run the original, then
+apply issue 122 and confirm that #123 moves ahead of #124. If the challenge
+or save fails, [pause the trial](#pause-or-roll-back) before troubleshooting.
+
+### Manual configuration
+
+For a manual installation, create a root-only `/etc/restact` directory.
+Put the raw secret on one line in
 `turnstile.secret` with mode 0600. systemd supplies it as a credential.
 Create `/etc/restact/acorn.env` with just these two values, replacing both
 placeholders. Compare the component with the trusted build before deployment.

@@ -121,9 +121,10 @@ candidate again and record the runner digest for `/etc/restact/acorn.env`.
 (cd "$base" && sha256sum --quiet -c SHA256SUMS && cat VERSIONS)
 ```
 
-For the [private live trial](README.md#3-enable-a-private-live-trial), copy the
-reviewed [live template](live.conf.example) from the website repository. Replace
-each `@RELEASE@` with the same absolute path. This keeps the website, host,
+For [first activation](README.md#first-activation-from-guided-mode), use the
+reviewed helper with the original [live template](live.conf.example). For a
+manual installation, replace each `@RELEASE@` with the same absolute path.
+This keeps the website, host,
 component and signer together. Removing the drop-in restores the original guided
 working directory on restart. Keep the last working release until rollback has
 been tested. Never delete a directory referenced by a running or configured unit.
