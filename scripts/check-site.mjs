@@ -23,7 +23,7 @@
 //     their own 404 page and agree with INDEXABLE on noindex; the page rules above skip them
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { FORBIDDEN, findEmail, scanText, treeHash, walk } from './vendored.mjs';
+import { docsOutput, FORBIDDEN, findEmail, scanText, treeHash, walk } from './vendored.mjs';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const CONFIG = new URL('../src/site.config.ts', import.meta.url).pathname;
@@ -90,6 +90,11 @@ const fileFor = (r) => {
   return null;
 };
 
+const titles = new Set();
+const acornPages = new Set(['/issues/', '/issues/build/', '/start/app/', '/start/client/']);
+const liveDemo = process.env.PUBLIC_ACORN_LIVE === '1';
+const demo = (liveDemo ? 'https://demo.restact.org' : '') + '/issues/?implement=122';
+
 for (const file of pages) {
   const page = route(file);
   const html = readFileSync(file, 'utf8');
@@ -140,6 +145,36 @@ for (const file of pages) {
   const og = (html.match(/<meta property="og:image" content="([^"]*)"/) ?? [])[1];
   if (!og) err(page, 'no og:image');
   else if (!og.startsWith(SITE_URL) || !existsSync(join(DIST, new URL(og).pathname))) err(page, `og:image ${og} is not a file on the site`);
+  // The shared demo card represents the exercise, never a session, query or reader link.
+  if (page !== '/404') {
+    const title = decode(html.match(/<title>([^<]+)<\/title>/)?.[1] ?? '');
+    if (!title || titles.has(title)) err(page, 'expected a unique page title');
+    titles.add(title);
+    if (title.split('REST:ACT').length !== 2) err(page, 'name REST:ACT once in the page title');
+    if (!desc) err(page, 'missing meta description');
+    for (const [key, value] of [['title', title], ['description', desc]]) {
+      const ogValue = html.match(new RegExp(`<meta property="og:${key}" content="([^"]+)"`))?.[1];
+      const twitterValue = html.match(new RegExp(`<meta name="twitter:${key}" content="([^"]+)"`))?.[1];
+      if (!ogValue || !twitterValue || [ogValue, twitterValue].some(v => decode(v) !== value)) {
+        err(page, 'inconsistent or missing preview ' + key);
+      }
+    }
+    const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/)?.[1];
+    if (ogUrl !== canonical) err(page, 'og:url must match the public canonical URL');
+    const alt = html.match(/<meta property="og:image:alt" content="([^"]+)"/)?.[1];
+    if (!alt || !html.includes(`<meta name="twitter:image:alt" content="${alt}"`)) err(page, 'missing or inconsistent preview text');
+    if (!html.includes(`<meta name="twitter:image" content="${og}"`)) err(page, 'preview images disagree');
+    if (acornPages.has(page)) {
+      if (og !== new URL('/og-acorn.png', SITE_URL).href) err(page, 'missing Acorn preview');
+      const file = join(DIST, 'og-acorn.png');
+      if (existsSync(file)) {
+        const png = readFileSync(file);
+        if (png.length < 24 || png.toString('ascii', 1, 4) !== 'PNG' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) {
+          err(page, 'Acorn preview must be a 1200 × 630 PNG');
+        }
+      }
+    }
+  }
   if (desc.length > 160) err(page, `meta description is ${desc.length} characters (at most 160)`);
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {
@@ -147,6 +182,26 @@ for (const file of pages) {
     } catch (e) {
       err(page, `structured data does not parse: ${e.message}`);
     }
+  }
+  // On the static launch build, all demo entry points use the tunnel, but the
+  // guided path must remain usable if the entire live host goes away.
+  if (liveDemo && /href="\/issues\/\?implement=\d+"/.test(html)) {
+    err(page, 'demo link still opens the static copy');
+  }
+  if (page === '/') {
+    if (og !== new URL('/og.png', SITE_URL).href) err(page, 'use the project preview on the homepage');
+    if (!html.includes('href="' + demo.replace('122', '114') + '"')) err(page, 'missing add-a-view exercise');
+    for (const section of ['header', 'main', 'footer']) {
+      const area = html.split('<' + section)[1]?.split('</' + section + '>')[0];
+      if (!area?.includes('href="' + demo + '"')) err(page, 'incorrect demo link in ' + section);
+    }
+    if (liveDemo && !decode(html).includes('href="/issues/?implement=122&guided=1"')) {
+      err(page, 'live demo needs an independent guided link');
+    }
+  }
+  if (page === '/issues/') {
+    if (!html.includes(`data-demo="${demo}"`)) err(page, 'incorrect exercise sharing URL');
+    if (html.includes(`id="try-live" href="${demo}"`) !== liveDemo) err(page, 'unexpected live demo link setting');
   }
   // (f) links
   for (const m of noScripts.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
@@ -191,7 +246,10 @@ for (const m of llms.matchAll(/\]\((https?:[^)\s]+)\)/g)) {
 // name in any text file, a 404 page of their own, and noindex agreeing with INDEXABLE.
 if (existsSync(DOCS)) {
   const src = existsSync(join(DOCS, 'SOURCE.json')) ? JSON.parse(readFileSync(join(DOCS, 'SOURCE.json'), 'utf8')) : {};
-  if (src.tree_sha256 !== treeHash(DOCS, ['SOURCE.json'])) err('/docs/', 'files differ from SOURCE.json; re-run `pnpm sync:docs` rather than editing public/docs/');
+  const original = new URL('../public/docs/', import.meta.url).pathname;
+  const expected = treeHash(original, [], (path, bytes) => docsOutput(path, bytes, indexable));
+  if (treeHash(DOCS) !== expected) err('/docs/', 'built docs differ from the vendored copy and site indexing policy');
+  if (src.tree_sha256 !== treeHash(original, ['SOURCE.json'])) err('/docs/', 'files differ from SOURCE.json; re-run `pnpm sync:docs` rather than editing public/docs/');
   for (const [f, what] of scanText(DOCS)) err(`/docs/${f}`, what);
   if (!existsSync(join(DOCS, '404.html'))) err('/docs/', 'no 404.html of its own');
   for (const f of walk(DOCS)) {

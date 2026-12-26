@@ -1,7 +1,8 @@
 // Shared by check-site.mjs and sync-docs.mjs: the leak and address patterns the site enforces, and
 // the two checks over a vendored directory (a scan of its text files, and a hash of its tree).
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 // Names and hosts that must not be published, with the label an error shows. These hold for
@@ -55,16 +56,37 @@ export const scanText = (dir) => {
   return hits;
 };
 
+// Keep the original docs intact. A prelaunch website can be more restrictive than its source.
+export function docsOutput(path, bytes, indexable) {
+  if (indexable) return bytes;
+  if (path === 'robots.txt') return Buffer.from('User-agent: *\nDisallow: /\n');
+  if (!path.endsWith('.html')) return bytes;
+  const html = bytes.toString();
+  if (html.includes('<meta name="robots" content="noindex')) return bytes;
+  return Buffer.from(html.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>'));
+}
+
+export function setDocsIndexing(dir, indexable) {
+  if (indexable) return;
+  const root = fileURLToPath(new URL('docs/', dir));
+  for (const file of walk(root)) {
+    if (!file.endsWith('.html') && !file.endsWith('robots.txt')) continue;
+    const before = readFileSync(file);
+    const after = docsOutput(relative(root, file), before, indexable);
+    if (!before.equals(after)) writeFileSync(file, after);
+  }
+}
+
 /**
  * A sha256 over `dir`'s files in path order, each as `<path>\0<sha256 of its bytes>\n`, leaving out
  * the paths in `skip`. It names the tree's content, so it can be recomputed from the committed copy.
  */
-export const treeHash = (dir, skip = []) => {
+export const treeHash = (dir, skip = [], transform = (_path, bytes) => bytes) => {
   const h = createHash('sha256');
   for (const f of walk(dir)) {
     const p = relative(dir, f).split(sep).join('/');
     if (skip.includes(p)) continue;
-    h.update(`${p}\0${createHash('sha256').update(readFileSync(f)).digest('hex')}\n`);
+    h.update(`${p}\0${createHash('sha256').update(transform(p, readFileSync(f))).digest('hex')}\n`);
   }
   return h.digest('hex');
 };

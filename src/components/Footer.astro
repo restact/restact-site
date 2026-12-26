@@ -1,6 +1,6 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { GITHUB, RESTACTD_DOCS } from '../site.config';
+import { DEMO_URL, GITHUB, RESTACTD_DOCS } from '../site.config';
 interface Props { wide?: boolean }
 const { wide = false } = Astro.props;
 const groups = [
@@ -10,6 +10,7 @@ const groups = [
     ['Frequently asked questions', '/faq/'],
   ]},
   {title: 'Build', links: [
+    ['Examples', '/examples/'], ['Try the issue tracker', DEMO_URL], ['Build the tracker', '/issues/build/'],
     ['Get started', '/start/'], ['restactd', '/restactd/'], ['restact-js', GITHUB.js],
     ['Server docs', RESTACTD_DOCS.home], ['AI agents', RESTACTD_DOCS.aiAgents],
   ]},

@@ -1,0 +1,108 @@
+---
+layout: ../../layouts/MdPage.astro
+title: Build the game filter
+description: Start with a list your site already shows. Let a member change the rule behind it, then call the updated function at the same URL.
+section: Build
+---
+
+import { GITHUB } from '../../site.config';
+import { starter, skip, extra, games } from '../../lib/club';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+## What belongs on the server?
+
+Try the [game club](/club/) first. Four players can play Kites or Red Moon. The club would like to skip last week’s game. Who should be able to change that rule?
+
+<Callout icon title="Who controls the rule?">
+  The club picks an editor to write the filter. The server stores it and checks who can run it. The page uses the IDs it gets back to display the matching games.
+</Callout>
+
+If you’re building a shift calendar, substitute available shifts for games, a volunteer’s free hours for player count and shift IDs for game IDs. Start with a read-only suggestion. Claiming a shift would need a separate action with its own permission checks.
+
+## Start a disposable server
+
+Use a fresh <a href={GITHUB.js + '/tree/main/examples/hono-node#run'}>Hono example</a> for these commands. Keep it on loopback and copy its printed `TOKEN=…` into a second terminal. You’ll need curl and a POSIX shell. Keep the token out of the browser. This example uses sample data and a single local writer. Stopping the server clears it.
+
+Prefer Rust? [Run restactd](/start/) with JavaScript enabled. On a fresh local instance with authentication off, set `BASE=http://127.0.0.1:8080` and omit the Authorization headers. Never expose that configuration to the network.
+
+```sh
+BASE=http://127.0.0.1:8787/restact
+curl -sS -H "Authorization: Bearer $TOKEN" "$BASE/.well-known/restact"
+```
+
+Check which source languages and features the server offers. These examples use the current `/act` routes.
+
+## Give the shelf a URL
+
+Save this as `shelf.json`. Reading the shelf gives you the data that a filter will use.
+
+<CodeBlock lang="json" label="shelf.json" code={JSON.stringify({games, lastPlayed: 'Kites'}, null, 2)} />
+
+```sh
+curl -fsS -X PUT "$BASE/act/shelf" -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' --data-binary @shelf.json
+```
+
+## Add a read-only function
+
+Save this as `fits.js`. The server passes the player count to `invoke` as text. The function reads properties from the object it’s attached to.
+
+<CodeBlock lang="js" label="fits.js" code={starter} />
+
+```sh
+curl -fsS "$BASE/act/modules?verb=shelf:fits&kind=function&lang=text/javascript&produces=application/json&exec=public&compose=deny" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: text/javascript' --data-binary @fits.js
+curl -fsS "$BASE/act/shelf:fits?input=4"
+```
+
+Expect `["kites","red-moon"]`. Bookmark that last URL. We chose `exec=public` so anyone who can reach this local example can run the function. Source visibility depends on the server. The local website demo uses separate editor and reader identities and checks results before displaying them.
+
+## Change the rule behind the link
+
+Read the definition before editing. Look for the exact route `shelf:fits` and kind `function`. If you see a parent route, you could be changing a rule for many shelves. Stop and check [how the server selects a verb](/how-it-works/#how-the-server-finds-a-verb).
+
+```sh
+curl -fsS -H "Authorization: Bearer $TOKEN" "$BASE/act/shelf:fits/meta"
+curl -fsS -D headers.txt -H "Authorization: Bearer $TOKEN" \
+  -H 'Accept: text/javascript' "$BASE/act/shelf:fits/code" -o original.js
+```
+
+Save the changed function as `skip.js`. The new condition reads the current record each time the club asks for suggestions.
+
+<CodeBlock lang="js" label="skip.js" code={skip} />
+
+```sh
+curl -fsS -X PUT "$BASE/act/shelf:fits/code" -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: text/javascript' --data-binary @skip.js
+curl -fsS "$BASE/act/shelf:fits?input=4"
+```
+
+<Callout icon tone="success" title="Check the same bookmark">
+  Reload it. The server now returns `["red-moon"]`. The club changed its rule without publishing a new version of the site.
+</Callout>
+
+To restore the code, repeat the PUT with `@original.js`. Later edits to the shelf stay in place.
+
+**Before allowing multiple writers**, check for `verb-conditional-requests` in discovery. When available, include `If-None-Match: *` on creation and `If-Match` with the current code’s own ETag on each edit and restore. On 412, keep the draft and compare the new source. Without that support, keep this exercise to one writer and fresh names.
+
+## Give a second idea its own link
+
+Could one more person join? Save this as `extra.js`. A game must still fit if the head count grows by one.
+
+<CodeBlock lang="js" label="extra.js" code={extra} />
+
+```sh
+curl -fsS "$BASE/act/modules?verb=shelf:roomForOneMore&kind=function&lang=text/javascript&produces=application/json&exec=public&compose=deny" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: text/javascript' --data-binary @extra.js
+curl -fsS "$BASE/act/shelf:roomForOneMore?input=4"
+curl -fsS "$BASE/act/shelf:fits?input=4"
+```
+
+The new link returns `["kites"]`. The original link still uses whichever rule you left there.
+
+## Put it in your application
+
+- **Decide what a result can contain.** For the club, allow only a short list of unique IDs visible to this caller. Reject the whole response if one ID fails. Resolve titles from a trusted catalog and render them as text. Keep raw output off reader routes.
+- **Separate running from editing.** Check [whose permissions apply](/security/) and test with a second account. A source edit can reveal different information even when permissions stay the same.
+- **Choose an integration.** <a href={GITHUB.js + '/blob/main/docs/getting-started.md#put-the-filter-on-a-page'}>Mount the filter in a TypeScript page</a> or [run the standalone Rust server](/restactd/). If several clients need to discover the same operation, start with [the protocol](/spec/).

@@ -1,29 +1,28 @@
 # REST:ACT registries
 
-The IANA-style registries requested in the IANA Considerations of the protocol draft
-([`../draft-byrd-restact-protocol-00.md`](../draft-byrd-restact-protocol-00.md) §IANA Considerations) and of REST:ACT
-Presentation Verbs ([`../draft-byrd-restact-presentation-00.md`](../draft-byrd-restact-presentation-00.md)
-§IANA Considerations), which requests the UI Catalog Node Types registry, and of REST:ACT Connectors
-([`../draft-byrd-restact-connectors-00.md`](../draft-byrd-restact-connectors-00.md) §IANA
-Considerations), which requests the LLM Providers registry, and of REST:ACT HTTP Verbs
-([`../draft-byrd-restact-http-verbs-00.md`](../draft-byrd-restact-http-verbs-00.md) §IANA
-Considerations), which requests the Webhook Schemes registry. REST:ACT Objects and Data
-([`../draft-byrd-restact-objects-00.md`](../draft-byrd-restact-objects-00.md) §IANA Considerations)
-requests no registry of its own and registers its values in these, as do REST:ACT Events
-([`../draft-byrd-restact-events-00.md`](../draft-byrd-restact-events-00.md) §IANA Considerations) and the
-REST:ACT Model Context Protocol Facet
-([`../draft-byrd-restact-mcp-00.md`](../draft-byrd-restact-mcp-00.md) §IANA Considerations). They are maintained here
-in the repository ahead of any formal IANA action; on publication these tables become the initial
-contents of the corresponding IANA registries.
+When a server advertises `presentation-verbs`, how does a client know what
+that means? The [feature token registry](feature-tokens.md) identifies the
+draft that defines the feature. The [UI catalog](ui-catalog-nodes.md) tells
+the client how to draw the page it receives.
+
+These tables give clients and servers a common vocabulary. Start with
+`service.features` in [discovery](../concepts.md#what-does-this-server-support)
+to find out what a particular server offers. Each registry collects names
+from the [core protocol and its extensions](../README.md#specification-documents).
+
+The REST:ACT project maintains these proposed registries here pending any
+formal IANA action. The drafts’ IANA Considerations describe the requested
+registries and their initial contents.
 
 | Registry | File | Referenced by |
 |---|---|---|
 | REST:ACT Verb Property Names | [`verb-property-names.md`](verb-property-names.md) | draft §Verb properties; `x-restact-verb.properties` |
 | REST:ACT Capability Interfaces | [`capability-interfaces.md`](capability-interfaces.md) | draft §Capability Model; `x-restact-verb.capabilities.interfaces`; the `wit/` package |
-| REST:ACT Source Languages | [`source-languages.md`](source-languages.md) | draft §Verb code; `x-restact-verb.sourceMediaType` |
+| REST:ACT Source Languages | [`source-languages.md`](source-languages.md), with the guest contracts [`source-language-javascript.md`](source-language-javascript.md) and [`source-language-python.md`](source-language-python.md) | draft §Verb code; `x-restact-verb.sourceMediaType` |
 | REST:ACT UI Catalog Node Types | [`ui-catalog-nodes.md`](ui-catalog-nodes.md) | [`../draft-byrd-restact-presentation-00.md`](../draft-byrd-restact-presentation-00.md); `application/vnd.restact.ui+json` documents |
 | REST:ACT LLM Providers | [`llm-providers.md`](llm-providers.md) | [draft-byrd-restact-connectors-00](../draft-byrd-restact-connectors-00.md) §IANA Considerations; [ADR-0095](https://github.com/restact/restactd/blob/main/spec/decisions/0095-typed-connectors-llm.md); a `kind:"llm"` connector object's `provider` member |
 | REST:ACT Webhook Schemes | [`webhook-schemes.md`](webhook-schemes.md) | [draft-byrd-restact-http-verbs-00](../draft-byrd-restact-http-verbs-00.md) §IANA Considerations; the `verify` deployment parameter |
+| REST:ACT CORS Header Fields | [`cors-header-fields.md`](cors-header-fields.md) | draft §Cross-origin scripts; the `Access-Control-Allow-Headers` and `Access-Control-Expose-Headers` of a server that lets a cross-origin script call it |
 | REST:ACT Feature Tokens | [`feature-tokens.md`](feature-tokens.md) | draft §Conformance and Feature Discovery, §Discovery; `service.features`; the `featureToken` enum in [`openapi/x-restact-extension.schema.json`](https://github.com/restact/restactd/blob/main/openapi/x-restact-extension.schema.json) |
 
 ## Registration policy

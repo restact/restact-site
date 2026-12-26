@@ -1,0 +1,111 @@
+---
+layout: ../../layouts/MdPage.astro
+title: Add REST:ACT to Express or Hono
+description: Keep your existing routes. Add a server function that ranks issues for both a tracker and a triage bot. Edit the rule without redeploying the app.
+section: Build
+next:
+  label: Write a client
+  href: /start/client/
+---
+
+import { GITHUB } from '../../site.config';
+import Triage from '../../components/Triage.astro';
+import client from '../../tutorial/client.mjs?raw';
+import bot from '../../tutorial/bot.mjs?raw';
+import AppSetup from '../../components/AppSetup.astro';
+import TutorialFile from '../../components/TutorialFile.astro';
+import serverCore from '../../tutorial/restact.mjs?raw';
+
+## One rule for the tracker and the bot
+
+The tracker and the morning triage bot ask the server for the same ordered IDs. The bot needs only the first one.
+
+<Triage />
+
+## What changes in my app?
+
+Keep **`GET /issues`** for titles and records. Mount REST:ACT at **`/restact`** in the same Node process. Give it a snapshot with three fields per public issue.
+
+```json
+{"items":[
+  {"id":124,"votes":84,"daysOpen":6},
+  {"id":123,"votes":42,"daysOpen":90}
+]}
+```
+
+In this app, the mount adds a prefix to Acorn’s URL. The maintainer can add **`GET /restact/act/issues:priority`**. It returns IDs in order. Your UI still chooses the titles, links and layout. The initial integration takes an app deployment. Later edits to the ranking travel over HTTP.
+
+## Try it in a small app
+
+Use the latest Node 24 release, pnpm 12, Git and a POSIX shell. Start in a scratch directory. The packages are still distributed from source. Build the pinned revision once, then install its local packages in a separate app.
+
+```sh
+git clone https://github.com/restact/restact-js
+RESTACT_JS="$PWD/restact-js"
+(
+  cd "$RESTACT_JS" &&
+  git checkout --detach ae0095db3fc7723c0fea87b56d125a40738d3230 &&
+  pnpm install --frozen-lockfile &&
+  pnpm build
+)
+```
+
+<AppSetup />
+
+## Give the maintainer an identity
+
+Save **restact.mjs** beside **server.mjs**. It creates one core and one worker pool for the app. On startup, the app publishes the two rows using a local maintainer token. The maintainer owns the object and can install a function on it. No site-wide operator grant is needed.
+
+<TutorialFile name="restact.mjs" source={serverCore} />
+
+```sh
+node server.mjs
+```
+
+Keep the server running. Paste the printed **export TOKEN** line into a second terminal. Keep that line private. The token lasts an hour. Restarting clears the in-memory store and gives you a new token.
+
+## Compare the two routes
+
+Run these in the second terminal.
+
+```sh
+curl -fsS http://127.0.0.1:8787/issues
+curl -fsS -H "Authorization: Bearer $TOKEN" \
+  http://127.0.0.1:8787/restact/act/issues
+```
+
+The first response includes titles. The second matches the snapshot above. The uploaded function will read `obj.get("items")` from that snapshot. It gets no database connection. The snapshot stays fixed until the app refreshes it.
+
+## Run the bot locally
+
+Keep your server running. The local app starts with only two issues and no ranking. Save both files in your working directory. The client installs and edits the function. The bot only reads. Run both in the terminal with the exported token.
+
+<TutorialFile name="client.mjs" source={client} />
+
+<TutorialFile name="bot.mjs" source={bot} />
+
+Install the rule that ranks by votes. The bot reads the titles from `/issues` and the order from `/restact/act/issues:priority`.
+
+```sh
+node client.mjs --app
+node bot.mjs
+```
+
+Expect **#124 · Add a dark theme**. Give each day open the weight of one vote, then run the unchanged bot.
+
+```sh
+node client.mjs --app --edit
+node bot.mjs
+```
+
+Now expect **#123 · Export fails on large projects**. The bug has 132 points and the dark theme has 90. The original `/issues` route still returns the dark theme first. [See the HTTP requests behind the edit](/start/client/#check-the-first-answer).
+
+The sample reuses the maintainer token for this local exercise. Give a deployed bot its own identity with permission to read the issue data and run the function. Keep editing rights with the maintainer.
+
+## Bring it into your project
+
+- **Routes.** Add the three REST:ACT packages to your Node ESM project. Use the imports and mount from the sample. In Express, mount before body parsers so the adapter can read the original request. In Hono, put the mount before a catch-all route. Match the mount to `basePath`.
+- **Identity.** Replace the sample key and token printer with your verified <a href={GITHUB.js + '/blob/main/docs/mounting.md#build-the-core'}>bearer provider</a> or <a href={GITHUB.js + '/blob/main/docs/mounting.md#cookie-sessions'}>session lookup</a>. Decide who may publish data, edit rules and run them. Test with a separate reader before sharing.
+- **Data.** Start with public rows. For live or private data, a <a href={GITHUB.js + '/blob/main/docs/existing-data.md'}>host-written verb</a> can check each caller and query your existing database. Keep credentials and SQL in the app. The sample’s create-only PUT is for an empty store.
+- **Rendering.** Check for unique IDs from the caller’s visible list. If the result is invalid or the request fails, show the original list. Keep rendering titles from your own records.
+- **Deployment.** Replace the memory store with <a href={GITHUB.js + '/tree/main/packages/store-sql'}>persistent storage</a> to retain edits. Use a stable secret for entity tags. Configure allowed hosts, origins and limits, ship the <a href={GITHUB.js + '/blob/main/docs/mounting.md#bundle-the-server'}>runner files</a> and close the pool on shutdown.

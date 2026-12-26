@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { DRAFT_FILE, SPECS_REPO } from '../lib/specmd';
-import { DRAFT, GITHUB, RESTACTD_DOCS } from '../site.config';
+import { DEMO_URL, DRAFT, GITHUB, RESTACTD_DOCS } from '../site.config';
 
 // /llms.txt (llmstxt.org): a reading list for language models and the tools that feed them. The
 // summary is a short form of the home page's opening; the notes are short forms of each page's description.
@@ -14,6 +14,12 @@ export const GET: APIRoute = ({ site }) => {
 > REST:ACT is an open HTTP protocol for adding features to a site with its permission. An authorized user can install a small program called a verb on a resource. People and applications can then call it by URL using GET for a read-only function or POST for an action.
 
 Each verb is a WebAssembly component. The server runs it in a sandbox, by default with the permissions of whoever calls it, lets it use only the interfaces it imports and the server allows, and stops it when it runs out of time or memory. The protocol is specified in ${DRAFT.docname}, written as an Internet-Draft and not yet submitted to the IETF; it is not a standard. restactd is the reference server.
+
+## Start with the issue tracker
+
+- [Try Acorn issue #122](${u(DEMO_URL)}): give older issues a point per day and compare the responses from GET /act/issues:priority
+- [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
+- [Add REST:ACT to Express or Hono](${u('/start/app/')}): let the tracker and a morning triage bot use the same ranking
 
 ## Specification
 
@@ -31,6 +37,9 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 
 ## Explanations
 
+- [What could you build?](${u('/examples/')}): five runnable examples with sample objects, JavaScript, HTTP requests and expected results
+- [Try the game club](${u('/club/')}): change a shared filter, restore it or add another rule
+- [Build the game filter](${u('/club/build/')}): JavaScript and HTTP walkthrough for an existing application
 - [The mutable web](${u('/introduction/')}): what REST:ACT is, why it exists, its design goals and the draft's status
 - [How REST:ACT works](${u('/how-it-works/')}): objects, data and verbs, addressing, and what a verb can reach
 - [Security model](${u('/security/')}): the four rules, whose authority a verb carries, and resource limits
@@ -43,6 +52,7 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 - [restact-js](${GITHUB.js}): the embeddable TypeScript server for Hono, Express and Fetch
 - [restactd](${u('/restactd/')}): the reference server, in Rust on Wasmtime
 - [Get started](${u('/start/')}): run restactd and deploy a first verb
+- [Write a client](${u('/start/client/')}): discover, create, call and edit a function from Node
 - [restactd documentation](${u(RESTACTD_DOCS.home)}): served under /docs, with its own llms.txt
 
 ## Optional

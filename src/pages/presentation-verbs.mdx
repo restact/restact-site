@@ -22,8 +22,8 @@ import { RESTACTD_DOCS } from '../site.config';
 
 export const deploy = term(`
 $ curl -g -X POST --data-binary @detail-view.js \\
-    'localhost:8080/v1/modules?verb=lists/{id}¦detailView&kind=function&lang=text/javascript&produces=application%2Fvnd.restact.ui%2Bjson'
-$ curl -i localhost:8080/v1/lists/7¦detailView
+    'localhost:8080/act/modules?verb=lists/{id}¦detailView&kind=function&lang=text/javascript&produces=application%2Fvnd.restact.ui%2Bjson'
+$ curl -i localhost:8080/act/lists/7¦detailView
 «HTTP/1.1 200 OK»
 content-type: application/vnd.restact.ui+json
 x-content-type-options: nosniff

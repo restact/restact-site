@@ -1,0 +1,58 @@
+---
+import { DEMO_URL, LIVE_DEMO } from '../site.config';
+import Acorn from './Acorn.astro';
+import { issues } from '../lib/issues';
+const feature = issues.find(i => i.id === 122)!;
+---
+<article>
+  <header><Acorn /> Acorn <span>/</span> Issues <span>/</span> #122 <span class="demo">Demo</span></header>
+  <div class="request">
+    <div class="tags"><b>◉ &nbsp;Open</b><span>Feature request</span></div>
+    <h2>{feature.title}</h2>
+    <p>{feature.body}</p>
+    <div class="sample">
+      {issues.slice(0, 2).map(issue => <div>
+        <span>#{issue.id}</span><strong>{issue.title}</strong>
+        <span>{issue.votes} votes</span><span>{issue.daysOpen} days</span>
+      </div>)}
+    </div>
+    <a href={DEMO_URL} class="btn btn--primary">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M15 3 9 21"/></svg>
+      Implement this feature
+    </a>
+    {LIVE_DEMO && <a class="guided" href="/issues/?implement=122&guided=1">Use the guided example instead</a>}
+  </div>
+</article>
+<style>
+  article { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 15px 36px #10265412,0 3px 8px #1026540a; }
+  header,.tags,.sample div {display:flex; align-items:center; gap:12px;}
+  header { background:var(--band); border-bottom:1px solid var(--hair); border-radius:16px 16px 0 0; padding:13px 5%; font-size:1rem; font-weight:650; }
+  header span,.sample span {color:var(--ink-3);font-weight:450;}
+  .demo {margin-left:auto;font-size:.85rem;font-weight:500;}
+  .request {padding:5.5%;}
+  .tags {font-size: .83rem; font-weight:600; gap:8px;}
+  .tags > * {padding:2px 11px; border-radius:22px; background:var(--surface-2); color:var(--signal);}
+  .tags b {color:var(--good);background:color-mix(in srgb,var(--good) 11%,transparent);}
+  h2 {font-size:clamp(1.55rem,2.3vw,2rem);margin:16px 0 10px;}
+  p {color:var(--ink-2);line-height:1.5;}
+  .sample {margin:20px 0 24px;font-size:.91rem;}
+  .sample div {padding:10px 0;border-top:1px solid var(--hair);}
+  .sample div:last-child {border-bottom:1px solid var(--hair);}
+  .sample span {white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .sample span:last-child {min-width:7ch;text-align:right;}
+  strong {margin-right:auto; font-weight:600;}
+  .btn {width:100%;}
+  .guided {display:block;text-align:center;font-size:.93rem;margin-top:12px;}
+  @media(max-width:1060px) {
+    .sample {margin:12px 0 16px;font-size:.87rem;}
+    .sample div {display:grid;grid-template-columns:auto auto 1fr;gap:0 10px;padding:6px 0;}
+    strong {grid-column:2/-1;}
+    .sample span:nth-child(3) {grid-column:2;}
+    .sample span:last-child {text-align:left;}
+  }
+  @media(max-width:800px) {
+    .btn {padding-inline:8px;font-size:.96rem;}
+    header {padding:7px 5%;gap:8px;}
+    h2 {margin:10px 0 6px;}
+  }
+</style>

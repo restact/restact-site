@@ -7,12 +7,21 @@
  */
 export const INDEXABLE = false;
 
+// Opt in only on the static site's launch build. The VPS uses the default relative links.
+export const LIVE_DEMO = import.meta.env.PUBLIC_ACORN_LIVE === '1';
+export const TRACKER_URL = (LIVE_DEMO ? 'https://demo.restact.org' : '') + '/issues/';
+export const DEMO_URL = TRACKER_URL + '?implement=122';
+
 export const SITE = {
   name: 'REST:ACT',
-  /** The default meta description: under 160 characters, so search results show it whole. */
+  /** Keep the default description short enough for a link preview. */
   description:
-    'REST:ACT is an open-source HTTP protocol that lets people add features to the sites they use. Try a game club demo and explore the draft and both servers.',
-  /** The link-preview image (public/og.png, made with scripts/og/og-image.css). */
+    'What if you could edit what a website does as naturally as you edit what it says? REST:ACT is an open HTTP protocol for a mutable web.',
+  /** Public assets only. Never build a preview from a visitor's project. */
+  acornImage: {
+    path: '/og-acorn.png', width: 1200, height: 630,
+    alt: 'Change the rule. Keep the URL. GET /act/issues:priority returns issue 123 first instead of 124 after a point is added for each day open.',
+  },
   image: { path: '/og.png', width: 1200, height: 630, alt: 'REST:ACT — A web you can shape. An open-source HTTP protocol.' },
 };
 
@@ -84,7 +93,8 @@ export interface NavLink {
 
 /** The header navigation, in order. A link is current when the page path starts with its href. */
 export const NAV: NavLink[] = [
-  { label: 'The mutable web', href: '/introduction/' },
+  { label: 'Try the demo', href: DEMO_URL },
+  { label: 'Examples', href: '/examples/' },
   { label: 'How it works', href: '/how-it-works/' },
   { label: 'Get started', href: '/start/' },
   { label: 'Specification', href: '/spec/' },
@@ -115,7 +125,12 @@ export const DOCS_NAV: NavGroup[] = [
   {
     title: 'Build',
     items: [
+      { label: 'What could you build?', href: '/examples/' },
+      { label: 'Build the issue tracker', href: '/issues/build/' },
+      { label: 'Build the game filter', href: '/club/build/' },
       { label: 'Get started', href: '/start/' },
+      { label: 'Add to an existing app', href: '/start/app/' },
+      { label: 'Write a client', href: '/start/client/' },
       { label: 'restactd, the reference server', href: '/restactd/' },
     ],
   },

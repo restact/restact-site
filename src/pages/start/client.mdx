@@ -1,0 +1,95 @@
+---
+layout: ../../layouts/MdPage.astro
+title: Write a REST:ACT client in Node.js
+description: Discover a server’s functions, install an issue ranking and edit its source using Node’s built-in fetch. Verify the result with curl.
+section: Build
+next:
+  label: Build the issue tracker
+  href: /issues/build/
+---
+
+import { DEMO_URL } from '../../site.config';
+import TutorialFile from '../../components/TutorialFile.astro';
+import client from '../../tutorial/client.mjs?raw';
+
+## One URL, two answers
+
+This client asks a local server to rank the same two <a href={DEMO_URL}>Acorn issues</a> twice. The JavaScript it sends runs on the server. The client prints the HTTP response body as it arrives.
+
+| Rule on the server | First issue | Response |
+| --- | --- | --- |
+| Count votes | Dark theme, 84 votes | `[124,123]` |
+| Add one point per day | Broken export, 42 + 90 | `[123,124]` |
+
+Use **Node 24** and one of the two local servers below. Save this file in your working directory. It uses only built-in APIs.
+
+<TutorialFile name="client.mjs" source={client} />
+
+## Install the function
+
+Choose **one** path. Use a fresh server with one writer. The client will create `issues:priority` if it can’t find it in discovery. An empty list on a shared server could also mean you lack permission to see a definition.
+
+### Express or Hono
+
+Keep the [sample app](/start/app/) running. Use the second terminal with the exported token. The app has already created the object. The flag selects the mount at `http://127.0.0.1:8787/restact`.
+
+```sh
+node client.mjs --app
+```
+
+### Standalone restactd
+
+Start [restactd with JavaScript](/start/#server) on loopback with its local defaults. In another terminal, create the object and run the client. Stop if the object already exists.
+
+```sh
+curl -fsS -X PUT http://127.0.0.1:8080/act/issues \
+  -H 'Content-Type: application/json' -H 'If-None-Match: *' \
+  -d '{"items":[{"id":124,"votes":84,"daysOpen":6},{"id":123,"votes":42,"daysOpen":90}]}' &&
+node client.mjs
+```
+
+## Check the first answer
+
+Both paths should print **`/act/issues:priority [124,123]`**. Here’s what happened, relative to your server’s base URL.
+
+1. **Discover.** `GET /.well-known/restact` lists the routes visible to this caller. Look for `issues:priority` in `verbs` and JavaScript in `service.acceptedSourceLanguages` before uploading.
+2. **Create.** `POST /act/modules?verb=issues:priority&kind=function&lang=text/javascript&produces=application/json` supplies the declarations in the URL and source in the body. A second run reuses the route.
+3. **Call.** Check the exact route and kind at `/act/issues:priority/meta`. Then `GET /act/issues:priority` runs the function. A function reads data. An action can change it and uses POST.
+
+The first rule gives the dark theme 84 points and the export bug 42. The next command makes this edit on the server. Leave the downloaded file unchanged.
+
+```diff
+- const score = issue => issue.votes;
++ const score = issue => issue.votes + issue.daysOpen;
+```
+
+## Edit and verify with another client
+
+The `--edit` flag reads `GET /act/issues:priority/code`, checks the original source, sends the new function to **`PUT /act/issues:priority/code`** and repeats the GET. Leave the server running throughout.
+
+**With Express or Hono**, run the following in the token terminal.
+
+```sh
+node client.mjs --app --edit
+curl -fsS -H "Authorization: Bearer $TOKEN" \
+  http://127.0.0.1:8787/restact/act/issues:priority
+```
+
+**With restactd**, use these commands.
+
+```sh
+node client.mjs --edit
+curl -fsS http://127.0.0.1:8080/act/issues:priority
+```
+
+The client prints the old and new order. **curl should return `[123,124]`**. The export bug now has 132 points and the dark theme has 90. Run the curl line again after the Node client has exited. The server still has the new rule.
+
+Using Express or Hono? [Run the triage bot](/start/app/#run-the-bot-locally) to turn that first ID into an issue title. If you already made the edit, run only `node bot.mjs` and expect the export bug.
+
+## If a request fails
+
+- **401 or 403** — Check the maintainer token and its permissions. After restarting the sample app, export its new token.
+- **404** — Check the mount prefix and the `issues` object. The standalone server uses `/act`. The sample app uses `/restact/act`.
+- **412 or “Source changed”** — Stop and review the latest source. Running the edit twice also trips this check. When the server advertises `verb-conditional-requests`, the client sends `If-None-Match: *` on creation and `If-Match` with the source ETag on edits. Without that feature, the source comparison alone can’t prevent concurrent writes.
+
+To keep both rankings, give the second function another name. [Build the issue tracker](/issues/build/#give-contributors-another-option) shows how a client can offer both views.

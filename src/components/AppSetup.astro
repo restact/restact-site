@@ -1,0 +1,30 @@
+---
+import Tabs from './Tabs.astro';
+import CodeBlock from './CodeBlock.astro';
+import TutorialFile from './TutorialFile.astro';
+import express from '../tutorial/express.mjs?raw';
+import hono from '../tutorial/hono.mjs?raw';
+
+import { setup } from '../tutorial/setup';
+
+const frameworks = [
+  { id: 'express', label: 'Express', source: express },
+  { id: 'hono', label: 'Hono', source: hono },
+] as const;
+---
+<Tabs id="framework" label="Choose your framework" tabs={[...frameworks]}>
+  {frameworks.map(f => (
+    <Fragment slot={f.id}>
+      <div class="setup">
+        <p>Run in the same terminal. Keep the tarballs in <code>vendor/</code> so pnpm can reinstall them.</p>
+        <CodeBlock code={setup(f.id)} label="shell" lang="bash" wrap />
+        <p>Save the {f.label} app in this new directory. The two lines that connect it to REST:ACT are already included.</p>
+        <CodeBlock lang="js" code={f.source.split('\n\n').find(block => block.startsWith('await publishIssues('))} copy={false} />
+        <TutorialFile name="server.mjs" source={f.source} />
+      </div>
+    </Fragment>
+  ))}
+</Tabs>
+<style>
+  .setup { padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+</style>

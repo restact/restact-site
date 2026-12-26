@@ -1,9 +1,52 @@
 # restact.org · restact.dev
 
-The REST:ACT website: a static Astro site (no adapter, no server runtime). Pages: the home page,
-The mutable web, How it works, Security, Compare, Presentation verbs, FAQ, restactd, Get started, the specification hub and the
-rendered specification documents under `/spec/`, and a 404 page. The docs routes are listed in
-`DOCS_NAV` in `src/site.config.ts`.
+Start with [Acorn, the issue tracker](TRACKER.md). Give a 90-day-old bug
+a chance against a popular feature. Change one scoring rule, then refresh
+the raw JSON in a second tab to see what the server returns.
+
+Astro builds the static site, including a guided version of the tracker.
+The optional live launcher serves that build and runs the demo with
+restactd or restact-js. See [the tracker setup](TRACKER.md#run-it) for
+the runtime requirements and [local development](#run) for
+the static site.
+
+The [private hosting guide](ops/acorn/README.md) covers the proposed
+`demo.restact.org` service, tunnel, abuse reports and rollback. The default
+build keeps demo links on the current site. Enable `PUBLIC_ACORN_LIVE=1`
+only on the static site's build after verifying the live service separately.
+
+## Test the getting started guides
+
+The app and client downloads on `/start/app/` and `/start/client/` come from
+`src/tutorial/`. With Node 24, pnpm 12 and a POSIX shell, build the trusted
+restact-js checkout as described on the app page. Set `RESTACT_JS` to that
+directory (default `../restact-js`) and run `pnpm test:start` with loopback
+port 8787 free. This optional check packs the local libraries, installs the
+sample dependencies in temporary directories and runs the downloaded client
+against both Express and Hono. It checks the published fields, both rankings,
+the unchanged triage bot's headline before and after the edit, a repeated
+edit and the original app route. It can require registry access.
+
+## Try the issue tracker
+
+Open `/issues/?implement=122` to start the edit or `/issues/` to browse all
+issues. The walkthrough is at `/issues/build/`. Append `&guided=1` to the
+edit URL to try the presets without a runtime.
+
+## Examples for other apps
+
+The homepage and tracker point to `/examples/`. Each feature request has two sample outcomes.
+The tabs switch between prebuilt examples and make no server calls. The selected data,
+JavaScript, expected response and local commands come from `src/lib/examples.ts`.
+With the same runtime setup as the [tracker](TRACKER.md), run `pnpm test:examples`
+to check all ten cases on both servers.
+Pass `restactd` or `restact-js` to check one. This optional test uses disposable projects.
+The static page needs neither runtime and includes copyable commands for local restactd.
+
+## Smaller example
+
+The game club at `/club/` also works as static assets. See [Friday Game Club](CLUB.md) to run the
+optional local editor with restactd or restact-js, check a reader link and test the mobile demo.
 
 ## Run
 
@@ -69,7 +112,9 @@ release's. From a checkout, it runs restactd's docs gate there (`make docs-site-
 Docker; `C4_EXPORT=skip` builds only, with diagram placeholders). It scans the copy for addresses
 and names that must not be published, replaces `public/docs/` wholesale, and writes
 `public/docs/SOURCE.json` (the release or commit, and a hash of the tree). `pnpm verify` recomputes
-that hash, so a hand edit under `public/docs/` fails it. The docs carry their own `404.html`:
+that hash, so a hand edit under `public/docs/` fails it. When the website is closed to
+indexing, the Astro build applies its noindex policy to `dist/docs/` and verifies that this is the
+only difference from the original files. The docs carry their own `404.html`:
 Cloudflare serves the nearest one, so a missing `/docs/…` page gets the docs' 404 and the rest of
 the site keeps its own.
 
@@ -113,6 +158,29 @@ the MDX body.
 The theme is stored under the `restact-theme` key in `localStorage` (`light` or `dark`). With no
 stored value the site is light, whatever the OS prefers: dark applies only after a visitor picks it.
 
+## Preview a link
+
+![Acorn preview showing different results from the same GET](public/og-acorn.png)
+
+The homepage uses the [project preview](public/og.png) with the headline
+**A web you can shape.** The demo, tracker walkthrough and app and client
+guides use the Acorn card above. To regenerate it after
+a visual or scoring change, run `pnpm build`, then `node scripts/og/acorn.mjs`
+with the [Chromium settings](TRACKER.md#see-the-effect) and run `pnpm verify`.
+The renderer reads the built site's fonts, wordmark and Acorn icon and
+computes the example responses from the sample rules. It runs offline.
+The canonical address stays at `/issues/` for all demo sessions. Share
+`/issues/?implement=122` to open the first edit directly. A visitor
+landing on the canonical static tracker can open the live demo from the
+header once the live build setting is enabled.
+
+The [proposed GitHub card](scripts/og/github.png) pairs the homepage
+headline with the two different outcomes of the triage rule. Run
+`node scripts/og/acorn.mjs --github` after the same build to render the
+1280 × 640 PNG. It stays outside the public site. Applying the card in
+[repository settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)
+is a separate launch step.
+
 ## Going public
 
 Search engines are kept out by one constant: `INDEXABLE` in `src/site.config.ts` (currently
@@ -123,7 +191,7 @@ Once `INDEXABLE` is true, robots.txt allows every crawler and names the sitemap.
 Search and answer engines read these, all built from `site` in `astro.config.mjs` (`https://restact.org`):
 
 - a canonical link and Open Graph tags on every page but the 404, with the preview image
-  `public/og.png` (render the homepage with `scripts/og/og-image.css` as described in that file);
+  `public/og.png` or the Acorn card on the pages listed above
 - `/sitemap.xml`, listing every page from the page files;
 - `/llms.txt`, a reading list for language models (`src/pages/llms.txt.ts`);
 - schema.org JSON-LD on the home page, explanatory guides, draft and /restactd/.

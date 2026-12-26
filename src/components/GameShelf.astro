@@ -1,156 +1,104 @@
 ---
-/* Sample data and verb from the restact-js walkthrough. No live server or credentials required. */
-const games = [
-  { title: 'Kites', min: 2, max: 6 },
-  { title: 'Red Moon', min: 2, max: 4 },
-  { title: 'Night Ferry', min: 5, max: 8 },
-];
+import { games } from '../lib/club';
+import GameArt from './GameArt.astro';
 ---
-<figure class="shelf" aria-label="Interactive example of a game club’s website" data-shelf>
-  <div class="window">
-    <div class="toolbar">
-      <span aria-hidden="true" class="dots"></span>
-      <span class="mono">gameclub.example/shelf</span>
-    </div>
-    <div class="panel">
-      <div class="title">
-        <h3>Game night</h3>
-        <button type="button" class="add" aria-expanded="false" aria-controls="filter" data-add>
-          <span aria-hidden="true">+</span> <span data-label>Add player filter</span>
-        </button>
+<section class="window" aria-label="Game club" data-shelf>
+  <header>
+    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="m13 2 10 5.5v11L13 24 3 18.5v-11Zm0 22V13L3 7.5M13 13l10-5.5"/>
+      <path d="M12 7.5h2M7 12v2m2 2v2m8 0v-2m2-2v-2" stroke-width="2.6"/>
+    </svg>
+    Friday Game Club
+    <span id="club-mode">Guided demo</span>
+  </header>
+  <div class="panel">
+    <h2 id="question">What can we play?</h2>
+    <div class="tools">
+      <div class="players">
+        Players
+        <button id="minus" aria-label="One fewer player">−</button>
+        <output id="count" aria-label="Player count">4</output>
+        <button id="plus" aria-label="One more player">+</button>
       </div>
-      <div id="filter" hidden>
-        <label for="players">Players</label>
-        <input type="range" min="2" max="8" value="5" id="players" />
-        <span data-count>5</span>
-      </div>
-      <ul>
-        {games.map(({title, min, max}, i) => (
-          <li data-min={min} data-max={max}>
-            <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-              {i === 0 ? (
-                <>
-                  <rect width="40" height="40" fill="#acdfff"/>
-                  <path d="M0 30q6-6 12 0t12 0 16-1v11H0" fill="#fff"/>
-                  <path d="M22 5 11 12l5 16 12-12Z" fill="#2349ed"/>
-                  <path d="m22 5-6 23-5-16Z" fill="#10131c"/>
-                  <path d="M16 28q-1 6 6 5t6 7" fill="none" stroke="#10131c"/>
-                </>
-              ) : i === 1 ? (
-                <>
-                  <rect width="40" height="40" fill="#211e42"/>
-                  <circle cx="22" cy="17" r="12" fill="#ff6946"/>
-                  <path d="M0 26 9 20l6 6 6-3 8 5 11-9v21H0Z" fill="#a24959"/>
-                  <path d="M0 23 17 34l5-4 7 3 11-7v14H0Z" fill="#10131c"/>
-                </>
-              ) : (
-                <>
-                  <rect width="40" height="40" fill="#3448c4"/>
-                  <circle cx="29" cy="11" r="6" fill="#fff0b3"/>
-                  <path d="M0 26h40v14H0Z" fill="#69bae9"/>
-                  <path d="M5 22h29l-6 7H10Z" fill="#10131c"/>
-                  <path d="M10 17h17v5H10zm3-4h5v4h-5Z" fill="white"/>
-                  <path d="M0 32h15m4 4h13m-7-5h15" stroke="white"/>
-                </>
-              )}
-            </svg>
-            <strong>{title}</strong>
-            <span>{min}–{max} players</span>
-          </li>
-        ))}
-      </ul>
-      <span class="sr-only" role="status" data-results></span>
+      <a class="edit" href="#edit" id="edit-rule">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+          <path d="M3 13 14 2l4 4L7 17l-5 1Zm8-8 4 4"/>
+        </svg>Edit rule
+      </a>
     </div>
-    <figcaption class="mono"><strong>GET</strong> /v1/shelf<span data-path></span></figcaption>
+    <ul id="games">
+      {games.map(g => (
+        <li data-game={g.id} hidden={g.min > 4}>
+          <GameArt id={g.id} />
+          <div><strong>{g.title}</strong><span>{g.min}–{g.max} players</span></div>
+        </li>
+      ))}
+    </ul>
+    <p id="empty" hidden>No games match. Try another player count.</p>
+    <span class="sr-only" id="matches" role="status"></span>
+    <div class="note">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 4v5h5M2.5 8a7.5 7.5 0 1 1 .8 6M10 6v4l3 2"/>
+      </svg>
+      <span>We played <strong id="last">Kites</strong> last week.</span>
+    </div>
+    <slot />
   </div>
-</figure>
-
+</section>
 <script>
-  const shelf = document.querySelector<HTMLElement>('[data-shelf]');
-  if (shelf) {
-    const toggle = shelf.querySelector<HTMLButtonElement>('[data-add]')!;
-    const filter = shelf.querySelector<HTMLElement>('#filter')!;
-    const input = shelf.querySelector<HTMLInputElement>('#players')!;
-    const games = [...shelf.querySelectorAll<HTMLElement>('[data-min]')];
-    const render = () => {
-      const active = !filter.hidden;
-      const count = input.valueAsNumber;
-      toggle.setAttribute('aria-expanded', String(active));
-      toggle.querySelector('[data-label]')!.textContent = active ? 'Remove filter' : 'Add player filter';
-      toggle.firstElementChild!.textContent = active ? '−' : '+';
-      shelf.querySelector('[data-count]')!.textContent = String(count);
-      shelf.querySelector('[data-path]')!.textContent = active ? ':fits?input=' + count : '';
-      const matches = games.filter(game => {
-        game.hidden = active && (count < Number(game.dataset.min) || count > Number(game.dataset.max));
-        return !game.hidden;
-      });
-      shelf.querySelector('[data-results]')!.textContent = active
-        ? 'For ' + count + ' players: ' + matches.map(game => game.querySelector('strong')!.textContent).join(', ')
-        : 'Filter removed. Showing all games.';
-    };
-    toggle.addEventListener('click', () => {
-      filter.hidden = !filter.hidden;
-      render();
-    });
-    input.addEventListener('input', render);
-  }
+  import { init } from '../lib/club-ui';
+  init();
 </script>
-
 <style>
-  .shelf { min-width: 0; }
   .window {
-    background: var(--ground);
-    border: 1.5px solid var(--ink);
-    border-radius: 12px;
-    box-shadow: 5px 5px 0 var(--ink);
-    overflow: hidden;
+    min-width: 0; background: var(--ground); border: 1.6px solid var(--ink);
+    border-radius: 15px; box-shadow: 5px 6px 0 var(--ink); overflow: hidden;
+    font-size: 1rem; container-type: inline-size;
   }
-  .toolbar, figcaption {
-    padding: 12px 24px;
-    background: var(--sunk);
-    font-size: .8125rem;
-    color: var(--ink-2);
+  header, .tools, .players, .edit, .note { display: flex; align-items: center; }
+  header {
+    background: var(--sunk); gap: 10px; font-weight: 680; border-bottom: 1px solid var(--line);
+    padding: 14px 6%; letter-spacing: -.025em;
   }
-  .toolbar {
-    display: flex;
-    gap: 38px;
-    align-items: center;
-    border-bottom: 1px solid var(--line);
+  header svg { color: var(--signal); }
+  header span { margin-left: auto; color: var(--ink-3); font-size: .815rem; font-weight: 500; letter-spacing: 0; }
+  .panel { padding: 5.6% 6% 5%; }
+  h2 { font-size: clamp(1.55rem, 6.2cqw, 2.15rem); letter-spacing: -.043em; }
+  .tools { justify-content: space-between; margin: 20px 0; gap: 10px; flex-wrap: wrap; }
+  .players { font-weight: 560; font-size: .95rem; }
+  .players button, .edit {
+    cursor: pointer; justify-content: center; height: 42px; border-radius: 7px;
+    border: 1px solid var(--line); font-weight: 620; font-size: .95rem; background: var(--ground);
   }
-  .dots {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--ink);
-    box-shadow: 14px 0 var(--ink), 28px 0 var(--ink);
-    margin-right: 12px;
+  .players button { width: 42px; padding: 0; font-size: 1.35rem; font-weight: 460; }
+  #minus { margin-left: 14px; }
+  .players button:disabled { opacity: .45; cursor: default; }
+  .players button:enabled:hover { border-color: var(--signal); color: var(--signal); }
+  output { width: 38px; text-align: center; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .edit { gap: 9px; background: var(--signal); border-color: transparent; color: var(--on-signal); text-decoration: none; padding: 0 16px; }
+  .edit:hover { background: var(--signal-hover); }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+  li { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  li div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; padding: 10px 13px; gap: 0 6px; }
+  li strong { font-size: 1.06rem; letter-spacing: -.02em; }
+  li span { color: var(--ink-3); font-size: .84rem; }
+  .note, #empty { font-size: .95rem; color: var(--ink-2); gap: 10px; }
+  .note { margin-top: 20px; }
+  .note svg { color: var(--ink-3); flex-shrink: 0; }
+  #empty { padding-block: 20px; }
+  .edit[hidden], :global(html:not(.js)) .players button { display: none; }
+  @container (max-width: 430px) {
+    header { font-size: .905rem; padding: 12px 4.5%; gap: 6px; }
+    header span { font-size: .74rem; }
+    .panel { padding: 20px 4.5%; }
+    ul { gap: 9px; }
+    li div { display: grid; padding: 8px 10px; }
+    li strong { font-size: .98rem; }
+    .players, .note { font-size: .875rem; }
+    .players button { width: 36px; height: 40px; }
+    #minus { margin-left: 8px; }
+    output { width: 28px; }
+    .edit { font-size: .875rem; padding: 0 10px; gap: 6px; }
   }
-  .panel { padding: 24px 30px 12px; min-height: 296px; }
-  .title, li, #filter:not([hidden]) { display: flex; align-items: center; gap: 14px; }
-  .title { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-  h3 { font-size: 1.52rem; }
-  .add {
-    border: 1px solid var(--signal); border-radius: 6px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px;
-    min-height: 44px; padding: 0 14px; font-size: .92rem; font-weight: 620;
-    background: var(--ground); color: var(--signal);
-  }
-  .add:hover { background: var(--surface-2); }
-  .add span:first-child { font-size: 1.25rem; }
-  :global(html:not(.js)) .add { display: none; }
-  #filter { min-height: 64px; font-size: 1rem; font-weight: 600; }
-  input { flex: 1; min-width: 0; height: 44px; cursor: pointer; accent-color: var(--signal); }
-  ul { list-style: none; margin: 12px 0 0; padding: 0; }
-  li { min-height: 66px; border-top: 1px solid var(--hair); font-size: 1rem; }
-  li[hidden] { display: none; }
-  li svg { border-radius: 5px; flex-shrink: 0; }
-  li span { margin-left: auto; color: var(--ink-3); font-size: .92rem; }
-  figcaption { border-top: 1px solid var(--line); font-size: .9rem; }
-  figcaption strong, [data-path] { color: var(--signal); }
-  @media (max-width: 540px) {
-    .toolbar, figcaption { padding: 11px 15px; font-size: .795rem; }
-    .panel { padding-inline: 14px; }
-    h3 { font-size: 1.2rem; }
-    .add { font-size: .875rem; padding: 0 9px; }
-    li { gap: 10px; }
-    li span { font-size: .84rem; }
-  }
+  @container (max-width: 320px) { .edit svg, header svg { display: none; } }
 </style>

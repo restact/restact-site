@@ -1,0 +1,148 @@
+---
+layout: ../../layouts/MdPage.astro
+title: Build an issue tracker with server-side JavaScript
+description: Acorn asks the server which issues come first. Change the answer for every client in your project by editing one JavaScript function.
+section: Build
+---
+
+import { DEMO_URL, GITHUB } from '../../site.config';
+import { issues, original, proposals } from '../../lib/issues';
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+[Try it in the browser](#check-it-without-the-tracker) · [Run it locally](#run-it-locally) · [Adapt it to your app](#bring-it-to-an-existing-app)
+
+## Check it without the tracker
+
+In <a href={DEMO_URL}>issue #122</a>, a bug with 42 votes has waited 90 days. Change `return issue.votes` to `return issue.votes + issue.daysOpen`. The bug scores 132, enough to beat the dark theme’s 90.
+
+1. In the live tracker, choose **Save to server** if you haven’t already.
+2. Choose **Open raw JSON** (**Raw JSON** on a phone). The new tab requests `GET /act/issues:priority` directly. The bug leads the list, `[123,124,…]`.
+3. Back in Acorn, choose **Restore previous rule**. On a phone, choose **Compare** to find it. Refresh the JSON tab. The same URL now returns `[124,123,…]`.
+
+<Callout icon tone="success" title="Same URL, different answer">
+  The JSON tab has no tracker code to sort the list. The server runs your function on each request. Acorn uses the IDs to display the titles.
+</Callout>
+
+For a second check, open #122 and save the suggestion again. Choose **Run the triage bot** beside the JSON link. Its preview should lead with the export bug. Restore the previous rule in Acorn, then choose **Run the bot again** in the other tab. The same bot now leads with the dark theme.
+
+To let someone else read the view, expand **Try it in another browser**, create a read-only link and open it in a private window.
+
+**Using the guided demo?** Its presets run in this tab only. [Run the exercise locally](#run-it-locally) to send real requests.
+
+## What goes over the wire?
+
+Open **Developer Tools → Network** on the live tracker. Filter by `/act/` and try these steps.
+
+1. Save #122 with the default settings. Select `PUT /act/issues:priority/code` and inspect its request body. You’ll see the JavaScript you saved.
+2. Select the next `GET /act/issues:priority` and open **Response**. The server returns an array of IDs. Compare the first two with the issue list.
+3. Implement #114 and choose **Add view on server**. Look for `POST /act/modules?verb=issues:unanswered…` and `GET /act/issues:unanswered`. Switch between the two views. Each selection makes one GET.
+
+<details>
+<summary>Why two ways to save?</summary>
+
+In Acorn, **Save options** lets you update a view or add one. A PUT replaces the code of an existing verb. A POST to `/act/modules` registers a new verb, so the URL also supplies its name, language and other settings. Both send the function as the request body.
+
+</details>
+
+<details>
+<summary>How can two people change the same URL?</summary>
+
+The browser calls these routes on the website. The website checks the session and maps the public URL to an object on the server. REST:ACT enforces permissions and the website checks the IDs it gets back. You may also see `/_issuetracker` for project setup and sharing. The website keeps runtime credentials, discovery and policy management on the server.
+
+On the shared restactd host, everyone starts with the same sample rule. Your first save creates a separate issue object with its own editor and reader. The browser still requests `/act/issues:priority`. The website selects your object using your session or the reader link, and restactd checks that identity against the object and verb policies. A link you created before saving now shows your version. Another visitor starting from the homepage still sees the original.
+
+</details>
+
+## Run it locally
+
+Start a fresh <a href={GITHUB.js + '/tree/main/examples/hono-node#run'}>Hono example</a> on loopback. In a second terminal, create an empty working directory and paste the entire `TOKEN=…` line the server prints. Press Enter. Keep that token local.
+
+Save each linked file below in your working directory. Run the commands in order in that same terminal.
+
+```sh
+BASE=http://127.0.0.1:8787/restact
+auth="Authorization: Bearer $TOKEN"
+curl -fsS -H "$auth" "$BASE/.well-known/restact"
+```
+
+Check for JavaScript support. This exercise uses one local writer. For a standalone server, use [restactd](/start/) with JavaScript enabled, its own base URL and an authorized editor token.
+
+## Give the function something to read
+
+Download <a href="/issues/files/issues.json" download>issues.json</a>. The array lives in the `items` property of the `issues` object. In a real tracker, calculate the age from the opening date when you prepare the list.
+
+<details>
+<summary>Show all seven sample issues</summary>
+<CodeBlock lang="json" label="issues.json" code={JSON.stringify({items: issues}, null, 2)} />
+</details>
+
+```sh
+curl -fsS -X PUT "$BASE/act/issues" -H "$auth" \
+  -H 'Content-Type: application/json' --data-binary @issues.json
+```
+
+## Install the first view
+
+Download <a href="/issues/files/priority.js" download>priority.js</a>. Each call runs `invoke` in the server sandbox. It reads the object, sorts by score and returns IDs. The application looks up titles in its own catalog.
+
+<CodeBlock lang="js" label="priority.js" code={original} />
+
+```sh
+options='kind=function&lang=text/javascript&produces=application/json&exec=owner&compose=deny'
+curl -fsS "$BASE/act/modules?verb=issues:priority&$options" \
+  -H "$auth" -H 'Content-Type: text/javascript' --data-binary @priority.js
+curl -fsS -H "$auth" "$BASE/act/issues:priority"
+```
+
+The response starts with `[124,123,…]`. This example limits execution to the owner. Acorn also authorizes a separate reader to run the function and read its sample data. Only the editor may change the source.
+
+## Implement #122
+
+Look up the exact definition first. Check that the route is `issues:priority` and the kind is `function`. Editing an inherited rule might change other projects too.
+
+```sh
+curl -fsS -H "$auth" "$BASE/act/issues:priority/meta"
+curl -fsS -H "$auth" -H 'Accept: text/javascript' -D headers.txt \
+  "$BASE/act/issues:priority/code" -o original.js
+```
+
+Download <a href="/issues/files/balanced.js" download>balanced.js</a>. Now #123 scores 42 + 90 = 132. The dark theme gets 84 + 6 = 90.
+
+<CodeBlock lang="js" label="balanced.js" code={proposals[0].source} />
+
+```sh
+curl -fsS -X PUT "$BASE/act/issues:priority/code" \
+  -H "$auth" -H 'Content-Type: text/javascript' --data-binary @balanced.js
+curl -fsS -H "$auth" "$BASE/act/issues:priority"
+```
+
+<Callout icon tone="success" title="Check the result">
+  Run the GET from any authorized client. Expect `[123,124,114,116,122,119,110]`. To undo the change, repeat the PUT with `@original.js`.
+</Callout>
+
+When discovery advertises `verb-conditional-requests`, send `If-None-Match: *` on creation and `If-Match` with the code response’s ETag on edits and restores. A 412 means you should keep the draft and compare the latest source. Without this feature, stick to a single writer and unused names.
+
+## Give contributors another option
+
+For #119, download <a href="/issues/files/first.js" download>first.js</a>. New contributors want small tasks. Maintainers still need their priority list.
+
+<CodeBlock lang="js" label="first.js" code={proposals[1].source} />
+
+```sh
+curl -fsS "$BASE/act/modules?verb=issues:firstIssues&$options" \
+  -H "$auth" -H 'Content-Type: text/javascript' --data-binary @first.js
+curl -fsS -H "$auth" "$BASE/.well-known/restact"
+curl -fsS -H "$auth" "$BASE/act/issues:firstIssues"
+```
+
+Look for both routes in discovery. The new one returns `[116,110]`. Acorn builds its menu from the discovered functions it has approved. A CLI could use the same one without building a menu.
+
+## Bring it to an existing app
+
+Where else could a contributor add a feature this way? [Try five examples](/examples/), from a marketplace search to a project board action. Each includes a sample record, JavaScript and a request you can run locally.
+
+- **Pick one decision.** For a support inbox, try “which tickets need a reply?” Start with a small collection of records each caller may see.
+- **Define an answer the app can check.** Accept a bounded list of unique, visible IDs. Reject the whole response if one fails. Render trusted titles as text and offer a working fallback.
+- **Separate editing from running.** Give an editor permission to change the rule. Check the result with a second identity. Review [what a verb can access](/security/) before connecting real data.
+- **Choose a server.** [Add REST:ACT to Express or Hono](/start/app/) or [run restactd](/start/#server). [Write a client](/start/client/) to try both with the same code. The [game club tutorial](/club/build/) shows how to pass an input to a function.

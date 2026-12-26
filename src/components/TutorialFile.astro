@@ -1,0 +1,20 @@
+---
+import CodeBlock from './CodeBlock.astro';
+interface Props { name: string; source: string }
+const { name, source } = Astro.props;
+---
+<div class="file">
+  <details>
+    <summary>Inspect <strong>{name}</strong></summary>
+    <CodeBlock code={source.trimEnd()} label={name} lang="js" />
+  </details>
+  <a href={'data:text/plain;charset=utf-8,' + encodeURIComponent(source)} download={name}
+    aria-label={'Download ' + name}>Download ↓</a>
+</div>
+<style>
+  .file { position: relative; border-block: 1px solid var(--line); font-size: 15px; }
+  summary { padding: 14px 104px 14px 0; cursor: pointer; }
+  summary strong { font: 600 14px var(--font-mono); }
+  details[open] { padding-bottom: 14px; }
+  a { position: absolute; top: 0; right: 0; padding: 14px 0; }
+</style>

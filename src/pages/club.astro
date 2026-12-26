@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import GameShelf from '../components/GameShelf.astro';
+import { games, starter } from '../lib/club';
+import { GITHUB } from '../site.config';
+---
+<Base title="Try REST:ACT with a game club" description="Edit a game club’s suggestions, keep the same link and add a second rule. See the JavaScript, the HTTP requests and how to build it yourself.">
+  <div class="container club">
+    <div class="intro">
+      <h1>Game night</h1>
+      <p id="mode">Guided demo · Preset edits stay in this tab.</p>
+    </div>
+    <div class="desk">
+      <div class="result">
+        <nav id="rules" aria-label="Club rules" hidden>
+          <a href="/club/" id="fits">Player count</a>
+          <a href="/club/?rule=roomForOneMore" id="roomForOneMore">Room for one more</a>
+        </nav>
+        <GameShelf>
+          <details id="record" hidden>
+            <summary>Change last week’s game</summary>
+            <p>This changes the club’s record. The rule stays the same.</p>
+            <div class="row">
+              <select aria-label="Last game" id="game">{games.map(g => <option>{g.title}</option>)}</select>
+              <button id="record-game">Update record</button>
+            </div>
+          </details>
+        </GameShelf>
+        <div id="share" hidden>
+          <button id="enable">Create read-only link</button>
+          <span id="sharing">Only this computer can open the preview.</span>
+          <div class="row" id="shared" hidden>
+            <a id="reader" target="_blank" rel="noreferrer">Open reader view ↗</a>
+            <button id="copy">Copy link</button>
+            <button id="revoke">Revoke link</button>
+          </div>
+        </div>
+        <p role="alert" id="problem"></p>
+        <a href="/club/" id="recover" hidden>Open the player filter</a>
+      </div>
+      <section id="guide" aria-label="Try a change">
+        <div id="lesson">
+          <h2 id="why">Why is Kites still here?</h2>
+          <p id="story">Four people are coming. Kites fits, but you played it last week. The club keeps a record of that game. Its filter only checks the player count.</p>
+          <p>Choose <strong>Edit rule</strong> and try <strong>Skip the last game</strong>. What will the next person see when they open the same link?</p>
+          <p class="small" id="first-tip">Want to write your own code? <a href="/club/build/">Run the filter locally</a>.</p>
+          <noscript><p>Adding the line below removes Kites from the four-player suggestions and leaves Red Moon. Enable JavaScript to try the demo.</p><code>&amp;&amp; g.title !== obj.get("lastPlayed")</code></noscript>
+        </div>
+        <div id="edit" hidden>
+          <h2 id="edit-title">Edit the player filter</h2>
+          <p id="hint">Use the club’s record to leave out last week’s game.</p>
+          <div class="row presets">
+            <button id="suggest">Skip the last game</button>
+            <button id="original">Use original filter</button>
+          </div>
+          <div class="code">
+            <label for="source" id="target">shelf:fits</label>
+            <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="7" readonly>{starter}</textarea>
+          </div>
+          <p class="small" id="scope"></p>
+          <p role="alert" id="failure"></p>
+          <div id="compare" hidden>
+            <strong>Currently saved</strong>
+            <pre tabindex="0" id="current"></pre>
+            <button id="review">Keep my draft against this version</button>
+          </div>
+          <div class="row">
+            <button class="primary" id="save">Save rule</button>
+            <button id="cancel">Cancel</button>
+            <button id="download" hidden>Download JS</button>
+          </div>
+        </div>
+        <div id="after" hidden>
+          <h2 tabindex="-1" id="outcome"></h2>
+          <p id="effect"></p>
+          <p id="next"></p>
+          <div class="row">
+            <button id="again">Edit again</button>
+            <button id="restore" hidden>Restore previous rule</button>
+          </div>
+          <p class="small" id="restore-note" hidden>Restoring replaces this rule for its users. It keeps the current shelf and permissions.</p>
+        </div>
+        <div id="another" hidden>
+          <h3>Could one more person join?</h3>
+          <p>Start from the original filter. Look for a game that fits your group now and still works with one extra player.</p>
+          <button id="add">+ Add a second rule</button>
+        </div>
+        <details id="http">
+          <summary id="http-title">See the example requests</summary>
+          <p>REST:ACT calls a saved program a <strong>verb</strong>. Here the verb is a read-only function on the shelf. The page looks up the titles for the IDs it returns.</p>
+          <pre tabindex="0" id="requests">GET /act/shelf:fits?input=4
+["kites","red-moon"]</pre>
+          <a href="/club/build/">Build the filter step by step →</a>
+        </details>
+      </section>
+    </div>
+    <section class="more" id="more">
+      <h2>Where would you put an edit button?</h2>
+      <p>Think of a list you filter by hand. Which part should stay the same for everyone, and which rule would you let someone change?</p>
+      <div class="ideas">
+        <div><h3>A volunteer rota</h3><p>Show shifts a volunteer can cover. Let organizers change how much rest people need between shifts.</p><a href="/club/build/">Design your first rule</a></div>
+        <div><h3>A library catalog</h3><p>Let a reader build a page of short books for the train. Keep the library’s usual search available.</p><a href="/presentation-verbs/">Return a custom view</a></div>
+        <div><h3>A team dashboard</h3><p>Share a list of overdue reviews. Each teammate should see only the projects they can read.</p><a href="/security/">Decide who can see what</a></div>
+      </div>
+      <p class="small">REST:ACT is open source and experimental. <a href={GITHUB.specsNewIssue}>Tell us what you’d try</a> or <a href="/faq/">read the FAQ</a>.</p>
+    </section>
+  </div>
+</Base>
+<style>
+  [hidden] { display: none !important; }
+  .club { padding-block: clamp(26px, 3.2vw, 52px) 70px; }
+  .intro, .row, #rules, #share { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .intro { margin-bottom: 26px; gap: 8px 24px; justify-content: space-between; }
+  h1 { font-size: clamp(2.2rem, 4.25vw, 3.65rem); letter-spacing: -.052em; }
+  #mode, .small, #sharing { color: var(--ink-3); font-size: .9rem; }
+  .desk, .ideas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr); gap: 6%; }
+  .result, #guide { min-width: 0; }
+  .result { padding-right: 5px; }
+  #guide { padding-top: 10px; }
+  h2 { font-size: clamp(1.65rem, 2.5vw, 2.15rem); letter-spacing: -.04em; }
+  h3 { font-size: 1.3rem; }
+  p:not(#mode), .row, #add { margin-top: 14px; }
+  p { color: var(--ink-2); max-width: 65ch; }
+  summary, #rules a { font-weight: 620; }
+
+  summary { cursor: pointer; color: var(--signal); padding-block: 10px; }
+  #another, #http, #record { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+  #record, #http { padding-top: 8px; font-size: .95rem; }
+  #record { margin-top: 14px; }
+  #record p, #http p, #shared { margin-top: 0; }
+  #share { margin-top: 24px; font-size: .9rem; }
+  #rules { margin-bottom: 18px; font-size: .95rem; gap: 18px; }
+  #rules [aria-current] { color: var(--ink); text-decoration: none; }
+  .code, pre {
+    background: var(--sunk); border-radius: 10px; border: 1px solid var(--line);
+    margin-block: 14px; font: .89rem/1.6 var(--font-mono);
+  }
+  label { display: block; color: var(--ink-2); border-bottom: 1px solid var(--line); padding: 9px 16px; }
+  pre { overflow: auto; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  textarea {
+    display: block; color: var(--ink); background: transparent; font: inherit; padding: 12px 16px;
+    resize: vertical; min-height: 10rem; border: 0; width: 100%; tab-size: 2;
+  }
+  textarea { font-variant-ligatures: none; }
+  textarea[readonly] { resize: none; }
+  button, select {
+    color: var(--ink); cursor: pointer; border: 1px solid var(--line-strong); border-radius: 7px;
+    min-height: 42px; padding: 6px 14px; font: 600 .92rem/1.35 var(--font-sans); background: var(--ground);
+  }
+  button:hover { border-color: var(--signal); color: var(--signal); }
+  button:disabled { opacity: .55; cursor: default; }
+  .primary, .primary:hover { background: var(--signal); color: var(--on-signal); border-color: transparent; }
+  .primary:hover { background: var(--signal-hover); }
+  .presets button[aria-pressed="true"], #add { background: var(--surface-2); color: var(--signal); border-color: var(--signal); }
+  #compare, [role="alert"]:not(:empty) { padding-top: 12px; font-size: .95rem; }
+  [role="alert"] { color: var(--danger); }
+  .more { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .ideas { grid-template-columns: repeat(3, 1fr); margin-block: 32px; }
+  .ideas p { font-size: 1rem; margin-bottom: 12px; }
+  .ideas a { font-weight: 600; }
+  .desk:has(#guide[hidden]) { display: block; max-width: 540px; margin: auto; }
+  @media (max-width: 880px) {
+    .club { max-width: 640px; }
+    .desk, .ideas { grid-template-columns: 1fr; gap: 28px; }
+    #guide { padding: 0; }
+    .more { margin-top: 34px; padding-top: 30px; }
+    .intro { margin-bottom: 18px; }
+  }
+  @media (max-width: 490px) {
+    textarea { font-size: .8rem; padding-inline: 9px; min-height: 15rem; }
+    button { padding-inline: 10px; font-size: .87rem; }
+  }
+</style>
