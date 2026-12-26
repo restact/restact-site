@@ -10,10 +10,17 @@ Start with access restricted to testers. **The base unit serves guided
 examples only.** Enabling uploads and advertising the live URL are separate
 steps. Every service restart ends all projects and reader links.
 
+Prepare [SSH, the firewall, updates and monitoring](../host/README.md) before
+deployment. Enable the optional service checks as each component comes online.
+
+For a fresh host, follow the [private guided deployment](PRIVATE.md) through
+the dashboard-managed tunnel. The manual procedure below also supports
+a locally managed tunnel. Choose one connector setup per host.
+
 ## 1. Start guided on loopback
 
 Use Linux with systemd, cgroup v2 and support for the required restactd worker
-confinement. Check that the installed Node 24 binary is at `/usr/bin/node`.
+confinement. Check that the installed Node 24 binary is at `/opt/restact/node/bin/node`.
 Use a dedicated, unprivileged system account and group named `restact-acorn`,
 with no login. Keep deployed files root-owned and readable by the service.
 Do the [build and local checks](../../TRACKER.md#run-it) as a build user.
@@ -34,7 +41,7 @@ sudo install -m 0644 ops/acorn/restact-acorn.service /etc/systemd/system/
 sudo systemd-analyze verify /etc/systemd/system/restact-acorn.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now restact-acorn.service
-node ops/acorn/probe.mjs https://demo.restact.org guided 8788
+/opt/restact/node/bin/node ops/acorn/probe.mjs https://demo.restact.org guided 8788
 ```
 
 The probe sends the public Host to loopback. It checks the tracker HTML,
@@ -95,7 +102,7 @@ RESTACT_JS_RUNNER_SHA=<64 lowercase hex digits from the release>
 sudo install -D -m 0644 ops/acorn/live.conf.example /etc/systemd/system/restact-acorn.service.d/live.conf
 sudo systemctl daemon-reload
 sudo systemctl restart restact-acorn.service
-node ops/acorn/probe.mjs https://demo.restact.org live 8788
+/opt/restact/node/bin/node ops/acorn/probe.mjs https://demo.restact.org live 8788
 ```
 
 The first live operation starts the engine. A green probe alone cannot
@@ -109,8 +116,8 @@ access. Check aggregate counts and revoke from the host, substituting the
 reference supplied privately.
 
 ```sh
-sudo -u restact-acorn /usr/bin/node ops/acorn/operator.mjs status
-sudo -u restact-acorn /usr/bin/node ops/acorn/operator.mjs revoke 0123456789abcdef0123
+sudo -u restact-acorn /opt/restact/node/bin/node ops/acorn/operator.mjs status
+sudo -u restact-acorn /opt/restact/node/bin/node ops/acorn/operator.mjs revoke 0123456789abcdef0123
 ```
 
 The socket lives under `/run/restact-acorn/` with a private parent directory.
@@ -130,7 +137,7 @@ drop-in and restart in guided mode.
 sudo mv /etc/systemd/system/restact-acorn.service.d/live.conf /etc/restact/live.conf.disabled
 sudo systemctl daemon-reload
 sudo systemctl restart restact-acorn.service
-node ops/acorn/probe.mjs https://demo.restact.org guided 8788
+/opt/restact/node/bin/node ops/acorn/probe.mjs https://demo.restact.org guided 8788
 ```
 
 If the host is down, the independent exercise is

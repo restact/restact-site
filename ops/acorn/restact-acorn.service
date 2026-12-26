@@ -11,7 +11,8 @@ Group=restact-acorn
 WorkingDirectory=/opt/restact/site
 Environment=ACORN_PUBLIC_ORIGIN=https://demo.restact.org ACORN_PORT=8788 ACORN_GUIDED_ONLY=1
 Environment=TMPDIR=/tmp
-ExecStart=/usr/bin/node ops/acorn/launcher.mjs
+Environment=PATH=/opt/restact/node/bin:/usr/bin:/bin
+ExecStart=/opt/restact/node/bin/node ops/acorn/launcher.mjs
 Restart=on-failure
 RestartSec=4s
 TimeoutStopSec=30s
