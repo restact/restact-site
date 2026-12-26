@@ -3,7 +3,7 @@
  * section anchors. Section numbers and titles come from the vendored draft at build time; a
  * top-level section with no entry here fails the build, so a changed draft gets a human read.
  *
- * Tags follow "Conformance and Feature Discovery" (draft section 4). `core` means the section is
+ * Tags follow the draft's "Conformance and Feature Discovery". `core` means the section is
  * one of the things a conformant server MUST implement: addressing and invocation, capability
  * confinement, per-invocation limits, runs-as-caller, Problem Details errors and the discovery
  * document. `optional` means the section describes only features the draft lists as OPTIONAL.
@@ -14,20 +14,24 @@ export type Tag = 'core' | 'optional' | 'core + optional' | 'informative' | 'reg
 
 export const SECTION_MAP: Record<string, { gist: string; tag: Tag }> = {
   introduction: {
-    gist: 'Verbs added to the REST nouns: sandboxed uploads invoked over ordinary HTTP. Design goals.',
+    gist: 'A small program uploaded to a site, with its permission, that people call, read and edit over HTTP.',
     tag: 'informative',
   },
   terminology: { gist: 'The BCP 14 key words and the terms used throughout: object, verb, principal, capability.', tag: 'informative' },
-  'protocol-overview': { gist: 'A tree of objects, each with data and verbs, and single inheritance down the path.', tag: 'informative' },
+  'protocol-overview': { gist: 'A worked example, the three addressing forms, how a client learns what it may do, the design goals and the relation to REST.', tag: 'informative' },
   conformance: { gist: 'The mandatory core, how everything else is advertised as an optional feature, and what extension drafts add.', tag: 'core' },
-  addressing: { gist: 'The path grammar in ABNF, with the colon as verb separator, and the three addressing forms.', tag: 'core' },
+  addressing: { gist: 'The path grammar in ABNF, with the colon as verb separator, the base URL and the API root.', tag: 'core' },
   'http-method-semantics': {
-    gist: 'The standard methods on object data, the function and action rule for verbs, and verb properties.',
+    gist: 'The standard methods on object data, the function and action rule for verbs, verb properties and cross-origin scripts.',
     tag: 'core + optional',
   },
   resolution: { gist: 'The search walks from the target object up to the root, and the first definition runs.', tag: 'core' },
+  deployment: {
+    gist: 'How a verb is created, overridden and edited: its kind, declared calls, limits, capability grants and policy.',
+    tag: 'core + optional',
+  },
   representations: {
-    gist: 'Native JSON and its system fields, object policy, verb source and executable, and deployment.',
+    gist: 'Native JSON and its system fields, object policy, verb source and executable.',
     tag: 'optional',
   },
   capabilities: { gist: 'Layered host interfaces, deny by default; the guest contract and the read-only caller identity.', tag: 'core + optional' },

@@ -89,6 +89,16 @@ informative:
     seriesinfo:
       Internet-Draft: draft-byrd-restact-mcp-00
     target: https://github.com/restact/restact/blob/main/draft-byrd-restact-mcp-00.md
+  RESTACT-PRESENTATION:
+    title: "REST:ACT Presentation Verbs"
+    author:
+      -
+        ins: N. Byrd
+        name: Nathan Byrd
+    date: 2026-11
+    seriesinfo:
+      Internet-Draft: draft-byrd-restact-presentation-00
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-presentation-00.md
   GITHUB-WEBHOOKS:
     title: "Validating webhook deliveries (GitHub Docs)"
     target: https://github.com/github/docs/blob/44442041dd7f/content/webhooks/using-webhooks/validating-webhook-deliveries.md
@@ -109,7 +119,8 @@ informative:
 This document specifies an optional extension to REST:ACT, the protocol for invoking sandboxed
 verbs over HTTP. Under it a verb can read the request header fields it declares and set its own
 response status, a small set of response header fields and its content type, within limits that
-keep the server's own refusals, caching and origin-wide state out of a verb's reach. A second,
+keep the server's own refusals, caching and origin-wide state out of a verb's reach. A separately
+advertised feature lets such a verb read the query parameters it declares. Another
 separately advertised feature lets a deployer gate a verb behind webhook signature verification
 that the server performs before the verb runs, with replay protection and a cost account of its
 own. A server advertises each feature with its own token.
@@ -118,45 +129,56 @@ own. A server advertises each feature with its own token.
 
 # Introduction {#http-introduction}
 
-A REST:ACT {{RESTACT}} verb answers with a body. The server chooses the status, the header fields
-and, from the verb's declaration, the content type: a successful invocation answers `200`, and a
-refusal is a Problem Details document that the server writes. That is enough for a verb that
-computes a value. It is not enough for a verb that implements an HTTP resource of its own, such as
-one that answers `201 Created` with a `Location`, offers a download under a file name, redirects a
-browser after a form post, or receives a webhook, whose sender reads only the status and whose
-authenticity rests on a signature in a header field.
+A build service sends a signed notice when a test run finishes.
+A project dashboard accepts it at `POST /act/builds:finished`.
+An editor can change how the dashboard records failures without
+handling the signing key.
 
-This document defines two optional features:
+An ordinary {{RESTACT}} verb returns a body. The server supplies
+the success status (`200`) and writes its own Problem Details on
+refusal. This extension gives a deployer three choices.
 
-* **HTTP verbs** ({{http-guest}} through {{http-codes}}): a verb deployed with the `http`
-  declaration reads the request header fields it declared and sets its own status, a closed set of
-  response header fields and a content type from the set it declared.
-* **Webhook verification** ({{http-webhooks}}): a verb deployed with `verify` runs only for a
-  request whose signature the server has verified under a registered scheme, once per signed
-  delivery, and the compute cost of the delivery is charged to an account of the verb's owner
-  rather than to the anonymous sender.
+* With `http=true`, a verb can read declared request header fields,
+  choose a status and a declared content type, and set certain response
+  header fields. It can return `201 Created` with a `Location`, name
+  a download or redirect a browser after a form submission
+  ({{http-response}}, {{http-security}}).
+* With `request_query`, an HTTP verb can read declared query
+  parameters ({{http-query}}).
+* With `verify` and a secret reference, an HTTP action can receive
+  webhooks. The server checks the signature before running the action
+  ({{http-webhooks}}) and charges the owner's webhook account
+  ({{http-webhook-cost}}). The signature excludes the query, so a
+  verified action cannot declare query parameters ({{http-verify-deploy}}).
 
-The threat model is that of {{RESTACT}}: the verb, its declarations and every request are
-possibly hostile. Every rule below exists so that a verb that controls its own response still
-cannot speak for the server, change state that outlives its own response, or reach a credential
-that the caller's request carried.
+The server guards against replay of an accepted delivery. A service
+can sign a fresh notice for the same build. To count each build once,
+the dashboard checks the build identifier in the signed body ({{http-replay}}).
+
+The threat model of {{RESTACT}} treats the verb, its declarations and
+each request as potentially hostile. The server retains control of its
+own refusals, credentials, caching and origin-wide state. For sending
+signed webhooks, see {{RESTACT-CONNECTORS}}.
 
 ## Relationship to REST:ACT {#http-relationship}
 
-This document is a REST:ACT extension, as described in the "Extension specifications" section of
-{{RESTACT}}. Its server requirements bind a server that advertises the token that covers the
-mechanism they constrain: `verb-http-handler` for {{http-guest}} through {{http-codes}}, and
-`webhook-verification` for {{http-webhooks}}. The rules in {{http-features}} for a verb that a
-server holds while it does not advertise the token covering it constrain a mechanism that neither
-token covers, and bind every server that holds such a verb. A requirement that also names a feature
-of another document, such as an accessor verb, binds a server that this document binds when that
-server also offers that feature. A client does not assume any behavior of this document from a
-server that does not advertise its token.
+Under the "Extension specifications" section of {{RESTACT}}, the
+requirements for each feature apply to a server advertising its
+token. A client checks for the token before relying on the feature.
+Where a rule also concerns another document's feature, such as an
+accessor verb, it applies when the server also offers that feature.
+
+One case applies even when a token is absent. A server may still
+hold a verb that depends on the missing feature. Every server holding
+such a verb follows the rules in {{http-features}}.
 
 | Feature tokens | Section |
 |---|---|
 | `verb-http-handler` | {{http-guest}}, {{http-deploy}}, {{http-request}}, {{http-response}}, {{http-entries}}, {{http-discovery}}, {{http-codes}} |
+| `verb-http-query` | {{http-query}} and the `request_query` declaration, `query` and `query-all` functions and `requestQuery` member wherever the preceding sections name them |
 | `webhook-verification` | {{http-webhooks}} |
+| `verb-relative-location` | the relative reference of {{http-location}} (form 3) |
+| `request-api-root` | the `api-root` function of {{http-guest}} and {{http-request}} |
 
 This document relaxes requirements of {{RESTACT}} at two of the extension points that the
 "Extension specifications" section of {{RESTACT}} names, and only while the token is advertised:
@@ -214,7 +236,13 @@ A server that offers HTTP verbs MUST advertise `verb-http-handler`. A server tha
 verification MUST advertise `webhook-verification`, and MUST NOT advertise it unless it also
 advertises `verb-http-handler` and `secrets-management` (the "The mediated secrets mount (OPTIONAL,
 feature `secrets-management`)" section of {{RESTACT-CONNECTORS}}). `verb-http-handler` depends on
-no other feature.
+no other feature. A server that offers declared query parameters ({{http-query}}) MUST advertise
+`verb-http-query`, and MUST NOT advertise it unless it also advertises `verb-http-handler`.
+
+A server that accepts a relative reference as a verb's `Location` ({{http-location}}) MUST
+advertise `verb-relative-location`, and a server that offers the `api-root` function of the
+`request` interface ({{http-guest}}) MUST advertise `request-api-root`. A server MUST NOT advertise
+either unless it also advertises `verb-http-handler`. Neither depends on the other.
 
 While a server does not advertise a token, it emits no discovery member, deployment parameter,
 response header field or code that the token covers. In particular:
@@ -222,6 +250,15 @@ response header field or code that the token covers. In particular:
 * A component that imports the `request` or `response` interface is refused at upload, as the
   "The guest contract (WIT)" section of {{RESTACT}} requires for an import the server does not
   grant.
+* A component that imports the `api-root` function of `request` is refused at upload in the same
+  way while the server does not advertise `request-api-root`, whether or not it advertises
+  `verb-http-handler`. A call of `api-root()` by a verb in a source-only language is then a fault
+  in the verb's code, with the outcome {{http-guest}} sets for a call of an interface the verb
+  does not hold.
+* A component that imports `query` or `query-all` of `request` is refused at upload in the same
+  way while the server does not advertise `verb-http-query`.
+* A relative reference as a verb's `Location` is refused (`invalid-verb-response`) while the
+  server does not advertise `verb-relative-location` ({{http-location}}).
 * A deployment that carries a parameter of {{http-deploy}} is refused as carrying an unrecognized
   parameter (`400`, `invalid-input`, naming the parameter), as the "Verb declaration (deployment
   profile)" section of {{RESTACT}} requires, so a server never deploys an unverified receiver
@@ -233,6 +270,9 @@ response header field or code that the token covers. In particular:
   from its discovery document and from the OpenAPI document of the "Discovery" section of
   {{RESTACT}}. A verify-gated verb therefore never runs unverified, and an HTTP verb never runs as
   a verb whose response the server would serve without the rules of this document.
+* A server answers in the same way, naming `verb-http-query`, every invocation of an HTTP verb
+  whose `request_query` declares a name or `*` and that it holds while it does not advertise
+  that token, and omits the verb from the same documents.
 
 A client SHOULD check discovery for a token before it sends a parameter that the token covers.
 
@@ -258,6 +298,25 @@ interface request {
     /// error (`invalid-input`) that names `request_headers`.
     header: func(name: string)
         -> result<option<string>, invocation-error>;
+
+    /// The path of the API root as a client reaches it: the path
+    /// prefix of the server's base URL, then `/act`. For example
+    /// `/restact/act`. Feature `request-api-root`.
+    api-root: func() -> string;
+
+    /// The first value of a query parameter that the verb declared
+    /// in `request_query`; none when the request does not carry
+    /// it. An undeclared name is an error (`invalid-input`) that
+    /// names `request_query`. Feature `verb-http-query`.
+    query: func(name: string)
+        -> result<option<string>, invocation-error>;
+
+    /// Every value of a declared query parameter, in the order
+    /// sent; an empty list when the request does not carry it.
+    /// An undeclared name is an error, as for `query`. Feature
+    /// `verb-http-query`.
+    query-all: func(name: string)
+        -> result<list<string>, invocation-error>;
 }
 
 interface response {
@@ -283,16 +342,23 @@ world plugin-http-handler {
 }
 ~~~
 
-The other four worlds take the same form, each named for the world it extends with the suffix
-`-http-handler`: `plugin-object-http-handler`, `plugin-object-compose-event-http-handler`,
-`plugin-object-compose-event-llm-http-handler` and, on a server that advertises
-`webhook-connector` ({{RESTACT-CONNECTORS}}), `plugin-object-compose-event-llm-webhook-http-handler`,
-the last being the superset. No other world of the package gains a counterpart. An author whose
-verb needs another combination builds it against the smallest of the five that includes it, and the component imports only the interfaces it uses. A
+The other three worlds take the same form, each named for the world it extends with the suffix
+`-http-handler`: `plugin-object-http-handler`, `plugin-object-compose-event-http-handler` and
+`plugin-object-compose-event-llm-http-handler`, the last including every world of the package. A
+fifth, `plugin-object-compose-event-llm-webhook-http-handler`, is reserved with the `webhook`
+interface of {{RESTACT-CONNECTORS}} and joins the package when that interface does (the "Guest
+Contract (WIT package `rest-act:plugin`)" appendix of {{RESTACT}}). No other world of the package
+gains a counterpart. An author whose
+verb needs another combination builds it against the smallest of these that includes it, and the component imports only the interfaces it uses. A
 verb's descriptor (the "Discovery" section of {{RESTACT}}) lists among its `interfaces` each of
 `request` and `response` that it imports, and names as its `world` the `-http-handler` world named
-for the world it would name without them, or that world itself when none of the five is named for
+for the world it would name without them, or that world itself when none of these is named for
 it.
+
+The functions `query` and `query-all` are bound to a token of their own, `verb-http-query`
+({{http-query}}), as the "The guest contract (WIT)" section of {{RESTACT}} requires of a function
+added to an interface. The `request` interface of a server that does not advertise that token
+lacks them.
 
 A component's imports do not make it an HTTP verb; its deployment does ({{http-deploy}}). A server
 MUST refuse, with `400` (`invalid-input`) naming the `http` parameter, the deployment of a component
@@ -330,7 +396,7 @@ discards what it set, and the server answers as {{RESTACT}} sets for that outcom
 
 A server that advertises `verb-http-handler` and serves the reference deployment profile (the "Verb
 declaration (deployment profile)" section of {{RESTACT}}) MUST accept the following query
-parameters of `POST /v1/modules`, and MUST provide an equivalent in every deployment interface it
+parameters of `POST /act/modules`, and MUST provide an equivalent in every deployment interface it
 offers:
 
 * `http`: `true` declares the verb an HTTP verb; `false`, or the parameter's absence, declares
@@ -339,6 +405,11 @@ offers:
   names ({{RFC9110}}, Section 5.1), each matched case-insensitively. At most 16 names, each
   inside the server's ceiling and outside the fixed deny ({{http-request}}). An empty value
   declares none.
+* `request_query`, under `verb-http-query` only ({{http-query}}): the query parameters the verb
+  reads, as a comma-separated list of names, each matched case-sensitively. At most 16 names,
+  each of 1 to 64 unreserved characters ({{RFC3986}}, Section 2.3), none of them `input` or
+  `access_token` and none starting with `_`. The list MAY also hold the entry `*`, which is not
+  a name ({{http-query}}). An empty value declares none.
 * `http_produces`: the media types the verb may set besides its `produces` type, as a
   comma-separated list. Each MUST be exactly one media type, with no comma and no control
   character, and MUST NOT be one that only the server writes ({{http-content-type}}). At most 16
@@ -349,7 +420,7 @@ offers:
   ({{http-verify-deploy}}).
 
 A server MUST refuse a deployment, deploying nothing, with `400` (`invalid-input`) and a detail
-that names the parameter, when `request_headers`, `http_produces` or `redirects` is present without
+that names the parameter, when `request_headers`, `request_query`, `http_produces` or `redirects` is present without
 `http=true`, when a value breaks the rule above, or when the verb's name is one of the accessor
 names that the "Active Properties (Accessor Verbs)" section of {{RESTACT-OBJECTS}} reserves and
 `redirects` is other than `none`. A name outside the server's ceiling is refused with the detail
@@ -359,6 +430,19 @@ which names the server reads identity from. A server MUST also refuse, with `400
 (`invalid-call-graph`), the deployment of an HTTP verb, function or action, whose declared calls
 include a call to an action or, on a server that supports the pattern form, a `*:` pattern
 ({{http-entries}}).
+
+A server MUST refuse in the same way, naming `request_query`, the deployment of a verb whose name
+is one of those accessor names and whose `request_query` holds a name that the server answers
+before it chooses an accessor (the "Object data (the noun)" section of {{RESTACT}}), since a
+request that carried it would not reach the accessor.
+
+**Links that gain parameters.** A link to a page often gains a parameter on its way to a reader,
+such as a tracking or cache-busting one, and a request that carries a parameter the verb did not
+declare is refused ({{http-query}}). When a deployment declares a function that is an HTTP verb,
+lists `text/html` among the media types the verb produces, in `produces` or `http_produces`, and
+holds no `*` in `request_query`, a server that advertises `verb-http-query` SHOULD say in its
+response to the deployment that a shared link with an added parameter will be refused. It is a
+warning, carried as {{http-verify-deploy}} sets for one.
 
 These are declarations of the verb ({{RESTACT}}'s "Verb declaration (deployment profile)"
 section): a replacement of the verb's code alone (`PUT …:verb/code`, or a rollback) preserves
@@ -391,12 +475,12 @@ deny is a backstop. A server MUST NOT accept a prefix or a pattern in either: na
 **Which frame sees the request.** Only the root frame of a route entry sees the request: its
 `method()` is the request's method, and `header(name)` returns the declared field's value. Every
 other frame sees the synthetic request: no header fields (`header(name)` returns none for a
-declared name), no query, and a `method()` that is the HTTP method of the request when the frame
+declared name), no query ({{http-query}}), and a `method()` that is the HTTP method of the request when the frame
 is an accessor that a data-plane request dispatched to, and otherwise the method the verb's kind
 requires: `GET` for a function and `POST` for an action. The other frames include every composed
 call, every lifecycle hook (including one that a write inside an HTTP request fires), every
-subscription delivery and scheduled firing, the Model Context Protocol facet's `invoke_verb`
-(which invokes a function as `GET` and an action as `POST` would), and every invocation that a
+subscription delivery and scheduled firing, the Model Context Protocol facet's `call_function` and `call_action`
+(which invoke a function as `GET` and an action as `POST` would), and every invocation that a
 server's own extension mechanisms start. A server MUST derive what a frame sees from the frame
 itself, never from state shared by the frames of one request.
 
@@ -428,11 +512,71 @@ OpenAPI document, with its descriptor unchanged. A client tells that its route e
 `501` by a name in the verb's `httpVerb.requestHeaders` that `service.httpVerbs.requestHeaders`
 does not hold ({{http-discovery}}).
 
-**Query.** A verb reads no query parameter through these interfaces. A function's `?input=` is its
-input, as for any verb.
+**The API root's path.** On a server that advertises `request-api-root`, `api-root()` returns the
+path of the API root as a client reaches it: the path prefix of the server's base URL followed by
+`/act` (the "Base URL" and "API root" sections of {{RESTACT}}). It is `/restact/act` on a server
+whose base URL is `https://h.example/restact`, and `/act` on a server with the empty prefix. The
+value begins with `/`, does not end with `/`, and carries no scheme and no authority. The prefix in
+it is the one the server writes into its own URI references, which the "Base URL" section of
+{{RESTACT}} says how a server learns. The function is for the links a verb writes into a body: the
+value followed by an `act-path`, joined as text, is a reference that names that object or verb on
+this server, as `/restact/act/orders/17` names the object `/orders/17`. The value is the server's,
+not the request's, so every frame reads the same value, a frame that sees the synthetic request
+included.
+
+**Query.** A verb reads a query parameter only as {{http-query}} provides, on a server that
+advertises `verb-http-query`. A function's `?input=` is its input, as for any verb.
 
 **Caching.** A server SHOULD list the declared names in the `Vary` field of a function's response,
-in addition to the fields {{RESTACT}} requires there.
+in addition to the fields {{RESTACT}} requires there. A declared query parameter adds nothing to
+`Vary`: the query is part of the request target, which a cache already keys on.
+
+## Declared query parameters (OPTIONAL, feature `verb-http-query`) {#http-query}
+
+The "Verb invocation (the bare verb)" section of {{RESTACT}} refuses, on every server, a request
+to a verb's route that carries a query parameter the verb did not declare. A server that
+advertises `verb-http-query` lets an HTTP verb declare the parameters it reads, in
+`request_query` ({{http-deploy}}), and read them through `query` and `query-all` of the `request`
+interface ({{http-guest}}). A verb that is not an HTTP verb declares none and takes only `input`.
+
+**Names.** A declared name is 1 to 64 unreserved characters ({{RFC3986}}, Section 2.3). A server
+compares it case-sensitively with the name a request carries, after decoding that name. A declared
+name is never `input`, `access_token` or a name that starts with `_`: `input` is the verb's
+input, the `_` names are the protocol's, and a server refuses a request that carries
+`access_token`, as that section of {{RESTACT}} sets. An action that is an HTTP verb reads the
+parameters it declared as a function does; its input is its request content, and `input` in its
+query is refused.
+
+**Reading.** For a name the verb declared, `query(name)` returns the first value the request
+carries under it, or none when the request does not carry the name, and `query-all(name)` returns
+every value, in the order the request carries them, or an empty list when it does not carry the
+name. These are what `get` and `getAll` of the `URLSearchParams` interface give ({{WHATWG-URL}}).
+For a name the verb did not declare, both return an error (`invalid-input`) naming the
+`request_query` parameter, never none or an empty list. A server MUST refuse the request with
+`400` (`invalid-input`) when the decoded bytes of a declared parameter's value are not UTF-8,
+rather than drop or alter the value.
+
+**A parameter given more than once.** A server MUST accept a request that carries a declared
+parameter more than once, and MUST NOT refuse it on that ground. A verb that needs exactly one
+value reads `query-all` and refuses for itself.
+
+**Required parameters.** No declaration marks a parameter as required. A verb that needs one
+checks for itself.
+
+**Accepting other parameters.** The entry `*` in `request_query`, as in
+`request_query=tag,limit,*`, makes the server accept a request that carries parameters the verb
+did not declare, and drop them, in place of refusing it. The verb cannot read them: `query` and
+`query-all` still return the error for a name it did not declare. The rules for `input`, for a
+name that starts with `_` and for `access_token` hold on a verb with `*` as on any other.
+Without `*` a request with a parameter the verb did not declare is refused, and that is the
+default. `*` is not available to a verify-gated verb ({{http-verify-deploy}}), and a verb that is
+not an HTTP verb has no such declaration.
+
+**Which frame sees the query.** Only the root frame of a route entry sees the request's query.
+Every other frame sees none, as it sees no header fields ({{http-request}}): for a declared name,
+`query(name)` returns none and `query-all(name)` an empty list. The one exception is an accessor
+that a data-plane request dispatched to ({{http-entries}}), which reads from that request the
+parameters it declared.
 
 # Response control {#http-response}
 
@@ -522,7 +666,8 @@ repeats a field value.
 
 ## The Location field {#http-location}
 
-A `Location` that a verb sets is either a path on the server's origin or, under the
+A `Location` that a verb sets is a path on the server's origin, a reference relative to the URL of
+the request on a server that advertises `verb-relative-location`, or, under the
 `listed-origins` grant, an absolute URL on an origin the server lists. A server MUST accept a
 `Location` only when one of the following holds, and refuse it (`invalid-verb-response`)
 otherwise:
@@ -544,10 +689,32 @@ otherwise:
    `%2F` or `%5C`; it is at most 2048 bytes; and the origin that
    {{WHATWG-URL}} gives for it equals, as serialized, one of the origins the server's operator
    listed. The list holds origins only, compared exactly, with no pattern.
+3. **A relative reference.** The server advertises `verb-relative-location`; the value is not
+   empty, does not begin with `/`, and matches the `relative-ref` rule of {{RFC3986}}; it holds no
+   `\`, no space or control character, and no `%2F` or `%5C` in either case; and it is at most 2048
+   bytes. The server then resolves it with the URL parser of {{WHATWG-URL}} against the URL of the
+   request, as {{RFC9110}}, Section 10.2.2 has a client resolve it: the origin that form 1 resolves
+   against, followed by the path and query of the request as the client sent them, the base URL's
+   path prefix included (the "Base URL" section of {{RESTACT}}). The reference is therefore
+   relative to the verb that is answering, and the last segment of the request's path is replaced,
+   as in any relative resolution: from the route `orders:place` on the server at
+   `https://h.example/restact`, `orders/17` names `/restact/act/orders/17`. The server accepts the
+   value only when the result passes the checks form 1 makes of its result: it has that origin, and
+   its path, as serialized, does not begin with `//`. A value whose first segment holds a `:`, as
+   `orders:view` does, does not match `relative-ref`, because a URL parser reads what precedes the
+   `:` as a scheme. A verb writes such a reference with `./` first, as `./orders:view`, and a
+   server that refuses a value because its first segment holds a `:` says in the refusal's detail
+   that such a reference begins with `./`. In a frame that sees the synthetic request
+   ({{http-request}}), the server resolves against the URL that a request to the frame's own route
+   would have, with no query.
 
 On a server whose base URL has a path prefix (the "Base URL" section of {{RESTACT}}), a path that
-names one of the server's resources includes the prefix. A verb learns the prefix only from its
-deployer, since no interface carries it. A verb written for a server without a prefix that answers
+names one of the server's resources includes the prefix. The prefix is not a deployment parameter,
+and a verb does not need it in its code. On a server that advertises `verb-relative-location`, a
+relative reference (form 3) takes the prefix from the URL of the request. On a server that
+advertises `request-api-root`, `api-root()` returns the prefix with the API root, for the links a
+verb writes into a body ({{http-request}}).
+A verb written for a server without a prefix that answers
 `201` with `Location: /orders/1` names, on a server whose base URL is `https://h.example/restact`,
 a path outside that server's resources; form 1 still accepts it, because it is on the origin.
 
@@ -557,13 +724,15 @@ value that begins with two slashes.
 
 A `302` or `303` needs a grant: `same-origin` admits form 1, and `listed-origins` admits forms 1
 and 2. The default grant, `none`, admits no redirect. A `201` admits form 1 under every grant, and
-form 2 under `listed-origins`. There is no server-wide switch for redirects; the operator's control
+form 2 under `listed-origins`. Form 3 names a URL on the server's origin, and is admitted wherever
+form 1 is. There is no server-wide switch for redirects; the operator's control
 is the list of origins, which is empty unless the operator fills it.
 
 Test vectors. Form 1 values are resolved against `https://h.example`, and the grant "listed" is
 `listed-origins` with `https://partner.example` on the operator's list. The last vector passes the
 origin check of {{WHATWG-URL}}, which reads `\` as `/`, while some other URL parsers send it to
-`evil.example`:
+`evil.example`. The server of these vectors does not advertise `verb-relative-location`; one that
+does reads `evil.example/x` as form 3:
 
 | Location | Grant | Result |
 |---|---|---|
@@ -583,6 +752,23 @@ origin check of {{WHATWG-URL}}, which reads `\` as `/`, while some other URL par
 | `https://partner.example/cb` | listed | accepted |
 | `https://user@partner.example/cb` | listed | refused (`userinfo`) |
 | `https://partner.example\@evil.example/cb` | listed | refused (`\`) |
+
+Test vectors for form 3, on a server that advertises `verb-relative-location`. Each value is
+resolved against the request URL `https://h.example/restact/act/orders:place`, and the grant is any
+that admits form 1:
+
+| Location | Result |
+|---|---|
+| `orders/17` | accepted; names `/restact/act/orders/17` |
+| `17?x=1#y` | accepted; names `/restact/act/17?x=1#y` |
+| `./orders:view` | accepted; names `/restact/act/orders:view` |
+| `orders:view` | refused (first segment holds `:`; the detail says to begin with `./`) |
+| `evil.example/x` | accepted; names `/restact/act/evil.example/x` |
+| `../../x` | accepted; names `/x`, on the origin and outside the server's base URL |
+| `..//evil.example/` | accepted; names `/restact//evil.example/` |
+| `../..//evil.example/` | refused (resolved, its path begins with `//`) |
+| `.\evil.example/` | refused (`\`) |
+| `%2F%2Fevil.example/` | refused (`%2F`) |
 
 ## Content type and body {#http-content-type}
 
@@ -617,8 +803,9 @@ the body and the values of `Content-Type`, `Content-Language` and `Content-Dispo
 responses with the same body and different header fields never share one. A verb cannot set `ETag`
 or `Last-Modified`.
 
-A server that lets cross-origin scripts read response header fields SHOULD expose
-`Content-Disposition` and `Location`, and MUST NOT vary the exposed list with the verb.
+A server that lets a cross-origin script call it exposes `Content-Disposition` and `Location`
+with the other response fields of the REST:ACT CORS Header Fields registry, as the "Cross-origin
+scripts" section of {{RESTACT}} requires, and MUST NOT vary the exposed list with the verb.
 
 ## The commit predicate {#http-commit}
 
@@ -696,7 +883,8 @@ respond-async` and the response carries a `Location`.
 
 **Accessors.** An HTTP verb MAY serve as an accessor verb (the "Active Properties (Accessor Verbs)"
 section of {{RESTACT-OBJECTS}}). Under a data-plane request that a server dispatches to it, it sees
-the synthetic request with the request's own method, its statuses are those {{http-status}} sets
+the synthetic request with the request's own method and, on a server that advertises
+`verb-http-query`, the query parameters of that request that it declared ({{http-query}}), its statuses are those {{http-status}} sets
 for its name, and the commit predicate applies.
 
 **Registrations.** An HTTP verb that runs as a lifecycle hook, a subscription delivery or a
@@ -705,14 +893,15 @@ synthetic request. A status of `400` or more is a failure of the firing, with th
 composition table gives.
 
 **The Model Context Protocol facet.** On a server that also advertises `mcp-facet`
-({{RESTACT-MCP}}), `invoke_verb` of an HTTP verb returns the verb's own response, as E12 of the
+({{RESTACT-MCP}}), `call_function` or `call_action` of an HTTP verb returns the verb's own response, as E12 of the
 "Extension specifications" section of {{RESTACT}} permits. Whatever the status, the result's
 structured content is an object that the server writes, never the verb's body in its place:
 
 * `status`, the status, as a number, always present;
 * `location`, the `Location` value the server sent, when the response carries one;
 * `body`, the verb's body, unchanged, when it has one and its bytes are valid UTF-8: its JSON value
-  where the content is JSON, and otherwise the content as text.
+  where the content is JSON, as the "Parity" paragraph of {{RESTACT-MCP}} decides it, and otherwise
+  the content as text.
 
 A body whose bytes are not valid UTF-8 is never turned into text, and `body` is then absent. The
 server carries it, base64-encoded, in a content item of its own after the first: an image content
@@ -744,6 +933,7 @@ server; it is informative.
 | `Location` grammar and length | fixed | {{http-location}}; 2048 bytes |
 | File name length | fixed | 255 bytes |
 | Declared request header names per verb | fixed | at most 16 |
+| Declared query parameter names per verb | fixed | at most 16, each of 1 to 64 characters |
 | Declared media types in `http_produces` per verb | fixed | at most 16 |
 | The fixed deny | portable minimum | the categories of {{http-request}} |
 | The ceiling | server's own | reference default in {{http-reference-defaults}} |
@@ -770,6 +960,9 @@ An HTTP verb's descriptor (the `verb` object of its discovery entry, and its `me
 member `httpVerb`, an object with:
 
 * `requestHeaders`: the declared names, lowercase;
+* `requestQuery`: on a server that advertises `verb-http-query`, the declared query parameter
+  names, as an array of strings, with the string `*` as an entry when the verb declared it
+  ({{http-query}});
 * `produces`: every type the verb may set, the `produces` type first;
 * `redirects`: the grant;
 * `verify`: for a verify-gated verb only, an object whose `scheme` member names the scheme. It
@@ -777,7 +970,8 @@ member `httpVerb`, an object with:
 
 The companion OpenAPI extension that the "Discovery" section of {{RESTACT}} names carries these
 members. A server's OpenAPI document SHOULD describe an HTTP verb's operation with the statuses its
-grant and kind admit and with its declared request header fields as header parameters.
+grant and kind admit, with its declared request header fields as header parameters and with its
+declared query parameters as query parameters.
 
 A client that offers verbs to a language model as tools SHOULD NOT offer a verify-gated verb, and
 SHOULD show it as reachable only by a signed delivery.
@@ -795,8 +989,8 @@ This document defines these codes. Neither is guest-raisable (the "Errors" secti
 | `invalid-verb-response` | 500 | `verb-http-handler` | the verb set a status, header field, content type or body that the rules of {{http-response}} refuse; the server discarded what it set and its writes |
 | `signature-invalid` | 403 | `webhook-verification` | a request to a verify-gated verb's route did not carry a signature that the server verified ({{http-verify-failures}}) |
 
-A webhook delivery also meets `conflict` (`409`) for a duplicate in flight ({{http-replay}}),
-`quota` (`429`) for an exhausted webhook account ({{http-webhook-cost}}), `unavailable` (`503`) for
+A webhook delivery also meets `request-in-flight` (`409`) for a duplicate in flight
+({{http-replay}}), `quota` (`429`) for an exhausted webhook account ({{http-webhook-cost}}), `unavailable` (`503`) for
 a failure on the receiving side ({{http-verify-failures}}), and, at deployment, the `secret-*`
 codes of the "Codes of the mediated call" section of {{RESTACT-CONNECTORS}}.
 
@@ -829,6 +1023,10 @@ policy (`PUT …:verb/policy`) included:
   (Accessor Verbs)" section of {{RESTACT-OBJECTS}} reserves, since a request to a route never
   reaches a hook or a dispatched accessor;
 * its redirect grant is `none`;
+* it declares no query parameter: its `request_query` is absent or empty, and holds no `*`. The
+  refusal's detail says why: a signature covers the body and not the query, so a parameter on a
+  verified delivery is not something the sender signed, and a deployer who wants to tell sources
+  apart uses a route for each;
 * its `execute` policy admits the anonymous principal, because a sender calls anonymously and the
   signature is its authentication. The refusal's detail says so: "a webhook sender calls
   anonymously; deploy with exec=public (the signature check is its authentication)";
@@ -864,19 +1062,19 @@ owner, unless the deployment states `runs_as`. When the deployment states `runs_
 verb's `execute` policy admits the anonymous principal, the server SHOULD warn the deployer that
 anyone may now run it as its owner.
 
-**Model completion.** A server MUST withhold the `llm` capability (the "Model Completion
-(OPTIONAL, feature `llm-connector`)" section of {{RESTACT-CONNECTORS}}) from a verify-gated verb
-unless the deployment grants it with `llm=allow`, and SHOULD warn the deployer that the spend
-policy is then everyone who can make the provider send a signed delivery. A server MAY refuse, with
-`400` (`invalid-input`) naming `llm`, a deployment that grants `llm=allow` to a verify-gated verb,
-and a deployment that sets `verify` on a verb that holds that grant.
+**Model completion.** A verify-gated verb holds the `llm` capability (the "Model Completion
+(OPTIONAL, feature `llm-connector`)" section of {{RESTACT-CONNECTORS}}) as every verb does: only
+when a deployment granted it with `llm=allow` (the "Verb declaration (deployment profile)" section of {{RESTACT}}). A server SHOULD warn the deployer, when a
+deployment grants `llm=allow` to a verify-gated verb or sets `verify` on a verb that holds that
+grant, that the spend policy is then everyone who can make the provider send a signed delivery. A
+server MAY refuse either deployment with `400` (`invalid-input`) naming `llm`.
 
-**Webhook delivery.** In the same way, a server MUST withhold the `webhook` capability (the "Webhook
-Delivery (OPTIONAL, feature `webhook-connector`)" section of {{RESTACT-CONNECTORS}}) from a
-verify-gated verb unless the deployment grants it with `webhook=allow`, and SHOULD warn the deployer
-that anyone who can make the provider send a signed delivery can then cause the verb's outbound
-deliveries. A server MAY refuse such a grant, and the setting of `verify` on a verb that holds it,
-as for `llm`.
+**Webhook delivery.** In the same way, a verify-gated verb holds the `webhook` capability (the "Webhook
+Delivery (OPTIONAL, feature `webhook-connector`)" section of {{RESTACT-CONNECTORS}}) only when a
+deployment granted it with `webhook=allow`. A server SHOULD warn the deployer, when a deployment
+grants it to a verify-gated verb or sets `verify` on a verb that holds it, that anyone who can make
+the provider send a signed delivery can then cause the verb's outbound deliveries. A server MAY
+refuse either deployment, as for `llm`.
 
 **Shared secrets.** When the reference's `verifiers` member lists more than one route, a server
 MUST warn the deployer in its response to the deployment that a delivery signed with that secret is
@@ -891,7 +1089,10 @@ A secret reference under the mount carries the routes allowed to verify with it 
 members `route`, the verb's route written as its discovery entry writes it, and `owner`, the
 subject of the principal that deploys it. The reference's owner writes it under the reference's
 own policy, like its `connectors` member. A server compares both members byte for byte, with no
-normalization, and treats a member that does not parse as listing nothing.
+normalization, and treats a member that does not parse as listing nothing. A server MUST take
+the `connectors` and `verifiers` members only from the values the reference itself stores, never
+from an inherited value or a declared default; a member the reference does not store lists nothing,
+and no read of the reference shows a value for it.
 
 Because only the verb's owner deploys or replaces a verify-gated verb ({{http-verify-deploy}}),
 `owner` names the verb's owner. An entry for a route therefore binds the secret to that route only
@@ -1014,9 +1215,10 @@ and across an operator reset (the "Operator Reset (OPTIONAL, feature `admin-rese
 them.
 
 **Claims.** A server claims a delivery's identity before the verb runs. While the first delivery is
-in flight, a server MUST answer a second with the same identity at once with `409` (`conflict`),
-without waiting for the first. When the first delivery's invocation commits, the claim becomes an
-accepted delivery, and a server answers a later delivery with that identity with `200`, an empty
+in flight, a server MUST answer a second with the same identity at once with `409`
+(`request-in-flight`) and a `Retry-After` header field, as the "Errors" section of {{RESTACT}}
+sets for a duplicate of a request the server is still running, without waiting for the first. When
+the first delivery's invocation commits, the claim becomes an accepted delivery, and a server answers a later delivery with that identity with `200`, an empty
 body and the header field `Restact-Webhook-Replay: 1`, without running the verb. When the first
 delivery's outcome is an error return, a status of `400` or more included ({{http-commit}}), a
 refusal of the server, or a request that ended before the verb began to run, the server releases
@@ -1048,7 +1250,7 @@ A server MUST run a verify-gated verb only as the root frame of a verified deliv
 entry is refused before the verb runs: a composed call, a lifecycle hook, a subscription delivery,
 a scheduled firing, accessor dispatch, and every invocation that a server's own extension
 mechanisms start, each with `403` (`forbidden`) and the detail "this verb accepts only signed
-deliveries at its own route". The Model Context Protocol facet's `invoke_verb` answers as the HTTP
+deliveries at its own route". A call of the Model Context Protocol facet's `call_function` or `call_action` answers as the HTTP
 request it stands for would, which carries no signature, so it is refused at step 4 at the latest:
 `403` (`signature-invalid`), reason `missing-header`, unless an earlier step refuses it first. A server MAY refuse at deployment a declared call, and at registration a
 subscription or schedule, that names a verify-gated verb; that refusal is an aid to the deployer,
@@ -1154,6 +1356,20 @@ answer, and the ones it leaves.
   A verb that answers `text/html` can still move a browser with markup when the server's content
   policy for verb output allows it; the policy of the "Security Considerations" section of
   {{RESTACT}} that admits no script reduces that.
+* **Form posts.** A verb can be the target of a form post, but the form is not in a verb's output.
+  The content policy of the "Security Considerations" section of {{RESTACT}} submits no forms, so
+  on a server that sends it a verb's own `text/html` output never serves the form. That policy
+  restricts only the page it is sent with: it does not stop a page served by something else from
+  posting to a verb. The form is in a page of the application the server is mounted in or beside,
+  in a client's rendering of a presentation verb's result ({{RESTACT-PRESENTATION}}), or in a page
+  on another origin. The post is a request like any other and has to pass the cross-site request
+  rules of that section: a browser sends a form post from another origin without a preflight, so a
+  server that applies those rules refuses it unless that origin is one the server names as allowed.
+* **Query parameters.** A declared parameter is part of the request target, so its value can reach
+  logs, browser history and the `Referer` header field, as a function's input can (the "Security
+  Considerations" section of {{RESTACT}}). It is no place for a credential, and a request that
+  carries `access_token` is refused. No registered scheme signs the query, so a verify-gated verb
+  declares no parameter.
 * **Credentials that proxies inject.** A proxy that authenticates users often forwards the user's
   access token or identity assertion in a header field. A verb able to read that field could carry
   the token to its author. The operator's ceiling, not a list of names, is what keeps such fields
@@ -1214,13 +1430,21 @@ answer, and the ones it leaves.
 This document requests the following registrations in registries that {{RESTACT}} creates, and one
 new registry.
 
-* In the "REST:ACT Feature Tokens" registry: `verb-http-handler` ({{http-features}}) and
-  `webhook-verification` ({{http-webhooks}}).
+* In the "REST:ACT Feature Tokens" registry: `verb-http-handler` ({{http-features}}),
+  `verb-http-query` ({{http-query}}), `webhook-verification` ({{http-webhooks}}),
+  `verb-relative-location` ({{http-location}}) and `request-api-root` ({{http-request}}).
 * In the "REST:ACT Capability Interfaces" registry: `rest-act:plugin/request` and
-  `rest-act:plugin/response` ({{http-guest}}), both under `verb-http-handler`.
+  `rest-act:plugin/response` ({{http-guest}}), both under `verb-http-handler`, with the `api-root`
+  function of `request` under `request-api-root` and its `query` and `query-all` functions under
+  `verb-http-query`.
 * In the "REST:ACT Error Codes" registry: the codes of {{http-codes}}, neither guest-raisable. The
   entries for `secret-not-mount`, `secret-not-bound`, `secret-denied` and `secret-too-short` that
   {{RESTACT-CONNECTORS}} registers also list `webhook-verification`.
+
+* In the "REST:ACT CORS Header Fields" registry: the response field `Content-Disposition`
+  ({{http-headers}}), for a server that advertises `verb-http-handler`, and the response field
+  `Restact-Webhook-Replay` ({{http-replay}}), for a server that advertises
+  `webhook-verification`.
 
 **The REST:ACT Webhook Schemes registry.** This document creates the "REST:ACT Webhook Schemes"
 registry, with the registration policy Specification Required {{RFC8126}}. A provider's own

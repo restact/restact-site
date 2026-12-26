@@ -119,9 +119,9 @@ These rules apply to every node type; per-node entries reference them rather tha
   satisfy this rule). The path portion MAY be **empty**: `:verbName` is the protocol's **unbound**
   verb route (draft §Addressing's `segment = name [ ":" verb ] / ":" verb`, second arm — a verb
   invoked on the current object, resolved at the service root), and it resolves under the same
-  base as every other route, `/v1/` + the route, giving `/v1/:verbName`. A route also has **no
+  base as every other route, `/act/` + the route, giving `/act/:verbName`. A route also has **no
   segment of whose path portion — everything before the final `:` — is `.` or `..`** (the path
-  rule's segment constraint: a route resolves under the same `/v1/` base, so a traversal-shaped
+  rule's segment constraint: a route resolves under the same `/act/` base, so a traversal-shaped
   route is exactly as unsafe as a traversal-shaped path; an empty path portion contains no
   segments and satisfies this constraint vacuously). A
   non-string value MUST fail validation without
@@ -146,7 +146,7 @@ These rules apply to every node type; per-node entries reference them rather tha
   is colon-free (no scheme — it cannot be confused with a verb route) and has no leading `/`, no
   empty segment (`//`), no traversal, no whitespace, and no `%`, `?`, or `#`. The client resolves
   a valid path against **its own data plane only**: the fetch URL is the server's base URL
-  (core draft §Base URL) + `/v1/` + path, which is same-origin with the client. Every other `/v1/`
+  (core draft §Base URL) + `/act/` + path, which is same-origin with the client. Every other `/act/`
   path this registry writes, for a route, an image or an upload, is relative to that base URL in
   the same way. Validation MUST happen **before any fetch is issued**. A control whose
   path is missing or fails validation renders inert per its entry (for `image`: an inert
@@ -607,7 +607,7 @@ The view root: a titled container of blocks.
 | `title` | string | no | Rendered as the page heading, as text; heading omitted when absent (presence rule). |
 | `blocks` | node[] | no | Each entry rendered in order (node-position rule); non-array → `[]` (malformed-input rule). |
 | `refresh` | number | no | Consumed iff a finite number > 0: the client re-invokes the current view every `max(refresh, 5)` seconds — the ≥ 5 s clamp is normative — while the document is visible, and MUST pause the timer while the document is hidden, resuming on visibility. Re-render SHOULD preserve scroll position and focus. Absent or invalid → no auto-refresh. Each rendered document's own `refresh` governs the timer: a re-invocation that returns a document without a valid `refresh` stops the timer. A failed re-invocation (4xx/5xx/network) leaves the prior render in place and does **not** stop the timer — the next tick retries. |
-| `subscribe` | string[] | no | Consumed iff discovery `service.features` contains `event-subscriptions`; when the token is absent the field is ignored entirely. Each entry is an object path validated against the path rule **before any stream is opened**; an entry that fails validation is dropped individually; a non-array value is treated as absent (malformed-input rule). For each honored entry the client subscribes to the topic's event stream (`GET /v1/<path>` with `Accept: text/event-stream`) and, on any data-plane lifecycle event (`onCreate`/`onChange`/`onDelete`), a gap signal (`gap`), or an application's invalidation event (`invalidate`, the name a verb publishes on an anchor topic; amended 2026-10-18 by [ADR-0120](https://github.com/restact/restactd/blob/main/spec/decisions/0120-event-and-hook-integrity.md), since a verb may no longer publish the lifecycle names), re-invokes the current view. The stream is strictly an invalidation signal: the client MUST NOT interpret or render event names or payloads beyond treating those names as the invalidation set. A client MAY cap the number of honored entries but MUST honor at least the first valid one. Each rendered document's own `subscribe` governs the page's subscriptions, exactly as `refresh` governs its timer. `subscribe` is independent of `refresh`: both may be declared, and neither disables the other. |
+| `subscribe` | string[] | no | Consumed iff discovery `service.features` contains `event-subscriptions`; when the token is absent the field is ignored entirely. Each entry is an object path validated against the path rule **before any stream is opened**; an entry that fails validation is dropped individually; a non-array value is treated as absent (malformed-input rule). For each honored entry the client subscribes to the topic's event stream (`GET /act/<path>` with `Accept: text/event-stream`) and, on any data-plane lifecycle event (`onCreate`/`onChange`/`onDelete`), a gap signal (`gap`), or an application's invalidation event (`invalidate`, the name a verb publishes on an anchor topic; amended 2026-10-18 by [ADR-0120](https://github.com/restact/restactd/blob/main/spec/decisions/0120-event-and-hook-integrity.md), since a verb may no longer publish the lifecycle names), re-invokes the current view. The stream is strictly an invalidation signal: the client MUST NOT interpret or render event names or payloads beyond treating those names as the invalidation set. A client MAY cap the number of honored entries but MUST honor at least the first valid one. Each rendered document's own `subscribe` governs the page's subscriptions, exactly as `refresh` governs its timer. `subscribe` is independent of `refresh`: both may be declared, and neither disables the other. |
 | `compose` | compose facet | no | Per the **`compose` facet contract** — the page-level insertion affordance and type menu. |
 | `titleEdit` | edit facet | no | Per the **`edit` facet contract**, governing the rendered page heading; consumed iff its `kind` is `"line"` (any other kind → ignored). `value` defaults to `page.title`. This is the rename-the-page affordance — the title is a `page` field, not a node, so it needs its own attachment point. |
 | `pager` | `pager` (embedded) | no | Since v0.8. Per the **`pager` shape** and the **Windowed emission** contract on `dataGrid`, by reference — one shared windowing mechanism, not a second one (the `text.runs` reference posture): a long document windows by **block ranges** through the identical affordance group. Absent or non-object → ignored; the node renders exactly as today (malformed-input rule). |
@@ -1011,12 +1011,12 @@ Since: v0.2 (`edit`, `move`, `remove`: v0.8 amendment, 2026-07-30). Status: prov
 
 An image whose bytes live on the data plane, with declarative, non-destructive edit rendering.
 The bytes are served by the data plane's binary object values
-([ADR-0053](https://github.com/restact/restactd/blob/main/spec/decisions/0053-data-plane-enablers-query-negotiation-binary.md)): `GET /v1/{path}`
+([ADR-0053](https://github.com/restact/restactd/blob/main/spec/decisions/0053-data-plane-enablers-query-negotiation-binary.md)): `GET /act/{path}`
 returns them with the stored `Content-Type`.
 
 | Field | Type | Required | Client obligation |
 |---|---|---|---|
-| `src` | string (object path) | yes | MUST pass the **path rule** before any fetch; fetched same-origin from the data plane (`/v1/` + path), exactly one attempt per render. Missing or invalid → the node renders as an inert placeholder carrying the `alt` text, with no fetch. A failed fetch (4xx/5xx/network) degrades to the same alt-text placeholder. In either degraded case, `caption`, if present, still renders below the placeholder (it does not depend on the image bytes). |
+| `src` | string (object path) | yes | MUST pass the **path rule** before any fetch; fetched same-origin from the data plane (`/act/` + path), exactly one attempt per render. Missing or invalid → the node renders as an inert placeholder carrying the `alt` text, with no fetch. A failed fetch (4xx/5xx/network) degrades to the same alt-text placeholder. In either degraded case, `caption`, if present, still renders below the placeholder (it does not depend on the image bytes). |
 | `alt` | string | no | The image's alternative text; nullish → empty (a decorative image). |
 | `caption` | string | no | Rendered as text below the image; omitted when absent (presence rule). |
 | `rotate` | number | no | Consumed iff exactly one of `0`, `90`, `180`, `270`; any other value → `0`. Rendered as a quarter-turn transform; `90`/`270` MUST swap the layout box's aspect so the rotated image is fully contained. |
@@ -1044,7 +1044,7 @@ the capability is absent.
 | `multiple` | boolean | no | Since v0.16. Consumed **iff** exactly `true` (any other value → single-file, today's control). The picker admits several files. On activation the client processes the selected files **one at a time, in picker order**: each file is `PUT` to its own generated path (the `pathPrefix` rule, one fresh `segment` per file), and on that `PUT`'s 2xx `then.verb` is invoked **once for that file** with that file's input (the Behavior paragraph) — never a batched payload, so a `then` verb written for a single upload keeps working unchanged. A non-2xx `PUT` or a failed `then` invocation for one file surfaces `err` (copy non-normative; SHOULD name the failing file's generated `path`), re-enables the control, and **stops the sequence**: files after it are not sent; files already registered stay registered (no rollback — the server owns what it accepted). A file whose `PUT` succeeded and whose `then` invocation then failed is a **stored object with no registration** — the same orphan the single-file path can leave today; a sequence makes it likelier, and the `path` that same `err` names is what the author's verb or an operator reconciles. The client MAY coalesce the per-file `ok` notifications and re-renders into one at the end of a fully successful sequence; it MUST NOT coalesce an `err`. In flight the control is disabled for the whole sequence; activation with no file selected stays a no-op. |
 
 Behavior: activation with no file selected is a no-op (no `PUT`, no notification, control stays
-enabled). On activation with a file selected, the client `PUT`s the raw bytes to `/v1/{path}`
+enabled). On activation with a file selected, the client `PUT`s the raw bytes to `/act/{path}`
 (same-origin) with `Content-Type` = the file's reported MIME type when it is a well-formed media
 type matching `^(image|audio|video|text|application)/[A-Za-z0-9.+\-]+$` and is not a JSON-family
 type, else `application/octet-stream`. The JSON-family types are `application/json`, `text/json`,
@@ -1054,7 +1054,7 @@ takes it from that same body, so a file sent under its JSON type would become th
 properties instead of its stored bytes, and could rewrite the object's policy. Sent as
 `application/octet-stream`, it is stored as bytes like any other file. On 2xx the client invokes
 `then.verb` with input `{path, contentType, bytes}` (Since v0.16; `{path}` before it): `path` is
-the string path, no leading `/v1/`; `contentType` is **the exact `Content-Type` string the client
+the string path, no leading `/act/`; `contentType` is **the exact `Content-Type` string the client
 sent on that `PUT`**, after the gate above (so `application/octet-stream` when the file's reported
 type failed it or was JSON-family), never the picker's unfiltered report; `bytes` is the number of
 bytes the client transferred in that `PUT`'s body, as a JSON number. Both are what the client *did*, not what the file *is* — the server's stored

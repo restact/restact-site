@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr" data-theme="light" data-has-toc data-has-sidebar data-astro-cid-usjjunpy><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Observability | restactd</title><link rel="canonical" href="https://restact.org/docs/operate/observability/"/><link rel="sitemap" href="/docs/sitemap-index.xml"/><link rel="shortcut icon" href="/docs/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.4.14"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="Observability"/><meta property="og:type" content="article"/><meta property="og:url" content="https://restact.org/docs/operate/observability/"/><meta property="og:locale" content="en"/><meta property="og:description" content="restactd writes logs, serves two health endpoints, and can export traces, metrics and logs over OpenTelemetry. This page covers each and what to alert on."/><meta property="og:site_name" content="restactd"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="restactd writes logs, serves two health endpoints, and can export traces, metrics and logs over OpenTelemetry. This page covers each and what to alert on."/><meta name="robots" content="noindex, nofollow"/><script>(function(){const key = "restact-theme";
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="light" data-has-toc data-has-sidebar data-astro-cid-r4dofzjz><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Observability | restactd</title><link rel="canonical" href="https://restact.org/docs/operate/observability/"/><link rel="sitemap" href="/docs/sitemap-index.xml"/><link rel="shortcut icon" href="/docs/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.5.3"/><meta name="generator" content="Starlight v0.43.4"/><meta property="og:title" content="Observability"/><meta property="og:type" content="article"/><meta property="og:url" content="https://restact.org/docs/operate/observability/"/><meta property="og:locale" content="en"/><meta property="og:description" content="restactd writes logs, serves two health endpoints, and can export traces, metrics and logs over OpenTelemetry. This page covers each and what to alert on."/><meta property="og:site_name" content="restactd"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="restactd writes logs, serves two health endpoints, and can export traces, metrics and logs over OpenTelemetry. This page covers each and what to alert on."/><script>(function(){const key = "restact-theme";
 
   (function () {
     var root = document.documentElement;
@@ -9,9 +9,9 @@
     } catch (e) {}
     root.dataset.theme = t === 'dark' ? 'dark' : 'light';
   })();
-})();</script><link rel="stylesheet" href="/docs/_astro/print.C9eyqPGL.css" media="print"><link rel="stylesheet" href="/docs/_astro/common.BxtTZ6A_.css"><style>@layer starlight.components{.card[data-astro-cid-5semzbzg]{--sl-card-border:var(--sl-color-purple);--sl-card-bg:var(--sl-color-purple-low);border:1px solid var(--sl-color-gray-5);background-color:var(--sl-color-black);flex-direction:column;gap:clamp(.5rem,.125rem + 1vw,1rem);padding:clamp(1rem,.125rem + 3vw,2.5rem)}.card[data-astro-cid-5semzbzg]:nth-child(4n+1){--sl-card-border:var(--sl-color-orange);--sl-card-bg:var(--sl-color-orange-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+3){--sl-card-border:var(--sl-color-green);--sl-card-bg:var(--sl-color-green-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+4){--sl-card-border:var(--sl-color-red);--sl-card-bg:var(--sl-color-red-low)}.card[data-astro-cid-5semzbzg]:nth-child(4n+5){--sl-card-border:var(--sl-color-blue);--sl-card-bg:var(--sl-color-blue-low)}.title[data-astro-cid-5semzbzg]{font-weight:600;font-size:var(--sl-text-h4);color:var(--sl-color-white);line-height:var(--sl-line-height-headings);align-items:center;gap:1rem}.card[data-astro-cid-5semzbzg] .icon[data-astro-cid-5semzbzg]{border:1px solid var(--sl-card-border);background-color:var(--sl-card-bg);border-radius:.25rem;flex-shrink:0;padding:.2em}.card[data-astro-cid-5semzbzg] .body[data-astro-cid-5semzbzg]{font-size:clamp(var(--sl-text-sm), calc(.5rem + 1vw), var(--sl-text-body));margin:0}.card-grid[data-astro-cid-viax26rl]{grid-template-columns:100%;gap:1rem;display:grid}.card-grid[data-astro-cid-viax26rl]>*{margin-top:0!important}@media (width>=50rem){.card-grid[data-astro-cid-viax26rl]{grid-template-columns:1fr 1fr;gap:1.5rem}.stagger[data-astro-cid-viax26rl]{--stagger-height:5rem;padding-bottom:var(--stagger-height)}.stagger[data-astro-cid-viax26rl]>:nth-child(2n){transform:translateY(var(--stagger-height))}}}
-@layer starlight.components.icon{svg[data-astro-cid-pnq7anmp]{color:var(--sl-icon-color);font-size:var(--sl-icon-size,1em);width:1em;height:1em;overflow:visible}}
-</style><script type="module" src="/docs/_astro/page.cNngjUgL.js"></script></head><body data-astro-cid-usjjunpy><a class="sl-skip-link" href="#_top" data-astro-cid-ys2nhcey>Skip to content</a><div class="page sl-flex" data-astro-cid-zaivepib><header class="header" data-astro-cid-zaivepib><div class="header" data-astro-cid-xxrqvxuc><div class="title-wrapper sl-flex" data-astro-cid-xxrqvxuc><div class="site-title sl-flex" data-astro-cid-hen6hmfb><a class="wordmark" href="/" translate="no" data-astro-cid-hen6hmfb>REST:ACT</a><a class="product" href="/docs/" translate="no" data-astro-cid-hen6hmfb>restactd docs</a></div></div><div class="sl-flex print:hidden" data-astro-cid-xxrqvxuc><site-search data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-astro-cid-lcgrh4xt="true"><button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" data-astro-cid-lcgrh4xt><svg data-astro-cid-lcgrh4xt="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg><span class="sl-hidden md:sl-block" aria-hidden="true" data-astro-cid-lcgrh4xt>Search</span><kbd class="sl-hidden md:sl-flex" style="display: none" data-astro-cid-lcgrh4xt><kbd data-astro-cid-lcgrh4xt>Ctrl</kbd><kbd data-astro-cid-lcgrh4xt>K</kbd></kbd></button><dialog style="padding: 0" aria-label="Search" data-astro-cid-lcgrh4xt><div class="dialog-frame sl-flex" data-astro-cid-lcgrh4xt><button data-close-modal class="sl-flex md:sl-hidden" data-astro-cid-lcgrh4xt>Cancel</button><div class="search-container" data-astro-cid-lcgrh4xt><div id="starlight__search" data-astro-cid-lcgrh4xt></div></div></div></dialog></site-search><script>
+})();</script><link rel="stylesheet" href="/docs/_astro/print.C9eyqPGL.css" media="print"><link rel="stylesheet" href="/docs/_astro/common.CrgLsETR.css"><style>@layer starlight.components{.card[data-astro-cid-npien376]{--sl-card-border:var(--sl-color-purple);--sl-card-bg:var(--sl-color-purple-low);border:1px solid var(--sl-color-gray-5);background-color:var(--sl-color-black);flex-direction:column;gap:clamp(.5rem,.125rem + 1vw,1rem);padding:clamp(1rem,.125rem + 3vw,2.5rem)}.card[data-astro-cid-npien376]:nth-child(4n+1){--sl-card-border:var(--sl-color-orange);--sl-card-bg:var(--sl-color-orange-low)}.card[data-astro-cid-npien376]:nth-child(4n+3){--sl-card-border:var(--sl-color-green);--sl-card-bg:var(--sl-color-green-low)}.card[data-astro-cid-npien376]:nth-child(4n+4){--sl-card-border:var(--sl-color-red);--sl-card-bg:var(--sl-color-red-low)}.card[data-astro-cid-npien376]:nth-child(4n+5){--sl-card-border:var(--sl-color-blue);--sl-card-bg:var(--sl-color-blue-low)}.title[data-astro-cid-npien376]{font-weight:600;font-size:var(--sl-text-h4);color:var(--sl-color-white);line-height:var(--sl-line-height-headings);align-items:center;gap:1rem}.card[data-astro-cid-npien376] .icon[data-astro-cid-npien376]{border:1px solid var(--sl-card-border);background-color:var(--sl-card-bg);border-radius:.25rem;flex-shrink:0;padding:.2em}.card[data-astro-cid-npien376] .body[data-astro-cid-npien376]{font-size:clamp(var(--sl-text-sm), calc(.5rem + 1vw), var(--sl-text-body));margin:0}.card-grid[data-astro-cid-btz7ngsf]{grid-template-columns:100%;gap:1rem;display:grid}.card-grid[data-astro-cid-btz7ngsf]>*{margin-top:0!important}@media (width>=50rem){.card-grid[data-astro-cid-btz7ngsf]{grid-template-columns:1fr 1fr;gap:1.5rem}.stagger[data-astro-cid-btz7ngsf]{--stagger-height:5rem;padding-bottom:var(--stagger-height)}.stagger[data-astro-cid-btz7ngsf]>:nth-child(2n){transform:translateY(var(--stagger-height))}}}
+@layer starlight.components.icon{svg[data-astro-cid-s3u3a2nu]{color:var(--sl-icon-color);font-size:var(--sl-icon-size,1em);width:1em;height:1em;overflow:visible}}
+</style><script type="module" src="/docs/_astro/page.DAczVPFL.js"></script><meta name="robots" content="noindex, nofollow"/></head><body data-astro-cid-r4dofzjz><a class="sl-skip-link" href="#_top" data-astro-cid-yyo6wotb>Skip to content</a><div class="page sl-flex" data-astro-cid-fr2kyvtx><header class="header" data-astro-cid-fr2kyvtx><div class="header" data-astro-cid-rnbfuntd><div class="title-wrapper sl-flex" data-astro-cid-rnbfuntd><div class="site-title sl-flex" data-astro-cid-hen6hmfb><a class="wordmark" href="/" translate="no" data-astro-cid-hen6hmfb>REST:ACT</a><a class="product" href="/docs/" translate="no" data-astro-cid-hen6hmfb>restactd docs</a></div></div><div class="sl-flex print:hidden" data-astro-cid-rnbfuntd><site-search data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-astro-cid-4eovgpe4="true"><button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" data-astro-cid-4eovgpe4><svg data-astro-cid-4eovgpe4="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-s3u3a2nu><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg><span class="sl-hidden md:sl-block" aria-hidden="true" data-astro-cid-4eovgpe4>Search</span><kbd class="sl-hidden md:sl-flex" style="display: none" data-astro-cid-4eovgpe4><kbd data-astro-cid-4eovgpe4>Ctrl</kbd><kbd data-astro-cid-4eovgpe4>K</kbd></kbd></button><dialog style="padding: 0" aria-label="Search" data-astro-cid-4eovgpe4><div class="dialog-frame sl-flex" data-astro-cid-4eovgpe4><button data-close-modal class="sl-flex md:sl-hidden" data-astro-cid-4eovgpe4>Cancel</button><div class="search-container" data-astro-cid-4eovgpe4><div id="starlight__search" data-astro-cid-4eovgpe4></div></div></div></dialog></site-search><script>
 	(() => {
 		const openBtn = document.querySelector('button[data-open-modal]');
 		const shortcut = openBtn?.querySelector('kbd');
@@ -23,7 +23,7 @@
 		}
 		shortcut.style.display = '';
 	})();
-</script><script type="module" src="/docs/_astro/Search.astro_astro_type_script_index_0_lang.BbCxW862.js"></script></div><div class="sl-hidden md:sl-flex print:hidden right-group" data-astro-cid-xxrqvxuc><div class="sl-flex social-icons" data-astro-cid-xxrqvxuc><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button><script type="module">var e=document.documentElement,t=()=>e.dataset.theme===`dark`?`dark`:`light`;function n(){let e=t()===`dark`?`light`:`dark`;document.querySelectorAll(`[data-theme-toggle]`).forEach(t=>t.setAttribute(`aria-label`,`Switch to the ${e} theme`))}document.querySelectorAll(`[data-theme-toggle]`).forEach(r=>{r.addEventListener(`click`,()=>{let r=t()===`dark`?`light`:`dark`;e.dataset.theme=r;try{localStorage.setItem(`restact-theme`,r)}catch{}n()})}),n();</script><script type="module">var e=class extends HTMLElement{constructor(){super();let e=this.querySelector(`select`);e&&(e.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=e.currentTarget.value)}),window.addEventListener(`pageshow`,t=>{if(!t.persisted)return;let n=e.querySelector(`option[selected]`)?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}};customElements.define(`starlight-lang-select`,e);</script></div></div></header><nav class="sidebar print:hidden" aria-label="Main" data-astro-cid-zaivepib><button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden" data-astro-cid-7f3lwd57><svg class="open-menu" data-astro-cid-7f3lwd57="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg><svg class="close-menu" data-astro-cid-7f3lwd57="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-pnq7anmp><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg><span class="sr-only" data-astro-cid-7f3lwd57>Menu</span></button><script type="module">var e=class extends HTMLElement{constructor(){super();let e=matchMedia(`(min-width: 50em)`),t=()=>{this.popover=e.matches?null:`auto`};t(),e.addEventListener(`change`,()=>t()),this.addEventListener(`toggle`,({newState:e})=>this.trapFocus(e===`open`))}trapFocus(e){document.querySelectorAll(`.main-frame, .sl-skip-link`).forEach(t=>{t.toggleAttribute(`inert`,e)})}};customElements.define(`sl-sidebar-pane`,e);</script><sl-sidebar-pane popover id="starlight__sidebar" class="sidebar-pane" data-astro-cid-zaivepib="true"><div class="sidebar-content sl-flex" data-astro-cid-zaivepib><sl-sidebar-state-persist data-hash="1i4gebv" data-astro-cid-ouvfupjo="true"><script aria-hidden="true">
+</script><script type="module" src="/docs/_astro/Search.astro_astro_type_script_index_0_lang.Cn_i516_.js"></script></div><div class="sl-hidden md:sl-flex print:hidden right-group" data-astro-cid-rnbfuntd><div class="sl-flex social-icons" data-astro-cid-rnbfuntd><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button><script type="module">var e=document.documentElement,t=()=>e.dataset.theme===`dark`?`dark`:`light`;function n(){let e=t()===`dark`?`light`:`dark`;document.querySelectorAll(`[data-theme-toggle]`).forEach(t=>t.setAttribute(`aria-label`,`Switch to the ${e} theme`))}document.querySelectorAll(`[data-theme-toggle]`).forEach(r=>{r.addEventListener(`click`,()=>{let r=t()===`dark`?`light`:`dark`;e.dataset.theme=r;try{localStorage.setItem(`restact-theme`,r)}catch{}n()})}),n();</script><script type="module">var e=class extends HTMLElement{constructor(){super();let e=this.querySelector(`select`);e&&(e.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=e.currentTarget.value)}),window.addEventListener(`pageshow`,t=>{if(!t.persisted)return;let n=e.querySelector(`option[selected]`)?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}};customElements.define(`starlight-lang-select`,e);</script></div></div></header><nav class="sidebar print:hidden" aria-label="Main" data-astro-cid-fr2kyvtx><button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden" data-astro-cid-7blvehbg><svg class="open-menu" data-astro-cid-7blvehbg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-s3u3a2nu><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg><svg class="close-menu" data-astro-cid-7blvehbg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-s3u3a2nu><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg><span class="sr-only" data-astro-cid-7blvehbg>Menu</span></button><script type="module">var e=class extends HTMLElement{constructor(){super();let e=matchMedia(`(min-width: 50em)`),t=()=>{this.popover=e.matches?null:`auto`};t(),e.addEventListener(`change`,()=>t()),this.addEventListener(`toggle`,({newState:e})=>this.trapFocus(e===`open`))}trapFocus(e){document.querySelectorAll(`.main-frame, .sl-skip-link`).forEach(t=>{t.toggleAttribute(`inert`,e)})}};customElements.define(`sl-sidebar-pane`,e);</script><sl-sidebar-pane popover id="starlight__sidebar" class="sidebar-pane" data-astro-cid-fr2kyvtx="true"><div class="sidebar-content sl-flex" data-astro-cid-fr2kyvtx><sl-sidebar-state-persist data-hash="1rhpp45" data-astro-cid-utfp67xh="true"><script aria-hidden="true">
 		(() => {
 			try {
 				if (!matchMedia('(min-width: 50em)').matches) return;
@@ -46,47 +46,47 @@
 				);
 			} catch {}
 		})();
-	</script><ul class="top-level" data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Get started</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="0"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/start/introduction/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Introduction</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/install/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Install</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/quickstart/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Quickstart</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/start/tutorial/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Tutorial: build a small app</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Concepts</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="1"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/concepts/overview/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The model in one page</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/verbs-and-objects/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Verbs, objects and routes</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/capabilities-and-budgets/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Capabilities and budgets</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/identity-and-authority/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Identity and authority</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/discovery/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Discovery and optional features</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/concepts/language-tiers/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Language tiers</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Guides</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="2"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/guides/javascript/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in JavaScript</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/python/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in Python</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/rust/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Write verbs in Rust</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/authoring-verbs/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Authoring reference</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/object-data/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Store and query object data</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/composition/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Compose verbs</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/lifecycle-hooks/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Lifecycle hooks</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/schedules/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Schedules and subscriptions</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/egress/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Outbound calls and secrets</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/webhooks/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Signed webhooks</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/authentication/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Add authentication</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/ai-agents/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Use restactd from AI agents</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/agent-walkthrough/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Walkthrough: an agent and an object</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/caller-walkthrough/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Walkthrough: one verb, two callers</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/guides/embedding/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Embed restactd in a Rust app</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Operate</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="3"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/operate/docker/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Run with Docker</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/storage/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Storage and scaling</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/seeding/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Seed content at startup</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/observability/" aria-current="page" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Observability</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/performance/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Performance</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/production/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Production checklist</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/operate/troubleshooting/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Troubleshooting</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Reference</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="4"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/reference/http-api/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>HTTP API</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/cli/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The restact command line</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/configuration/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Configuration</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/features/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Feature flags in discovery</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/wit/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>WIT interfaces</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/errors/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Errors and status codes</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/wasm-runner/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>The wasm-runner</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/conformance/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Conformance suite</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/reference/glossary/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Glossary</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Architecture</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="5"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/architecture/overview/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Overview</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-context/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>System context</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-containers/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Containers</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-components/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Host components</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-deployment/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Deployment</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-model/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>How the diagrams are made</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/security-model/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Security model</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/request-lifecycle/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Request lifecycle</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/architecture/c4-all-views/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>All diagrams</span></a></li></ul></details></li><li data-astro-cid-s52tan2c><details open data-astro-cid-s52tan2c><summary data-astro-cid-s52tan2c><span class="group-label" data-astro-cid-s52tan2c><span class="large" data-astro-cid-s52tan2c>Project</span></span><svg class="caret" data-astro-cid-s52tan2c="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="6"></sl-sidebar-restore><ul data-astro-cid-s52tan2c><li data-astro-cid-s52tan2c><a href="/docs/project/contributing/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Contributing</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/development/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Development setup</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/faq/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>FAQ</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/stability/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Stability and versioning</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/limits/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Limits, and when not to use restactd</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/status/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Status and roadmap</span></a></li><li data-astro-cid-s52tan2c><a href="/docs/project/changelog/" data-astro-cid-s52tan2c><span data-astro-cid-s52tan2c>Changelog</span></a></li></ul></details></li></ul><script aria-hidden="true">
+	</script><ul class="top-level" data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Get started</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="0"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/start/introduction/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Introduction</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/start/install/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Install</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/start/quickstart/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Quickstart</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/start/coming-from-frameworks/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Coming from Express, FastAPI or Workers</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/start/tutorial/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Tutorial: build a small app</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Concepts</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="1"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/concepts/overview/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>The model in one page</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/verbs-and-objects/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Verbs, objects and routes</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/capabilities-and-budgets/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Capabilities and budgets</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/identity-and-authority/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Identity and authority</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/discovery/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Discovery and optional features</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/concepts/language-tiers/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Language tiers</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Guides</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="2"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/guides/javascript/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Write verbs in JavaScript</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/python/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Write verbs in Python</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/rust/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Write verbs in Rust</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/authoring-verbs/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Authoring reference</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/object-data/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Store and query object data</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/composition/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Compose verbs</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/lifecycle-hooks/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Lifecycle hooks</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/schedules/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Schedules and subscriptions</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/egress/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Outbound calls and secrets</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/webhooks/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Signed webhooks</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/authentication/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Add authentication</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/browser-apps/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Call a host from a browser app</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/ai-agents/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Use restactd from AI agents</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/agent-walkthrough/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Walkthrough: an agent and an object</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/caller-walkthrough/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Walkthrough: one verb, two callers</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/guides/embedding/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Embed restactd in a Rust app</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Operate</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="3"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/operate/docker/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Run with Docker</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/storage/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Storage and scaling</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/seeding/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Seed content at startup</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/observability/" aria-current="page" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Observability</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/performance/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Performance</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/production/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Production checklist</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/operate/troubleshooting/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Troubleshooting</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Reference</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="4"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/reference/http-api/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>HTTP API</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/cli/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>The restact command line</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/configuration/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Configuration</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/features/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Feature flags in discovery</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/wit/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>WIT interfaces</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/errors/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Errors and status codes</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/wasm-runner/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>The wasm-runner</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/conformance/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Conformance suite</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/reference/glossary/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Glossary</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Architecture</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="5"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/architecture/overview/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Overview</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-context/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>System context</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-containers/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Containers</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-components/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Host components</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-deployment/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Deployment</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-model/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>How the diagrams are made</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/security-model/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Security model</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/request-lifecycle/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Request lifecycle</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/architecture/c4-all-views/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>All diagrams</span></a></li></ul></details></li><li data-astro-cid-xwvuhxez><details open data-astro-cid-xwvuhxez><summary data-astro-cid-xwvuhxez><span class="group-label" data-astro-cid-xwvuhxez><span class="large" data-astro-cid-xwvuhxez>Project</span></span><svg class="caret" data-astro-cid-xwvuhxez="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="6"></sl-sidebar-restore><ul data-astro-cid-xwvuhxez><li data-astro-cid-xwvuhxez><a href="/docs/project/contributing/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Contributing</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/development/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Development setup</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/faq/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>FAQ</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/stability/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Stability and versioning</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/limits/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Limits, and when not to use restactd</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/status/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Status and roadmap</span></a></li><li data-astro-cid-xwvuhxez><a href="/docs/project/changelog/" data-astro-cid-xwvuhxez><span data-astro-cid-xwvuhxez>Changelog</span></a></li></ul></details></li></ul><script aria-hidden="true">
 		(() => {
 			const scroller = document.getElementById('starlight__sidebar');
 			if (!window._starlightScrollRestore || !scroller) return;
 			scroller.scrollTop = window._starlightScrollRestore;
 			delete window._starlightScrollRestore;
 		})();
-	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-sdoyxl7k><div class="social-icons" data-astro-cid-sdoyxl7k><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-pnq7anmp><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-zaivepib><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-msxpkj2o><aside class="right-sidebar-container print:hidden" data-astro-cid-msxpkj2o><div class="right-sidebar" data-astro-cid-msxpkj2o><div class="lg:sl-hidden" data-astro-cid-kbhvtt54><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-ain5ifap="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-ain5ifap><details id="starlight__mobile-toc" data-astro-cid-ain5ifap><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-ain5ifap><span class="toggle sl-flex" data-astro-cid-ain5ifap>On this page<svg class="caret" data-astro-cid-ain5ifap="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-pnq7anmp><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-ain5ifap></span></summary><div class="dropdown" data-astro-cid-ain5ifap><ul class="isMobile" style="--depth: 0;" data-astro-cid-iex5ti4h><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#_top" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#logs" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Logs</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#health-and-readiness" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Health and readiness</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#opentelemetry" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>OpenTelemetry</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#configuration" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Configuration</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#traces" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Traces</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#metrics" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Metrics</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#webhook-deliveries" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Webhook deliveries</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#metering-signals" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Metering signals</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#what-to-alert-on" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>What to alert on</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#related" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Related</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/docs/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C3fM4Kra.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-kbhvtt54><div class="sl-container" data-astro-cid-kbhvtt54><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-iex5ti4h><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#_top" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#logs" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Logs</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#health-and-readiness" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Health and readiness</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#opentelemetry" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>OpenTelemetry</span></a><ul style="--depth: 1;" data-astro-cid-iex5ti4h><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#configuration" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Configuration</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#traces" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Traces</span></a></li><li style="--depth: 1;" data-astro-cid-iex5ti4h><a href="#metrics" style="--depth: 1;" data-astro-cid-iex5ti4h><span style="--depth: 1;" data-astro-cid-iex5ti4h>Metrics</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#webhook-deliveries" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Webhook deliveries</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#metering-signals" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Metering signals</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#what-to-alert-on" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>What to alert on</span></a></li><li style="--depth: 0;" data-astro-cid-iex5ti4h><a href="#related" style="--depth: 0;" data-astro-cid-iex5ti4h><span style="--depth: 0;" data-astro-cid-iex5ti4h>Related</span></a></li></ul></nav></starlight-toc><script type="module" src="/docs/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-msxpkj2o><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-usjjunpy><div class="content-panel" data-astro-cid-kmwi5r5j><div class="sl-container" data-astro-cid-kmwi5r5j><h1 id="_top" data-astro-cid-f5gmxhyf>Observability</h1></div></div><div class="content-panel" data-astro-cid-kmwi5r5j><div class="sl-container" data-astro-cid-kmwi5r5j><div class="sl-markdown-content"><p>restactd writes logs, serves two health endpoints, and can export traces, metrics and logs over OpenTelemetry. This page covers each and what to alert on.</p>
+	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-v3pnkixe><div class="social-icons" data-astro-cid-v3pnkixe><nav class="header-links" aria-label="Project links" data-astro-cid-o2gh7vpa><a class="text-link" href="https://restact.org" data-astro-cid-o2gh7vpa>restact.org</a><a class="text-link" href="https://github.com/restact/restact" data-astro-cid-o2gh7vpa>Specification</a><a class="icon-link" href="https://github.com/restact/restactd" aria-label="restactd on GitHub" data-astro-cid-o2gh7vpa><svg data-astro-cid-o2gh7vpa="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-s3u3a2nu><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></nav></div><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to the dark theme" data-astro-cid-phv4pw7f><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false" data-astro-cid-phv4pw7f><circle cx="12" cy="12" r="8.5" data-astro-cid-phv4pw7f></circle><path d="M12 3.5v17" data-astro-cid-phv4pw7f></path><path d="M12 7h3.5M12 11h6M12 15h5.5" data-astro-cid-phv4pw7f></path></svg></button></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-fr2kyvtx><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-xwfit73l><aside class="right-sidebar-container print:hidden" data-astro-cid-xwfit73l><div class="right-sidebar" data-astro-cid-xwfit73l><div class="lg:sl-hidden" data-astro-cid-mtu2eqbl><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-ngmxjegw="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-ngmxjegw><details id="starlight__mobile-toc" data-astro-cid-ngmxjegw><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-ngmxjegw><span class="toggle sl-flex" data-astro-cid-ngmxjegw>On this page<svg class="caret" data-astro-cid-ngmxjegw="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-s3u3a2nu><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-ngmxjegw></span></summary><div class="dropdown" data-astro-cid-ngmxjegw><ul class="isMobile" style="--depth: 0;" data-astro-cid-fhim45o4><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#_top" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#logs" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Logs</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#health-and-readiness" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Health and readiness</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#opentelemetry" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>OpenTelemetry</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-fhim45o4><li style="--depth: 1;" data-astro-cid-fhim45o4><a href="#configuration" style="--depth: 1;" data-astro-cid-fhim45o4><span style="--depth: 1;" data-astro-cid-fhim45o4>Configuration</span></a></li><li style="--depth: 1;" data-astro-cid-fhim45o4><a href="#traces" style="--depth: 1;" data-astro-cid-fhim45o4><span style="--depth: 1;" data-astro-cid-fhim45o4>Traces</span></a></li><li style="--depth: 1;" data-astro-cid-fhim45o4><a href="#metrics" style="--depth: 1;" data-astro-cid-fhim45o4><span style="--depth: 1;" data-astro-cid-fhim45o4>Metrics</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#webhook-deliveries" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Webhook deliveries</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#metering-signals" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Metering signals</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#what-to-alert-on" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>What to alert on</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#related" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Related</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/docs/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C3fM4Kra.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-mtu2eqbl><div class="sl-container" data-astro-cid-mtu2eqbl><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-fhim45o4><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#_top" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#logs" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Logs</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#health-and-readiness" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Health and readiness</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#opentelemetry" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>OpenTelemetry</span></a><ul style="--depth: 1;" data-astro-cid-fhim45o4><li style="--depth: 1;" data-astro-cid-fhim45o4><a href="#configuration" style="--depth: 1;" data-astro-cid-fhim45o4><span style="--depth: 1;" data-astro-cid-fhim45o4>Configuration</span></a></li><li style="--depth: 1;" data-astro-cid-fhim45o4><a href="#traces" style="--depth: 1;" data-astro-cid-fhim45o4><span style="--depth: 1;" data-astro-cid-fhim45o4>Traces</span></a></li><li style="--depth: 1;" data-astro-cid-fhim45o4><a href="#metrics" style="--depth: 1;" data-astro-cid-fhim45o4><span style="--depth: 1;" data-astro-cid-fhim45o4>Metrics</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#webhook-deliveries" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Webhook deliveries</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#metering-signals" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Metering signals</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#what-to-alert-on" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>What to alert on</span></a></li><li style="--depth: 0;" data-astro-cid-fhim45o4><a href="#related" style="--depth: 0;" data-astro-cid-fhim45o4><span style="--depth: 0;" data-astro-cid-fhim45o4>Related</span></a></li></ul></nav></starlight-toc><script type="module" src="/docs/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-xwfit73l><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-r4dofzjz><div class="content-panel" data-astro-cid-yuqmrymg><div class="sl-container" data-astro-cid-yuqmrymg><h1 id="_top" data-astro-cid-cus2zvgw>Observability</h1></div></div><div class="content-panel" data-astro-cid-yuqmrymg><div class="sl-container" data-astro-cid-yuqmrymg><div class="sl-markdown-content"><p>restactd writes logs, serves two health endpoints, and can export traces, metrics and logs over OpenTelemetry. This page covers each and what to alert on.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="logs">Logs</h2><a class="sl-anchor-link" href="#logs"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Logs”</span></a></div>
 <p>Log events go to stderr, one event per line. The boot summary (the <code dir="auto">store:</code>, <code dir="auto">auth:</code> and similar lines printed at startup) goes to stdout as plain text. Lines starting <code dir="auto">telemetry:</code>, <code dir="auto">quota:</code>, <code dir="auto">compile cache:</code> and <code dir="auto">warning:</code> go to stderr; the rest of the summary goes to stdout.</p>
 <div class="expressive-code"><link rel="stylesheet" href="/docs/_astro/ec.925gg.css"><script type="module" src="/docs/_astro/ec.0vx5m.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">telemetry: off (no OTEL_EXPORTER_OTLP_ENDPOINT)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">restactd dev commit=2c46581a1b2c target=x86_64-unknown-linux-gnu profile=release features=none</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">store: filesystem (durable) at /var/lib/restact</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">auth: HS256 bearer tokens</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">…</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">REST:ACT host on http://127.0.0.1:8080</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="telemetry: off (no OTEL_EXPORTER_OTLP_ENDPOINT)restactd dev commit=2c46581a1b2c target=x86_64-unknown-linux-gnu profile=release features=nonestore: filesystem (durable) at /var/lib/restactauth: HS256 bearer tokens…REST:ACT host on http://127.0.0.1:8080"><div></div></button></div></figure></div>
 <p>The first stdout line is the build: version, the commit it was built from (<code dir="auto">unknown</code> when the build could not tell), target, profile and compiled features. <code dir="auto">restactd --version</code> prints the same line and exits without starting anything, so quote it in bug reports.</p>
 <p>Read the boot summary after every deployment: it states the store, the authentication mode, the quotas (<code dir="auto">quota: fuel=off calls=3 storage_bytes=off objects=off window=lifetime</code>) and which optional surfaces are on. A <code dir="auto">warning:</code> line there means the host started with a feature disabled, such as a missing runner component.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Variable</th><th>Effect</th></tr></thead><tbody><tr><td><code dir="auto">RESTACT_LOG</code></td><td>A <code dir="auto">tracing</code> filter directive such as <code dir="auto">info</code>, <code dir="auto">debug</code> or <code dir="auto">restact.egress=debug</code>. The default admits restactd’s own events at <code dir="auto">info</code> and everything else at <code dir="auto">warn</code>.</td></tr><tr><td><code dir="auto">RESTACT_LOG_FORMAT=json</code></td><td>One JSON object per line with the keys <code dir="auto">ts</code>, <code dir="auto">level</code>, <code dir="auto">target</code>, <code dir="auto">trace_id</code>, <code dir="auto">span_id</code>, <code dir="auto">message</code> and <code dir="auto">fields</code>.</td></tr><tr><td><code dir="auto">RESTACT_ACCESS_LOG=1</code></td><td>One <code dir="auto">access</code> line per data-plane request, collection listing, SSE subscribe, registration create and delete, token mint, grant endpoint, token exchange and MCP <code dir="auto">tools/call</code>: method, path, subject and status. Object values are never logged. The <a href="/docs/reference/configuration/#observability">configuration reference</a> lists the exact coverage.</td></tr><tr><td><code dir="auto">RESTACT_ACCESS_LOG_INVOCATIONS=1</code></td><td>With the access log on, also one line per verb invocation, with the <code dir="auto">:verb</code> in the path.</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">RESTACT_LOG</code></td>
+<td>A <code dir="auto">tracing</code> filter directive such as <code dir="auto">info</code>, <code dir="auto">debug</code> or <code dir="auto">restact.egress=debug</code>. The default admits restactd’s own events at <code dir="auto">info</code> and everything else at <code dir="auto">warn</code>.</td>
+</tr>
+<tr>
+<td><code dir="auto">RESTACT_LOG_FORMAT=json</code></td>
+<td>One JSON object per line with the keys <code dir="auto">ts</code>, <code dir="auto">level</code>, <code dir="auto">target</code>, <code dir="auto">trace_id</code>, <code dir="auto">span_id</code>, <code dir="auto">message</code> and <code dir="auto">fields</code>.</td>
+</tr>
+<tr>
+<td><code dir="auto">RESTACT_ACCESS_LOG=1</code></td>
+<td>One <code dir="auto">access</code> line per data-plane request, collection listing, SSE subscribe, registration create and delete, token mint, grant endpoint, token exchange and MCP <code dir="auto">tools/call</code>: method, path, subject and status. Object values are never logged. The <a href="/docs/reference/configuration/#observability">configuration reference</a> lists the exact coverage.</td>
+</tr>
+<tr>
+<td><code dir="auto">RESTACT_ACCESS_LOG_INVOCATIONS=1</code></td>
+<td>With the access log on, also one line per verb invocation, with the <code dir="auto">:verb</code> in the path.</td>
+</tr>
+</tbody>
+</table>
 <p>With <code dir="auto">RESTACT_ACCESS_LOG_INVOCATIONS=1</code> also set, an invocation line looks like this in text mode, and the same fields appear under <code dir="auto">fields</code> in JSON mode. It carries the method, path, subject and status, and no error code:</p>
-<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">access method=GET path=/v1/demo:run subject=alice status=405</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="access method=GET path=/v1/demo:run subject=alice status=405"><div></div></button></div></figure></div>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">access method=GET path=/act/demo:run subject=alice status=405</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="access method=GET path=/act/demo:run subject=alice status=405"><div></div></button></div></figure></div>
 <p>The access log is the complete per-route record. Metric route labels fold into an overflow series when a host has very many distinct routes, and the access line does not.</p>
 <p>When the connection cap is full, the host logs <code dir="auto">warning: connection cap reached (RESTACT_MAX_CONNECTIONS=N): refused M connection(s) since the last report, K open</code> on the <code dir="auto">restact.connections</code> target: the first refusal at once, then at most one line every 10 seconds. It names no client address. With <code dir="auto">RESTACT_MAX_CONNECTIONS_PER_SOURCE</code> on, a connection reset because its source holds that many logs <code dir="auto">warning: per-source connection share reached (RESTACT_MAX_CONNECTIONS_PER_SOURCE=N): refused M connection(s) since the last report</code> on the same target, throttled the same way and also naming no address. Header timeouts, send stalls and client resets log at debug on the same target.</p>
 <p>Values that callers control (paths, subjects, error text from a verb) are escaped before they are logged, so one request cannot forge a second log line. Verb <code dir="auto">log</code> output is rate-limited per tenant and in total (<code dir="auto">RESTACT_GUEST_LOG_RATE_PER_SEC</code>, <code dir="auto">RESTACT_GUEST_LOG_BURST</code>, <code dir="auto">RESTACT_GUEST_LOG_CEILING_PER_SEC</code>).</p>
@@ -104,40 +104,40 @@
 <p>With an endpoint set, a binary built without the feature says so on its first line: <code dir="auto">telemetry: off (otel feature not compiled)</code>. With export on it prints, for example:</p>
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">telemetry: otlp http://otel-collector:4318 traces,metrics,logs sampler=1.0 enduser=raw export=ok</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="telemetry: otlp http://otel-collector:4318 traces,metrics,logs sampler=1.0 enduser=raw export=ok"><div></div></button></div></figure></div>
 <div class="sl-heading-wrapper level-h3"><h3 id="configuration">Configuration</h3><a class="sl-anchor-link" href="#configuration"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Configuration”</span></a></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Variable</th><th>Meaning</th></tr></thead><tbody><tr><td><code dir="auto">OTEL_EXPORTER_OTLP_ENDPOINT</code></td><td>Base URL of an OTLP collector that accepts <code dir="auto">http/json</code>. The host appends <code dir="auto">/v1/traces</code>, <code dir="auto">/v1/metrics</code> and <code dir="auto">/v1/logs</code>.</td></tr><tr><td><code dir="auto">OTEL_EXPORTER_OTLP_TRACES_ENDPOINT</code>, <code dir="auto">…_METRICS_ENDPOINT</code>, <code dir="auto">…_LOGS_ENDPOINT</code></td><td>A full URL for one signal, used as given.</td></tr><tr><td><code dir="auto">OTEL_SDK_DISABLED=true</code></td><td>Build no exporter, whatever else is set.</td></tr><tr><td><code dir="auto">OTEL_SERVICE_NAME</code>, <code dir="auto">OTEL_RESOURCE_ATTRIBUTES</code></td><td>The exported resource.</td></tr><tr><td><code dir="auto">OTEL_TRACES_SAMPLER</code></td><td><code dir="auto">always_on</code> (default), <code dir="auto">always_off</code> or <code dir="auto">traceidratio</code>. Any other value is a fatal startup error when an exporter would be built.</td></tr><tr><td><code dir="auto">OTEL_TRACES_SAMPLER_ARG</code></td><td>The ratio for <code dir="auto">traceidratio</code>, a number from 0 to 1.</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">OTEL_EXPORTER_OTLP_ENDPOINT</code></td>
+<td>Base URL of an OTLP collector that accepts <code dir="auto">http/json</code>. The host appends <code dir="auto">/v1/traces</code>, <code dir="auto">/v1/metrics</code> and <code dir="auto">/v1/logs</code>.</td>
+</tr>
+<tr>
+<td><code dir="auto">OTEL_EXPORTER_OTLP_TRACES_ENDPOINT</code>, <code dir="auto">…_METRICS_ENDPOINT</code>, <code dir="auto">…_LOGS_ENDPOINT</code></td>
+<td>A full URL for one signal, used as given.</td>
+</tr>
+<tr>
+<td><code dir="auto">OTEL_SDK_DISABLED=true</code></td>
+<td>Build no exporter, whatever else is set.</td>
+</tr>
+<tr>
+<td><code dir="auto">OTEL_SERVICE_NAME</code>, <code dir="auto">OTEL_RESOURCE_ATTRIBUTES</code></td>
+<td>The exported resource.</td>
+</tr>
+<tr>
+<td><code dir="auto">OTEL_TRACES_SAMPLER</code></td>
+<td><code dir="auto">always_on</code> (default), <code dir="auto">always_off</code> or <code dir="auto">traceidratio</code>. Any other value is a fatal startup error when an exporter would be built.</td>
+</tr>
+<tr>
+<td><code dir="auto">OTEL_TRACES_SAMPLER_ARG</code></td>
+<td>The ratio for <code dir="auto">traceidratio</code>, a number from 0 to 1.</td>
+</tr>
+</tbody>
+</table>
 <p>Rules the host enforces at startup, each as a <code dir="auto">fatal:</code> line that names the variable:</p>
 <ul>
 <li><code dir="auto">OTEL_EXPORTER_OTLP_HEADERS</code> (and its per-signal forms) must not be set. Credentials for your telemetry backend belong on the collector, not on the host.</li>
@@ -147,188 +147,188 @@
 <p><code dir="auto">RESTACT_LOG</code> controls stderr only. What is exported is fixed: the host’s own spans and log records at <code dir="auto">info</code> and above, and never output from verbs.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="traces">Traces</h3><a class="sl-anchor-link" href="#traces"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Traces”</span></a></div>
 <p>The sampling decision is always made by the host. An incoming <code dir="auto">traceparent</code> header from an authenticated caller becomes the parent of the request’s trace; from an anonymous caller it is recorded as a link only, so an unauthenticated client cannot choose your trace ids.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Span</th><th>Covers</th></tr></thead><tbody><tr><td><code dir="auto">http.server</code></td><td>One HTTP request.</td></tr><tr><td><code dir="auto">restact.auth</code></td><td>Resolving the caller’s identity.</td></tr><tr><td><code dir="auto">restact.policy</code></td><td>An authorization decision.</td></tr><tr><td><code dir="auto">restact.invoke</code></td><td>A verb invocation, including composed calls.</td></tr><tr><td><code dir="auto">restact.worker</code></td><td>A process-isolation worker.</td></tr><tr><td><code dir="auto">restact.store.op</code></td><td>A store operation, labeled with the backend.</td></tr><tr><td><code dir="auto">restact.verb.deploy</code>, <code dir="auto">restact.verb.property</code>, <code dir="auto">restact.verb.rollback</code></td><td>Management writes.</td></tr><tr><td><code dir="auto">restact.object.delete</code></td><td>An object delete and its cascade.</td></tr><tr><td><code dir="auto">restact.egress.call</code></td><td>A mediated outbound call.</td></tr><tr><td><code dir="auto">restact.schedule.fire</code>, <code dir="auto">restact.subscription.deliver</code></td><td>Timer and subscription work.</td></tr><tr><td><code dir="auto">restact.async.continuation</code></td><td>The background part of a <code dir="auto">202</code> request; linked to the request that started it.</td></tr><tr><td><code dir="auto">restact.mcp.call_tool</code></td><td>A tool call through the <code dir="auto">/mcp</code> facet. Its caller is resolved in a <code dir="auto">restact.auth</code> child span.</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Span</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">http.server</code></td>
+<td>One HTTP request.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.auth</code></td>
+<td>Resolving the caller’s identity.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.policy</code></td>
+<td>An authorization decision.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.invoke</code></td>
+<td>A verb invocation, including composed calls.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.worker</code></td>
+<td>A process-isolation worker.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.store.op</code></td>
+<td>A store operation, labeled with the backend.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.verb.deploy</code>, <code dir="auto">restact.verb.property</code>, <code dir="auto">restact.verb.rollback</code></td>
+<td>Management writes.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.object.delete</code></td>
+<td>An object delete and its cascade.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.egress.call</code></td>
+<td>A mediated outbound call.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.schedule.fire</code>, <code dir="auto">restact.subscription.deliver</code></td>
+<td>Timer and subscription work.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.async.continuation</code></td>
+<td>The background part of a <code dir="auto">202</code> request; linked to the request that started it.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.mcp.call_tool</code></td>
+<td>A tool call through the <code dir="auto">/mcp</code> facet. The caller is resolved before it, in a <code dir="auto">restact.auth</code> span beside it.</td>
+</tr>
+</tbody>
+</table>
 <p>Spans carry the caller’s subject as <code dir="auto">enduser.id</code>.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="metrics">Metrics</h3><a class="sl-anchor-link" href="#metrics"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Metrics”</span></a></div>
 <p>Metrics are exported on the same endpoint settings. None of them carries a subject or a concrete object path.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Instrument</th><th>Use it to watch</th></tr></thead><tbody><tr><td><code dir="auto">http.server.request.duration</code>, <code dir="auto">http.server.active_requests</code></td><td>Latency and load at the HTTP layer.</td></tr><tr><td><code dir="auto">restact.invoke.duration</code>, <code dir="auto">restact.invoke.fuel</code>, <code dir="auto">restact.invoke.inflight</code></td><td>Verb latency, compute used, and concurrency.</td></tr><tr><td><code dir="auto">restact.worker.spawn.duration</code></td><td>The cost of process isolation.</td></tr><tr><td><code dir="auto">restact.store.op.duration</code></td><td>Store latency.</td></tr><tr><td><code dir="auto">restact.events.subscribers</code>, <code dir="auto">.published</code>, <code dir="auto">.dropped</code></td><td>Event delivery, including dropped events.</td></tr><tr><td><code dir="auto">restact.schedule.fired</code></td><td>Schedule ticks.</td></tr><tr><td><code dir="auto">restact.verb.lifecycle</code></td><td>Management operations on verbs: upload, code, policy, properties, rollback and delete.</td></tr><tr><td><code dir="auto">restact.egress.calls</code>, <code dir="auto">.duration</code>, <code dir="auto">.bytes</code></td><td>Mediated outbound calls.</td></tr><tr><td><code dir="auto">restact.llm.calls</code>, <code dir="auto">.tokens</code></td><td>Calls to configured model connectors.</td></tr><tr><td><code dir="auto">restact.auth.decisions</code>, <code dir="auto">restact.policy.decisions</code></td><td>Authentication and authorization outcomes, including denials.</td></tr><tr><td><code dir="auto">restact.guest.log.dropped</code></td><td>Verb log lines dropped by the rate limiter.</td></tr><tr><td><code dir="auto">restact.store.blob.reclaimed</code>, <code dir="auto">.reclaimed_bytes</code></td><td>Binary values freed because nothing references them any more, by backend and by what found them (<code dir="auto">overwrite</code>, <code dir="auto">release</code>, <code dir="auto">boot</code>, <code dir="auto">checkpoint</code>, <code dir="auto">pin-expiry</code>). PostgreSQL frees a blob on an overwrite or delete in a database trigger, which is not counted. Under <code dir="auto">RESTACT_ISOLATION=process</code> a reclaim that happens inside a worker is not counted either, because workers build no exporter; the parent’s release after it reaps the worker is counted.</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Instrument</th>
+<th>Use it to watch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">http.server.request.duration</code>, <code dir="auto">http.server.active_requests</code></td>
+<td>Latency and load at the HTTP layer.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.invoke.duration</code>, <code dir="auto">restact.invoke.fuel</code>, <code dir="auto">restact.invoke.inflight</code></td>
+<td>Verb latency, compute used, and concurrency.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.worker.spawn.duration</code></td>
+<td>The cost of process isolation.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.store.op.duration</code></td>
+<td>Store latency.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.events.subscribers</code>, <code dir="auto">.published</code>, <code dir="auto">.dropped</code></td>
+<td>Event delivery, including dropped events.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.schedule.fired</code></td>
+<td>Schedule ticks.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.verb.lifecycle</code></td>
+<td>Management operations on verbs: upload, code, policy, properties, rollback and delete.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.egress.calls</code>, <code dir="auto">.duration</code>, <code dir="auto">.bytes</code></td>
+<td>Mediated outbound calls.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.llm.calls</code>, <code dir="auto">.tokens</code></td>
+<td>Calls to configured model connectors.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.auth.decisions</code>, <code dir="auto">restact.policy.decisions</code></td>
+<td>Authentication and authorization outcomes, including denials.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.guest.log.dropped</code></td>
+<td>Verb log lines dropped by the rate limiter.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.store.blob.reclaimed</code>, <code dir="auto">.reclaimed_bytes</code></td>
+<td>Binary values freed because nothing references them any more, by backend and by what found them (<code dir="auto">overwrite</code>, <code dir="auto">release</code>, <code dir="auto">boot</code>, <code dir="auto">checkpoint</code>, <code dir="auto">pin-expiry</code>). PostgreSQL frees a blob on an overwrite or delete in a database trigger, which is not counted. Under <code dir="auto">RESTACT_ISOLATION=process</code> a reclaim that happens inside a worker is not counted either, because workers build no exporter; the parent’s release after it reaps the worker is counted.</td>
+</tr>
+</tbody>
+</table>
 <p>The three instruments that carry a verb route label stop adding new label sets after 500; further sets fold into one point with <code dir="auto">otel.metric.overflow=true</code>. Use the access log for per-route accounting on a host with many routes.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="webhook-deliveries">Webhook deliveries</h2><a class="sl-anchor-link" href="#webhook-deliveries"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Webhook deliveries”</span></a></div>
 <p>A host that verifies webhook deliveries (<a href="/docs/guides/webhooks/">Receive signed webhooks</a>) writes one <code dir="auto">warn</code> line for each refusal on the <code dir="auto">restact.webhook.audit</code> log target, and counts every delivery. No line carries the signature, the key, the key’s length or the content, and the route is escaped like any other caller-controlled value.</p>
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">webhook-audit: reason=mismatch scheme=github route=github/acme:recv</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">webhook-audit: reason=guard-full scheme=github route=github/acme:recv scope=owner</span></div></div><div class="ec-line"><div class="code"><span style="--0:#a3b0b8;--1:#45525e">webhook-audit: outcome=unknown scheme=github route=github/acme:recv</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="webhook-audit: reason=mismatch scheme=github route=github/acme:recvwebhook-audit: reason=guard-full scheme=github route=github/acme:recv scope=ownerwebhook-audit: outcome=unknown scheme=github route=github/acme:recv"><div></div></button></div></figure></div>
-<p>A refusal carries one <code dir="auto">reason</code> from a closed set: <code dir="auto">too-large</code>, <code dir="auto">wrong-route</code>, <code dir="auto">missing-header</code>, <code dir="auto">malformed-header</code>, <code dir="auto">stale-timestamp</code>, <code dir="auto">future-timestamp</code>, <code dir="auto">mismatch</code>, <code dir="auto">not-bound</code>, <code dir="auto">secret-denied</code>, <code dir="auto">secret-unavailable</code>, <code dir="auto">key-too-short</code>, <code dir="auto">owner-changed</code>, <code dir="auto">replay</code>, <code dir="auto">in-flight</code>, <code dir="auto">guard-full</code>, <code dir="auto">quota</code> and <code dir="auto">rate-limited</code>. <code dir="auto">guard-full</code> adds <code dir="auto">scope=owner</code> or <code dir="auto">scope=host</code> when the replay guard is full; with no <code dir="auto">scope</code> it is the node’s claim capacity, a transient refusal that carries <code dir="auto">Retry-After: 1</code>. <code dir="auto">replay</code> and <code dir="auto">in-flight</code> are a delivery that lost its start to a claim held by an earlier delivery, possibly on another node. <code dir="auto">rate-limited</code> is a mismatch the host did not recheck against the backend, or a second key load for one owner, both withheld to protect the secrets backend. The <a href="/docs/operate/troubleshooting/#webhook-deliveries-fail">troubleshooting page</a> maps each reason to a fix.</p>
+<p>A refusal carries one <code dir="auto">reason</code> from a closed set: <code dir="auto">too-large</code>, <code dir="auto">wrong-route</code>, <code dir="auto">missing-header</code>, <code dir="auto">malformed-header</code>, <code dir="auto">stale-timestamp</code>, <code dir="auto">future-timestamp</code>, <code dir="auto">mismatch</code>, <code dir="auto">not-bound</code>, <code dir="auto">secret-denied</code>, <code dir="auto">secret-unavailable</code>, <code dir="auto">key-too-short</code>, <code dir="auto">owner-changed</code>, <code dir="auto">replay</code>, <code dir="auto">in-flight</code>, <code dir="auto">guard-full</code>, <code dir="auto">quota</code> and <code dir="auto">rate-limited</code>. <code dir="auto">guard-full</code> adds <code dir="auto">scope=owner</code> or <code dir="auto">scope=host</code> when the replay guard is full; with no <code dir="auto">scope</code> it is a transient refusal that carries <code dir="auto">Retry-After: 1</code>: the node’s claim capacity, or a replay guard that could not record the delivery (its database did not answer, its log could not be written, or the system gave no random bytes). <code dir="auto">replay</code> and <code dir="auto">in-flight</code> are a delivery that lost its start to a claim held by an earlier delivery, possibly on another node. <code dir="auto">rate-limited</code> is a mismatch the host did not recheck against the backend, or a second key load for one owner, both withheld to protect the secrets backend. The <a href="/docs/operate/troubleshooting/#webhook-deliveries-fail">troubleshooting page</a> maps each reason to a fix.</p>
 <p>A delivery the blocking-read limiter refuses (<code dir="auto">503</code> or <code dir="auto">429</code>, before its signature check) writes no line and is not counted in <code dir="auto">restact.webhook.deliveries</code>; the invocation access log (<code dir="auto">RESTACT_ACCESS_LOG_INVOCATIONS</code>) and tracing show it when enabled. A delivery that ran has no reason. Its line carries an <code dir="auto">outcome</code> instead. <code dir="auto">outcome=released</code> is a verb that failed, answered <code dir="auto">400</code> or more, or was refused by the host after the signature check, and the claim is freed so a resend runs again. <code dir="auto">outcome=unknown</code> means the worker was lost, or a store fault hit at the commit, after the verb may have committed. The host keeps the claim, so a resend is answered as a replay and the verb is not run twice. An accepted delivery writes no line.</p>
 <p>Lines for the reasons any sender can trigger without a valid signature (<code dir="auto">too-large</code>, <code dir="auto">wrong-route</code>, <code dir="auto">missing-header</code>, <code dir="auto">malformed-header</code>, <code dir="auto">stale-timestamp</code> and <code dir="auto">future-timestamp</code>) are limited to 20 per 60 seconds for each reason. The rest are written as they happen. When an owner’s share of the replay guard reaches 80%, the host writes <code dir="auto">webhook-audit: reason=guard-near-full owner=&#x3C;tag> count=N cap=N</code>, once for each time it crosses, where the tag is the first four bytes, in hex, of an opaque owner tag. A holder that finds its claim gone writes <code dir="auto">webhook-audit: reason=claim-lost op=accept</code> or <code dir="auto">op=release</code>.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Instrument</th><th>Use it to watch</th></tr></thead><tbody><tr><td><code dir="auto">restact.webhook.deliveries</code></td><td>Every delivery except one the blocking-read limiter refused, with the labels <code dir="auto">scheme</code>, <code dir="auto">outcome</code> (<code dir="auto">accepted</code>, <code dir="auto">refused</code>, <code dir="auto">released</code> or <code dir="auto">unknown</code>) and <code dir="auto">reason</code> (<code dir="auto">none</code> when there is no refusal). It has no route label, so its size stays fixed.</td></tr><tr><td><code dir="auto">restact.webhook.audit.dropped</code></td><td>Audit lines the rate limit withheld, by <code dir="auto">reason</code>. A climbing value means someone is sending unsigned or malformed requests faster than the log shows.</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Instrument</th>
+<th>Use it to watch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">restact.webhook.deliveries</code></td>
+<td>Every delivery except one the blocking-read limiter refused, with the labels <code dir="auto">scheme</code>, <code dir="auto">outcome</code> (<code dir="auto">accepted</code>, <code dir="auto">refused</code>, <code dir="auto">released</code> or <code dir="auto">unknown</code>) and <code dir="auto">reason</code> (<code dir="auto">none</code> when there is no refusal). It has no route label, so its size stays fixed.</td>
+</tr>
+<tr>
+<td><code dir="auto">restact.webhook.audit.dropped</code></td>
+<td>Audit lines the rate limit withheld, by <code dir="auto">reason</code>. A climbing value means someone is sending unsigned or malformed requests faster than the log shows.</td>
+</tr>
+</tbody>
+</table>
 <div class="sl-heading-wrapper level-h2"><h2 id="metering-signals">Metering signals</h2><a class="sl-anchor-link" href="#metering-signals"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Metering signals”</span></a></div>
 <p>Each invocation is metered for fuel (compute), wall-clock time, memory and call count. These are enforced limits that also show up as status codes:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Signal</th><th>Status</th><th><code dir="auto">restact_code</code></th></tr></thead><tbody><tr><td>Per-verb fuel exhausted</td><td><code dir="auto">429</code></td><td><code dir="auto">cpu-budget</code></td></tr><tr><td>Per-tenant call, fuel or storage quota exhausted</td><td><code dir="auto">429</code></td><td><code dir="auto">quota</code></td></tr><tr><td>Wall-clock deadline</td><td><code dir="auto">504</code></td><td><code dir="auto">timeout</code></td></tr><tr><td>Memory limit</td><td><code dir="auto">507</code></td><td><code dir="auto">memory-limit</code></td></tr><tr><td>Composition depth, fan-out or cycle</td><td><code dir="auto">508</code></td><td><code dir="auto">composition-cycle</code></td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Status</th>
+<th><code dir="auto">restact_code</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per-verb fuel exhausted</td>
+<td><code dir="auto">429</code></td>
+<td><code dir="auto">cpu-budget</code></td>
+</tr>
+<tr>
+<td>Per-tenant call, fuel or storage quota exhausted</td>
+<td><code dir="auto">429</code></td>
+<td><code dir="auto">quota</code></td>
+</tr>
+<tr>
+<td>Wall-clock deadline</td>
+<td><code dir="auto">504</code></td>
+<td><code dir="auto">timeout</code></td>
+</tr>
+<tr>
+<td>Memory limit</td>
+<td><code dir="auto">507</code></td>
+<td><code dir="auto">memory-limit</code></td>
+</tr>
+<tr>
+<td>Composition depth, fan-out or cycle</td>
+<td><code dir="auto">508</code></td>
+<td><code dir="auto">composition-cycle</code></td>
+</tr>
+</tbody>
+</table>
 <p>Count <code dir="auto">429</code>, <code dir="auto">504</code> and <code dir="auto">507</code> responses in your proxy or from the access log to see which tenants hit limits; the <code dir="auto">restact_code</code> is in the response body, not in the access line. See <a href="/docs/operate/troubleshooting/#budget-exhaustion">Troubleshooting</a> for what each means and how to raise it.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="what-to-alert-on">What to alert on</h2><a class="sl-anchor-link" href="#what-to-alert-on"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What to alert on”</span></a></div>
 <ul>
@@ -344,4 +344,4 @@
 <ul>
 <li><a href="/docs/operate/production/">Production checklist</a></li>
 <li><a href="/docs/reference/configuration/#observability">Configuration reference</a></li>
-</ul></div><footer class="sl-flex" data-astro-cid-enrxkitb><div class="meta sl-flex" data-astro-cid-enrxkitb><a href="https://github.com/restact/restactd/edit/main/docs/operate/observability.md" class="sl-flex print:hidden" data-astro-cid-ow7sz6ii><svg data-astro-cid-ow7sz6ii="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-pnq7anmp><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-b3ud4dyk><a href="/docs/operate/seeding/" rel="prev" data-astro-cid-b3ud4dyk><svg data-astro-cid-b3ud4dyk="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-pnq7anmp><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-b3ud4dyk>Previous<br data-astro-cid-b3ud4dyk><span class="link-title" data-astro-cid-b3ud4dyk>Seed content at startup</span></span></a><a href="/docs/operate/performance/" rel="next" data-astro-cid-b3ud4dyk><svg data-astro-cid-b3ud4dyk="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-pnq7anmp><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-b3ud4dyk>Next<br data-astro-cid-b3ud4dyk><span class="link-title" data-astro-cid-b3ud4dyk>Performance</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>
+</ul></div><footer class="sl-flex" data-astro-cid-pbutnfmp><div class="meta sl-flex" data-astro-cid-pbutnfmp><a href="https://github.com/restact/restactd/edit/main/docs/operate/observability.md" class="sl-flex print:hidden" data-astro-cid-gw47xc4q><svg data-astro-cid-gw47xc4q="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-s3u3a2nu><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-f7sxzmob><a href="/docs/operate/seeding/" rel="prev" data-astro-cid-f7sxzmob><svg data-astro-cid-f7sxzmob="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-s3u3a2nu><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-f7sxzmob>Previous<br data-astro-cid-f7sxzmob><span class="link-title" data-astro-cid-f7sxzmob>Seed content at startup</span></span></a><a href="/docs/operate/performance/" rel="next" data-astro-cid-f7sxzmob><svg data-astro-cid-f7sxzmob="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-s3u3a2nu><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-f7sxzmob>Next<br data-astro-cid-f7sxzmob><span class="link-title" data-astro-cid-f7sxzmob>Performance</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>
