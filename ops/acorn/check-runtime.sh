@@ -1,9 +1,16 @@
 #!/bin/bash
 # Rehearse the candidate in disposable network namespaces without credentials.
 set -euo pipefail
-cd -- "$(dirname -- "$0")"
-base=$(pwd -P)
+if [[ $# == 0 ]]; then
+  base=$(realpath -e -- "$(dirname -- "$0")")
+elif [[ $# == 2 && $1 == --capacity ]]; then
+  base=$(realpath -e -- "$2")
+else
+  echo 'Usage: check-runtime.sh [--capacity /opt/restact/releases/acorn.XXXXXXXX]' >&2
+  exit 2
+fi
 [[ $EUID == 0 && $base =~ ^/opt/restact/releases/acorn\.[a-zA-Z0-9]+$ ]] || exit 1
+cd -- "$base"
 sha256sum --quiet -c SHA256SUMS
 cat VERSIONS
 node=/opt/restact/node/bin/node
@@ -11,9 +18,10 @@ node=/opt/restact/node/bin/node
 runner=$(awk '$1 == "runner" {print $2}' VERSIONS)
 [[ $runner =~ ^[a-f0-9]{64}$ ]] || exit 1
 # Keep resource and filesystem restrictions aligned with restact-acorn.service.
+seconds=240
 rehearse() {
   systemd-run --quiet --pipe --wait --collect --working-directory="$base/site" \
-    -p DynamicUser=yes -p PrivateNetwork=yes -p RuntimeMaxSec=240 -p UMask=0077 \
+    -p DynamicUser=yes -p PrivateNetwork=yes -p RuntimeMaxSec="$seconds" -p UMask=0077 \
     -p TemporaryFileSystem=/tmp:rw,nosuid,nodev,size=512M,mode=1777 \
     -p ProtectSystem=strict -p ProtectHome=yes -p PrivateDevices=yes \
     -p NoNewPrivileges=yes -p CapabilityBoundingSet= -p ProtectKernelTunables=yes \
@@ -26,6 +34,18 @@ rehearse() {
     --setenv="RESTACT_JS_RUNNER_WASM=$base/engine/js_runner.wasm" \
     --setenv="RESTACT_JS_RUNNER_SHA=$runner" "$node" "$@"
 }
+if [[ ${1:-} == --capacity ]]; then
+  # Keep the copy limit fixed as client concurrency changes.
+  for active in 4 8; do
+    echo "64 private copies, $active active clients"
+    rehearse scripts/tracker/bench.mjs restactd 64 warm "$active"
+  done
+  echo '12 expiry waves, 4 continuing editors and 16 abandoned projects per wave'
+  seconds=480
+  rehearse scripts/tracker/bench.mjs restactd 20 turnover 4
+  echo 'Private capacity checks passed. The active service is unchanged.'
+  exit 0
+fi
 rehearse --input-type=module -e "import {checkPermissions} from './scripts/tracker/permissions.mjs'; await checkPermissions()"
 rehearse --test scripts/tracker/admission.test.mjs
 rehearse scripts/tracker/bench.mjs restactd 8 warm 4

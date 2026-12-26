@@ -63,6 +63,31 @@ as a public capacity estimate. A real visitor challenge, tunnel behavior and
 sustained traffic still need the [private trial](README.md#launch-checklist).
 Keep the guided service active until those prerequisites are in place.
 
+## Check capacity before inviting more testers
+
+On a quiet VPS, set `base` to the printed candidate path. Run the optional
+suite using the reviewed script. For an older candidate, use the current
+`check-runtime.sh` from the website repository as the script path. Leave
+the candidate files and checksum manifest unchanged.
+
+```bash
+sudo -v && (set -o pipefail; sudo bash "$base/check-runtime.sh" --capacity "$base" 2>&1 | tee capacity.log)
+```
+
+The tests run one at a time under the same restrictions as the initial
+rehearsal. Allow several minutes. The first two fill 64 private copies with
+four and then eight active clients. Compare first-save and later save-to-result
+latencies, read throughput, CPU pressure and peak group memory. Each run
+checks that visitors can still run the original when all copies are in use.
+
+The last run shortens idle expiry to ten seconds. Four editors keep working
+while 16 other projects expire in each of 12 waves. Check that all 192
+expired projects lose editor and reader access, new editors can save and
+the store returns to five objects after each wave. Compare `storageKiB`
+and `memory.reclaimed1` through `memory.reclaimed12` for growth. Test clients
+are in the measured group. Repeat with regular admission and realistic
+pauses through the protected hostname before raising limits.
+
 ## Prepare a future live configuration
 
 After the tests pass, set `base` to the printed path on the VPS. Verify the
