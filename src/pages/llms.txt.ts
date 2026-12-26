@@ -24,7 +24,7 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 - [Events](${u('/spec/events/')}): the extension draft for lifecycle hooks, subscriptions, schedules and delivery over Server-Sent Events
 - [Identity and delegation](${u('/spec/delegation/')}): the extension draft for ownership reassignment, path-scoped sub-tokens and grants
 - [Connectors](${u('/spec/connectors/')}): the extension draft for the secrets mount, mediated outbound calls, model completion and webhook delivery
-- [Model Context Protocol facet](${u('/spec/mcp/')}): the extension draft for the four MCP tools
+- [Model Context Protocol facet](${u('/spec/mcp/')}): the extension draft for the six MCP tools
 - [HTTP verbs](${u('/spec/http-verbs/')}): the extension draft for request headers, response status and headers, and webhook signature verification
 - [Presentation verbs and their media type](${u('/spec/presentation-verbs/')}): application/vnd.restact.ui+json, the extension draft, normative
 - [Registries](${u('/spec/registries/')}): the registries the draft requests

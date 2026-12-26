@@ -3,7 +3,7 @@
  * section anchors. Section numbers and titles come from the vendored draft at build time; a
  * top-level section with no entry here fails the build, so a changed draft gets a human read.
  *
- * Tags follow "Conformance and Feature Discovery" (draft section 4). `core` means the section is
+ * Tags follow the draft's "Conformance and Feature Discovery". `core` means the section is
  * one of the things a conformant server MUST implement: addressing and invocation, capability
  * confinement, per-invocation limits, runs-as-caller, Problem Details errors and the discovery
  * document. `optional` means the section describes only features the draft lists as OPTIONAL.
@@ -26,8 +26,12 @@ export const SECTION_MAP: Record<string, { gist: string; tag: Tag }> = {
     tag: 'core + optional',
   },
   resolution: { gist: 'The search walks from the target object up to the root, and the first definition runs.', tag: 'core' },
+  deployment: {
+    gist: 'How a verb is uploaded and replaced: its name, kind, declared properties and calls, and its policy.',
+    tag: 'optional',
+  },
   representations: {
-    gist: 'Native JSON and its system fields, object policy, verb source and executable, and deployment.',
+    gist: 'Native JSON and its system fields, object policy, verb source and executable.',
     tag: 'optional',
   },
   capabilities: { gist: 'Layered host interfaces, deny by default; the guest contract and the read-only caller identity.', tag: 'core + optional' },

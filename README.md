@@ -67,7 +67,8 @@ corepack pnpm verify
 and commits the result. From a release, the sync refuses a tarball whose sha256 does not match the
 release's. From a checkout, it runs restactd's docs gate there (`make docs-site-check`, which needs
 Docker; `C4_EXPORT=skip` builds only, with diagram placeholders). It scans the copy for addresses
-and names that must not be published, replaces `public/docs/` wholesale, and writes
+and names that must not be published, adds a `noindex` to the copy while `INDEXABLE` is `false`,
+replaces `public/docs/` wholesale, and writes
 `public/docs/SOURCE.json` (the release or commit, and a hash of the tree). `pnpm verify` recomputes
 that hash, so a hand edit under `public/docs/` fails it. The docs carry their own `404.html`:
 Cloudflare serves the nearest one, so a missing `/docs/…` page gets the docs' 404 and the rest of
@@ -117,7 +118,8 @@ stored value the site is light, whatever the OS prefers: dark applies only after
 
 Search engines are kept out by one constant: `INDEXABLE` in `src/site.config.ts` (currently
 `false`). It drives the `noindex` meta tag and the generated `/robots.txt` (`src/pages/robots.txt.ts`).
-To go public, set it to `true`, run `corepack pnpm verify`, and deploy. There is no `public/robots.txt`.
+The docs copy follows it when it is synced, so to go public, set it to `true`, run
+`corepack pnpm sync:docs <tag>` again, then `corepack pnpm verify`, and deploy. There is no `public/robots.txt`.
 Once `INDEXABLE` is true, robots.txt allows every crawler and names the sitemap.
 
 Search and answer engines read these, all built from `site` in `astro.config.mjs` (`https://restact.org`):

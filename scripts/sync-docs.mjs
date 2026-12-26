@@ -9,13 +9,14 @@
 // (`make docs-site-check`; with C4_EXPORT=skip, only the build, `make docs-site`) for this site's
 // address, then copies docs-site/dist. Either way, the copy is scanned for addresses and names that
 // must not be published before it replaces public/docs/ wholesale, and public/docs/SOURCE.json
-// records where it came from. `pnpm verify` recomputes SOURCE.json's tree_sha256, so the committed
+// records where it came from. While INDEXABLE is false, the copy's pages and robots.txt are set to
+// keep search engines out. `pnpm verify` recomputes SOURCE.json's tree_sha256, so the committed
 // copy cannot be edited by hand.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { scanText, treeHash } from './vendored.mjs';
+import { scanText, treeHash, walk } from './vendored.mjs';
 
 const REPO = 'restact/restactd';
 // The address the docs are built for; restactd's build bakes it into every link.
@@ -77,6 +78,18 @@ if (hits.length) fail(`the docs build must not be published:\n${hits.map(([f, w]
 const next = `${out}.next`;
 rmSync(next, { recursive: true, force: true });
 cpSync(dist, next, { recursive: true });
+// A release's docs allow indexing. While this site does not (INDEXABLE), its copy says so too.
+const indexable = /INDEXABLE\s*=\s*true/.test(readFileSync(join(root, 'src', 'site.config.ts'), 'utf8'));
+if (!indexable) {
+  for (const f of walk(next)) {
+    if (!f.endsWith('.html')) continue;
+    const html = readFileSync(f, 'utf8');
+    if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue;
+    if (!html.includes('</head>')) fail(`${f} has no </head> to hold a robots meta.`);
+    writeFileSync(f, html.replace('</head>', '<meta name="robots" content="noindex, nofollow"/></head>'));
+  }
+  writeFileSync(join(next, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+}
 const record = { ...source, built_for: `${DOCS_SITE}${DOCS_BASE}/`, tree_sha256: treeHash(next) };
 writeFileSync(join(next, 'SOURCE.json'), JSON.stringify(record, null, 2) + '\n');
 rmSync(out, { recursive: true, force: true });
