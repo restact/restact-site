@@ -232,6 +232,13 @@ test('a report identifies just one session, and only the local socket can retire
   const report = result.headers['x-acorn-report'];
   assert.match(report, /^[a-f0-9]{20}$/);
   assert.equal(report, share.headers['x-acorn-report']);
+  // A reader signed in to Access might also be editing an unrelated project.
+  const mixed = { ...reader, Cookie: second.Cookie + '; CF_Authorization=fixture' };
+  const readWithCookies = await send(server, route, null, mixed);
+  assert.equal(readWithCookies.status, 200);
+  assert.equal(readWithCookies.headers['x-acorn-report'], report);
+  assert.equal(readWithCookies.headers['x-acorn-revision'], undefined);
+  assert.equal((await send(server, '/_issuetracker', { ...open, action: 'end' }, mixed)).status, 403);
   assert.notEqual(report, (await send(server, route, null, second)).headers['x-acorn-report']);
   assert.equal((await send(server, route, null, { Authorization: 'Bearer ' + report })).status, 403);
   assert.equal((await send(server, '/_issuetracker', { ...open, action: 'revoke-project', report }, first)).status, 403);
@@ -250,7 +257,7 @@ test('a report identifies just one session, and only the local socket can retire
   assert.equal((await busy).status, 410);
   assert.equal(JSON.parse(await run('status', socket)).copies, 0);
   assert.equal(await run('revoke ' + report, socket), 'absent');
-  for (const headers of [first, reader]) assert.equal((await send(server, route, null, headers)).status, 410);
+  for (const headers of [first, reader, mixed]) assert.equal((await send(server, route, null, headers)).status, 410);
   assert.equal((await send(server, route, null, second)).status, 200);
   assert.equal(JSON.parse(await run('status', socket)).sessions, 1);
   const other = (await send(server, route, null, second)).headers['x-acorn-report'];

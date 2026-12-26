@@ -63,6 +63,27 @@ as a public capacity estimate. A real visitor challenge, tunnel behavior and
 sustained traffic still need the [private trial](README.md#launch-checklist).
 Keep the guided service active until those prerequisites are in place.
 
+## Upgrade an active live trial
+
+The default staging command never changes the active service. To install
+a website update during a private trial, review and transfer a fresh
+bundle as above. Verify the manifest before running the following command
+from its directory, with `origin` set to the current HTTPS origin.
+
+**The restart ends all temporary projects and reader links.** Ask testers
+to export any work first. This procedure keeps the existing Turnstile keys
+and requires an unchanged engine, component and base service unit.
+
+```bash
+sudo bash ./stage-runtime.sh --upgrade-live "$origin"
+```
+
+The script checks the live origin, runs the candidate rehearsal and replaces
+only the live drop-in. If the restart or probe fails, it attempts to restore
+the previous release. A rollback cannot restore the sessions. Verify the
+signed-out gate again. Sign in, save the rule and test a fresh reader
+link in another authorized browser before inviting testers.
+
 ## Check capacity before inviting more testers
 
 On a quiet VPS, set `base` to the printed candidate path. Run the optional

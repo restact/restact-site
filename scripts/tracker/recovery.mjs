@@ -79,7 +79,13 @@ export async function recovery(browser) {
     await page.click('#share summary');
     await page.click('#enable');
     const href = await page.locator('#reader:visible').getAttribute('href');
+    // The private preview needs its Access login cookie on the same-origin verb GET.
+    await reader.context().addCookies([{ name: 'CF_Authorization', value: 'fixture', url: server.origin, httpOnly: true }]);
+    const readRequest = reader.waitForRequest(r => r.url() === server.origin + '/act/issues:priority');
     await reader.goto(server.origin + href);
+    const read = await readRequest;
+    assert.equal(await read.headerValue('cookie'), 'CF_Authorization=fixture');
+    assert.match(await read.headerValue('authorization'), /^Bearer [a-f0-9]{48}$/);
     await reader.waitForSelector('#preview');
     await page.click('#edit');
     await page.fill('#source', draft);

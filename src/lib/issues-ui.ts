@@ -155,7 +155,10 @@ export function init() {
     if (!reader && project) headers.set('X-Acorn-Project', project.generation);
     let response: Response;
     try {
-      response = await fetch(viewPath(name), { headers, credentials: reader ? 'omit' : 'same-origin' });
+      // Access checks its own cookie before the hosted reader GET reaches Acorn.
+      // The launcher authorizes the reader token alone, even with an editor cookie.
+      const credentials = reader && !marker?.dataset.siteKey ? 'omit' : 'same-origin';
+      response = await fetch(viewPath(name), { headers, credentials, redirect: 'error' });
       if (!response.ok && response.status !== 422) await checked(response);
     } catch (error) {
       // A successful write followed by a failed read must never prompt another upload.

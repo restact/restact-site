@@ -156,8 +156,11 @@ updated editor metadata, including discovered views and previous source.
 `POST /_issuetracker` opens or refreshes that metadata, checks or extends
 the session deadline, manages sharing and ends a project. None of those
 operations executes an issue view. The browser sends the read-only token
-in an Authorization header and omits cookies on
-reader requests. Keep reader tokens private when sharing network captures.
+in an Authorization header. Hosted reads also send same-origin cookies so
+the Cloudflare Access gate can verify the signed-in tester. When an
+Authorization header is present the launcher ignores editor cookies, even
+for invalid or revoked reader links. Local reader requests omit cookies.
+Keep tokens and cookies private when sharing network captures.
 
 ## What the launcher does
 
