@@ -1,8 +1,9 @@
-# Copy to /etc/systemd/system/restact-acorn.service.d/live.conf for a live trial.
+# Replace @RELEASE@ with the absolute path of the verified candidate.
 [Service]
+WorkingDirectory=@RELEASE@/site
 Environment=ACORN_GUIDED_ONLY=0
-Environment=RESTACTD_BIN=/opt/restact/engine/restactd
-Environment=RESTACT_JS_RUNNER_WASM=/opt/restact/engine/js_runner.wasm
-Environment=RESTACT_JS=/opt/restact/restact-js
+Environment=RESTACTD_BIN=@RELEASE@/engine/restactd
+Environment=RESTACT_JS_RUNNER_WASM=@RELEASE@/engine/js_runner.wasm
+Environment=RESTACT_JS=@RELEASE@/restact-js
 EnvironmentFile=/etc/restact/acorn.env
 LoadCredential=turnstile:/etc/restact/turnstile.secret

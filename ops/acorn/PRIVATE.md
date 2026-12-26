@@ -52,6 +52,9 @@ ss -lnt | grep 8788
 sudo -u restact-acorn /opt/restact/node/bin/node ops/acorn/operator.mjs status
 ```
 
+You can now [rehearse live execution privately](RUNTIME.md) while waiting for
+Cloudflare access. The rehearsal uses its own network and leaves port 8788 alone.
+
 ## Connect without publishing
 
 Create a fresh [dashboard-managed tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/)

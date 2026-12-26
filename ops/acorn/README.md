@@ -24,15 +24,15 @@ confinement. Check that the installed Node 24 binary is at `/opt/restact/node/bi
 Use a dedicated, unprivileged system account and group named `restact-acorn`,
 with no login. Keep deployed files root-owned and readable by the service.
 Do the [build and local checks](../../TRACKER.md#run-it) as a build user.
-Record the three repository revisions and the runner digest with the release.
+Keep the guided files in place for rollback. [Stage and test a separate
+live candidate](RUNTIME.md) before enabling edits.
 
 | Path on the VPS | Contents |
 |---|---|
 | `/opt/restact/site` | Website checkout and verified `dist/` from `pnpm verify` with `PUBLIC_ACORN_LIVE` unset |
-| `/opt/restact/engine` | Release `restactd` executable and `js_runner.wasm` built from the same Rust revision |
-| `/opt/restact/restact-js` | Matching checkout with locked dependencies installed so Node can resolve `jose` from `packages/core` |
+| `/opt/restact/releases/acorn.*/` | Separate live candidates, each with a website, matched host and runner, JWT dependency and checksums |
 
-The last two directories are needed only for live mode. Check file permissions
+Only live trials need a release directory. Check file permissions
 and symlinks from the service account. Its home directories are hidden.
 From `/opt/restact/site` on the trial host, with no live drop-in installed, run
 
@@ -98,10 +98,16 @@ ACORN_TURNSTILE_SITE_KEY=<public site key>
 RESTACT_JS_RUNNER_SHA=<64 lowercase hex digits from the release>
 ```
 
+Only after verifying the Access gate, prepare `live.conf` from the
+[template](live.conf.example) as described in the [rehearsal guide](RUNTIME.md#prepare-a-future-live-configuration).
+Review the paths and runner digest. From the directory containing that file, run
+
 ```sh
-sudo install -D -m 0644 ops/acorn/live.conf.example /etc/systemd/system/restact-acorn.service.d/live.conf
-sudo systemctl daemon-reload
-sudo systemctl restart restact-acorn.service
+sudo install -D -m 0644 live.conf /etc/systemd/system/restact-acorn.service.d/live.conf &&
+sudo systemd-analyze verify /etc/systemd/system/restact-acorn.service &&
+sudo systemctl daemon-reload &&
+sudo systemctl restart restact-acorn.service &&
+cd /opt/restact/site &&
 /opt/restact/node/bin/node ops/acorn/probe.mjs https://demo.restact.org live 8788
 ```
 
