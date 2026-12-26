@@ -9,12 +9,22 @@ import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { bucket, listenerPort, settings, workQueue } from './admission.mjs';
-import { modulePath, proposals } from '../../src/lib/issues.ts';
+import { modulePath, proposals, viewComponent, viewPath } from '../../src/lib/issues.ts';
 import { runtime } from '../club/runtime.mjs';
 import { serve } from './server.mjs';
 
 const origin = 'https://acorn.example';
 const config = { ACORN_PUBLIC_ORIGIN: origin, ACORN_TURNSTILE_SITE_KEY: 'public_key', ACORN_TURNSTILE_SECRET: 'server-only' };
+
+test('tracker links use a single validated view name without changing the verb syntax', () => {
+  assert.equal(viewPath('firstIssues2'), '/act/issues:firstIssues2');
+  assert.equal(viewComponent('unanswered'), 'unanswered');
+  assert.equal(viewPath('a'.repeat(24)), '/act/issues:' + 'a'.repeat(24));
+  assert.equal(modulePath('firstIssues'), '/act/modules?verb=issues:firstIssues&kind=function&lang=text/javascript&produces=application/json&exec=owner&compose=deny');
+  for (const name of ['', '1first', 'Priority', 'a'.repeat(25), 'a/b', 'a?b', 'a&b', 'a#b', 'a%20', 'a<b']) {
+    for (const build of [viewComponent, viewPath, modulePath]) assert.throws(() => build(name), /lowercase/);
+  }
+});
 
 test('the tunnel can target a fixed loopback port', () => {
   assert.equal(listenerPort(), 0);

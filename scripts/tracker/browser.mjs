@@ -315,6 +315,12 @@ async function check(mode) {
     await page.click('#save');
     await order(page, [116,110]);
     assert.equal(await page.inputValue('#views'), 'firstIssues');
+    for (const id of ['json', 'output', 'mobile-output']) {
+      assert.equal(await page.getAttribute('#' + id, 'href'), '/act/issues:firstIssues');
+    }
+    for (const id of ['bot', 'mobile-bot']) {
+      assert.equal(await page.getAttribute('#' + id, 'href'), '/start/app/?view=firstIssues#triage');
+    }
     assert.equal(await page.getAttribute('#example-link', 'href'), '/examples/#marketplace');
     await page.selectOption('#views', 'priority');
     await order(page, votes);

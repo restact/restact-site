@@ -1,5 +1,5 @@
 import { visitorCheck } from './visitor-check';
-import { issues, initial, original, proposals, modulePath, validName, guidedResult, maxViews } from './issues';
+import { issues, initial, original, proposals, modulePath, viewComponent, viewPath, validName, guidedResult, maxViews } from './issues';
 
 type View = {
   name: string; ids: number[]; views: string[]; source: string; restore: boolean;
@@ -23,6 +23,7 @@ function guided() {
     }
   } catch { /* Continue in memory when storage is unavailable. */ }
   const run = ({ action, name, source }: Change): View => {
+    if (!validName(name)) throw Error('Invalid view name.');
     if (action === 'end') {
       saved.clear();
       saved.set(initial, { source: original });
@@ -119,7 +120,7 @@ export function init() {
     const add = data.action === 'create';
     const headers = editorHeaders('text/javascript');
     headers.set(add ? 'If-None-Match' : 'If-Match', add ? '*' : view.tag!);
-    const path = add ? modulePath(data.name) : '/act/issues:' + data.name + '/code';
+    const path = add ? modulePath(data.name) : viewPath(data.name) + '/code';
     const previous = project!.views.find(item => item.name === data.name)?.previous;
     return checked(await fetch(path, {
       method: add ? 'POST' : 'PUT', headers,
@@ -154,7 +155,7 @@ export function init() {
     if (!reader && project) headers.set('X-Acorn-Project', project.generation);
     let response: Response;
     try {
-      response = await fetch('/act/issues:' + name, { headers, credentials: reader ? 'omit' : 'same-origin' });
+      response = await fetch(viewPath(name), { headers, credentials: reader ? 'omit' : 'same-origin' });
       if (!response.ok && response.status !== 422) await checked(response);
     } catch (error) {
       // A successful write followed by a failed read must never prompt another upload.
@@ -244,7 +245,7 @@ export function init() {
     show('enable', !view.link);
     show('shared', !!view.link);
     write('copy', 'Copy link');
-    if (view.link) link('reader').href = '/issues/?view=' + view.name + '#preview=' + view.link;
+    if (view.link) link('reader').href = '/issues/?view=' + viewComponent(view.name) + '#preview=' + encodeURIComponent(view.link);
     else link('reader').removeAttribute('href');
   }
 
@@ -276,7 +277,7 @@ export function init() {
     show('empty', !view.ids.length);
     write('empty', view.error || 'This view returned no issues.');
     localView();
-    const path = '/act/issues:' + view.name;
+    const path = viewPath(view.name);
     write('read-label', live ? 'GET' : 'Example');
     write('path', path);
     link('json').href = path;
@@ -507,7 +508,7 @@ export function init() {
     const title = reopened ? 'The rule for #' + selected + (mode ? ' is already saved' : ' is already applied')
       : !mode ? 'Example applied in this tab'
       : restored ? 'Previous rule restored' : added ? 'New view saved on the server' : 'Your code is running on the server';
-    const route = '/act/issues:' + view.name;
+    const route = viewPath(view.name);
     const first = view.ids[0];
     const previous = !added && old && !old.error && !view.error ? old.ids : undefined;
     const summary = reopened && first ? 'The ' + view.name + ' view puts #' + first + ' first.'
@@ -554,7 +555,7 @@ export function init() {
     show('proof', savedView);
     for (const id of ['bot', 'mobile-bot']) {
       show(id, savedView);
-      if (savedView) link(id).href = '/start/app/?view=' + view.name + '#triage';
+      if (savedView) link(id).href = '/start/app/?view=' + viewComponent(view.name) + '#triage';
       else link(id).removeAttribute('href');
     }
     el('outcome').classList.toggle('problem', !!view.error);

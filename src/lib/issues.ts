@@ -50,9 +50,19 @@ export const proposals = [
     reason: 'Keep issues with zero replies, then put the oldest first. #114 has waited 60 days.' },
 ];
 
+// Keep view names within a single path or query component in every client.
+export function viewComponent(name: string) {
+  if (!validName(name)) throw Error('Start the name with a lowercase letter. Use up to 24 letters or digits.');
+  return encodeURIComponent(name);
+}
+
+export function viewPath(name: string) {
+  return '/act/issues:' + viewComponent(name);
+}
+
 // The demo accepts one kind of upload. Both sides use the same REST:ACT URL.
 export function modulePath(name: string) {
-  return '/act/modules?verb=issues:' + name + '&kind=function&lang=text/javascript&produces=application/json&exec=owner&compose=deny';
+  return '/act/modules?verb=issues:' + viewComponent(name) + '&kind=function&lang=text/javascript&produces=application/json&exec=owner&compose=deny';
 }
 
 export const initial = 'priority';
