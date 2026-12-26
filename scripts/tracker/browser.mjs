@@ -23,14 +23,22 @@ async function inView(page, selector) {
 }
 async function checkDemoHelp(page, mode) {
   const help = page.locator('#about-demo');
-  const toggle = help.locator('summary');
-  assert(!await help.evaluate(el => el.open));
+  const toggle = page.locator('#about-toggle');
+  const live = mode === 'live';
+  assert.equal(await page.innerText('#demo-mode'), live ? 'Live REST:ACT demo' : 'Guided REST:ACT demo');
+  assert(await help.isHidden());
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
   await toggle.press('Enter');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
   const answers = help.locator('dd:visible');
-  assert.equal(await answers.count(), await help.locator('dt').count());
-  assert.match(await help.innerText(), mode === 'live' ? /Run original first/ : /Start over/);
+  assert.equal(await answers.count(), 4);
+  assert.equal(await help.locator('dt').count(), 4);
+  assert.match(await help.innerText(), live ? /20 minutes total/ : /Start over/);
+  assert.doesNotMatch(await help.innerText(), live ? /preset results/ : /Download views/);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await toggle.press('Enter');
+  await page.keyboard.press('Escape');
+  assert(await help.isHidden());
+  assert(await toggle.evaluate(el => el === document.activeElement));
 }
 async function order(page, ids) {
   await page.waitForFunction(expected => document.querySelector('#ids')?.textContent === expected
@@ -90,6 +98,7 @@ async function revisit(origin, guided) {
     assert.deepEqual(edits.splice(0), guided ? [] : ['PUT', 'POST']);
     await visit(119);
     await page.waitForSelector('#result');
+    assert.match(await page.innerText('#result-summary'), /Fix the keyboard shortcut list/);
     assert.equal(await page.inputValue('#views'), 'firstIssues');
     assert.match(await page.innerText('#title'), /#119 is already/);
     assert.deepEqual(edits, []);
@@ -146,6 +155,8 @@ async function check(mode) {
   try {
     await page.goto(server.origin);
     await shot(page, 'home');
+    assert.equal(await page.innerText('.art .demo'), 'Live REST:ACT demo');
+    assert.match(await page.innerText('.art .step'), /Save change to server/);
     assert.equal(await page.getAttribute('#site-nav a[href^="/issues/"]', 'href'), '/issues/?implement=122');
     const another = await editor.newPage();
     await another.goto(server.origin + await page.getAttribute('.mechanics a[href$="implement=114"]', 'href'));
@@ -161,6 +172,7 @@ async function check(mode) {
     await shot(page, 'sample');
     assert.equal(await page.getAttribute('#site-nav a[aria-current]', 'href'), '/issues/?implement=122');
     await inView(page, '#save');
+    assert.equal(await page.innerText('#save'), 'Save change to server');
     await checkDemoHelp(page, 'live');
     assert(!await page.isVisible('#destination'));
     assert(!await page.isVisible('#next'));
@@ -175,9 +187,16 @@ async function check(mode) {
     assert(await page.isChecked('#update'));
     await page.check('#create');
     assert(await page.isVisible('#name'));
+    await page.fill('#name', 'New view');
+    assert(!await page.locator('#editor').evaluate(form => form.checkValidity()));
     assert(!await page.isVisible('#share'));
     await page.locator('#wire summary').press('Enter');
     assert.match(await page.innerText('#network'), /POST/);
+    await page.check('#update');
+    assert(await page.locator('#editor').evaluate(form => form.checkValidity()));
+    await page.check('#create');
+    assert.equal(await page.inputValue('#name'), 'New view');
+    assert(!await page.locator('#editor').evaluate(form => form.checkValidity()));
     await page.check('#update');
     await page.click('#options');
     assert.match(await page.innerText('#network'), /PUT/);
@@ -201,6 +220,7 @@ async function check(mode) {
     assert.equal(await reader.isVisible('#edit'), false);
     assert(await reader.isHidden('#local-view'));
     assert(!await reader.isVisible('#about-demo'));
+    assert(!await reader.isVisible('#about-toggle'));
     assert.match(await reader.innerText('#title'), /matches/);
     assert.equal(await reader.inputValue('#source'), '');
     await reader.click('[data-issue="124"]');
@@ -225,6 +245,9 @@ async function check(mode) {
     assert.deepEqual(await history[1].json(), ranked);
     expectTraffic(history, 'PUT /act/issues:priority/code', 'GET /act/issues:priority');
     assert.equal(await page.getAttribute('#example-link', 'href'), '/examples/#support');
+    assert.equal(await page.innerText('#title'), 'The export bug is now first');
+    assert.deepEqual(await page.locator('#scores strong').allTextContents(), ['132 points', '90 points']);
+    assert(!await page.isVisible('#receipt'));
     await shot(page, 'saved');
     await inView(page, '#output');
     await inView(page, '#bot');
@@ -239,14 +262,20 @@ async function check(mode) {
     assert(await page.isVisible('#proof'));
     assert(await page.isVisible('#next'));
     assert(await page.isVisible('#next a[href="/issues/build/"]'));
+    await page.click('#wire summary');
+    assert(await page.isVisible('#receipt'));
     assert.equal(await page.innerText('#change'), 'GET /act/issues:priority');
     assert.deepEqual(JSON.parse(await page.innerText('#prior-ids')), votes);
     assert.deepEqual(JSON.parse(await page.innerText('#result-ids')), ranked);
+    await page.click('#wire summary');
     const [bot] = await Promise.all([editor.waitForEvent('page'), page.click('#bot')]);
     const message = async title => {
       await bot.waitForFunction(expected => document.querySelector('#bot-headline')?.innerText === expected, title);
-      assert.equal(await bot.innerText('#bot-state'), 'Live response');
+      assert.equal(await bot.innerText('#bot-state'), 'Live REST:ACT demo');
+      assert(!await bot.isVisible('#bot-path'));
+      await bot.locator('#triage summary').press('Enter');
       assert.equal(await bot.innerText('#bot-path'), '/act/issues:priority');
+      await bot.locator('#triage summary').press('Enter');
     };
     await message('#123 · Export fails on large projects');
     assert.equal(bot.url(), server.origin + '/start/app/?view=priority#triage');
@@ -268,7 +297,9 @@ async function check(mode) {
     expectTraffic(reads, 'GET /act/issues:priority');
     assert.match(await reader.innerText('#title'), /#123 comes first/);
     assert.match(await reader.innerText('#compared'), /from #124 to #123/);
+    await reader.click('#comparison summary');
     assert.equal(await reader.innerText('#shared-ids'), '[' + ranked.join(', ') + ']');
+    await reader.click('#comparison summary');
     await shot(reader, 'reader');
     await reader.click('#refresh');
     await reader.waitForFunction(() => document.querySelector('#compared').textContent.includes('same IDs'));
@@ -294,8 +325,11 @@ async function check(mode) {
     await page.click('#implement');
     await page.click('#save');
     await order(page, [114,116,110]);
+    assert(!await page.isVisible('#scores'));
+    await page.click('#wire summary');
     assert(!await page.isVisible('#prior'));
     assert.equal(await page.innerText('#change'), 'GET /act/issues:unanswered');
+    await page.click('#wire summary');
     assert.equal(await page.getAttribute('#bot', 'href'), '/start/app/?view=unanswered#triage');
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
     await page.click('#copy-demo');
@@ -354,7 +388,7 @@ async function check(mode) {
     assert(await page.isHidden('#local-view'));
     assert.equal((await rerun()).status(), 422);
     await bot.waitForFunction(() => document.querySelector('#bot-state').textContent === 'No result');
-    assert.equal(await bot.innerText('#bot-ids'), '');
+    assert.equal(await bot.textContent('#bot-ids'), '');
     assert.equal(await bot.innerText('#bot-previous'), '');
     assert(!await page.isVisible('#output'));
     assert(!await page.isVisible('#bot'));
@@ -379,6 +413,11 @@ async function check(mode) {
     assert(!await reader.isVisible('#workspace'));
     assert.match(await reader.textContent('#problem'), /revoked/);
     await reader.goto(server.origin + '/issues/');
+    await reader.waitForSelector('#implement');
+    assert.match(await reader.innerText('#hint'), /most votes first/);
+    await reader.click('#implement');
+    await reader.waitForSelector('#diff');
+    await reader.click('#cancel');
     await reader.click('#wire summary');
     await reader.click('#run');
     await reader.waitForSelector('#json', { timeout: 60000 });
@@ -399,7 +438,7 @@ async function check(mode) {
     assert.equal((await run('end', 'priority')).status(), 200);
     assert.equal((await rerun()).status(), 410);
     await bot.waitForSelector('#bot-demo');
-    assert.equal(await bot.innerText('#bot-ids'), '');
+    assert.equal(await bot.textContent('#bot-ids'), '');
     assert.equal(await bot.innerText('#bot-state'), 'Unavailable');
     await bot.close();
     assert.equal((await editor.request.get(api, { headers: auth })).status(), 410);
@@ -457,6 +496,11 @@ async function check(mode) {
     await raw.close();
     expectTraffic(history, 'PUT /act/issues:priority/code', 'GET /act/issues:priority');
     assert.equal((await run('end', 'priority')).status(), 200);
+    // The static homepage has no runtime marker and should offer the matching guided step.
+    await page.route(server.origin + '/', route => route.fulfill({ path: 'dist/index.html' }), { times: 1 });
+    await page.goto(server.origin + '/');
+    assert.equal(await page.innerText('.art .demo'), 'Guided REST:ACT demo');
+    assert.match(await page.innerText('.art .step'), /Apply in this tab/);
     await page.goto(server.origin + '/issues/?guided=1&implement=122');
     await page.waitForSelector('#diff');
     assert(await page.locator('#source').evaluate(el => el.readOnly));
@@ -468,7 +512,8 @@ async function check(mode) {
     assert(!await page.isVisible('#wire'));
     assert(!await page.isVisible('#proof'));
     assert(!await page.isVisible('#share'));
-    assert.match(await page.innerText('#change'), /No request sent/);
+    assert(await page.isVisible('#scores'));
+    assert.equal(await page.innerText('#kind'), 'Applied in this tab');
     assert(!await page.isVisible('#mobile-bot'));
     assert(!await page.isVisible('#bot'));
     assert.equal(await page.getAttribute('#app-guide', 'href'), '/start/app/');
@@ -498,10 +543,12 @@ async function check(mode) {
         assert.equal(await tab.innerText(), choice.label);
         const panel = article.getByRole('tabpanel');
         assert.equal(await panel.locator('h4').innerText(), choice.headline);
+        assert(!await panel.locator('.wire code').first().isVisible());
+        await panel.locator('.wire summary').press('Enter');
         const wire = await panel.locator('.wire').innerText();
         assert(wire.includes(choice.method + ' ' + callPath(choice)));
         assert(wire.includes(JSON.stringify(choice.result)));
-        await panel.locator('summary').first().press('Enter');
+        await panel.getByText('See the sample data and JavaScript', { exact: true }).press('Enter');
         const blocks = panel.locator('pre code');
         assert.deepEqual(JSON.parse(await blocks.nth(0).textContent()), choice.data);
         assert.equal(await blocks.nth(1).textContent(), choice.source);

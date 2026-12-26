@@ -13,11 +13,13 @@ export const GET: APIRoute = ({ site }) => {
 
 > REST:ACT is an open HTTP protocol for adding features to a site with its permission. An authorized user can install a small program called a verb on a resource. People and applications can then call it by URL using GET for a read-only function or POST for an action.
 
-Each verb is a WebAssembly component. The server runs it in a sandbox, by default with the permissions of whoever calls it, lets it use only the interfaces it imports and the server allows, and stops it when it runs out of time or memory. The protocol is specified in ${DRAFT.docname}, written as an Internet-Draft and not yet submitted to the IETF; it is not a standard. restactd is the reference server.
+The server runs each verb as a WebAssembly component in a sandbox. By default, it uses the caller’s permissions. A verb can use only the interfaces it imports and the server allows. The server stops a call when it runs out of time or memory.
+
+The experimental proposal ${DRAFT.docname} follows the Internet-Draft format. It hasn’t been submitted to the IETF or adopted as a standard. restactd is the reference server.
 
 ## Start with the issue tracker
 
-- [Try Acorn issue #122](${u(DEMO_URL)}): give older issues a point per day and compare the responses from GET /act/issues:priority
+- [Try Acorn issue #122](${u(DEMO_URL)}): give older issues a point per day and see which issue comes first. The live demo runs the rule on the server. The guided version shows preset results
 - [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
 - [Add REST:ACT to Express or Hono](${u('/start/app/')}): let the tracker and a morning triage bot use the same ranking
 
@@ -30,7 +32,7 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 - [Events](${u('/spec/events/')}): the extension draft for lifecycle hooks, subscriptions, schedules and delivery over Server-Sent Events
 - [Identity and delegation](${u('/spec/delegation/')}): the extension draft for ownership reassignment, path-scoped sub-tokens and grants
 - [Connectors](${u('/spec/connectors/')}): the extension draft for the secrets mount, mediated outbound calls, model completion and webhook delivery
-- [Model Context Protocol facet](${u('/spec/mcp/')}): the extension draft for the four MCP tools
+- [Model Context Protocol facet](${u('/spec/mcp/')}): six MCP tools for discovering and invoking verbs, listing and reading objects, and checking asynchronous operations
 - [HTTP verbs](${u('/spec/http-verbs/')}): the extension draft for request headers, response status and headers, and webhook signature verification
 - [Presentation verbs and their media type](${u('/spec/presentation-verbs/')}): application/vnd.restact.ui+json, the extension draft, normative
 - [Registries](${u('/spec/registries/')}): the registries the draft requests
@@ -38,7 +40,7 @@ Each verb is a WebAssembly component. The server runs it in a sandbox, by defaul
 ## Explanations
 
 - [What could you build?](${u('/examples/')}): five runnable examples with sample objects, JavaScript, HTTP requests and expected results
-- [Try the game club](${u('/club/')}): change a shared filter, restore it or add another rule
+- [Try the game club](${u('/club/')}): try a preset that skips last week’s game, restore the original filter or add a second rule
 - [Build the game filter](${u('/club/build/')}): JavaScript and HTTP walkthrough for an existing application
 - [The mutable web](${u('/introduction/')}): what REST:ACT is, why it exists, its design goals and the draft's status
 - [How REST:ACT works](${u('/how-it-works/')}): objects, data and verbs, addressing, and what a verb can reach

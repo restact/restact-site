@@ -80,7 +80,6 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
   const checkVisitor = workQueue(6, 0);
   let pool;
   let pendingPool;
-  let deletion = Promise.resolve();
   let retryAt = 0;
   let failures = 0;
   function backoff() {
@@ -91,7 +90,6 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
     const host = await (options.startHost ?? runtime)(mode, { cacheDir, concurrent });
     try {
       const current = await sharedHost(host);
-      current.copies = 0;
       pool = current;
       const started = Date.now();
       host.exited.then(() => {
@@ -102,7 +100,7 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
         if (Date.now() - started > 60_000) failures = 0;
         backoff();
         console.warn('Acorn host exited. Temporary sessions retired.');
-        const done = host.close();
+        const done = current.close();
         closing.add(done);
         done.catch(() => console.error('Failed to remove stopped host files.')).finally(() => closing.delete(done));
       });
@@ -114,14 +112,8 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
     const owner = session.pool;
     if (owner.copies >= maxProjects) await reclaim();
     if (owner.copies >= maxProjects) unavailable('All projects are in use. Your draft is still here. Try saving again shortly.', 10);
-    owner.copies++;
-    try {
-      session.engine = await owner.fork(data);
-      session.app = session.engine.app;
-    } catch (error) {
-      owner.copies--;
-      throw error;
-    }
+    session.engine = await owner.fork(data);
+    session.app = session.engine.app;
   }
   // All hosts use the same pinned runner. Share only its compiled image within this launcher.
   const cacheDir = mode === 'restactd' ? await mkdtemp(join(tmpdir(), 'acorn-cache-')) : undefined;
@@ -160,8 +152,8 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
     projects.delete(session.id);
     session.revoked = true;
     if (session.busy) return 'retiring';
-    await dispose(session);
-    return 'revoked';
+    const removed = await dispose(session);
+    return removed ? 'revoked' : 'retiring';
   }
 
   function renew(session) {
@@ -174,14 +166,12 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
 
   async function dispose(session) {
     projects.delete(session.id);
-    if (!session.engine) return;
-    // A single sweep can expire many objects. Avoid a burst of simultaneous deletes.
-    const done = shared ? deletion.then(() => session.engine.close()) : session.engine.close();
-    if (shared) deletion = done.catch(() => {});
+    if (!session.engine) return true;
+    const done = session.engine.close();
     closing.add(done);
     try {
-      await done;
-      if (shared) session.pool.copies--;
+      const removed = await done;
+      return !shared || removed;
     } finally {
       closing.delete(done);
     }
@@ -372,7 +362,6 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       try {
         await Promise.all([...closing, ...Array.from(projects.values(), dispose)]);
       } finally {
-        await deletion;
         await pool?.close();
         if (cacheDir) await rm(cacheDir, { recursive: true, force: true });
       }

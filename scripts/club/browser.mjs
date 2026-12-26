@@ -21,11 +21,16 @@ async function guided(origin) {
   page.on('request', req => { if (req.url().endsWith('/_club')) calls.push(req.url()); });
   try {
     await page.goto(origin + '/club/');
+    assert.equal(await page.innerText('#club-mode'), 'Guided REST:ACT demo');
     await shot(page, 'phone');
     await page.click('#edit-rule');
     await page.waitForSelector('#suggest');
     assert(await page.locator('#source').evaluate(el => el.readOnly));
     await page.click('#suggest');
+    assert.equal(await page.innerText('#save'), 'Apply in this tab');
+    assert(!await page.isVisible('#source'));
+    await page.click('#program summary');
+    assert.equal(await page.inputValue('#source'), skip);
     await shot(page, 'phone-edit');
     await page.click('#save');
     await titles(page, 'Red Moon');
@@ -64,6 +69,7 @@ async function check(mode) {
     if (mode === 'restact-js') await guided(server.origin);
     await page.goto(server.url);
     await titles(page, 'Kites, Red Moon');
+    assert.equal(await page.innerText('#club-mode'), 'Live REST:ACT demo');
     await shot(page, 'home');
     await page.click('#plus');
     await titles(page, 'Kites, Night Ferry');
@@ -105,10 +111,12 @@ async function check(mode) {
     await page.waitForSelector('#failure:not(:empty)');
     assert.equal(await page.inputValue('#source'), 'function invoke(');
     await page.click('#suggest');
+    assert.equal(await page.innerText('#save'), 'Save change to server');
     await shot(page, 'edit');
     assert.equal(await page.inputValue('#source'), skip);
     await page.click('#save');
     await titles(page, 'Red Moon');
+    assert.match(await page.innerText('#effect'), /suggests Red Moon/);
     await shot(page, 'saved');
     await stale.click('#save');
     await stale.waitForSelector('#compare');

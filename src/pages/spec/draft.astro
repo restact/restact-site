@@ -10,7 +10,7 @@ const f = doc.front;
 if (f.docname !== DRAFT.docname) throw new Error(`site.config DRAFT.docname (${DRAFT.docname}) differs from the draft's front matter (${f.docname})`);
 const source = JSON.parse(readSpec('SOURCE.json')) as { commit: string; date: string };
 const sourceUrl = `${SPECS_REPO}/blob/main/${DRAFT_FILE}`;
-const summary = 'The REST:ACT draft: addressing, methods, capabilities, resource limits, composition and discovery. An Internet-Draft, not yet submitted; not a standard.';
+const summary = 'Read the proposed REST:ACT requirements for addressing, HTTP methods, capabilities, resource limits, composition and discovery.';
 /* Structured data: the draft as a technical article, dated by the specification repository commit it is rendered from. */
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -34,7 +34,7 @@ const sideItems = [
 
 <Docs
   title={f.title}
-  description={`${DRAFT.status}. It is not a standard. This is the normative text of the protocol, rendered from the Markdown source.`}
+  description="This draft defines the core rules for calling verbs over HTTP. Start with Conformance and Feature Discovery to see which requirements apply to every server."
   summary={summary}
   type="article"
   jsonLd={jsonLd}
@@ -67,6 +67,7 @@ const sideItems = [
       yet been submitted to the IETF, and it is not a standard.
     </p>
     <div class="actions">
+      <a class="btn" href="#conformance">Read the requirements</a>
       <a class="btn" href={sourceUrl}>Source on GitHub</a>
       <a class="btn" href="/spec/">Section map and registries</a>
     </div>

@@ -3,15 +3,17 @@ import { randomBytes } from 'node:crypto';
 import { project, fail } from './project.mjs';
 import { initial, original } from '../../src/lib/issues.ts';
 
-export async function privateProject(host) {
+async function privateProject(host, retire) {
   const id = randomBytes(16).toString('hex');
   const object = 'issues' + id;
   const request = (path, init, role = 'editor') => host.request(path, init, role + id);
-  async function close() {
+  async function remove() {
     // Strict object binding removes all of this project's verbs with the object.
     const response = await request('/act/' + object, { method: 'DELETE' });
     if (!response.ok && response.status !== 404) throw Error('Project cleanup failed: ' + response.status);
   }
+  let retiring;
+  const close = () => retiring ??= retire(remove);
   try {
     return { app: await project(request, { object, reader: 'reader' + id }), close };
   } catch (error) {
@@ -24,6 +26,42 @@ export async function sharedHost(host) {
   // Never expose a mutation method on the original. Every GET still runs on restactd.
   const base = await project(host.request, { sample: true });
   const views = await base.describe();
+  let copies = 0;
+  let stopped = false;
+  let deletion = Promise.resolve();
+  const retries = new Set();
+
+  // Serialize deletes, including failed first saves. A retry holds its slot but
+  // leaves the queue free for other projects while it waits.
+  function retire(remove, delay = 1000) {
+    deletion = deletion.then(async () => {
+      if (stopped) return false;
+      try {
+        await remove();
+        copies--;
+        return true;
+      } catch {
+        if (stopped) return false;
+        if (delay === 1000) console.warn('Acorn project cleanup failed. Retrying.');
+        const timer = setTimeout(() => {
+          retries.delete(timer);
+          retire(remove, Math.min(30000, delay * 2));
+        }, delay);
+        retries.add(timer);
+        return false;
+      }
+    });
+    return deletion;
+  }
+
+  async function close() {
+    stopped = true;
+    for (const timer of retries) clearTimeout(timer);
+    retries.clear();
+    await deletion;
+    await host.close();
+  }
+
   function sample() {
     // Public reads still have per-caller quotas. The owner only seeds the example.
     const id = randomBytes(16).toString('hex');
@@ -37,7 +75,8 @@ export async function sharedHost(host) {
     if (data.action === 'save' && (data.name !== initial || data.tag !== views[0].tag)) {
       fail(412, 'The saved rule has changed.');
     }
-    const copy = await privateProject(host);
+    copies++;
+    const copy = await privateProject(host, retire);
     try {
       if (data.action === 'save') {
         // A conditional tag can be scoped to its object. Verify both versions.
@@ -52,5 +91,5 @@ export async function sharedHost(host) {
       throw error;
     }
   }
-  return { sample, fork, close: host.close };
+  return { sample, fork, close, get copies() { return copies; } };
 }

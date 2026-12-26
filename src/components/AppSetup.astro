@@ -16,9 +16,9 @@ const frameworks = [
   {frameworks.map(f => (
     <Fragment slot={f.id}>
       <div class="setup">
-        <p>Run in the same terminal. Keep the tarballs in <code>vendor/</code> so pnpm can reinstall them.</p>
+        <p>Run these commands in the same terminal. They create <code>acorn-{f.id}</code> and switch to it. Keep the packages in <code>vendor/</code> so pnpm can reinstall them.</p>
         <CodeBlock code={setup(f.id)} label="shell" lang="bash" wrap />
-        <p>Save the {f.label} app in this new directory. The two lines that connect it to REST:ACT are already included.</p>
+        <p>Download <strong>server.mjs</strong> into that folder. These two lines are already in the {f.label} app. They publish the issue data and connect the REST:ACT routes.</p>
         <CodeBlock lang="js" code={f.source.split('\n\n').find(block => block.startsWith('await publishIssues('))} copy={false} />
         <TutorialFile name="server.mjs" source={f.source} />
       </div>

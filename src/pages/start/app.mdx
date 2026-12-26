@@ -18,13 +18,15 @@ import serverCore from '../../tutorial/restact.mjs?raw';
 
 ## One rule for the tracker and the bot
 
-The tracker and the morning triage bot ask the server for the same ordered IDs. The bot needs only the first one.
+Acorn is an issue tracker. Its morning triage bot reports the first issue on the list. When the team changes the ranking, how can the bot keep up?
 
 <Triage />
 
+The tracker and the bot ask the same server function for issue numbers in order. The tracker displays the whole list. The bot looks up the first title. You’ll build a two-issue version of this example below.
+
 ## What changes in my app?
 
-Keep **`GET /issues`** for titles and records. Mount REST:ACT at **`/restact`** in the same Node process. Give it a snapshot with three fields per public issue.
+Keep **`GET /issues`** for titles and records. Add REST:ACT at **`/restact`** in the same Node process. Give the ranking function only the fields it needs from each public issue.
 
 ```json
 {"items":[
@@ -33,11 +35,11 @@ Keep **`GET /issues`** for titles and records. Mount REST:ACT at **`/restact`** 
 ]}
 ```
 
-In this app, the mount adds a prefix to Acorn’s URL. The maintainer can add **`GET /restact/act/issues:priority`**. It returns IDs in order. Your UI still chooses the titles, links and layout. The initial integration takes an app deployment. Later edits to the ranking travel over HTTP.
+The first deployment adds REST:ACT to your app. A maintainer can then install a ranking function at **`GET /restact/act/issues:priority`**. The extra `/restact` at the start is the prefix you chose. Later, the maintainer can change the ranking over HTTP without redeploying the app.
 
 ## Try it in a small app
 
-Use the latest Node 24 release, pnpm 12, Git and a POSIX shell. Start in a scratch directory. The packages are still distributed from source. Build the pinned revision once, then install its local packages in a separate app.
+You’ll need the latest Node 24 release, pnpm 12, Git and a POSIX shell. Start in an empty directory. Build the pinned version of restact-js from source, then choose **Express** or **Hono** below.
 
 ```sh
 git clone https://github.com/restact/restact-js
@@ -54,7 +56,7 @@ RESTACT_JS="$PWD/restact-js"
 
 ## Give the maintainer an identity
 
-Save **restact.mjs** beside **server.mjs**. It creates one core and one worker pool for the app. On startup, the app publishes the two rows using a local maintainer token. The maintainer owns the object and can install a function on it. No site-wide operator grant is needed.
+Save **restact.mjs** beside **server.mjs**. It sets up REST:ACT and a pool of workers. When you start the app, it saves the two issues under a local maintainer account. That account owns the data and can install the ranking function without site-wide operator permissions.
 
 <TutorialFile name="restact.mjs" source={serverCore} />
 
@@ -78,7 +80,7 @@ The first response includes titles. The second matches the snapshot above. The u
 
 ## Run the bot locally
 
-Keep your server running. The local app starts with only two issues and no ranking. Save both files in your working directory. The client installs and edits the function. The bot only reads. Run both in the terminal with the exported token.
+Keep the server running. In the second terminal, switch to the folder containing **server.mjs** and save both files there. **client.mjs** installs and edits the rule. **bot.mjs** reads the result and prints a headline.
 
 <TutorialFile name="client.mjs" source={client} />
 

@@ -10,13 +10,17 @@ import { issues, original, proposals } from '../../lib/issues';
 import Callout from '../../components/Callout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 
-[Try it in the browser](#check-it-without-the-tracker) · [Run it locally](#run-it-locally) · [Adapt it to your app](#bring-it-to-an-existing-app)
+[Check the live result](#check-it-without-the-tracker) · [Run it locally](#run-it-locally) · [Adapt it to your app](#bring-it-to-an-existing-app)
 
 ## Check it without the tracker
 
-In <a href={DEMO_URL}>issue #122</a>, a bug with 42 votes has waited 90 days. Change `return issue.votes` to `return issue.votes + issue.daysOpen`. The bug scores 132, enough to beat the dark theme’s 90.
+How can you tell the server sorted the issues? Ask it for the list directly, then change the rule in Acorn and ask again.
 
-1. In the live tracker, choose **Save to server** if you haven’t already.
+<a href={DEMO_URL}>Open feature request #122 in Acorn</a>. It gives each issue one extra point per day. The export bug (#123) has 42 votes and has been open 90 days. That gives it 132 points. The dark theme (#124) has 84 votes and 6 days, for 90 points.
+
+These steps use the live demo. If you’re in the guided demo, you can [run the exercise locally](#run-it-locally) to send real requests.
+
+1. In the live tracker, choose **Save change to server** if you haven’t already.
 2. Choose **Open raw JSON** (**Raw JSON** on a phone). The new tab requests `GET /act/issues:priority` directly. The bug leads the list, `[123,124,…]`.
 3. Back in Acorn, choose **Restore previous rule**. On a phone, choose **Compare** to find it. Refresh the JSON tab. The same URL now returns `[124,123,…]`.
 
@@ -24,11 +28,19 @@ In <a href={DEMO_URL}>issue #122</a>, a bug with 42 votes has waited 90 days. Ch
   The JSON tab has no tracker code to sort the list. The server runs your function on each request. Acorn uses the IDs to display the titles.
 </Callout>
 
-For a second check, open #122 and save the suggestion again. Choose **Run the triage bot** beside the JSON link. Its preview should lead with the export bug. Restore the previous rule in Acorn, then choose **Run the bot again** in the other tab. The same bot now leads with the dark theme.
+<details>
+<summary>What will the morning triage bot report?</summary>
 
-To let someone else read the view, expand **Try it in another browser**, create a read-only link and open it in a private window.
+Open #122 and save the suggestion again. Choose **Run the triage bot**. The preview should lead with the export bug. Restore the previous rule in Acorn and choose **Run the bot again** in the other tab. The same bot now leads with the dark theme.
 
-**Using the guided demo?** Its presets run in this tab only. [Run the exercise locally](#run-it-locally) to send real requests.
+</details>
+
+<details>
+<summary>What will another reader see?</summary>
+
+Expand **Share a read-only link**, create a link and open it in a private window. Change the rule in Acorn, then choose **Run again on the server** in the private window.
+
+</details>
 
 ## What goes over the wire?
 
@@ -36,7 +48,7 @@ Open **Developer Tools → Network** on the live tracker. Filter by `/act/` and 
 
 1. Save #122 with the default settings. Select `PUT /act/issues:priority/code` and inspect its request body. You’ll see the JavaScript you saved.
 2. Select the next `GET /act/issues:priority` and open **Response**. The server returns an array of IDs. Compare the first two with the issue list.
-3. Implement #114 and choose **Add view on server**. Look for `POST /act/modules?verb=issues:unanswered…` and `GET /act/issues:unanswered`. Switch between the two views. Each selection makes one GET.
+3. Open #114 under **What’s next?** and choose **Review the suggested rule**, then **Add view on server**. Look for `POST /act/modules?verb=issues:unanswered…` and `GET /act/issues:unanswered`. Switch between the two views. Each selection makes one GET.
 
 <details>
 <summary>Why two ways to save?</summary>
@@ -125,7 +137,7 @@ When discovery advertises `verb-conditional-requests`, send `If-None-Match: *` o
 
 ## Give contributors another option
 
-For #119, download <a href="/issues/files/first.js" download>first.js</a>. New contributors want small tasks. Maintainers still need their priority list.
+New contributors want a list of tasks labeled “good first issue”. Maintainers still need their priority list. To give each group its own view, download <a href="/issues/files/first.js" download>first.js</a> for request #119.
 
 <CodeBlock lang="js" label="first.js" code={proposals[1].source} />
 
@@ -136,7 +148,7 @@ curl -fsS -H "$auth" "$BASE/.well-known/restact"
 curl -fsS -H "$auth" "$BASE/act/issues:firstIssues"
 ```
 
-Look for both routes in discovery. The new one returns `[116,110]`. Acorn builds its menu from the discovered functions it has approved. A CLI could use the same one without building a menu.
+Look for both routes in discovery. The new one returns `[116,110]`, the keyboard shortcut fix and the sample configuration. Acorn lists approved functions in its View menu. A command-line client can call the same functions directly.
 
 ## Bring it to an existing app
 

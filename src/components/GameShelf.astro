@@ -9,7 +9,6 @@ import GameArt from './GameArt.astro';
       <path d="M12 7.5h2M7 12v2m2 2v2m8 0v-2m2-2v-2" stroke-width="2.6"/>
     </svg>
     Friday Game Club
-    <span id="club-mode">Guided demo</span>
   </header>
   <div class="panel">
     <h2 id="question">What can we play?</h2>
@@ -61,7 +60,6 @@ import GameArt from './GameArt.astro';
     padding: 14px 6%; letter-spacing: -.025em;
   }
   header svg { color: var(--signal); }
-  header span { margin-left: auto; color: var(--ink-3); font-size: .815rem; font-weight: 500; letter-spacing: 0; }
   .panel { padding: 5.6% 6% 5%; }
   h2 { font-size: clamp(1.55rem, 6.2cqw, 2.15rem); letter-spacing: -.043em; }
   .tools { justify-content: space-between; margin: 20px 0; gap: 10px; flex-wrap: wrap; }
@@ -89,7 +87,6 @@ import GameArt from './GameArt.astro';
   .edit[hidden], :global(html:not(.js)) .players button { display: none; }
   @container (max-width: 430px) {
     header { font-size: .905rem; padding: 12px 4.5%; gap: 6px; }
-    header span { font-size: .74rem; }
     .panel { padding: 20px 4.5%; }
     ul { gap: 9px; }
     li div { display: grid; padding: 8px 10px; }

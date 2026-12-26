@@ -190,6 +190,93 @@ test('service requires an explicit hosting configuration and fails closed withou
   await assert.rejects(configuration({ ...env, ACORN_GUIDED_ONLY: '0' }), /credential/);
 });
 
+// Exercise the shared launcher without requiring restactd or waiting for real backoff.
+async function cleanupServer(t, remove) {
+  const sources = new Map();
+  const host = {
+    exited: new Promise(() => {}), close: async () => {},
+    async request(path, init = {}) {
+      if (path === '/.well-known/restact') {
+        return Response.json({ service: { features: [] }, verbs: Array.from(sources.keys(), route => ({ route })) });
+      }
+      if (path.startsWith('/act/modules?')) {
+        const route = new URL(path, origin).searchParams.get('verb');
+        sources.set(route, init.body);
+      }
+      const [, , route, property] = path.split('/');
+      if (property === 'meta') return Response.json({ route, verb: { kind: 'function' } });
+      if (property === 'code') return new Response(sources.get(route));
+      if (init.method === 'DELETE') return remove(path);
+      return new Response(null, { status: 204 });
+    },
+  };
+  const access = settings(config, async () => Response.json({ success: true, action: 'acorn_open', hostname: 'acorn.example' }));
+  const server = await serve('restactd', undefined, 1, undefined, { access, startHost: async () => host });
+  t.after(() => server.close());
+  const start = async () => {
+    const res = await send(server, '/_issuetracker', { ...open, proof: 'test' });
+    assert.equal(res.status, 200);
+    return { Cookie: res.headers['set-cookie'][0].split(';')[0] };
+  };
+  const create = (headers, source = proposals[0].source) => send(server, modulePath('newView'), source,
+    { ...headers, 'Content-Type': 'text/javascript', 'If-None-Match': '*' });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const advance = async ms => {
+    t.mock.timers.tick(ms);
+    await sleep(0); // Let the queued DELETE finish.
+  };
+  return { server, start, create, advance };
+}
+
+test('failed cleanup holds one slot until a retry confirms deletion', async t => {
+  const deletes = [];
+  const { server, start, create, advance } = await cleanupServer(t, path => {
+    deletes.push(path);
+    if (deletes.length === 1) throw Error('Connection lost');
+    if (deletes.length === 2) return new Response(null, { status: 503 });
+    if (deletes.length === 3) return new Response(null, { status: 404 });
+    return new Response(null, { status: 204 });
+  });
+  const first = await start();
+  assert.equal((await create(first)).status, 200);
+  const ended = await send(server, '/_issuetracker', { ...open, action: 'end' }, first);
+  assert.equal(ended.status, 200);
+  assert.equal((await send(server, '/act/issues:priority', null, first)).status, 410);
+  assert.equal(server.status().sessions, 0);
+  assert.equal(server.status().copies, 1);
+  const next = await start();
+  assert.equal((await create(next)).status, 503);
+  await advance(1000);
+  assert.equal(deletes.length, 2);
+  await advance(1999);
+  assert.equal(deletes.length, 2);
+  assert.equal(server.status().copies, 1);
+  await advance(1);
+  assert.deepEqual(deletes, [deletes[0], deletes[0], deletes[0]]);
+  assert.equal(server.status().copies, 0);
+  assert.equal((await create(next)).status, 200);
+  assert.equal(server.status().copies, 1);
+});
+
+test('failed first saves and operator revocations retry cleanup without replaying edits', async t => {
+  let attempts = 0;
+  const { server, start, create, advance } = await cleanupServer(t, () =>
+    new Response(null, { status: ++attempts % 2 ? 503 : 204 }));
+  const editor = await start();
+  assert.equal((await create(editor, ' ')).status, 400);
+  assert.equal(server.status().copies, 1);
+  await advance(1000);
+  assert.equal(server.status().copies, 0);
+  const saved = await create(editor);
+  assert.equal(saved.status, 200);
+  assert.equal(await server.revoke(saved.headers['x-acorn-report']), 'retiring');
+  assert.equal(server.status().sessions, 0);
+  assert.equal(server.status().copies, 1);
+  await advance(1000);
+  assert.equal(server.status().copies, 0);
+  assert.equal(attempts, 4);
+});
+
 test('a report identifies just one session, and only the local socket can retire it', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'acorn-operator-'));
   const socket = join(dir, 'operator.sock');

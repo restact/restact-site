@@ -38,6 +38,10 @@ export function init() {
   const reader = preview !== null;
   const host = document.querySelector<HTMLMetaElement>('meta[name=club-runtime]');
   const runtime = reader || host?.hasAttribute('data-editor') ? host?.content : undefined;
+  if (runtime) {
+    write('club-mode', 'Live REST:ACT demo');
+    el('club-mode').classList.add('live');
+  }
   const demo = readDemo();
   const source = el<HTMLTextAreaElement>('source');
   const rule: Rule = url.searchParams.get('rule') === rules[1] ? rules[1] : rules[0];
@@ -80,18 +84,26 @@ export function init() {
     write('empty', result.error || 'No games match. Try another player count.');
     show('empty', !ids.length);
     write('matches', players + ' players. ' + (names.join(', ') || el('empty').textContent));
-    write('club-mode', reader ? 'Read only' : runtime || 'Guided demo');
     if (reader) return;
     show('record', true);
     const repeat = names.includes(result.last);
-    write('why', repeat ? 'Why is ' + result.last + ' still here?' : 'What about a rematch?');
+    write('why', repeat ? 'Why is ' + result.last + ' still here?' : 'What happens with four players?');
     write('story', repeat
-      ? result.last + ' fits your group, but you played it last week. The club records the last game. Its filter only checks the player count.'
-      : 'Try four players and set last week’s game to Kites. The filter only checks the player count, so Kites comes up again.');
+      ? result.last + ' fits your group of ' + players + '. You played it last week, but the filter only checks the player count.'
+      : 'Set Players to 4 and choose Kites as last week’s game. The club suggests it again because the filter only checks the player count.');
+    const effect = result.source === skip
+      ? 'The filter leaves out last week’s game, ' + result.last + '. Try changing the game record.'
+      : result.source === extra
+        ? 'This filter checks for both ' + players + ' and ' + (players + 1) + ' players.'
+          + (rule === rules[1] ? ' Choose Player count to compare the first rule.' : '')
+        : result.source === starter ? 'The original filter checks only the player count. Last week’s game can appear again.'
+        : 'Try another player count to see how your rule handles it.';
+    write('effect', result.error ? 'The saved rule couldn’t return a valid list. Edit it again or restore the previous version.'
+      : (names.length ? 'For ' + players + ' players, the club suggests ' + names.join(' and ') + '. ' : 'No games match. ') + effect);
     write('next', runtime ? (result.link
       ? 'Refresh the read-only link to check the result as a club member.'
       : 'Create a read-only link to check the result as a club member.')
-      : 'This example runs in your tab. On a server, anyone using this rule gets the new result on their next request.');
+      : 'Only this tab changed. On a live server, other members would see the new suggestions when they refresh.');
     el<HTMLSelectElement>('game').value = result.last;
     if (runtime) {
       show('share', true);
@@ -173,9 +185,10 @@ export function init() {
     return;
   }
   if (runtime) {
-    write('mode', 'Local editor · This club and its links last until the server stops.');
+    write('mode', 'You’re editing a local club. Its links work until the server stops.');
     write('first-tip', 'Create a read-only link before saving, then refresh it in a second browser to see the change.');
-    write('http-title', 'See the HTTP requests');
+    write('http-title', 'Under the hood · HTTP requests on ' + runtime);
+    write('program-label', 'Edit the JavaScript');
     source.readOnly = false;
     show('download', true);
   }
@@ -201,15 +214,19 @@ export function init() {
     show('compare', false);
     write('target', 'shelf:' + target() + ' · JavaScript');
     write('edit-title', adding ? 'Room for one more?' : rule === 'fits' ? 'Edit the player filter' : 'Edit the second rule');
-    write('hint', (adding ? 'Change the upper bound to include one extra player.' : 'Return game IDs. Try leaving out last week’s game.')
-      + (runtime ? ' You can also type your own JavaScript.' : ' Choose a preset below.'));
+    const program = el<HTMLDetailsElement>('program');
+    program.open = !!runtime;
+    write('hint', (adding ? 'Try a filter that leaves room for a friend.'
+      : 'Should the club suggest ' + state.last + ' two weeks in a row?')
+      + (runtime ? ' You can also write your own JavaScript.' : ' Choose a preset below.'));
     write('suggest', adding ? 'Allow one more player' : 'Skip the last game');
-    write('save', adding ? (runtime ? 'Upload new rule' : 'Add rule') : 'Save rule');
-    const effect = adding ? 'Creates shelf:roomForOneMore with its own link. The player filter stays as it is.'
-      : 'Replaces shelf:' + rule + ' for everyone using this rule. The link and permissions stay the same.';
-    write('scope', runtime ? effect + (adding ? ' Only you and readers you invite can use it here.' : ' Readers may see different results.')
-      + (adding && !state.privateUpload ? ' This runtime can expose source on upload. Use sample code only.' : '')
-      + (!state.conditional ? ' Use one editor at a time.' : '') : 'In this tab only. ' + (adding ? 'The two filters will have separate links.' : 'The shelf and link stay the same.'));
+    write('save', runtime ? (adding ? 'Add rule to server' : 'Save change to server') : 'Apply in this tab');
+    const effect = adding ? 'The new filter gets its own link. Only you and readers you invite can use it here.'
+      : 'Readers will see the new suggestions at the same link. Permissions stay the same.';
+    write('scope', runtime ? effect
+      + (adding && !state.privateUpload ? ' This server can expose source on upload. Use sample code only.' : '')
+      + (!state.conditional ? ' Use one editor at a time.' : '')
+      : adding ? 'Both filters will be available in this tab.' : 'This changes the filter in this tab. The game record stays the same.');
     preset(adding ? extra : state.source!);
     requestAnimationFrame(() => button('suggest').focus({ preventScroll: true }));
     el('edit').scrollIntoView({ block: 'nearest' });
@@ -218,12 +235,8 @@ export function init() {
   function outcome(title: string) {
     edited = true;
     panel('after');
+    if (!runtime) write('mode', 'This demo uses presets. Changes stay in this tab.');
     write('outcome', state.error ? 'Check the saved rule' : title);
-    write('effect', state.error ? 'The saved rule couldn’t return a valid list. Edit it again or restore the previous version.'
-      : rule === 'roomForOneMore' ? 'This rule has its own link. Use Player count to check the first rule.'
-      : state.source === skip ? 'The filter now reads last week’s game. Change the record and watch which game comes back.'
-      : 'Try a different player count to see how the saved rule responds.');
-
   }
   function store() {
     try { sessionStorage.setItem(storage, JSON.stringify(demo)); }
@@ -256,7 +269,7 @@ export function init() {
     }
     lastRequest = 'PUT ' + path(name) + '/code\n\n';
     await refresh();
-    outcome(action === 'restore' ? 'Previous rule restored' : 'Same link, updated rule');
+    outcome(action === 'restore' ? 'Previous rule restored' : runtime ? 'Rule saved on the server' : 'Rule applied in this tab');
     el('outcome').focus({ preventScroll: true });
     document.querySelector('.desk')!.scrollIntoView({ block: 'start' });
   }
@@ -267,7 +280,7 @@ export function init() {
   bind('suggest', () => preset(adding ? extra : skip));
   bind('original', () => preset(starter));
   bind('save', () => save(adding ? 'create' : 'save'));
-  bind('review', () => { base = state; show('compare', false); source.focus(); });
+  bind('review', () => { base = state; show('compare', false); el<HTMLDetailsElement>('program').open = true; source.focus(); });
   bind('restore', () => { base = state; return save('restore'); });
   bind('cancel', () => { panel(edited ? 'after' : 'lesson'); link('edit-rule').focus(); });
   bind('record-game', async () => {

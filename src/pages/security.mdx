@@ -27,7 +27,9 @@ content-type: application/problem+json
 { …, «"restact_code"»: ‹"cpu-budget"› }
 `);
 
-Suppose a colleague shares a verb that searches project notes. When you use it, you should see only the notes you can read. The server checks your access even if your colleague wrote the code and has access to every project.
+A colleague can read every project’s notes. You can read two projects. If you run a search they wrote, whose notes can it see?
+
+By default, the server checks **your** access. The search can read at most those two projects. The search’s own permissions and each project’s rules can narrow that further.
 
 ## The four rules
 
@@ -38,48 +40,64 @@ Suppose a colleague shares a verb that searches project notes. When you use it, 
 
 ### Capabilities are an import list
 
-Because the manifest is the import list of the component, it can be read from the uploaded bytes without running them. The standard interfaces are `host` (logging), `identity` (a read-only view of the caller), `object`, `compose`, `event` and `llm`; the last four are gated and a server grants them by policy. The package `rest-act:plugin` only grows. A new capability is a new interface, or a new method with its own feature token, so a component built against an earlier set keeps linking, and a client can read the discovery document before upload to learn whether a component's imports are all supported.
+Before running a verb, the server can read the list of interfaces it imports directly from the WebAssembly component. A search that reads notes needs the `object` interface.
+
+The standard interfaces include `host` for logging and `identity` for reading caller information. Four others require a grant under server policy. They let a verb work with objects (`object`), call other verbs (`compose`), publish events (`event`) or request a model completion (`llm`).
+
+New capabilities extend `rest-act:plugin` with another interface or a method with its own feature token. Earlier components keep working. A client can check the discovery document for support before uploading.
 
 ## Whose authority a verb carries
 
-For a default call, the server checks the caller's permissions on the targets the verb touches, the capabilities the verb declared, and the policy of each target object. All three must allow the operation.
+For the search to read a note, you must have access, the verb must have permission to read objects, and the note’s policy must allow the read.
 
 <Venn />
+
+If you schedule the search to run each morning, the server uses a limited version of your identity when it runs.
 
 | Case | Runs as | Compute charged to |
 |---|---|---|
 | An ordinary call | The caller | The caller |
-| A trigger or schedule | The principal that registered it, attenuated to the subject only: no roles, groups, scopes or claims | The registrant |
-| A verb deployed with the `runs-as-owner` opt-in | The owner of the verb, attenuated the same way | The real caller |
+| A trigger or schedule | Only the registrant’s subject, without roles, groups, scopes or claims | The registrant |
+| A verb deployed with the `runs-as-owner` opt-in | Only the owner’s subject, with the same restrictions | The real caller |
 | A request with a delegated token | The grant's subject, bounded by the grant | The subject |
 
-The owner's opt-in is a setuid-style switch and is deliberately narrow. The owner makes it at deploy time, the execute policy is still checked against the real caller, the server advertises `runsAs: "owner"` in the verb's descriptor so callers know the verb does not act as them, and cost still lands on the real caller. A verb that opts in has to treat its input as untrusted, and the server must not hand the verb the real caller's identity through a channel the caller could forge.
+<details>
+<summary>What changes when a verb runs as its owner?</summary>
 
-Ownership is fixed: nobody can be made the owner of an existing resource. That rule exists because code that runs under its owner's authority must only ever run as a principal who chose it. A server may offer an operator recovery act, advertised as `admin-reown`, which reassigns a named owner's resources and strips the `runs-as-owner` opt-in from each moved verb.
+The owner must opt in at deployment. The server advertises `runsAs: "owner"` in the descriptor. It still checks whether the real caller may run the verb and charges that caller for the work.
+
+The verb must treat its input as untrusted. The server must never pass along the real caller’s identity through a channel the caller could forge.
+
+Ownership is normally fixed so that a verb can run only as an owner who chose that behavior. A server may advertise `admin-reown` for operator recovery. It transfers a named owner’s resources and removes the `runs-as-owner` opt-in from every verb it moves.
+
+</details>
 
 ### Identity and policy
 
-A client authenticates with an OAuth 2.0 bearer token, typically a JWT carrying a subject and optional scopes and claims. A request without acceptable credentials for a protected operation gets `401`, and an authenticated request that lacks permission gets `403`. Authorization is a policy of allow and deny rules attached to an object or a verb. Each rule names subject matchers (`public`, `owner`, `sub:`, `role:`, `group:`, `scope:`, `claim:`) bound to fixed claims of the token, so two servers evaluate the same policy the same way.
+A client presents an OAuth 2.0 bearer token, typically a JWT. It identifies the caller and can include scopes and claims. If the server refuses a protected request, check the status code.
+
+- **401** means the server needs valid credentials.
+- **403** means the server recognizes the caller but denies this operation.
+
+Each object or verb can have allow and deny rules. They can name the public, the owner or match a subject, role, group, scope or claim. The draft defines the matchers (`public`, `owner`, `sub:`, `role:`, `group:`, `scope:`, `claim:`) so servers interpret the same policy consistently.
 
 ## Calls between verbs
 
-A verb may call other verbs only through the `compose` interface, and the server enforces five rules.
+Publishing a document can involve several calls. In this example, `publish` asks `render` to prepare the document, `render` calls `wordCount`, and `publish` adds the document to a feed. All four calls share one budget on this server.
 
 <BudgetFigure />
 
-A verb names every verb it may call. A call to anything else is refused before it runs, and the call graph can be read from the verb's metadata.
+Verbs can call each other only through `compose`. The server enforces five rules.
 
-A callee runs with no more authority than its caller. The one exception is a callee that itself carries the owner's `runs-as-owner` opt-in, and cost still lands on the real caller.
-
-Every invocation in a request tree draws on one shared budget. A sub-invocation never gets a fresh one, so a deep or wide tree costs about one call's budget.
-
-Depth and fan-out are bounded and cycles are detected. Exceeding the depth or finding a cycle returns `508`.
-
-A function may not call an action, and may not write: `object.set` and `event.publish` from a function return `403` with `restact_code` `forbidden-side-effect`. A `GET` therefore stays free of side effects and safe to cache. A server should also refuse at deploy, with `400 invalid-call-graph`, a function that declares a call to an action it already knows.
+1. **Declare calls in advance.** The server refuses undeclared calls before they run. You can trace the allowed calls in the verb’s metadata.
+2. **Check permission at each step.** A called verb normally has at most the authority of its caller. The exception is a verb with its own `runs-as-owner` opt-in. The real caller still pays for the work.
+3. **Share the budget.** Calling `wordCount` spends some of the time and compute left for `publish`. It gets no fresh allowance.
+4. **Limit the number and depth of calls.** The server also checks for cycles. A cycle or an excessive depth returns `508`.
+5. **Keep functions read-only.** A function can’t call an action. Attempts to use `object.set` or `event.publish` return `403` with `forbidden-side-effect`. This keeps GET safe to cache. At deployment the server should reject a function that declares a call to a known action with `400 invalid-call-graph`.
 
 ## Resource limits
 
-The draft requires a wall-clock limit and recommends a separate compute limit. Counting instructions does not stop a verb that stalls without computing, and a timer alone is not deterministic. Each breach has its own status code.
+A stalled search can use up time while doing almost no computing. A tight loop can burn through its compute budget first. The draft requires time and memory limits and recommends a separate compute limit. A timer alone can give different results from one run to the next.
 
 | Limit | Status | restactd default |
 |---|---|---|
@@ -87,13 +105,22 @@ The draft requires a wall-clock limit and recommends a separate compute limit. C
 | Compute (fuel) | `429` | 200,000,000 |
 | Memory | `507` | 32 MiB |
 
-A verb that asks for more at deploy time, with `?fuel=`, `?mem_mb=` or `?wall_ms=`, is clamped to the operator's ceilings, `RESTACT_MAX_VERB_FUEL`, `RESTACT_MAX_VERB_MEMORY_MB` and `RESTACT_MAX_VERB_WALL_MS`. Operators can also cap a tenant's cumulative compute and calls over a window with `RESTACT_QUOTA_FUEL`, `RESTACT_QUOTA_CALLS` and `RESTACT_QUOTA_WINDOW_SECS`. Triggers, subscriptions and schedules count against the quota of the principal who registered them.
+The following example shows restactd stopping a loop that used up its compute budget. Look for `cpu-budget` in the response.
 
 <CodeBlock variant="terminal" html={spin} />
 
+<details>
+<summary>How can an operator set limits across calls?</summary>
+
+When a verb requests `?fuel=`, `?mem_mb=` or `?wall_ms=` at deployment, restactd caps the request at the corresponding operator ceiling. These are `RESTACT_MAX_VERB_FUEL`, `RESTACT_MAX_VERB_MEMORY_MB` and `RESTACT_MAX_VERB_WALL_MS`.
+
+Use `RESTACT_QUOTA_FUEL`, `RESTACT_QUOTA_CALLS` and `RESTACT_QUOTA_WINDOW_SECS` to limit a tenant’s total compute and calls over a period. Triggers, subscriptions and schedules count against the quota of the person or service that registered them.
+
+</details>
+
 ## Credentials the server handles
 
-Some optional features let a server hold or spend a credential on someone's behalf. Each is advertised by its own feature token in the discovery document, and a client does not assume one the server does not list.
+A server can offer several ways to share access or use credentials on someone’s behalf. Check its discovery document for the relevant feature token before relying on any of them.
 
 | Feature token | What it does |
 |---|---|
@@ -105,8 +132,6 @@ Some optional features let a server hold or spend a credential on someone's beha
 The server never formats a resolved secret into a string it could return, log or store. An upstream that echoes a secret back is a separate risk, which a server should scrub for but cannot fully rule out. Verbs have no socket interface; the optional `llm-connector` feature lets a verb ask the server for one bounded model completion through an owner-governed connector.
 
 ## What the model does not cover
-
-The protocol limits what a verb can do, and some risks sit below that line.
 
 A bug in the WebAssembly runtime can expose host memory. The draft asks servers to patch runtimes quickly and to add process or virtual-machine isolation between tenants. restactd offers process isolation with `RESTACT_ISOLATION=process`.
 
@@ -121,7 +146,9 @@ Compiling C or C++ to WebAssembly does not make the code memory-safe inside the 
 The specification is still a draft. The [reference server](/restactd/) has yet to undergo an independent security audit.
 
 <Callout tone="warn" title="Before exposing a server">
-  A default restactd is open and anonymous, on localhost. The restactd production checklist lists authentication on (<code>RESTACT_JWT_SECRET</code> or an OIDC issuer), a durable data directory, <code>RESTACT_ISOLATION=process</code>, tenant quotas with a window, object-binding left at its authenticated default, a deliberate bind address behind TLS, and a review of who can reach the management plane.
+  By default, restactd accepts anonymous requests on localhost. Follow the <a href={RESTACTD_DOCS.production}>production checklist</a> before making it reachable elsewhere.
+
+  Enable authentication with <code>RESTACT_JWT_SECRET</code> or an OIDC issuer. Configure durable storage, <code>RESTACT_ISOLATION=process</code> and tenant quotas with a time window. Keep the authenticated default for object binding. Choose the bind address, put the server behind TLS and check who can reach the management endpoints.
 </Callout>
 
 The normative text is the [Security Considerations section of the draft](/spec/draft/#security).

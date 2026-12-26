@@ -61,11 +61,25 @@ export function init() {
   const marker = document.querySelector<HTMLMetaElement>('meta[name=tracker-runtime]');
   const mode = !params.has('guided') && marker?.content;
   const simulate = mode ? undefined : guided();
+  write('demo-mode', mode ? 'Live REST:ACT demo' : 'Guided REST:ACT demo');
+  el('demo-mode').classList.toggle('live', !!mode);
   const help = el('about-demo');
   for (const answer of help.querySelectorAll<HTMLElement>('[data-mode]')) {
     answer.hidden = answer.dataset.mode !== (mode ? 'live' : 'guided');
   }
-  help.hidden = reader;
+  const helpButton = el('about-toggle');
+  helpButton.hidden = reader;
+  function showHelp(open: boolean) {
+    help.hidden = !open;
+    helpButton.setAttribute('aria-expanded', String(open));
+  }
+  helpButton.onclick = () => showHelp(help.hasAttribute('hidden'));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !help.hidden && !document.querySelector('dialog[open]')) {
+      showHelp(false);
+      helpButton.focus();
+    }
+  });
   const views = el('views') as HTMLSelectElement;
   const source = el('source') as HTMLTextAreaElement;
   const program = el('program') as HTMLDetailsElement;
@@ -201,13 +215,12 @@ export function init() {
       if (reader && ((!view && !temporary) || e.status === 410 || e.status === 422)) {
         show('workspace', false);
         show('closed-link', true);
-        el('mode').classList.remove('live');
         write('mode', 'Read only');
         el('closed-title').after(el('problem'));
         write('problem', e.status === 422 ? 'The saved rule did not return a valid issue list.' : e.message);
         write('closed-reason', e.status === 410
-          ? 'Acorn projects are temporary. You can still change the ranking in your own tracker.'
-          : 'Ask the editor to check the view, or try changing how Acorn ranks its issues.');
+          ? 'You can still try the same exercise in your own copy of Acorn.'
+          : 'Ask the person who shared this link to check their rule.');
         el('closed-link').focus({ preventScroll: true });
         el('closed-link').scrollIntoView({ block: 'start', behavior: 'instant' });
         return;
@@ -244,7 +257,7 @@ export function init() {
   }
 
   function sharing() {
-    write('share-label', view.link ? 'Manage read-only link' : 'Try it in another browser');
+    write('share-label', view.link ? 'Manage read-only link' : 'Share a read-only link');
     show('enable', !view.link);
     show('shared', !!view.link);
     write('copy', 'Copy link');
@@ -256,18 +269,16 @@ export function init() {
     show('workspace', true);
     updateClock();
     const live = !!mode && !sample();
-    el('mode').classList.toggle('live', live);
     show('end', !reader && !sample());
     if (!mode) write('end', 'Start over');
     show('export', !!project);
     show('wire', !!mode);
-    show('views-label', !reader);
-    show('views', !reader);
     show('reading-view', reader);
     if (reader) write('reading-view', 'Shared view · ' + view.name);
     const names = view.views;
     views.replaceChildren(...names.map(name => new Option(name, name)));
     views.value = view.name;
+    write('list-title', view.source === original ? 'Most votes first' : 'Current view · ' + view.name);
     write('count', view.ids.length + (view.ids.length === 1 ? ' issue' : ' issues'));
     for (const issue of issues) show('row-' + issue.id, false);
     view.ids.forEach((id, index) => {
@@ -289,7 +300,7 @@ export function init() {
       show(id, live && !view.error);
     }
     write('ids', view.pending ? 'Awaiting server response' : view.error ? 'Invalid result' : '[' + view.ids.join(', ') + ']');
-    write('calls', sample() ? 'Sample order · No request sent yet.' : mode ? 'Server runs in this project · ' + view.runs : '');
+    write('calls', sample() ? 'Sample list. The server hasn’t run the rule yet.' : mode ? 'Runs on ' + mode + ' · ' + view.runs : '');
     if (!reader) {
       sharing();
       const url = new URL(location.href);
@@ -306,16 +317,17 @@ export function init() {
     const editing = state === 'editor';
     const saved = state === 'result';
     show('read', !saved);
+    show('receipt', saved);
     show('operation', false);
     show('run', sample() && !add);
     write('run', editing ? 'Run original first' : 'Run on server →');
     show('json', !!project && !add && !view.error && !saved);
     show('share', !!mode && !reader && !add);
     write('network', editing
-      ? 'Save to see the ' + (add ? 'POST register a new view' : 'PUT replace the JavaScript') + ' and the GET return issue IDs.'
-      : saved ? 'Inspect the uploaded JavaScript in the request body. The next GET returns the issue IDs.'
-      : sample() ? 'Run the original to see the GET return the issue IDs.'
-      : 'Reload and select the GET. The IDs in Response set the order of the list.');
+      ? 'When you save, ' + (add ? 'POST creates the view.' : 'PUT updates the rule.') + ' The next GET returns the issue numbers in order.'
+      : saved ? 'The first request sends your code. The GET returns the issue numbers in order.'
+      : sample() ? 'Run the original rule to see the GET request.'
+      : 'Reload the page and open the GET response to see the issue numbers in order.');
   }
 
   function localView() {
@@ -362,8 +374,10 @@ export function init() {
     if (state === 'result') el('board').setAttribute('aria-describedby', 'mobile-summary');
     else el('board').removeAttribute('aria-describedby');
     show('to-preview', reader);
-    el('workspace').classList.toggle('reading', reader);
-    show('transfer', false);
+    show('example-link', false);
+    show('views-label', !editing && !reader);
+    show('views', !editing && !reader);
+    show('list-title', editing);
     show('cancel', editing);
     show('edit', !!mode && !editing && !reader);
     show('add', !!mode && !editing && !reader && view.views.length < maxViews);
@@ -375,7 +389,7 @@ export function init() {
     show('examples', true);
     show('restore', !editing && !!view.restore && !reader);
     show('implement', !reader && proposals.some(p => p.id === selected));
-    el('workspace').classList.toggle('editing', editing);
+    el('workspace').classList.toggle('panel-first', editing || state === 'inspect' || reader);
     el('list').inert = editing;
     views.inert = editing || reader;
     views.setAttribute('aria-disabled', String(editing || reader));
@@ -385,7 +399,8 @@ export function init() {
     requests.forEach(button => button.hidden = Number(button.dataset.request) === selected && (state === 'inspect' || !!proposal));
     write('kind', kind);
     write('title', title);
-    write('story', story);
+    write(state === 'result' ? 'result-summary' : 'story', story);
+    show('story', state !== 'result');
     write('failure', '');
     show('fallback', false);
     show('conflict', false);
@@ -401,10 +416,9 @@ export function init() {
       : ids.length < votes.length ? ids.length + ' of ' + votes.length + ' issues returned'
       : first.id !== votes[0] ? '#' + first.id + ' comes first' : 'The issue order changed';
     const story = first && first.id !== votes[0]
-      ? 'By votes, #' + votes[0] + ' leads with ' + issues[0].votes + '. This view puts “' + first.title
-        + '” first with ' + first.votes + ' votes.'
-      : 'The issue IDs in the server response determine which issues appear here and in what order.';
-    panel('preview', 'Read only · Server result', title, story);
+      ? 'The dark theme has the most votes. This rule puts “' + first.title + '” first.'
+      : 'You’re seeing the list that the editor’s rule returned.';
+    panel('preview', 'Read only', title, story);
     write('reader-path', 'GET /act/issues:' + view.name);
     write('original-ids', idsText(votes));
     write('shared-ids', idsText(ids));
@@ -419,13 +433,17 @@ export function init() {
     proposal = undefined;
     selected = id;
     const issue = issues.find(i => i.id === id)!;
-    panel('inspect', 'Open · #' + issue.id + ' · ' + issue.replies + ' replies', issue.title, issue.body);
     const p = proposals.find(p => p.id === id);
+    panel('inspect', (p ? 'Feature request #' : 'Issue #') + issue.id + ' · ' + issue.replies
+      + (issue.replies === 1 ? ' reply' : ' replies'), issue.title, issue.body);
     const applied = p && view.name === target(p) && view.source === p.source;
-    write('implement', applied ? 'Open saved result →' : 'Implement this feature →');
-    write('hint', reader ? 'This issue appeared in the shared server result.'
+    write('implement', applied ? 'See the result →' : 'Review the suggested rule →');
+    write('hint', reader ? ''
       : applied ? 'This view already uses the suggested rule.'
-      : p ? (mode ? 'You have permission to change the server rule for this temporary project.' : 'Try the suggested change in this tab.') : 'Choose another feature request under “What’s next?” to change the tracker.');
+      : id === 122 ? (mode ? 'Acorn normally puts the issue with the most votes first. Try changing that rule in your own copy.'
+        : 'Acorn normally puts the issue with the most votes first. Try the suggested rule in this tab to see how the order changes.')
+      : p ? (mode ? 'Try this filter in your own copy of Acorn.' : 'Try this filter in this tab to see which issues match.')
+      : 'Choose a feature request under “What’s next?” to try a different rule.');
   }
   function options(open: boolean) {
     show('destination', open);
@@ -438,7 +456,7 @@ export function init() {
     const unchanged = !add && source.value === view.source;
     (el('save') as HTMLButtonElement).disabled = busy || unchanged;
     write('save', unchanged ? 'No changes to save'
-      : mode ? (add ? 'Add view on server' : 'Save to server') : 'Apply in this tab');
+      : mode ? (add ? 'Add view on server' : 'Save change to server') : 'Apply in this tab');
   }
 
   function destination() {
@@ -446,8 +464,9 @@ export function init() {
     updateDetails('editor', add);
     show('naming', add);
     input('name').required = add;
-    input('name').readOnly = !mode;
-    write('audience', add ? 'Keep ' + view.name + (mode ? ' and give this view its own URL.' : ' and add a view in this tab.')
+    // Hidden text fields still participate in pattern validation unless read-only.
+    input('name').readOnly = !mode || !add;
+    write('audience', add ? (mode ? 'The new view gets its own URL. ' : 'This adds a view in this tab. ') + 'Your “' + view.name + '” view stays the same.'
       : view.link ? 'Readers of ' + view.name + ' will see the change on refresh.'
       : !el('destination').hidden ? 'Replace the rule for ' + view.name + ' in ' + (mode ? 'your project.' : 'this tab.') : '');
     updateSave();
@@ -458,18 +477,19 @@ export function init() {
     show('diff', !!suggested && proposal?.id === 122 && view.source === original);
     show('current', !suggested || view.source !== original || proposal?.id !== 122);
     show('suggest', !!proposal && !suggested);
+    show('code-tools', !suggested);
     show('prediction', !!suggested);
-    write('reason', suggested ? proposal!.reason : '');
+    write('prediction', suggested ? proposal!.reason : '');
   }
   function edit(p?: Proposal, add = false) {
     proposal = p;
     if (p) selected = p.id;
     const issue = issues.find(i => i.id === selected)!;
-    panel('editor', p ? 'Feature request · #' + issue.id : 'Server function · ' + view.name,
-      p ? issue.title : 'Write your own rule', p ? issue.body : 'Try returning the three most popular bugs. Use the issue fields below to filter, sort or limit the list.');
+    panel('editor', p ? 'Feature request #' + issue.id : 'Edit rule · ' + view.name,
+      p ? issue.title : 'Write your own rule', p ? p.description : 'Try returning the three issues with the most votes. You can use any of the fields in the sample issue.');
     source.value = p?.source ?? view.source;
     source.readOnly = !mode;
-    program.open = p?.id !== 122 || view.source !== original;
+    program.open = !p || (p.id === 122 && view.source !== original);
     (el('current') as HTMLDetailsElement).open = false;
     write('source-label', mode ? 'Edit full JavaScript' : 'See full JavaScript');
     write('before', view.source);
@@ -478,7 +498,7 @@ export function init() {
     const fields = p?.id === 119 ? { id, label } : p?.id === 114 ? { id, replies, daysOpen } : { id, votes, daysOpen };
     write('excerpt', JSON.stringify(fields).replaceAll(',', ', '));
     write('full-issue', JSON.stringify(example, null, 2));
-    write('where', mode ? 'Server-side JavaScript' : 'Suggested server code');
+    write('where', p ? '' : 'Server-side JavaScript');
     options(false);
     input('create').checked = add;
     input('update').checked = !add;
@@ -508,42 +528,45 @@ export function init() {
     const added = action === 'create';
     const restored = action === 'restore';
     const reopened = action === 'reopen';
-    const title = reopened ? 'The rule for #' + selected + (mode ? ' is already saved' : ' is already applied')
-      : !mode ? 'Example applied in this tab'
-      : restored ? 'Previous rule restored' : added ? 'New view saved on the server' : 'Your code is running on the server';
     const route = viewPath(view.name);
     const first = view.ids[0];
     const previous = !added && old && !old.error && !view.error ? old.ids : undefined;
-    const summary = reopened && first ? 'The ' + view.name + ' view puts #' + first + ' first.'
-      : first && previous?.[0] && first !== previous[0]
-      ? '“' + issues.find(issue => issue.id === first)!.title + '” now leads the list.'
-      : view.ids.length === 1 ? 'Only #' + first + ' matched.' : 'The view returns ' + view.ids.length + ' issues.';
-    panel('result', mode ? 'View · ' + view.name : 'Guided demo',
+    // The server returns IDs only. Explain the scores only for the exact sample rule and result.
+    const scored = view.source === proposals[0].source && idsText(view.ids) === idsText(guidedResult(view.source));
+    const title = reopened ? 'The rule for #' + selected + (mode ? ' is already saved' : ' is already applied')
+      : restored ? 'Previous rule restored'
+      : scored ? 'The export bug is now first'
+      : !first ? 'No issues matched'
+      : added ? 'Your new view is ready' : 'Your rule returned ' + view.ids.length + (view.ids.length === 1 ? ' issue' : ' issues');
+    const summary = scored ? 'Each day counts as one extra vote. That puts the 90-day-old bug ahead of the dark theme.'
+      : !first ? 'Try changing the filter to include more issues.'
+      : view.ids.length === 1 ? 'Only “' + issues.find(issue => issue.id === first)!.title + '” matched.'
+      : '“' + issues.find(issue => issue.id === first)!.title + '” leads the list of ' + view.ids.length + ' issues.';
+    const status = view.error || reopened ? 'View · ' + view.name
+      : mode ? 'Saved on the server' : 'Applied in this tab';
+    panel('result', status,
       view.pending ? 'Rule saved' : view.error ? 'The saved rule needs a fix' : title,
-      view.error || summary + (added ? ' Choose ' + old?.name + ' in the view menu to compare.' : mode && previous ? ' The URL stayed the same.' : ''));
+      view.error || summary + (added ? ' Choose ' + old?.name + ' from the View menu to compare.' : ''));
+    show('scores', scored);
     show('retry-result', !!view.pending);
-    write('details', mode && previous ? 'Compare ↓' : 'Details ↓');
+    write('details', previous ? 'Compare ↓' : 'Details ↓');
     write('mobile-summary', view.pending ? 'Rule saved. Request the result again.' : view.error ? 'Check the saved rule.'
-      : reopened ? title + '. ' + summary : (mode ? 'Saved on the server. ' : 'Applied in this tab. ') + summary);
-    show('transfer', !view.error && !restored);
+      : status + '. ' + title + '.');
+    show('example-link', !view.error && !restored);
     show('examples', !!view.error || restored);
     const example = link('example-link');
     if (view.source === proposals[1].source) {
-      write('related', 'A buyer could add a search for furniture that fits through a doorway. Each neighbour supplies a different width.');
       example.href = '/examples/#marketplace';
-      example.textContent = 'See the marketplace search →';
+      example.textContent = 'Filter furniture by doorway width →';
     } else if (view.source === proposals[2].source) {
-      write('related', 'A coordinator could use the same idea to show only shifts that still need volunteers.');
       example.href = '/examples/#community';
-      example.textContent = 'See the shared calendar view →';
+      example.textContent = 'Find shifts that still need volunteers →';
     } else if (view.source === proposals[0].source) {
-      write('related', 'A support team could weigh urgency against time waiting. One rule could drive both the inbox and a handover report.');
       example.href = '/examples/#support';
-      example.textContent = 'See the support inbox rule →';
+      example.textContent = 'Rank support tickets by urgency →';
     } else {
-      write('related', 'A project board could go a step further and move a task into review when it passes the team’s checks.');
       example.href = '/examples/#project';
-      example.textContent = 'See a rule that updates a record →';
+      example.textContent = 'Move a task to review when tests pass →';
     }
     show('operation', !!mode && !!action && !reopened);
     if (reopened) write('network', 'The GET reads the saved view. No code was uploaded.');
@@ -562,22 +585,20 @@ export function init() {
       else link(id).removeAttribute('href');
     }
     el('outcome').classList.toggle('problem', !!view.error);
-    write('verify', !view.ids.length
-      ? 'The bot asks the server for the same list. What will it say when no issues match?'
-      : view.restore
-        ? 'The bot requests the same list and uses the first ID. Run it, restore the rule here, then run it again.'
-        : 'The bot requests the same list and uses the first ID. Edit this rule to change its next message.');
+    write('proof', !view.ids.length
+      ? 'Run the triage bot to see what it reports when the list is empty.'
+      : 'The triage bot asks the server for the same list. Run it to see which issue it reports first.');
   }
 
   function updateClock() {
     clearTimeout(timer);
     show('session-note', false);
     show('recover', false);
-    if (!mode) return write('mode', 'Guided demo · Presets only in this tab · No server');
-    if (sample()) return write('mode', 'Sample issues · Save to make your own copy');
+    if (!mode) return write('mode', 'Presets only');
+    if (sample()) return write('mode', '');
     const expires = project?.expires ?? view.expires!;
     const time = new Date(expires - skew).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    write('mode', (reader ? 'Read only' : 'Your project') + ' · ' + mode + ' · Expires ' + time);
+    write('mode', (reader ? 'Read only · ' : '') + 'Expires at ' + time);
     if (!project) return;
     const left = expires - skew - Date.now();
     if (left > 60_000) {
@@ -585,8 +606,8 @@ export function init() {
       return;
     }
     const canExtend = expires < project.limit;
-    write('notice', canExtend ? 'This project and its links expire in under a minute unless you keep working.'
-      : 'This project has reached its last minute. Download your views before it ends.');
+    write('notice', canExtend ? 'Your project and its links expire in less than a minute. Choose Keep working to extend the session.'
+      : 'Your project ends in less than a minute. Download your views to keep the code.');
     show('keep', canExtend);
     show('dismiss', false);
     show('session-note', true);
@@ -661,12 +682,12 @@ export function init() {
   async function activate(saving = false) {
     if (!sample()) return;
     if (saving) write('save-progress', 'Opening your project…');
-    else write('mode', 'Starting your project on ' + mode + '…');
+    else write('mode', 'Opening your project…');
     try {
       view = await request({ action: 'open', name: initial });
     } catch (error) {
       project = undefined;
-      write('mode', 'Sample issues · Save to make your own copy');
+      write('mode', '');
       throw error;
     }
     // A first save renders the project with its result, so the controls don't shift mid-request.
@@ -756,7 +777,7 @@ export function init() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   el('end').onclick = () => {
-    if (!confirm('Delete this project and all its reader links?')) return;
+    if (!confirm(simulate ? 'Reset the demo and clear the changes in this tab?' : 'Delete this project and all its read-only links?')) return;
     task(async () => {
       if (simulate) simulate.run({ action: 'end', name: view.name });
       else await manage('end', view.name);
@@ -780,7 +801,7 @@ export function init() {
     url.searchParams.set('implement', String(proposal.id));
     try {
       await navigator.clipboard.writeText(url.href);
-      write('copied-demo', 'Copied the exercise link. It gives no access to your project.');
+      write('copied-demo', 'Link copied. It opens the original exercise without your changes.');
     } catch {
       show('demo-address', true);
       input('exercise').value = url.href;
@@ -806,7 +827,7 @@ export function init() {
   }
   views.onchange = () => task(() => open(views.value));
   const name = params.get('view');
-  if (mode) write('mode', reader ? 'Opening reader view…' : 'Opening your project on ' + mode + '…');
+  if (mode) write('mode', reader ? 'Opening the shared view…' : 'Opening Acorn…');
   const exercise = reader ? undefined : proposals.find(p => p.id === Number(params.get('implement')));
   task(() => open(exercise ? target(exercise) : validName(name) ? name : initial, true, exercise));
 }

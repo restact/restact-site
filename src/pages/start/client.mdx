@@ -14,12 +14,14 @@ import client from '../../tutorial/client.mjs?raw';
 
 ## One URL, two answers
 
-This client asks a local server to rank the same two <a href={DEMO_URL}>Acorn issues</a> twice. The JavaScript it sends runs on the server. The client prints the HTTP response body as it arrives.
+In <a href={DEMO_URL}>Acorn, our sample issue tracker</a>, the dark theme has twice as many votes as the export bug. But the bug has been open for 90 days. What happens if each day counts as an extra vote?
+
+You’ll use Node to change the ranking on a local server. Then you’ll ask for the list with curl to check that a second client sees the change.
 
 | Rule on the server | First issue | Response |
 | --- | --- | --- |
-| Count votes | Dark theme, 84 votes | `[124,123]` |
-| Add one point per day | Broken export, 42 + 90 | `[123,124]` |
+| Count votes | Dark theme (#124), 84 votes | `[124,123]` |
+| Add one point per day | Export bug (#123), 42 + 90 points | `[123,124]` |
 
 Use **Node 24** and one of the two local servers below. Save this file in your working directory. It uses only built-in APIs.
 
@@ -27,7 +29,9 @@ Use **Node 24** and one of the two local servers below. Save this file in your w
 
 ## Install the function
 
-Choose **one** path. Use a fresh server with one writer. The client will create `issues:priority` if it can’t find it in discovery. An empty list on a shared server could also mean you lack permission to see a definition.
+Use the instructions for **one** server. If you finished the Express or Hono walkthrough and already changed the rule, restart the sample app and export the new token to start fresh.
+
+Use a local server with one writer. The client creates `issues:priority` if it can’t find it in the server’s list. On a shared server, a missing entry might mean you lack permission to see it.
 
 ### Express or Hono
 
@@ -50,13 +54,20 @@ node client.mjs
 
 ## Check the first answer
 
-Both paths should print **`/act/issues:priority [124,123]`**. Here’s what happened, relative to your server’s base URL.
+You should see **`/act/issues:priority [124,123]`**. The dark theme comes first with 84 votes. The export bug has 42.
+
+<details>
+<summary>Which requests did the client send?</summary>
+
+These paths start at your server’s base URL.
 
 1. **Discover.** `GET /.well-known/restact` lists the routes visible to this caller. Look for `issues:priority` in `verbs` and JavaScript in `service.acceptedSourceLanguages` before uploading.
 2. **Create.** `POST /act/modules?verb=issues:priority&kind=function&lang=text/javascript&produces=application/json` supplies the declarations in the URL and source in the body. A second run reuses the route.
 3. **Call.** Check the exact route and kind at `/act/issues:priority/meta`. Then `GET /act/issues:priority` runs the function. A function reads data. An action can change it and uses POST.
 
-The first rule gives the dark theme 84 points and the export bug 42. The next command makes this edit on the server. Leave the downloaded file unchanged.
+</details>
+
+Now give older issues a chance. The next command makes this one-line edit on the server. Leave your copy of **client.mjs** unchanged.
 
 ```diff
 - const score = issue => issue.votes;
@@ -65,9 +76,9 @@ The first rule gives the dark theme 84 points and the export bug 42. The next co
 
 ## Edit and verify with another client
 
-The `--edit` flag reads `GET /act/issues:priority/code`, checks the original source, sends the new function to **`PUT /act/issues:priority/code`** and repeats the GET. Leave the server running throughout.
+Leave the server running. The `--edit` flag checks the current source, saves the change with `PUT /act/issues:priority/code` and asks for the list again. Run the pair of commands for your server.
 
-**With Express or Hono**, run the following in the token terminal.
+**Express or Hono** · Use the terminal where you exported the token.
 
 ```sh
 node client.mjs --app --edit
@@ -75,7 +86,7 @@ curl -fsS -H "Authorization: Bearer $TOKEN" \
   http://127.0.0.1:8787/restact/act/issues:priority
 ```
 
-**With restactd**, use these commands.
+**Standalone restactd**
 
 ```sh
 node client.mjs --edit

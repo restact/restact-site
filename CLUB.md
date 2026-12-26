@@ -1,6 +1,6 @@
 # Friday Game Club
 
-Start at [Game night](/club/) and try **Edit rule**. The static site offers two preset changes.
+Start at [Game night](/club/). Choose **Edit rule**, **Skip the last game**, then **Apply in this tab**. The static site offers two preset changes.
 It stores the selections in this tab and never evaluates source. Close the tab to start over.
 The tutorial at `/club/build/` shows the corresponding JavaScript and HTTP requests.
 
@@ -35,7 +35,7 @@ store, process isolation, required confinement and a two-invocation limit.
 
 1. Start at four players. Expect Kites and Red Moon. Create a read-only
    link and open it in a separate browser profile. Leave it open.
-2. In the editor, choose **Edit rule**, **Skip the last game**, then **Save rule**.
+2. In the editor, choose **Edit rule**, **Skip the last game**, then **Save change to server**.
    Refresh the existing reader tab. Only Red Moon remains.
 3. Add a second rule. Check that four plus one returns Kites and **Player count** still returns
    Red Moon. Each rule has a separate preview. Revoke one and reload it.

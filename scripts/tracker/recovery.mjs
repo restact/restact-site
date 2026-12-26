@@ -138,6 +138,7 @@ export async function recovery(browser) {
     await challenge('approved');
     await page.waitForSelector('#result', { timeout: 60000 });
     assert.equal(hosts.length, 2);
+    if (!await page.isVisible('#result-ids')) await page.click('#wire summary');
     await page.waitForSelector('#result-ids');
     assert.equal(await page.innerText('#result-ids'), '[119, 114]');
     await reader.reload();

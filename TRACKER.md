@@ -1,6 +1,6 @@
 # Acorn issue tracker
 
-The live experience begins at **Implement this feature** on the homepage.
+The live experience begins at **Try the new rule in Acorn** on the homepage.
 The visitor only needs a browser. The website serves the built Astro files,
 shows a sample on the first visit to `/issues/` and routes a small set of
 operations to REST:ACT. On restactd the first save creates a private copy.
@@ -64,12 +64,12 @@ paths relative to this directory.
 
 ## See the effect
 
-1. Choose **Implement this feature** on #122. Review the scoring change.
+1. Open #122 and choose **Review the suggested rule**. Check the scoring change.
    **Edit full JavaScript** includes the sample record. To compare the raw
    responses, expand **Under the hood**, choose **Run original first**,
-   then **Open JSON**. Leave that tab open. Expand **Try it in another
-   browser**, create a reader link and open it in a private window.
-2. Save to the server. Refresh the JSON tab. In the reader window choose
+   then **Open JSON**. Leave that tab open. Expand **Share a read-only link**,
+   create a link and open it in a private window.
+2. Choose **Save change to server**. Refresh the JSON tab. In the reader window choose
    **Run again on the server**. The first two IDs change from 124, 123 to
    123, 124. **Restore previous rule** changes them back.
 3. Under **What’s next?**, open #119 and implement it. This request
@@ -106,7 +106,7 @@ copies the original request. It uses the configured demo URL and the
 exercise number only. No project or reader session is needed to copy it.
 If clipboard access is blocked, select the displayed address. A loopback
 link works only on the same machine. To show a specific saved result, use
-**Try it in another browser** and create a temporary reader link instead.
+**Share a read-only link** to create a temporary reader link.
 
 A fresh browser starts with the original ranking. In an active project or
 guided tab, reopening an exercise looks for the exact suggested source,

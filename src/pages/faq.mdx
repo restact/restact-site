@@ -8,17 +8,21 @@ import { DEMO_URL, GITHUB, RESTACTD_DOCS } from '../site.config';
 
 ## Understanding REST:ACT
 
+### What can I change with REST:ACT?
+
+A site chooses which features you can change and who can edit them. In <a href={DEMO_URL}>Acorn, our sample issue tracker</a>, you can give older issues extra points. When you save the change in the live demo, both the tracker and the morning triage bot use your new rule.
+
 ### Why let people add features to my site?
 
-For much the same reason you let them post content. The person who writes your game club’s most popular reviews might also be the first to think of a [filter for games that fit tonight’s group](/club/). Give them a way to build it and the whole club can use it next week.
+Members often spot a need before the developers do. The person who writes your game club’s most popular reviews might want a [filter for games that fit tonight’s group](/club/). If you let them build it, the whole club can use it next week.
 
-People might follow a favorite feature creator the way they follow a reviewer. A useful tool gives them a reason to come back, which can help sites that earn revenue from repeat visits. Your community might invent the feature your site becomes known for.
+People might even follow a favorite filter author the way they follow a reviewer. That can bring readers back, which matters for sites that earn revenue from repeat visits.
 
 ### Why is it called a verb?
 
 We borrowed the term from [LambdaMOO](https://lambda.moo.mud.org/pub/MOO/html/ProgrammersManual_7.html), an early online world where players could program the objects around them. You could give a door a `knock` verb and decide what happened when the next visitor knocked.
 
-Words like “function,” “procedure” and “program” leave out an important part of the story. We wanted a name for an action that people using a site can edit with the site’s permission. In the <a href={DEMO_URL}>issue tracker</a>, `priority` is the **verb** you edit to change which issue the bot picks first.
+In Acorn, the object is the list of issues and the **verb** is `priority`. It tells the server how to rank that list. With the site’s permission you can edit the verb to change which issue the bot picks first.
 
 ### Why wouldn’t I add an ordinary API endpoint?
 
@@ -26,7 +30,7 @@ If your team owns the rule, that may be the easiest choice. In the [support inbo
 
 ### Why wouldn’t I put the filter in the page?
 
-For one page, a few lines of client-side JavaScript might be all you need. The club also sends a link to members and wants a phone app to get the same answer. With REST:ACT, one authorized member can change the server’s rule for all three. The site developer still decides where to put that control and what the rule may do.
+For one page, a few lines of client-side JavaScript might be all you need. The game club also shares a link with members and wants its phone app to show the same games. With REST:ACT, one authorized member can change the server’s rule for all three. The site developer still decides where to put that control and what the rule may do.
 
 ### Where does my code actually run?
 
@@ -38,11 +42,11 @@ In the live <a href={DEMO_URL}>issue tracker</a>, the server decides which issue
 
 ### Can I use this on an existing site?
 
-The site needs to support REST:ACT. Start with [one read-only rule](/issues/build/) beside a result that people already use. Decide who may edit it and which results the page will accept. A new rule can have a separate URL so people can opt in.
+Yes, if the site supports REST:ACT and gives you permission. If you run the site, you can [add REST:ACT to Express or Hono](/start/app/) and start with [one read-only rule](/issues/build/). Decide who may edit it and which results the page will accept. A new rule can have a separate URL so people can opt in.
 
 ### Can I add a feature if I don’t code?
 
-Yes, on a site that supports REST:ACT and gives you permission. Tell an <a href={RESTACTD_DOCS.aiAgents}>AI assistant</a> what you want in everyday language. For example, “Show me games for five people that we can finish in under an hour.”
+Yes, on a site that supports REST:ACT and gives you permission. Tell an <a href={RESTACTD_DOCS.aiAgents}>AI assistant</a> what you want in everyday language. Try asking, “Show me games for five people that we can finish in under an hour.”
 
 Ask it to write the filter and show you how to test it. Try a game that takes exactly an hour. Did the filter leave it out? Once you’ve checked the results and saved the filter, anyone with access can use it without an AI assistant.
 

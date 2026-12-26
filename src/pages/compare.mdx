@@ -14,7 +14,7 @@ import { RESTACTD_DOCS } from '../site.config';
 
 ## When does REST:ACT fit?
 
-Take the [support inbox](/examples/#support). Which tickets need a team lead? The answer depends on who sets the rule and who needs to use it.
+An urgent support ticket has waited three hours. Should it show up on the team lead’s list? In the [support inbox example](/examples/#support), switching the deadline from two hours to four changes the answer. Who should be able to make that change?
 
 - **One person wants a different sort order.** A browser filter or a saved search may cover it.
 - **The application team owns the rule.** An ordinary endpoint can serve every client. A GraphQL query can combine fields the API already exposes.
@@ -27,12 +27,13 @@ The trade-off is running someone else’s code. A site needs a [sandbox and perm
 
 | Approach | Who defines behavior, and when | What you get |
 |---|---|---|
+| REST:ACT | An authorized client installs a rule on a resource at runtime | A URL that other clients can discover and call with their own permissions by default |
 | REST and OpenAPI | The API’s developers define the operations | A documented contract for HTTP clients |
 | RPC and gRPC | The developers, in an IDL compiled into the server | Code generation, bidirectional streaming, a binary wire format |
 | GraphQL | The developers write resolvers and the client picks the shape of each read | Ad hoc reads with no deployment |
 | Serverless platforms | The account that deploys the function | Outbound network access and any library |
 | Wasm platforms | The application's developers or platform team | Packaging, workload placement, multi-host distribution |
-| Extism | The host's developers define extension points; users write plug-ins | Host SDKs for several environments |
+| Extism | The host defines where users can add plug-ins | Host SDKs for several environments |
 | Workers for Platforms | The platform, which deploys customers' code for them | Bindings to KV, D1 and R2 |
 | PostgREST, Supabase | The database's developers, in SQL functions and policies | The database as the data model |
 | Hasura | The developers write a handler behind a GraphQL field | Handlers in any language, anywhere |
@@ -45,13 +46,20 @@ The trade-off is running someone else’s code. A site needs a [sandbox and perm
 
 REST:ACT keeps methods, status codes, conditional requests and caching, and adds the `:verb` suffix from AIP-136. It sits at Richardson Level 2 and extends the uniform interface on purpose, as OData does with its actions and functions.
 
-Fielding's dissertation (section 3.5) sorts mobile code into styles. REST adopted one, Code on Demand, as an optional constraint: the server sends code and the client runs it. REST:ACT is the other direction, Remote Evaluation, where the client sends code and the server runs it. The dissertation names the costs of that style as lost visibility and the need to trust the client's code. A verb is an addressable resource with a descriptor in discovery, so it stays visible, and it runs capability-confined and metered, so the server need not trust it. The draft builds on Roy Fielding's work and owes him a good deal.
+A client that only reads and writes data sees an ordinary REST API. A server can link to an OpenAPI 3.1 document from discovery. The extra step in REST:ACT is that an authorized client can install a new operation while the server is running.
 
-A client that only does CRUD sees an ordinary REST API, and discovery can point to a generated OpenAPI 3.1 document. OpenAPI describes an API whose behavior its developers fixed. REST:ACT adds a way to change that behavior at runtime.
+<details>
+<summary>How does this relate to Fielding’s definition of REST?</summary>
+
+In section 3.5 of his dissertation, Roy Fielding describes several ways to move code. REST allows Code on Demand, where the server sends code for the client to run. REST:ACT uses Remote Evaluation, where the client sends code for the server to run.
+
+Fielding points out two costs of Remote Evaluation. It can be hard to see what the system does, and the host has to decide whether to trust the code. REST:ACT gives each verb a URL and a description in discovery. The server treats uploaded code as untrusted and limits what it can access and how much work it can do.
+
+</details>
 
 ## RPC and gRPC
 
-Procedures there are defined in an IDL and compiled into the server. A verb is addressed off a resource, uses the HTTP method that matches its side effects, reports errors as RFC 9457 problem details, and may carry a `restact_grpc_code` for clients that expect one.
+With gRPC, developers describe procedures in an interface definition language and compile them into the server. A REST:ACT client calls a verb at a resource URL, using GET for a function or POST for an action. Errors follow RFC 9457 Problem Details and can include a `restact_grpc_code` for clients that expect one.
 
 gRPC supplies code generation, bidirectional streaming calls and a binary wire format, which the draft leaves out of scope.
 
@@ -63,7 +71,7 @@ An ad hoc GraphQL read needs no deployment, while a REST:ACT function is a cache
 
 ## Serverless platforms
 
-On AWS Lambda or Cloudflare Workers the deploying account typically owns the function's credentials and bill. A REST:ACT verb is deployed by an API client, runs as each caller, is charged to that caller, and is addressed by the resource it works on.
+On AWS Lambda or Cloudflare Workers, the account that deploys a function typically owns its credentials and pays for its use. With REST:ACT, an authorized client installs a verb on a resource. By default, the server runs it with each caller’s permissions and charges that caller for the work.
 
 A function platform gives code outbound network access and any library. A verb gets no socket interface. With the optional `llm-connector` feature it can ask the server for one bounded model completion through an owner-governed connector, and its descriptor then reports `networkAccess: "outbound"`.
 
@@ -77,19 +85,23 @@ REST:ACT is a wire protocol for the clients of an API to upload components at ru
 
 Extism is a plug-in system built on WebAssembly. The host application defines an interface, and users or customers add logic by writing plug-ins against it. Extism supplies host SDKs for embedding that runtime in an application.
 
-Both share the idea of letting a product's users extend it with their own code. The difference is the layer. Extism is a library that a product's developers embed, and they design the extension points. REST:ACT is a wire protocol, so any client a compliant server allows can upload a verb over HTTP, and the server limits its time and memory, runs it as the caller by default and lists it in its discovery document.
+In both cases, people using an application can extend it. With Extism the developers choose the extension points in the application. With REST:ACT the server accepts uploads over HTTP from authorized clients, lists the verbs in discovery and enforces time and memory limits. Each verb runs as the caller by default.
 
 ## Cloudflare Workers for Platforms
 
 Workers for Platforms lets a platform run its customers' code, or code written by AI, in isolated Workers kept in a dispatch namespace. A dynamic dispatch Worker receives each request and routes it to the right customer Worker. The platform can set per-customer limits on CPU time and subrequests.
 
-It shares the multi-tenant goal and the idea that uploaded code is untrusted. In the documented flow the customer does not deploy directly: the platform receives the code and calls Cloudflare's API to deploy it as a user Worker, and the platform writes the routing. REST:ACT specifies that upload and routing as an open HTTP surface, with authority rules attached: the client deploys the verb, it is addressed by the object it works on and it runs as each caller by default. The draft names WebAssembly components as the canonical verb format and recommends process or microVM isolation between tenants as defense in depth. [restactd](/restactd/) ships in-process and process isolation only.
+Both approaches treat uploaded code as untrusted. In the documented Workers flow, the platform receives the customer’s code, deploys it through Cloudflare’s API and handles routing. In REST:ACT the client uploads a verb directly to a resource. The protocol defines the HTTP routes, and the verb runs as the caller by default.
+
+The draft names WebAssembly components as the canonical verb format and recommends process or microVM isolation between tenants as defense in depth. [restactd](/restactd/) supports in-process and process isolation.
 
 ## PostgREST and Supabase
 
 PostgREST serves a Postgres database over HTTP. A function in the exposed schema is callable under `/rpc`. A function that does not modify the database also runs under `GET`, and a request with a valid JWT switches the database session to the role named in the token, so the database decides what the caller may do. Supabase's REST API is PostgREST, and `rpc()` calls its database functions. Supabase recommends `security invoker`, the default, so a function runs with the caller's privileges.
 
-This is the closest relative here. Read-only calls use `GET`, others use `POST`, and the code runs as the caller. PostgREST decides by function volatility: `GET` is always read-only, and `POST` is read-write only for volatile functions. REST:ACT separates a function from an action by declared kind, and a function is a cacheable `GET`. The functions there are SQL or other database code written by whoever administers the database, then exposed. A verb is uploaded at runtime by an API client, is not tied to a database, runs as a WebAssembly component under time and memory limits, and works on the object it is bound to.
+PostgREST is the closest relative here. Both approaches use GET for reads and POST for changes, and both can run code with the caller’s permissions. PostgREST checks function volatility. GET is always read-only, and only a volatile function can write during a POST. REST:ACT uses the declared kind of verb. A function runs through a cacheable GET and an action through POST.
+
+In PostgREST the person who administers the database exposes database functions. With REST:ACT an authorized client can upload a verb while the server runs. It works on its bound object in a WebAssembly sandbox with time and memory limits, independently of the underlying database.
 
 ## Hasura actions
 
@@ -113,13 +125,13 @@ Both run code the platform does not trust as WebAssembly under fixed limits. Sho
 
 The Model Context Protocol standardizes how an AI application discovers and calls the tools a server's author exposes. REST:ACT standardizes how a caller installs a new verb.
 
-The two compose. `restact mcp`, the MCP bridge in the restact command line, serves a host's verbs as MCP tools and its objects as MCP resources, so an agent can deploy a verb and call it in one session. Prompts and a session model are part of MCP and outside REST:ACT.
+You can use both together. The `restact mcp` command presents the server’s verbs as MCP tools and its objects as MCP resources. An agent can install a rule for missing release notes and call it in the same session. A [build job can run that check again](/examples/#assistant) the next day. MCP also defines prompts and a session model.
 
 ## Cloudflare Code Mode and Dynamic Workers
 
 Code Mode turns the tools of the MCP servers an agent is connected to into a TypeScript API, and asks the model to write code against that API instead of calling the tools one at a time. Cloudflare runs the code in a Dynamic Worker, a Worker that another Worker creates at runtime from code it supplies. The parent Worker decides which bindings the Dynamic Worker receives and can block its network access, so the generated code reaches the tools only through those bindings and never sees their credentials. In Code Mode, each piece of generated code runs in a fresh sandbox that is thrown away afterward.
 
-Both let a model write code that a server runs in a sandbox, with only the access it is given. Code Mode's code is written for one task, runs once inside the application that asked for it, and is gone. A verb that an agent writes against a REST:ACT server stays deployed. It has a URL on the object it is bound to, and other callers can call it later. The verb's `policy` property decides who may call or change it, along with the object's `$policy` on a server that supports object policy. It is deployed through an open protocol rather than one platform's API.
+For a one-off task, Code Mode discards the code once the sandbox exits. In REST:ACT a model can write a rule that stays available at a URL for other callers. The verb’s `policy` and, where supported, its object’s `$policy` determine who may run or edit it. Clients use the same HTTP protocol across implementations.
 
 ## Google AIP and JSON:API
 
@@ -135,7 +147,7 @@ From JSON:API, REST:ACT borrows the optional relationship representation and the
 
 <InRestactd
   links={[
-    { label: 'Introduction', href: RESTACTD_DOCS.introduction, body: 'What restactd is, and what it is not: a function-as-a-service platform, a container runtime or a database.' },
+    { label: 'Introduction', href: RESTACTD_DOCS.introduction, body: 'When to use restactd as a standalone server.' },
     { label: 'Limits, and when not to use restactd', href: RESTACTD_DOCS.limits, body: 'Where it stops being the right tool, including what its sandbox does not protect against.' },
     { label: 'Use restactd from AI agents', href: RESTACTD_DOCS.aiAgents, body: 'The agent plugins, `restact mcp` and the `/mcp` endpoint.' },
   ]}

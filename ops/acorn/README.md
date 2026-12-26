@@ -171,8 +171,11 @@ sudo -u restact-acorn /opt/restact/node/bin/node ops/acorn/operator.mjs revoke 0
 ```
 
 The socket lives under `/run/restact-acorn/` with a private parent directory.
-`revoked` means cleanup finished. `retiring` means access has ended and an
-active operation will finish before cleanup. Its result is discarded.
+`revoked` means cleanup finished. `retiring` means access has ended and
+cleanup is pending. Any active operation finishes and its result is discarded.
+If deletion fails, the launcher retries after one second, doubling the delay
+up to 30 seconds. The copy counts against capacity until deletion succeeds
+or the host confirms the object is already gone.
 `absent` means the session is already gone or the reference is unknown.
 Check the copy count and service logs if cleanup fails. Revocation covers
 one temporary project. A visitor can still complete a fresh challenge.

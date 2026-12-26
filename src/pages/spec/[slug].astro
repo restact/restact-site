@@ -8,6 +8,16 @@ export function getStaticPaths() {
 }
 
 const { file } = Astro.props;
+const descriptions: Record<string, string> = {
+  objects: 'How clients read and update objects, query collections and restore earlier versions of a verb.',
+  events: 'How a client can subscribe to events or ask a server to run a verb on a schedule.',
+  delegation: 'How one person can give another limited access and revoke it later.',
+  connectors: 'How the server handles secrets and makes approved requests to external services.',
+  mcp: 'How an MCP client can find and call verbs, read objects and check the progress of a request.',
+  'http-verbs': 'How a verb reads request headers and sets the status and headers of its response.',
+};
+const description = descriptions[Astro.params.slug!];
+if (!description) throw new Error(`Missing introduction for ${file}`);
 const doc = renderDraft(file);
 const f = doc.front;
 const sourceUrl = `${SPECS_REPO}/blob/main/${file}`;
@@ -15,11 +25,11 @@ const sourceUrl = `${SPECS_REPO}/blob/main/${file}`;
 
 <Docs
   title={f.title}
-  description={`${f.docname}, an extension draft of REST:ACT. It is optional, and each feature it defines has its own discovery token. This is the normative text, rendered from the Markdown source.`}
-  summary={`${f.title}: an optional extension draft of REST:ACT, normative text.`}
+  description={`${description} Each feature in this optional draft has its own discovery token.`}
+  summary={`${f.docname}. ${description}`}
   headings={doc.headings}
   verbatimToc
-  chips={['Normative', 'Extension draft']}
+  chips={['Normative', 'Extension draft', f.docname]}
   editUrl={sourceUrl}
   asideLinks={[{ label: 'The core draft', href: '/spec/draft/' }, { label: 'All specification documents', href: '/spec/#documents' }]}
 >

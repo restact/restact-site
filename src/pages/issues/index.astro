@@ -2,25 +2,53 @@
 import { DEMO_URL, LIVE_DEMO } from '../../site.config';
 import Base from '../../layouts/Base.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
-import Callout from '../../components/Callout.astro';
 import Acorn from '../../components/Acorn.astro';
-import { issues, proposals } from '../../lib/issues';
+import { issues, proposals, guidedResult } from '../../lib/issues';
 import '../../styles/issues.css';
+const leaders = guidedResult(proposals[0].source).slice(0, 2).map(id => issues.find(i => i.id === id)!);
 ---
-<Base title="Issue tracker demo — Edit a server function" description="Can a 90-day-old bug beat a popular feature? Change one line of JavaScript and see what the same GET request returns in Acorn’s issue tracker.">
+<Base title="Acorn issue tracker · REST:ACT demo" description="Try a new ranking rule in Acorn, a sample issue tracker. See what happens when each day an issue stays open counts as an extra vote.">
   <div class="container tracker">
     <div class="line mast">
-      <h1><Acorn /> Acorn <span>/</span> Issues</h1>
-      <div class="line"><span id="mode" role="status">Opening the tracker…</span>
-        {LIVE_DEMO && <a id="try-live" href={DEMO_URL} target="_blank" rel="noreferrer">Try #122 on the live server ↗</a>}
+      <div class="line identity">
+        <h1><Acorn /> Acorn <span>/</span> Issues</h1>
+        <span id="demo-mode">REST:ACT demo</span>
+      </div>
+      <div class="line tools">
+        <span id="mode" role="status">Opening Acorn…</span>
+        {LIVE_DEMO && <a id="try-live" href={DEMO_URL} target="_blank" rel="noreferrer">Try the live demo ↗</a>}
         <button id="export" hidden>Download views</button>
         <button id="end" hidden>End project</button>
+        <button id="about-toggle" aria-controls="about-demo" aria-expanded="false" hidden>About this demo</button>
       </div>
     </div>
-    <noscript>Enable JavaScript to try the tracker, or follow the <a href="/issues/build/">HTTP walkthrough</a>.</noscript>
+    <section id="about-demo" aria-labelledby="about-toggle" hidden>
+      <dl>
+        <div>
+          <dt>What can I try?</dt>
+          <dd>Acorn is a sample issue tracker. Try feature request #122 to see what happens when older issues get extra points.</dd>
+        </div>
+        <div>
+          <dt>Where does the rule run?</dt>
+          <dd data-mode="live">Choose <strong>Save change to server</strong>. The REST:ACT server runs your JavaScript the next time Acorn or its triage bot asks for the list. <a href="/issues/build/#check-it-without-the-tracker">Check the result outside Acorn</a>.</dd>
+          <dd data-mode="guided">Choose <strong>Apply in this tab</strong> to see preset results. This demo doesn’t run the JavaScript. You can <a href="/issues/build/#run-it-locally">run the code on your computer</a>.</dd>
+        </div>
+        <div>
+          <dt>Who can see my changes?</dt>
+          <dd data-mode="live">Your copy is private. A read-only link shows your latest results until you revoke it or the project ends. An exercise link opens the original example.</dd>
+          <dd data-mode="guided">Only you. Your changes stay in this tab. If you share an exercise link, the other person gets the original example.</dd>
+        </div>
+        <div>
+          <dt>How long do my changes last?</dt>
+          <dd data-mode="live">Your project ends after 5 minutes of inactivity or 20 minutes total. Choose <strong>Download views</strong> to keep your saved code or <strong>End project</strong> to delete it early.</dd>
+          <dd data-mode="guided">You can reload this tab and keep your changes. Close the tab or choose <strong>Start over</strong> to reset the demo.</dd>
+        </div>
+      </dl>
+    </section>
+    <noscript>Enable JavaScript to try Acorn, or <a href="/issues/build/">read the walkthrough</a>.</noscript>
     <dialog id="visitor-check" aria-labelledby="check-title">
       <h2 id="check-title">Start a live project</h2>
-      <p>Complete this check to run JavaScript on the shared server. Your draft stays in this tab.</p>
+      <p>Complete this check to run your rule on the server. Your draft stays in this tab.</p>
       <div></div>
       <button type="button">Cancel</button>
     </dialog>
@@ -38,7 +66,7 @@ import '../../styles/issues.css';
     <section id="closed-link" class="frame" tabindex="-1" aria-labelledby="closed-title" hidden>
       <h2 id="closed-title">This shared view is unavailable</h2>
       <p id="closed-reason"></p>
-      <a class="btn btn--primary" href={DEMO_URL} rel="noreferrer">Try the original tracker →</a>
+      <a class="btn btn--primary" href={DEMO_URL} rel="noreferrer">Try Acorn yourself →</a>
       <a href="/issues/build/" rel="noreferrer">How shared views work</a>
     </section>
     <div class="workspace" id="workspace" hidden>
@@ -51,6 +79,7 @@ import '../../styles/issues.css';
         </div>
         <div class="frame">
           <div class="line toolbar">
+            <strong id="list-title" hidden></strong>
             <label id="views-label" for="views">View</label>
             <strong id="reading-view" hidden></strong>
             <select id="views"></select>
@@ -58,7 +87,7 @@ import '../../styles/issues.css';
             <button id="add">+ Add view</button>
           </div>
           <div class="grid headings">
-            <span id="count">Issues</span><span>Votes</span><span>Open</span>
+            <span id="count">Issues</span><span>Votes</span><span>Age</span>
           </div>
           <ol id="list">
             {issues.map(i => <li id={'row-' + i.id}>
@@ -82,53 +111,51 @@ import '../../styles/issues.css';
         <h2 id="title"></h2>
         <p id="story"></p>
         <div id="preview" hidden>
-          <div id="comparison">
-            <div>Original order by votes</div>
+          <details id="comparison">
+            <summary>Compare the issue numbers</summary>
+            <div>By votes</div>
             <code id="original-ids"></code>
             <div>Shared result · <code id="reader-path"></code></div>
             <code id="shared-ids"></code>
-          </div>
-          <p>The server runs the saved JavaScript. Try the same request after the editor saves a change.</p>
+          </details>
+          <p>After the editor saves a change, run the rule again to see the latest list.</p>
           <button class="btn btn--primary" id="refresh">Run again on the server</button>
           <p id="compared" role="status"></p>
           <div id="reader-next">
-            <h3>What would you change?</h3>
-            <a href={DEMO_URL} target="_blank" rel="noreferrer">Try giving older issues a boost ↗</a>
+            <a href={DEMO_URL} target="_blank" rel="noreferrer">Try the ranking rule in your own copy ↗</a>
           </div>
         </div>
         <div id="inspect">
           <p id="hint"></p>
-          <button class="btn btn--primary" id="implement">Implement this feature →</button>
+          <button class="btn btn--primary" id="implement">Review the suggested rule →</button>
           <button id="to-preview" hidden>← Back to the shared result</button>
-          <button id="back">Back to issues ↑</button>
+          <button id="back">View issue list ↓</button>
         </div>
         <form id="editor" hidden>
-          <div class="line">
-            <strong id="where"></strong><button type="button" id="suggest">Use suggestion</button>
+          <div class="line" id="code-tools">
+            <strong id="where"></strong><button type="button" id="suggest">Use suggested code</button>
           </div>
           <div id="diff" aria-label="Change to the priority function">
-            <code>− return issue.votes;</code>
-            <code>+ return issue.votes <b>+ issue.daysOpen</b>;</code>
+            <div>Current<code>return issue.votes;</code></div>
+            <div>Suggested<code>return issue.votes <b>+ issue.daysOpen</b>;</code></div>
           </div>
           <details id="program">
             <summary id="source-label">Edit full JavaScript</summary>
             <div id="sample">
-              <strong><code>issue</code> from <code>obj.get("items")</code></strong>
+              <strong>Sample issue</strong>
               <code id="excerpt"></code>
               <details><summary>See the full issue</summary>
                 <pre id="full-issue"></pre>
               </details>
             </div>
             <textarea id="source" aria-label="JavaScript source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="9"></textarea>
-            <p>Return a list of unique issue IDs. The page supplies the titles and labels.</p>
+            <p>Return an array of issue IDs with no duplicates. Acorn fills in the titles and labels.</p>
             <button type="button" id="download">Download JS</button>
           </details>
-          <details id="current"><summary>Compare with the saved function</summary><pre id="before"></pre></details>
-          <div id="prediction" hidden>
-            <Callout icon title="What will change?"><span id="reason"></span></Callout>
-          </div>
+          <details id="current"><summary>See the current rule</summary><pre id="before"></pre></details>
+          <p id="prediction" hidden></p>
           <fieldset id="destination" hidden>
-            <legend>Where should this change go?</legend>
+            <legend>Which view should use this rule?</legend>
             <label><input type="radio" name="action" value="save" id="update" checked /> Update this view</label>
             <label><input type="radio" name="action" value="create" id="create" /> Add a view</label>
           </fieldset>
@@ -141,20 +168,21 @@ import '../../styles/issues.css';
           </div>
           <p id="failure" role="alert"></p>
           <div hidden id="conflict">
-            <strong>The latest server version</strong><pre id="latest"></pre>
+            <strong>The rule changed while you were editing. Here’s the latest version.</strong><pre id="latest"></pre>
             <button type="button" id="reload">Discard draft and reload</button>
           </div>
         </form>
         <div id="result" hidden>
-          <div id="receipt">
-            <code id="change"></code>
-            <div id="prior"><span>Before</span> <code id="prior-ids"></code></div>
-            <div id="latest-result"><span id="result-label"></span> <code id="result-ids"></code></div>
-          </div>
-          <button id="retry-result" hidden>Request the saved result again →</button>
-          <div id="proof" hidden>
-            <Callout icon tone="success" title="One rule, two clients"><span id="verify"></span></Callout>
-          </div>
+          <p id="result-summary"></p>
+          <dl id="scores" hidden>
+            {leaders.map(issue => <div>
+              <dt>{issue.title}</dt>
+              <dd>{issue.votes} votes + {issue.daysOpen} days</dd>
+              <dd><strong>{issue.votes + issue.daysOpen} points</strong></dd>
+            </div>)}
+          </dl>
+          <button id="retry-result" hidden>Try loading the result again →</button>
+          <p id="proof" hidden></p>
           <div class="line" id="verify-links">
             <a class="btn btn--primary" id="bot" target="_blank" rel="noreferrer" hidden>Run the triage bot ↗</a>
             <a id="output" target="_blank" rel="noreferrer" hidden>Open raw JSON ↗</a>
@@ -162,21 +190,26 @@ import '../../styles/issues.css';
         </div>
         <button id="restore" hidden>Restore previous rule</button>
         <details id="wire" class="extra" name="inspection" hidden>
-          <summary>Under the hood · HTTP requests</summary>
+          <summary>Under the hood</summary>
           <div id="request-log">
             <code id="operation" hidden></code>
+            <div id="receipt" hidden>
+              <code id="change"></code>
+              <div id="prior"><span>Before</span> <code id="prior-ids"></code></div>
+              <div id="latest-result"><span id="result-label"></span> <code id="result-ids"></code></div>
+            </div>
             <div id="read"><code><b id="read-label">GET</b> <span id="path"></span></code>
               <code id="ids"></code>
             </div>
             <p id="calls"></p>
           </div>
-          <p>Open <strong>Developer Tools → Network</strong> and filter by <code>/act/</code>. <span id="network"></span></p>
+          <p>In <strong>Developer Tools → Network</strong>, filter by <code>/act/</code>. <span id="network"></span></p>
           <button id="run" hidden>Run original first</button>
           <a id="json" target="_blank" rel="noreferrer" hidden>Open JSON ↗</a>
         </details>
         <details id="share" class="extra" name="inspection" hidden>
-          <summary id="share-label">Try it in another browser</summary>
-          <p>Open the read-only link in a private window. Refresh there after saving to see what a reader gets.</p>
+          <summary id="share-label">Share a read-only link</summary>
+          <p>Anyone with this link can refresh the list to see your latest changes. They can’t edit your rule or see its code.</p>
           <button id="enable">Create read-only link</button>
           <div id="shared" class="line" hidden>
             <a id="reader" target="_blank" rel="noreferrer">Open reader view ↗</a>
@@ -187,8 +220,7 @@ import '../../styles/issues.css';
     </div>
     <details id="report" hidden>
       <summary>Report abuse</summary>
-      <p>Send the project reference <code id="report-id"></code> and a short description to the
-        <a href="/.well-known/security.txt" target="_blank" rel="noreferrer">private security contact</a>.
+      <p>Send the project reference <code id="report-id"></code> and a short description to our <a href="/.well-known/security.txt" target="_blank" rel="noreferrer">private security contact</a>.
         Keep reader links, cookies and code out of your report.</p>
     </details>
     <section class="next" id="next" aria-labelledby="next-heading" hidden>
@@ -197,7 +229,7 @@ import '../../styles/issues.css';
         <button id="copy-demo" data-demo={DEMO_URL} hidden></button>
       </div>
       <div id="demo-address" hidden>
-        <label>Copy the original exercise link <input id="exercise" readonly type="text" /></label>
+        <label>Link to the original exercise <input id="exercise" readonly type="text" /></label>
       </div>
       <p id="copied-demo" role="status"></p>
       <div class="choices">
@@ -206,75 +238,31 @@ import '../../styles/issues.css';
           {proposals.map(p => <button data-request={p.id}>#{p.id} · {issues.find(i => i.id === p.id)?.title}</button>)}
         </div>
         <div>
-          <h3>Use the rule in your app</h3>
+          <h3>Try it in your own app</h3>
           <details id="local-view" hidden>
             <summary>Run this view locally</summary>
             <div>
-              <p><strong>1. Keep your view.</strong> Save the seven sample issues and the rule in one empty folder.</p>
+              <p><strong>1. Download both files.</strong> Save the sample issues and your rule in an empty folder.</p>
               <div class="line">
                 <a href="/issues/files/issues.json" download>issues.json ↓</a>
                 <button type="button" id="local-source"></button>
               </div>
-              <p><strong>2. Check the result.</strong> Start a fresh <a href="/start/#server" target="_blank" rel="noreferrer">local restactd ↗</a> with JavaScript enabled. Keep it on loopback. In a second terminal, run these commands from that folder.</p>
+              <p><strong>2. Run the rule.</strong> Start a fresh <a href="/start/#server" target="_blank" rel="noreferrer">local restactd ↗</a> with JavaScript enabled. Keep it on loopback. In a second terminal, run these commands from that folder and compare the results.</p>
               <p class="expected">Acorn returned <code id="local-ids"></code></p>
               <CodeBlock variant="terminal" label="Install and run" html='<span id="local-commands"></span>' />
               <p><strong>3. Change the data.</strong> Edit <code>issues.json</code>. <span id="local-experiment"></span></p>
-              <p>Replace the sample records on that same local server and call the rule again.</p>
+              <p>Run these commands to update the issues on your local server and try the same rule again.</p>
               <CodeBlock variant="terminal" label="Update and run" html='<span id="local-update"></span>' />
-              <p>In your app, supply the fields the rule needs. Check each returned ID against the records the caller can see, then display the titles from your own database.</p>
+              <p>In your app, give the rule only the fields it needs. Check that the caller can see each returned ID before you display titles from your database.</p>
             </div>
           </details>
           <a id="app-guide" href="/start/app/">Add REST:ACT to Express or Hono →</a>
           <a href="/issues/build/">Build the tracker step by step →</a>
-          <div id="transfer" hidden>
-            <p id="related"></p>
-            <a id="example-link" href="/examples/">Explore five examples →</a>
-          </div>
+          <a id="example-link" href="/examples/" hidden></a>
           <a id="examples" href="/examples/">Explore five examples →</a>
         </div>
       </div>
     </section>
-    <details id="about-demo" hidden>
-      <summary>About this demo</summary>
-      <dl>
-        <dt>How can I tell where the JavaScript runs?</dt>
-        <dd data-mode="live">
-          In #122, expand <strong>Under the hood</strong>. Choose <strong>Run original first</strong> if offered,
-          then <strong>Open JSON</strong>. Save the suggested change and refresh the JSON tab.
-          The first ID changes from 124 to 123, even though that tab has no tracker code.
-          You can also <a href="/issues/build/#what-goes-over-the-wire">inspect the HTTP requests</a>.
-        </dd>
-        <dd data-mode="guided">
-          This guided demo shows preset results in your browser. It never runs the
-          JavaScript you see. <a href="/issues/build/#check-it-without-the-tracker">See how to check a live server’s answer</a>.
-        </dd>
-
-        <dt>Which demo link should I share?</dt>
-        <dd>After trying a feature request, choose <strong>Copy exercise link</strong> under <strong>What’s next?</strong> That link
-          opens the original exercise with none of your changes.</dd>
-
-        <dt>Can other visitors see my changes?</dt>
-        <dd data-mode="live">
-          Your project is private. To show someone a saved result,
-          expand <strong>Try it in another browser</strong> and create a read-only link. Anyone with the link
-          can see the latest result on refresh. Choose <strong>Revoke</strong> to stop sharing.
-        </dd>
-        <dd data-mode="guided">Your changes stay in this tab. The guided demo has no read-only links.</dd>
-
-        <dt>How long will my changes last?</dt>
-        <dd data-mode="live">
-          Your project and its links expire after five minutes of inactivity or 20 minutes in total.
-          Use <strong>Download views</strong> to keep your saved code. <strong>End project</strong> removes it early.
-        </dd>
-        <dd data-mode="guided">
-          The presets you apply last for this tab’s session. Choose <strong>Start over</strong> to reset them.
-        </dd>
-
-        <dt>Can I run this example myself?</dt>
-        <dd>Yes. <a href="/issues/build/#run-it-locally">Run the tracker example locally</a> to change
-          the JavaScript and call the rule from your terminal.</dd>
-      </dl>
-    </details>
   </div>
 </Base>
 <script>

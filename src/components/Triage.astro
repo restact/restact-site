@@ -6,17 +6,20 @@ import { headline } from '../tutorial/bot.mjs';
 ---
 <section id="triage" class="triage" tabindex="-1" aria-label="Acorn triage bot">
   <header>
-    <span><Acorn /> Morning triage</span>
+    <span><Acorn /> Acorn morning triage</span>
     <small id="bot-state">Sample output</small>
   </header>
   <div class="message" role="status">
     <strong id="bot-headline">{headline(issues, [124, 123])}</strong>
     <div id="bot-previous"></div>
+  </div>
+  <details>
+    <summary>See the request and issue numbers</summary>
     <div id="bot-wire"><b>GET</b> <span id="bot-path">/act/issues:priority</span>
       <span id="bot-ids">[124, 123]</span>
     </div>
-  </div>
-  <p id="bot-note">With one extra point per day, the server returns [123, 124]. The bot would lead with the export bug.</p>
+  </details>
+  <p id="bot-note">The dark theme leads on votes. Give each issue one extra point per day and the export bug takes its place.</p>
   <button id="bot-run" class="btn" hidden>Run the bot again</button>
   <a id="bot-demo" href={DEMO_URL}>Change the rule in Acorn →</a>
 </section>
@@ -62,8 +65,10 @@ import { headline } from '../tutorial/bot.mjs';
         if (previous) write('previous', previous === current ? 'Same headline as last time.' : 'Previously ' + previous);
         previous = current;
         write('ids', '[' + ids.join(', ') + ']');
-        write('state', 'Live response');
-        write('note', 'This is a preview. Nothing was posted. Change the rule in your Acorn tab, then run the bot again.');
+        write('state', 'Live REST:ACT demo');
+        write('note', ids.length
+          ? 'The bot used the first issue in your saved list. Nothing was posted. Change the rule in Acorn, then run the bot again.'
+          : 'Your saved list is empty. Try a different filter in Acorn, then run the bot again.');
       } catch {
         write('state', 'No result');
         write('headline', 'The bot couldn’t read this view.');
@@ -85,10 +90,11 @@ import { headline } from '../tutorial/bot.mjs';
   .message {border-left:3px solid var(--signal);padding-left:14px;margin:16px 0 12px;}
   #bot-headline {font-size:1.2rem;line-height:1.35;display:block;}
   #bot-previous {font-size:.95rem;color:var(--ink-3);}
+  summary {cursor:pointer;font-size:.91rem;color:var(--signal);margin-top:8px;}
   #bot-wire {font: .86rem/1.55 var(--font-mono);gap:2px 8px;margin-top:8px;}
   #bot-path,#bot-ids {overflow-wrap:anywhere;min-width:0;}
   b {color:var(--signal);}
-  p {font-size:1rem;margin-bottom:12px;}
+  p {font-size:1rem;margin-block:12px;}
   a {font-weight:600;}
   button[hidden] {display:none;}
   button:disabled {opacity:.65;cursor:wait;}

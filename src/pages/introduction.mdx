@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/MdPage.astro
 title: The mutable web
-description: Most sites let you change what’s on a page. What if you could change what the page does, too?
+description: With REST:ACT, a site can let its members change how a feature works or add one of their own.
 summary: How REST:ACT lets people build and share new features on participating sites, from a personal reading list to a shift swap on a shared calendar.
 chips:
   - Explanatory
@@ -17,7 +17,7 @@ import Feedback from '../components/Feedback.astro';
 
 Your volunteer group already has a calendar. It tells you who’s on duty, but swapping a shift takes a dozen messages. You’d like to offer your Saturday slot to anyone who’s free and let the first volunteer claim it.
 
-On a site that supports REST:ACT, the coordinator could give members permission to add that feature. One member writes the rule for a swap and saves it on the calendar. The next time someone needs a Saturday off, the group has a way to handle it.
+Usually you’d ask the calendar developers for a swap button and wait for them to ship it. If the calendar supports REST:ACT, the coordinator can give a member permission to add the rule. Once the member saves it, the group can use it to offer and claim shifts.
 
 That’s the idea behind a **mutable web**. People who know a place well can help decide how it works, and their improvements can stick around for the next visitor.
 
@@ -36,7 +36,7 @@ The change can also be personal. On a library site you might want a view of unre
 3. **Save it on the server.** On servers that accept uploads, an authorized user can install a verb over HTTP while the site is running.
 4. **Use it again.** A link can run a read-only filter. A button can submit a change, such as claiming a shift. The site checks access each time.
 
-Try the <a href={DEMO_URL}>issue tracker</a>, [explore five more examples](/examples/) or follow a request through the server in [How it works](/how-it-works/).
+You can try a smaller change in <a href={DEMO_URL}>Acorn, our sample issue tracker</a>. Give older issues an extra point per day and see which one moves to the top. For another calendar example, [find the shifts that still need volunteers](/examples/#community).
 
 ## Design goals
 
@@ -46,7 +46,7 @@ The server treats every upload as untrusted. A verb runs in a WebAssembly sandbo
 
 ## How it relates to REST
 
-An ordinary HTTP request still reads or updates a resource. To call a verb, add a colon and its name to the resource’s address. For example, `GET /act/shelf` reads a game collection and `GET /act/shelf:fits?input=5` lists the games that five people can play.
+In Acorn, `GET /act/issues` reads the issue data. Add a colon and the verb’s name to the address and `GET /act/issues:priority` returns the issue numbers in priority order. When you change the ranking rule, the tracker keeps using that same URL. [Follow a request through the server](/how-it-works/).
 
 This convention builds on Google’s [AIP-136 custom methods](https://google.aip.dev/136). The [comparison guide](/compare/) covers the differences between REST:ACT, REST, GraphQL, serverless functions and other ways to extend an application.
 

@@ -25,38 +25,40 @@ const jsonLd = {
     <div>
       <h1 id="title">A web you <br />can shape<span>.</span></h1>
       <p>
-        REST:ACT is an open HTTP protocol. With a site’s permission, you can change how a feature works or add one of your own.
+        REST:ACT is an open HTTP protocol that lets you add or change features with a site’s permission.
       </p>
-      <p class="challenge">Try it here. Change one line of server-side JavaScript and see which issue the triage bot picks first.</p>
+      <p class="example">Take <strong>Acorn</strong>, our sample issue tracker. It ranks issues by votes, so a request for a dark theme beats a 90-day-old export bug.</p>
+      <p class="example">Usually you’d ask the developers to change the ranking and wait for a release. REST:ACT lets you edit the rule yourself.</p>
     </div>
     <div class="art" id="mutable-web"><FeatureRequest /></div>
     <div class="actions">
-      <a href="#verbs">How it works ↓</a>
-      <a href={TRACKER_URL}>Browse all issues</a>
+      <a href="#verbs">How the edit works ↓</a>
+      <a href={TRACKER_URL}>Browse Acorn’s issues</a>
     </div>
   </section>
 
   <section class="container split mechanics" aria-labelledby="verbs">
     <div class="copy">
-      <h2 id="verbs">How it works</h2>
-      <p>The tracker asks the server for issue IDs in priority order. A small JavaScript function called a <strong>verb</strong> decides which comes first.</p>
-      <Callout icon title="One change, two clients">
-        The tracker shows the whole list. A morning triage bot uses the first ID for its message. Change the rule once and both get the new order.
+      <h2 id="verbs">How the edit works</h2>
+      <p>Acorn asks the server for a list of issue IDs in priority order. The server runs a small JavaScript function called <code>priority</code>. In REST:ACT, that function is a <strong>verb</strong>.</p>
+      <p>In the live demo, you save a one-line change to <code>priority</code>. The server uses it on the next request. The developers don’t have to redeploy Acorn or restart the server.</p>
+      <Callout icon title="Why the export bug moves up">
+        With one point per day, the bug gets 42 + 90 = <strong>132 points</strong>. The dark theme gets 84 + 6 = <strong>90 points</strong>. Acorn’s morning triage bot reads the same list, so it now reports the bug first.
       </Callout>
-      <p>Want to keep the current ranking? <a href={TRACKER_URL + '?implement=114'}>Add a view for unanswered issues</a> at <code>/act/issues:unanswered</code>.</p>
+      <p>Prefer to keep the original ranking? <a href={TRACKER_URL + '?implement=114'}>Add a separate view for unanswered issues</a>.</p>
       <a href="/issues/build/">Build the tracker step by step</a>
     </div>
     <div class="requests">
       <div>
-        <h3>Ask the server for the highest priorities</h3>
+        <h3>By votes alone, the dark theme (#124) comes first</h3>
         <code><strong>GET</strong> /act/issues:priority<br />[<strong>{before[0]}</strong>, {before.slice(1).join(', ')}]</code>
       </div>
       <div>
-        <h3>Upload the function with this new scoring line</h3>
+        <h3>Acorn saves the function with one line changed</h3>
         <code><strong>PUT</strong> /act/issues:priority/code<br />return issue.votes <strong>+ issue.daysOpen</strong>;</code>
       </div>
       <div>
-        <h3>Open the same link again</h3>
+        <h3>The same request now puts the export bug (#123) first</h3>
         <code><strong>GET</strong> /act/issues:priority<br />[<strong>{after[0]}</strong>, {after.slice(1).join(', ')}]</code>
       </div>
     </div>
@@ -65,7 +67,7 @@ const jsonLd = {
   <section class="container split examples" aria-labelledby="ideas">
     <div class="copy">
       <h2 id="ideas">What could you build?</h2>
-      <p>A support lead wants urgent tickets flagged after two hours. Give her a way to change the rule once, and both the inbox and the shift report can use it.</p>
+      <p>Who decides when to flag an urgent support ticket? A support lead could set a two-hour deadline and have it apply to both the inbox and the shift report.</p>
       <p>Compare two outcomes for each feature request. See the data and JavaScript behind each one, or try it on a local server.</p>
       <a href="/examples/">Explore all five examples →</a>
     </div>
@@ -149,9 +151,10 @@ const jsonLd = {
     margin-top: 28px;
     max-width: 42ch;
   }
-  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
   .actions a { font-weight: 600; padding-block: 6px; }
-  .hero .challenge { margin-top: 18px; color: var(--ink); font-size: 1.12rem; max-width: 39ch; }
+  .hero .example { margin-top: 16px; font-size: 1.12rem; max-width: 50ch; }
+  .hero strong { color: var(--ink); }
   .art { position: relative; min-width: 0; width: calc(100% - 5px); }
   .mechanics { border-top: 1px solid var(--line); }
   .examples {position:relative;}
@@ -180,7 +183,7 @@ const jsonLd = {
   .split p { color: var(--ink-2); font-size: 1.125rem; line-height: 1.62; }
   p + p { margin-top: 16px; }
   .copy > a { display: inline-block; padding-block: 10px; margin-top: 12px; font-weight: 620; }
-  .mechanics .copy > p:first-of-type { margin-bottom: 20px; }
+  .mechanics .copy > p:nth-of-type(2) { margin-bottom: 20px; }
   .mechanics .copy > p:last-of-type { margin-top: 18px; }
   .mechanics .copy code {font-size:.9em;overflow-wrap:anywhere;}
   .requests { background: var(--sunk); padding: clamp(18px, 2vw, 30px); border-radius: 12px; }
@@ -204,11 +207,11 @@ const jsonLd = {
   }
   @media (max-width: 800px) {
     .hero, .split, .limits { grid-template-columns: 1fr; gap: 32px; }
-    .hero { padding-block: 24px 38px; gap: 18px; }
+    .hero { padding-block: 20px 38px; gap: 16px; }
     .hero .art { grid-area: auto; }
-    h1 { font-size: clamp(3.125rem, 16vw, 5.5rem); }
-    .hero p { margin-top: 18px; max-width: 45ch; font-size: 1.125rem; }
-    .hero .challenge { display: none; }
+    h1 { font-size: clamp(3.125rem, 14vw, 5.5rem); }
+    .hero p { margin-top: 14px; max-width: 45ch; font-size: 1.125rem; line-height: 1.45; }
+    .hero .example { margin-top: 10px; font-size: 1rem; }
     .actions { justify-content:center; margin:0; }
     .art::before { inset: -7% -4%; }
     .art { width: min(calc(100% - 5px), 520px); justify-self: center; }

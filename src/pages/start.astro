@@ -71,7 +71,7 @@ $ curl -sSi 127.0.0.1:8080/act/greeter¦spin
 
 const endpoints = [
   { route: '/.well-known/restact', note: 'features, languages, default limits, verbs' },
-  { route: '/openapi.json', note: 'OpenAPI 3.1 of the live surface' },
+  { route: '/openapi.json', note: 'OpenAPI 3.1 description of the routes available now' },
   { route: '/act', note: 'the objects you can read' },
 ];
 
@@ -121,15 +121,15 @@ const next = [
   <div class="container page">
     <header class="head">
       <h1>Get started with REST:ACT</h1>
-      <p class="lede">Try a change in the <a href={DEMO_URL}>issue tracker</a> from your browser, or choose where to run your first verb.</p>
+      <p class="lede">Try changing how <a href={DEMO_URL}>Acorn ranks issues</a> in your browser. Ready to write your own rule? Choose a starting point below.</p>
     </header>
     <nav class="paths" aria-label="Choose a starting point">
       <a href="#server"><span>Standalone</span><strong>Run a local server ↓</strong>
-        Call your first function with curl on restactd.</a>
+        Use curl to greet a visitor, then count visits to a page.</a>
       <a href="/start/app/"><span>Express or Hono</span><strong>Add to an existing app →</strong>
         Let a tracker and a triage bot use the same ranking.</a>
       <a href="/start/client/"><span>Node and HTTP</span><strong>Write a client →</strong>
-        Discover, install and edit a function. Verify it with a second client.</a>
+        Change Acorn’s ranking with Node and check the result with curl.</a>
     </nav>
 
     <ol class="steps" id="server">
@@ -137,6 +137,7 @@ const next = [
         <div class="rail"><span class="num primary">1</span></div>
         <div class="body">
           <h2>Start restactd</h2>
+          <p>Run restactd on your computer with Docker or build it from source. You’ll use it to save and run small JavaScript programs called <strong>verbs</strong>.</p>
           <Tabs label="How to run restactd" tabs={modes} id="run-mode">
             <Fragment slot="docker">
               <p class="note-text">
@@ -153,7 +154,7 @@ const next = [
             </Fragment>
           </Tabs>
           <p>
-            In a second terminal, confirm the server answers <strong>ok</strong>.
+            Leave the server running. In a second terminal, run this health check. You should see <strong>ok</strong>.
           </p>
           <CodeBlock variant="terminal" html={health} />
           <Callout tone="warn" title="The default server is open">
@@ -169,31 +170,32 @@ const next = [
       <li>
         <div class="rail"><span class="num">2</span></div>
         <div class="body">
-          <h2>Deploy a function</h2>
-          <p> <span class="code-inline">kind=function</span> makes callers use GET, and the host refuses any write the verb
-            attempts. <span class="code-inline">lang=</span> selects the language. The greeting uses <span class="code-inline">produces=text/plain</span> for a plain text response. Verb
-            names are camelCase.
-          </p>
-          <p>Save <strong>hello.js</strong> in your second terminal’s directory. The POST installs it on the server. The GET runs it and should return <strong>Hello, Ada!</strong></p>
+          <h2>Greet a visitor by name</h2>
+          <p>Save this function as <strong>hello.js</strong> in your second terminal’s directory. Run the two commands there. The POST installs the function. The GET asks it to greet Ada.</p>
           <div class="pair">
             <div class="small"><CodeBlock lang="js" code={helloJs} label="hello.js" /></div>
             <div class="large"><CodeBlock variant="terminal" html={helloShell} /></div>
           </div>
+          <p>You should see <strong>Hello, Ada!</strong> Change <span class="code-inline">input=Ada</span> to your name and repeat only the GET. The server reuses the function you saved.</p>
+          <details>
+            <summary>What do the upload options mean?</summary>
+            <p><span class="code-inline">kind=function</span> makes the verb read-only. Call it with GET. The server refuses writes. <span class="code-inline">lang=</span> selects JavaScript here, and <span class="code-inline">produces=text/plain</span> tells the client to expect plain text. Verb names use camelCase.</p>
+          </details>
         </div>
       </li>
 
       <li>
         <div class="rail"><span class="num">3</span></div>
         <div class="body">
-          <h2 id="action">Bind an action to every page</h2>
-          <p> <span class="code-inline">pages/{'{id}'}</span> binds the verb to every object under <span class="code-inline">pages/</span>. Inside the verb, <span class="code-inline">obj</span> is the object the
-            URL names, and its writes are that object’s data, readable with a plain GET. <span class="code-inline">-g</span> stops
-            curl from expanding <span class="code-inline">{'{id}'}</span>. Property values are typed: a number stays a number, so
-            the object holds 2.
-          </p>
-          <p>Save <strong>visit.js</strong> beside the greeting. The two calls should count 1 and 2 visits. The final GET reads the stored count of 2.</p>
+          <h2 id="action">Count visits to a page</h2>
+          <p>The greeting only reads its input. A visit counter needs to save a number, so it’s an <strong>action</strong>. Save <strong>visit.js</strong> beside the greeting. The first POST installs the action. The next two record visits to the home page.</p>
           <CodeBlock lang="js" code={visitJs} label="visit.js" />
           <CodeBlock variant="terminal" html={visitShell} />
+          <p>Watch the count go from 1 to 2. The final GET reads the page itself. You should see the number 2 stored in <span class="code-inline">visits</span>.</p>
+          <details>
+            <summary>How does each page get its own count?</summary>
+            <p>The pattern <span class="code-inline">pages/{'{id}'}</span> lets every page use the same action. The URL picks the page, and <span class="code-inline">obj</span> refers to that page inside the action. The <span class="code-inline">-g</span> flag tells curl to leave the braces in the pattern alone.</p>
+          </details>
         </div>
       </li>
 
@@ -202,11 +204,10 @@ const next = [
         <div class="body">
           <h2>Watch a limit stop a verb</h2>
           <p>
-            A verb that never returns is cut off. The default limits are 2 s of wall-clock time, 200,000,000 fuel and 32 MiB
-            of memory, and a breach returns <span class="code-inline">504</span>, <span class="code-inline">429</span> or <span class="code-inline">507</span>.
+            What if someone saves a rule that never finishes? This example deliberately loops forever. Run it on your local server and check the error the server sends back.
           </p>
           <CodeBlock variant="terminal" html={spinShell} />
-          <p>Look for <span class="code-inline">429</span> and <span class="code-inline">cpu-budget</span> if the fuel runs out first.</p>
+          <p>If the function uses up its compute budget first, expect <span class="code-inline">429</span> and <span class="code-inline">cpu-budget</span>. If it reaches the time limit first, expect <span class="code-inline">504</span>. See the <a href="/security/#resource-limits">default limits and error codes</a> for time, memory and compute.</p>
         </div>
       </li>
 
@@ -214,7 +215,7 @@ const next = [
         <div class="rail"><span class="num">5</span></div>
         <div class="body">
           <h2>Discover what the server supports</h2>
-          <p>Open <a href="http://127.0.0.1:8080/.well-known/restact">local discovery</a> and find <span class="code-inline">greeter:hello</span>. Then <a href="/start/client/">write a client</a> to install and edit Acorn’s issue ranking on the same server.</p>
+          <p>How would another app find your greeting? Open <a href="http://127.0.0.1:8080/.well-known/restact">your server’s discovery document</a> and search for <span class="code-inline">greeter:hello</span>. A <a href="/start/client/">Node client</a> can use this list to check for a function before installing it.</p>
           <ul class="endpoints">
             {
               endpoints.map((e) => (
@@ -232,9 +233,10 @@ const next = [
     <section class="sect langs" aria-labelledby="langs-h">
       <h2 id="langs-h">Write it in Python or Rust</h2>
       <p>
-        A Python verb is uploaded the same way as the JavaScript one, with <span class="code-inline">lang=text/x-python</span> and a Python runner (<span class="code-inline">make build-py-runner</span>, or the Docker image). A Rust verb written
-        with <span class="code-inline">restact-sdk</span> builds with plain <span class="code-inline">cargo build --target wasm32-wasip2</span> and uploads as a compiled <span class="code-inline">.wasm</span> without <span class="code-inline">lang=</span>. The authoring guide has a
-        section for each, and one for any other language that emits a WASI 0.2 component.
+        For Python, upload the source with <span class="code-inline">lang=text/x-python</span>. Docker includes the Python runner. If you built from source, run <span class="code-inline">make build-py-runner</span>.
+      </p>
+      <p>
+        For Rust, use <span class="code-inline">restact-sdk</span> and build with <span class="code-inline">cargo build --target wasm32-wasip2</span>. Upload the compiled <span class="code-inline">.wasm</span> file without <span class="code-inline">lang=</span>. You can also use any language that produces a WASI 0.2 component.
       </p>
       <p class="links">
         <a href={RESTACTD_DOCS.python}>Python</a>
@@ -255,6 +257,8 @@ const next = [
 </Base>
 
 <style>
+  .body details p { max-width: 680px; margin-top: 8px; font-size: 16px; }
+  .body summary { cursor: pointer; color: var(--signal); font-weight: 600; }
   .page {
     padding-block: clamp(40px, 7vw, 64px) 0;
   }
