@@ -241,6 +241,7 @@ dashboard:
 |---|---|
 | Build command | empty (or `pnpm build`; harmless) |
 | Deploy command | `npx wrangler deploy` |
+| Preview command (other branches) | `npx wrangler preview`; needs the `previews` block in `wrangler.jsonc` |
 | Worker name | `restact-site` (must match `name` in `wrangler.jsonc`) |
 | Node version | `24.22.0` (read from `.node-version`) |
 | pnpm version | from `packageManager` in `package.json` (the build image's own pnpm switches to it) |
