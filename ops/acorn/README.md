@@ -195,11 +195,55 @@ sudo systemctl restart restact-acorn.service
 /opt/restact/node/bin/node ops/acorn/probe.mjs https://demo.restact.org guided 8788
 ```
 
-If the host is down, the independent exercise is
-`https://restact.org/issues/?implement=122&guided=1`. Rebuild and deploy the
-static site without `PUBLIC_ACORN_LIVE` to send all new visitors there.
+If the host is down, new visits from the public site automatically stay
+in guided mode. The [explicit guided link](https://restact.org/issues/?implement=122&guided=1)
+skips the check. For a longer pause, rebuild the static site without
+`PUBLIC_ACORN_LIVE` to remove live invitations and stop checking the VPS.
 Restore a known-good site, engine and component together. Repeat private
 checks before reopening.
+
+## First visits during an outage
+
+Keep Access on the whole hostname throughout private testing. Leave
+`PUBLIC_ACORN_LIVE` unset on the VPS. When approved for public traffic,
+deploy the updated launcher first. From outside the tunnel, check that
+`GET https://demo.restact.org/_issuetracker/ready` returns 204, no cookie,
+`Cache-Control: no-store` and `Access-Control-Allow-Origin: https://restact.org`.
+An Access login redirect will keep visitors in the guided exercise.
+
+On the public build, the browser opens the static tracker first. It waits
+up to 2.5 seconds for that credential-free GET. The launcher checks its
+mode, restart delay and available slots without starting an engine. Only
+a 204 sends the visitor to the live exercise. Capacity can change between
+the check and the first save. If a request fails after the editor opens,
+the draft stays put and the visitor can open a guided tab.
+
+### Bookmarks on the demo hostname
+
+After the public site is live, add a [Cloudflare Single Redirect](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/settings/)
+on the `restact.org` zone for fresh browser visits to the old exercise URLs.
+Keep the proxied tunnel DNS record in place. Use this custom expression.
+
+```text
+(http.host eq "demo.restact.org" and http.request.method eq "GET"
+ and http.request.uri.path eq "/issues/"
+ and http.request.uri.query in {"" "implement=122" "implement=114" "implement=119"}
+ and any(http.request.headers["sec-fetch-mode"][*] eq "navigate")
+ and not (http.cookie contains "__Host-acorn="))
+```
+
+Choose **Static**, target `https://restact.org/issues/`, status **302** and
+**Preserve query string**. This rule skips existing editor cookies, reader
+URLs with `view`, API calls, non-navigation probes and the one-time
+`&live=1` return from the static page. The launcher page clears that flag
+from the address bar. Keep the exact query list to prevent redirect loops.
+
+Test a new browser at `https://demo.restact.org/issues/?implement=114`.
+Expect one redirect to the public site, then the live unanswered exercise.
+Block the readiness request in DevTools and repeat from a fresh tab. Expect
+the guided version of #114. Remove the block and choose **Try live again**.
+Verify that the guided result survives in its tab. Disable the redirect
+rule to roll back bookmark handling. The public site works independently.
 
 ## Launch checklist
 
@@ -223,6 +267,8 @@ checks before reopening.
 - [ ] Once public access is approved, run
       `node ops/acorn/probe.mjs https://demo.restact.org live` from outside.
       Repeat the browser checks. Only then set `PUBLIC_ACORN_LIVE=1` on the
-      static site's build, run `PUBLIC_ACORN_LIVE=1 pnpm verify` and deploy.
-      Check the homepage's live and guided links independently. Search
+      static site's build. Run `PUBLIC_ACORN_LIVE=1 pnpm verify` and
+      `node scripts/tracker/entry.mjs` with the [browser test setup](../../TRACKER.md#run-it).
+      Deploy and check the homepage's live and guided links independently.
+      Follow the [bookmark checks](#bookmarks-on-the-demo-hostname). Search
       indexing is a separate release decision.

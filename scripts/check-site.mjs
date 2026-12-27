@@ -93,7 +93,7 @@ const fileFor = (r) => {
 const titles = new Set();
 const acornPages = new Set(['/issues/', '/issues/build/', '/start/app/', '/start/client/']);
 const liveDemo = process.env.PUBLIC_ACORN_LIVE === '1';
-const demo = (liveDemo ? 'https://demo.restact.org' : '') + '/issues/?implement=122';
+const demo = '/issues/?implement=122';
 
 for (const file of pages) {
   const page = route(file);
@@ -183,10 +183,9 @@ for (const file of pages) {
       err(page, `structured data does not parse: ${e.message}`);
     }
   }
-  // On the static launch build, all demo entry points use the tunnel, but the
-  // guided path must remain usable if the entire live host goes away.
-  if (liveDemo && /href="\/issues\/\?implement=\d+"/.test(html)) {
-    err(page, 'demo link still opens the static copy');
+  // New visits always start on the static site, even on the public live build.
+  if (noScripts.includes('href="https://demo.restact.org/issues/')) {
+    err(page, 'demo link bypasses the independent guided exercise');
   }
   if (page === '/') {
     if (og !== new URL('/og.png', SITE_URL).href) err(page, 'use the project preview on the homepage');

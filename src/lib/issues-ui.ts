@@ -1,3 +1,4 @@
+import { LIVE_DEMO } from '../site.config';
 import { visitorCheck } from './visitor-check';
 import { issues, initial, original, proposals, modulePath, viewComponent, viewPath, validName, guidedResult, maxViews } from './issues';
 
@@ -43,7 +44,21 @@ function guided() {
   return { run, find: (p: Proposal) => [...saved].find(([, rule]) => rule.source === p.source)?.[0] };
 }
 
-export function init() {
+const liveSite = 'https://demo.restact.org';
+
+async function acceptsVisitors() {
+  try {
+    const response = await fetch(liveSite + '/_issuetracker/ready', {
+      credentials: 'omit', redirect: 'error', cache: 'no-store',
+      referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(2500),
+    });
+    return response.status === 204;
+  } catch {
+    return false;
+  }
+}
+
+export async function init() {
   const el = (id: string) => document.getElementById(id)!;
   const input = (id: string) => el(id) as HTMLInputElement;
   const link = (id: string) => el(id) as HTMLAnchorElement;
@@ -59,6 +74,24 @@ export function init() {
   const hash = new URLSearchParams(location.hash.slice(1));
   const reader = hash.has('preview');
   const marker = document.querySelector<HTMLMetaElement>('meta[name=tracker-runtime]');
+  const entry = LIVE_DEMO && location.origin === 'https://restact.org' && !marker
+    && !reader && !params.has('view') && !params.has('guided');
+  const requested = proposals.find(p => p.id === Number(params.get('implement')));
+  const exercise = reader ? undefined : requested ?? (entry ? proposals[0] : undefined);
+  if (entry && exercise) {
+    // Only an original exercise can cross hosts. Keep the guided workspace
+    // closed until the decision so a late response can't replace a draft.
+    write('mode', 'Connecting to the live demo…');
+    show('try-live', false);
+    const path = '/issues/?implement=' + exercise.id;
+    if (await acceptsVisitors()) {
+      location.replace(liveSite + path + '&live=1');
+      return;
+    }
+    link('try-live').href = path;
+    write('try-live', 'Try live again ↗');
+    show('try-live', true);
+  }
   const mode = !params.has('guided') && marker?.content;
   const simulate = mode ? undefined : guided();
   write('demo-mode', mode ? 'Live REST:ACT demo' : 'Guided REST:ACT demo');
@@ -234,7 +267,7 @@ export function init() {
         }
         show('fallback', true);
         const suggestion = proposals.find(p => p.id === selected);
-        const fallback = location.origin === 'https://demo.restact.org' ? 'https://restact.org' : '';
+        const fallback = location.origin === liveSite ? 'https://restact.org' : '';
         link('try-guided').href = fallback + '/issues/?guided=1' + (suggestion ? '&implement=' + selected : '');
         if (!view) write('mode', reader ? 'Reader view unavailable' : 'Project unavailable');
       }
@@ -304,6 +337,8 @@ export function init() {
     if (!reader) {
       sharing();
       const url = new URL(location.href);
+      // The handoff flag bypasses the public bookmark redirect only once.
+      url.searchParams.delete('live');
       if (sample()) url.searchParams.delete('view');
       else {
         url.searchParams.delete('implement');
@@ -594,7 +629,7 @@ export function init() {
     clearTimeout(timer);
     show('session-note', false);
     show('recover', false);
-    if (!mode) return write('mode', 'Presets only');
+    if (!mode) return write('mode', entry ? 'Live demo unavailable. Try the presets in this tab.' : 'Presets only');
     if (sample()) return write('mode', '');
     const expires = project?.expires ?? view.expires!;
     const time = new Date(expires - skew).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -828,6 +863,5 @@ export function init() {
   views.onchange = () => task(() => open(views.value));
   const name = params.get('view');
   if (mode) write('mode', reader ? 'Opening the shared view…' : 'Opening Acorn…');
-  const exercise = reader ? undefined : proposals.find(p => p.id === Number(params.get('implement')));
   task(() => open(exercise ? target(exercise) : validName(name) ? name : initial, true, exercise));
 }

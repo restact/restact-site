@@ -119,6 +119,16 @@ test('a stalled verification cannot fill the runtime queue, bad proofs never boo
   assert.equal((await send(server, '/issues/', null, { Host: 'untrusted.example' })).status, 403);
   assert.equal((await send(server, '/_issuetracker', open, { Origin: 'https://other.example' })).status, 403);
   assert.equal((await send(server, '/_issuetracker', open)).status, 403);
+  const status = await send(server, '/_issuetracker/ready', null, { Origin: 'https://restact.org' });
+  assert.equal(status.status, 204);
+  assert.equal(status.text, '');
+  assert.equal(status.headers['access-control-allow-origin'], 'https://restact.org');
+  assert.equal(status.headers['access-control-allow-credentials'], undefined);
+  assert.equal(status.headers['set-cookie'], undefined);
+  assert.equal(status.headers['cache-control'], 'no-store');
+  assert.equal(page.headers['access-control-allow-origin'], undefined);
+  assert.equal(server.status().sessions, 0);
+  assert.equal(checks, 0);
   const attempt = () => send(server, '/_issuetracker', { ...open, proof: 'fake' });
   const pending = Array.from({ length: 6 }, attempt);
   await Promise.race([ready.promise, sleep(5000, null, { ref: false }).then(() => assert.fail('checks never started'))]);
@@ -165,6 +175,7 @@ test('guided-only switch leaves the static exercise available and rejects all li
   const page = await send(server, '/issues/');
   assert.equal(page.status, 200);
   assert.doesNotMatch(page.text, /name="tracker-runtime"/);
+  assert.equal((await send(server, '/_issuetracker/ready')).status, 503);
   assert.equal((await send(server, '/_issuetracker', open)).status, 503);
   assert.equal((await send(server, '/act/issues:priority')).status, 503);
 });
@@ -244,6 +255,7 @@ test('failed cleanup holds one slot until a retry confirms deletion', async t =>
   assert.equal((await send(server, '/act/issues:priority', null, first)).status, 410);
   assert.equal(server.status().sessions, 0);
   assert.equal(server.status().copies, 1);
+  assert.equal((await send(server, '/_issuetracker/ready')).status, 503);
   const next = await start();
   assert.equal((await create(next)).status, 503);
   await advance(1000);
@@ -254,6 +266,7 @@ test('failed cleanup holds one slot until a retry confirms deletion', async t =>
   await advance(1);
   assert.deepEqual(deletes, [deletes[0], deletes[0], deletes[0]]);
   assert.equal(server.status().copies, 0);
+  assert.equal((await send(server, '/_issuetracker/ready')).status, 204);
   assert.equal((await create(next)).status, 200);
   assert.equal(server.status().copies, 1);
 });
