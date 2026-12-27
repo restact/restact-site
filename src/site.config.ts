@@ -1,11 +1,11 @@
 /**
  * Site-wide configuration: the one place pages, layouts and the check script read from.
  *
- * INDEXABLE is the single switch for search-engine visibility. While it is false the site emits
- * `<meta name="robots" content="noindex, nofollow">` on every page and `/robots.txt` disallows
- * everything. Flip it to true at launch (see README, "Going public").
+ * INDEXABLE is the single switch for search-engine visibility. While it is true `/robots.txt` allows
+ * every crawler and names the sitemap. Set to false, every page carries
+ * `<meta name="robots" content="noindex, nofollow">` and `/robots.txt` disallows everything.
  */
-export const INDEXABLE = false;
+export const INDEXABLE = true;
 
 // Opt in only on the static site's launch build. The VPS uses the default relative links.
 export const LIVE_DEMO = import.meta.env.PUBLIC_ACORN_LIVE === '1';

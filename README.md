@@ -208,12 +208,12 @@ headline with the two different outcomes of the triage rule. Run
 [repository settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)
 is a separate launch step.
 
-## Going public
+## Search indexing
 
-Search engines are kept out by one constant: `INDEXABLE` in `src/site.config.ts` (currently
-`false`). It drives the `noindex` meta tag and the generated `/robots.txt` (`src/pages/robots.txt.ts`).
-To go public, set it to `true`, run `corepack pnpm verify`, and deploy. There is no `public/robots.txt`.
-Once `INDEXABLE` is true, robots.txt allows every crawler and names the sitemap.
+One constant lets search engines in: `INDEXABLE` in `src/site.config.ts`. It is `true`, so the generated
+`/robots.txt` (`src/pages/robots.txt.ts`) allows every crawler and names the sitemap. There is no
+`public/robots.txt`. To keep search engines out, set it to `false`, run `corepack pnpm verify`, and deploy:
+every page then carries a `noindex` meta tag and robots.txt disallows everything.
 
 Search and answer engines read these, all built from `site` in `astro.config.mjs` (`https://restact.org`):
 
@@ -226,9 +226,8 @@ Search and answer engines read these, all built from `site` in `astro.config.mjs
 `/.well-known/security.txt` (RFC 9116, `src/pages/.well-known/security.txt.ts`) names where to report a
 vulnerability. Its `Expires` date must stay under a year away; renew it before it passes, or `pnpm verify` fails.
 
-`pnpm verify` checks them all. Two things outside this repo must be done before launch, tracked
-with the `pre-release` label: restact.dev and the www hosts redirect to restact.org (#7), and
-Cloudflare lets search and AI crawlers through (#8).
+`pnpm verify` checks them all. Cloudflare can still block crawlers before they reach the site; the settings to
+check are in #8.
 
 ## Deploy (Cloudflare Workers, static assets)
 

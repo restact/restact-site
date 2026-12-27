@@ -58,7 +58,7 @@ in REST:ACT the API's clients deploy it, it runs as each caller, and it is charg
 ## Capabilities and Constraints
 
 - Static Astro site for Cloudflare (`wrangler.jsonc`). The optional local launcher serves the same pages with a live issue tracker.
-- Not public yet: `INDEXABLE = false` keeps every page `noindex` until launch.
+- Open to search engines and AI crawlers: `INDEXABLE = true` in `src/site.config.ts`.
 - `scripts/check-site.mjs` gates every build: banned words in prose, no email addresses, one `<h1>` per page, no
   duplicate ids, no broken internal links or anchors, and kramdown leftovers on `/spec/` pages.
 - The specification text is verbatim and not ours to change; `SpecBody.astro` marks it so checks skip it.
