@@ -1,8 +1,9 @@
 # Ubuntu demo host
 
-The single-use demo VPS runs Ubuntu Server 26.04 LTS with systemd, OpenSSH
-on TCP 22 and an administrator with sudo. Adjust the account name and home
-in the SSH limits, installer and monitor together for other images. Work
+Use this guide to prepare a dedicated VPS for the demo. It assumes Ubuntu
+Server 26.04 LTS with systemd, OpenSSH on TCP 22 and an administrator with
+sudo. If your image uses a different account name or home directory, update
+the SSH limits, installer and monitor together. Work
 from a reviewed copy of this directory. The monitor uses system Python 3,
 the system CA store and Ubuntu tools. It opens no inbound ports.
 

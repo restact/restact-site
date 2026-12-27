@@ -1,8 +1,15 @@
 # Friday Game Club
 
-Start at [Game night](/club/). Choose **Edit rule**, **Skip the last game**, then **Apply in this tab**. The static site offers two preset changes.
-It stores the selections in this tab and never evaluates source. Close the tab to start over.
-The tutorial at `/club/build/` shows the corresponding JavaScript and HTTP requests.
+The club played Kites last time. Can you get the site to suggest something
+different for four players?
+
+Open [Game night](/club/). Choose **Edit rule**, **Skip the last game**, then
+**Apply in this tab**. You should see Red Moon on its own.
+
+The static site offers two preset changes. It remembers your choices in
+this tab and never runs the source code. Close the tab to start over.
+The tutorial at `/club/build/` shows the JavaScript and HTTP requests.
+To try your own code, start the live editor below.
 
 ## Run a live club on your computer
 

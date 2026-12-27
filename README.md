@@ -1,37 +1,72 @@
 # restact.org · restact.dev
 
-Start with [Acorn, the issue tracker](TRACKER.md). Give a 90-day-old bug
-a chance against a popular feature. Change one scoring rule, then refresh
-the raw JSON in a second tab to see what the server returns.
+This repository builds the REST:ACT website. It explains how people can add
+features to a running web app, publishes the protocol drafts and includes
+examples you can try in a browser.
 
-Astro builds the static site, including a guided version of the tracker.
-The optional live launcher serves that build and runs the demo with
-restactd or restact-js. See [the tracker setup](TRACKER.md#run-it) for
-the runtime requirements and [local development](#run) for
-the static site.
+- **Working on the site?** [Run Astro locally](#run). The static build includes
+  the guides and a guided demo. You don’t need a REST:ACT server.
+- **Want to run your own JavaScript?** [Start the live tracker](TRACKER.md#run-it).
+  Its launcher serves the built site and runs the demo on restactd or restact-js.
+- **Hosting a trial?** The [private hosting guide](ops/acorn/README.md) covers
+  the proposed `demo.restact.org` service, tunnel, abuse reports and rollback.
+  Demo links stay on the current site by default. Set `PUBLIC_ACORN_LIVE=1`
+  only when building the static site, after you’ve verified the live service.
 
-The [private hosting guide](ops/acorn/README.md) covers the proposed
-`demo.restact.org` service, tunnel, abuse reports and rollback. The default
-build keeps demo links on the current site. Enable `PUBLIC_ACORN_LIVE=1`
-only on the static site's build after verifying the live service separately.
+## Run
+
+Use Node 24+ and pnpm 12. `corepack enable` makes the pnpm version pinned in
+`package.json` available. Start the dev server for live updates. Stop it with
+Ctrl-C when you’re ready to build or verify the site.
+
+```sh
+corepack pnpm install
+corepack pnpm dev        # http://localhost:4321
+corepack pnpm build      # writes dist/
+corepack pnpm verify     # astro check, build, then scripts/check-site.mjs
+```
+
+`pnpm-workspace.yaml` keeps the lockfile in a single document so GitHub’s
+dependency graph and Dependabot can read it. It also controls which install
+scripts can run. Installs and weekly Dependabot updates both observe a
+one-day waiting period for new packages.
+
+`check-site.mjs` fails the build on banned words in prose, email addresses (in the built pages and in
+the vendored `src/content/spec/` sources), strings that must not be published, a second `<h1>`, a
+duplicate `id`, kramdown or template leftovers on the `/spec/` pages, a robots or `noindex` setting
+that disagrees with `INDEXABLE`, and broken internal links or anchors. It prints the number of
+pages checked and exits non-zero on any error.
+
+The banned-word check skips the specification text itself, because the normative wording is not
+ours to change. `SpecBody.astro` wraps exactly that text in `<!--verbatim-->` ... `<!--/verbatim-->`
+markers and the check drops only that span, so our own copy on the same pages (the document card,
+the hub, the page descriptions) is still checked. Meta descriptions are always checked.
 
 ## Test the getting started guides
 
-The app and client downloads on `/start/app/` and `/start/client/` come from
-`src/tutorial/`. With Node 24, pnpm 12 and a POSIX shell, build the trusted
-restact-js checkout as described on the app page. Set `RESTACT_JS` to that
-directory (default `../restact-js`) and run `pnpm test:start` with loopback
-port 8787 free. This optional check packs the local libraries, installs the
-sample dependencies in temporary directories and runs the downloaded client
-against both Express and Hono. It checks the published fields, both rankings,
-the unchanged triage bot's headline before and after the edit, a repeated
-edit and the original app route. It can require registry access.
+The downloads on `/start/app/` and `/start/client/` come from `src/tutorial/`.
+To test them, use Node 24, pnpm 12 and a POSIX shell. You’ll need a free
+loopback port 8787 and may need access to the package registry.
+
+1. Build a trusted restact-js checkout as described on the app page.
+2. Set `RESTACT_JS` to that directory. It defaults to `../restact-js`.
+3. Run `pnpm test:start` from the website directory.
+
+This optional check packs the local libraries, installs the sample dependencies
+in temporary directories and runs the downloaded client against Express and Hono.
+It checks the published fields, both rankings, the triage bot’s headline before
+and after the edit, a repeated edit and the app’s original route.
 
 ## Try the issue tracker
 
-Open `/issues/?implement=122` to start the edit or `/issues/` to browse all
-issues. The walkthrough is at `/issues/build/`. Append `&guided=1` to the
-edit URL to try the presets without a runtime.
+[Acorn](TRACKER.md) is a sample issue tracker. Its triage bot picks the issue
+with the most votes. Give each issue an extra point for every day it’s been
+open. Does the 90-day-old export bug move ahead of the dark theme?
+
+Open `/issues/?implement=122` to try the change or `/issues/` to browse.
+The walkthrough at `/issues/build/` shows how the bot uses the result.
+On a live server, refresh the raw JSON in a second tab to see the new order.
+Append `&guided=1` to the edit URL to try the presets without a runtime.
 
 ## Examples for other apps
 
@@ -48,49 +83,25 @@ The static page needs neither runtime and includes copyable commands for local r
 The game club at `/club/` also works as static assets. See [Friday Game Club](CLUB.md) to run the
 optional local editor with restactd or restact-js, check a reader link and test the mobile demo.
 
-## Run
-
-```sh
-corepack pnpm install
-corepack pnpm dev        # http://localhost:4321
-corepack pnpm build      # writes dist/
-corepack pnpm verify     # astro check, build, then scripts/check-site.mjs
-```
-
-Node 24+ and pnpm 12 (`corepack enable` installs the pnpm pinned in `package.json`).
-`pnpm-workspace.yaml` keeps the lockfile in the one-document form that GitHub's dependency graph,
-and so Dependabot, can read. It also carries the one-day supply-chain hold, which an install never
-bypasses, and the rulings on dependency install scripts. Dependabot proposes updates weekly,
-waiting out the same one-day hold.
-
-`check-site.mjs` fails the build on banned words in prose, email addresses (in the built pages and in
-the vendored `src/content/spec/` sources), strings that must not be published, a second `<h1>`, a
-duplicate `id`, kramdown or template leftovers on the `/spec/` pages, a robots or `noindex` setting
-that disagrees with `INDEXABLE`, and broken internal links or anchors. It prints the number of
-pages checked and exits non-zero on any error.
-
-The banned-word check skips the specification text itself, because the normative wording is not
-ours to change. `SpecBody.astro` wraps exactly that text in `<!--verbatim-->` ... `<!--/verbatim-->`
-markers and the check drops only that span, so our own copy on the same pages (the document card,
-the hub, the page descriptions) is still checked. Meta descriptions are always checked.
-
 ## The specification pages
 
 `/spec/`, `/spec/draft/`, the extension drafts (`/spec/objects/`, `/spec/events/`, `/spec/delegation/`,
 `/spec/connectors/`, `/spec/mcp/`, `/spec/http-verbs/` and `/spec/presentation-verbs/`) and `/spec/registries/` are rendered at build
 time from copies of the sources in `restact/restact` (the specification repository), committed
 under `src/content/spec/` (the Cloudflare build needs no sibling checkout).
-`SOURCE.json` there records the source commit. When the specification changes, a person runs
+`SOURCE.json` there records the source commit. When the specification changes, run the sync and verify the result.
 
 ```sh
 corepack pnpm sync:spec [path-to-spec-checkout]   # default ../restact
 corepack pnpm verify
 ```
 
-and commits the result. The sync vendors all eight drafts (the protocol draft and the seven extension drafts) and keeps only the `ins:` line of each draft's `author:` list (any
-other key there is dropped), stops with an error if a draft has no front matter, and scans every
-copied file for an email address, deleting its output and failing if it finds one. No address
-enters this repository. `src/lib/specmd.ts` turns the kramdown-rfc drafts and the plain
+Commit the updated sources after verification. The sync copies all eight drafts, the core protocol
+and seven extensions. It keeps only the `ins:` line in each draft’s `author:` list.
+A missing front matter block stops the sync. If the scan finds an email address
+in any copied file, the sync deletes its output and fails.
+
+`src/lib/specmd.ts` turns the kramdown-rfc drafts and the plain
 Markdown files into HTML (section numbering, `{#anchor}` ids, `{{xref}}` links, references,
 BCP 14 keywords). `src/lib/spec-map.ts` holds the hand-written gists and core/optional tags for the
 section map on `/spec/`; the build fails if the draft gains a top-level section with no entry.
@@ -99,7 +110,7 @@ section map on `/spec/`; the build fails if the draft gains a top-level section 
 
 `/docs/` is the restactd documentation (Astro Starlight), built in the restactd repository and
 committed here as static files under `public/docs/`. The build there bakes
-`https://restact.org` and `/docs` into every link. To update it, a person runs
+`https://restact.org` and `/docs` into every link. To update it, choose **one** of the two sync commands below, then verify the site.
 
 ```sh
 corepack pnpm sync:docs v0.1.0                     # a restactd release: its docs tarball and .sha256
@@ -107,9 +118,12 @@ corepack pnpm sync:docs ../restactd                # or a local restactd checkou
 corepack pnpm verify
 ```
 
-and commits the result. From a release, the sync refuses a tarball whose sha256 does not match the
-release's. From a checkout, it runs restactd's docs gate there (`make docs-site-check`, which needs
-Docker; `C4_EXPORT=skip` builds only, with diagram placeholders). It scans the copy for addresses
+Commit the verified copy. For a release, the sync checks the tarball against
+the published SHA-256 digest. For a checkout, it runs `make docs-site-check`
+in restactd. Run `make docs-site-install` in that checkout first to install
+LikeC4 and Chromium. Use `C4_EXPORT=skip` only for local previews with placeholders.
+
+The sync scans the copy for addresses
 and names that must not be published, replaces `public/docs/` wholesale, and writes
 `public/docs/SOURCE.json` (the release or commit, and a hash of the tree). `pnpm verify` recomputes
 that hash, so a hand edit under `public/docs/` fails it. The Astro build applies the site's
@@ -136,7 +150,7 @@ the site keeps its own.
 
 ### Adding a docs page
 
-Write `src/pages/<slug>.mdx` with frontmatter and the shared adapter layout:
+Create `src/pages/<slug>.mdx` with the shared layout and frontmatter shown below.
 
 ```mdx
 ---
@@ -148,10 +162,12 @@ chips: [Explanatory]
 ---
 ```
 
-Then make sure the route is listed in `DOCS_NAV` in `src/site.config.ts`; the side nav, the prev/next
-links read it. `check:content` does not read it: it checks every link in the built pages against `dist/`. Use `h2` and `h3` headings: they build the
-on-this-page list. Components (`CodeBlock`, `Tabs`, `Callout`, `ResolutionWalk`) can be imported in
-the MDX body.
+Add the route to `DOCS_NAV` in `src/site.config.ts`. It controls the side navigation
+and the previous and next links. `check:content` checks links against the pages
+in `dist/`, so a passing check doesn’t tell you whether you added the page to the menu.
+
+Use `h2` and `h3` headings to build the on-page contents list. You can import
+components such as `CodeBlock`, `Tabs`, `Callout` and `ResolutionWalk` in the MDX body.
 
 ### Theme
 

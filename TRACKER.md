@@ -1,12 +1,18 @@
 # Acorn issue tracker
 
-The live experience begins at **Try a live sample app** on the homepage.
-The visitor only needs a browser. The website serves the built Astro files,
-shows a sample on the first visit to `/issues/` and routes a small set of
-operations to REST:ACT. On restactd the first save creates a private copy.
-Watch the Save row as the project opens, the browser sends the JavaScript
-and the server runs the saved rule. If the write succeeds but the following
-GET fails, retrying the result only repeats the GET.
+Acorn is a sample issue tracker. Votes decide which issue the triage bot
+picks first. In exercise #122, you change that rule to give older issues
+more weight. The tracker and bot both use the new ranking on their next request.
+
+Choose **Try a live sample app** on the homepage when the live demo is
+available. You only need a browser. The guided version lets you compare
+preset results. To edit and run JavaScript on your own machine, see **Run it** below.
+
+On a first visit to `/issues/`, the launcher serves the built Astro site
+with sample data. It sends a small set of operations to REST:ACT. With
+shared restactd, your first save creates a private copy. Watch the Save row
+as the browser sends your JavaScript and the server runs the new rule.
+If the save succeeds but the result fails to load, retrying repeats only the GET.
 
 Keep this launcher on loopback. For a private VPS trial, follow the
 [hosting guide](ops/acorn/README.md) for the supervised service, Cloudflare
@@ -28,10 +34,14 @@ rise to 144 and put #124 ahead of #123 without uploading new code.
 
 ## Run it
 
-Use Node 24 and pnpm 12. Start in the website directory with sibling
-`restact-js` and `restactd` checkouts. For a static walkthrough only, skip
-the sibling builds and use `pnpm dev`. The static site offers preset edits
-in session storage and never evaluates a visitor’s JavaScript.
+Use Node 24 and pnpm 12. Start in the website directory.
+
+- **Guided walkthrough.** Install the website dependencies, then use `pnpm dev`.
+  Preset edits stay in session storage. The browser never runs a visitor’s JavaScript.
+- **Live demo with Rust.** Put `restact-js` and `restactd` beside the website
+  checkout. The commands below assume Linux with worker confinement available.
+- **Live demo with Hono.** Follow the alternative below the command block.
+  You can skip the Rust checkout and build.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -41,8 +51,7 @@ pnpm build
 pnpm tracker
 ```
 
-Open the printed loopback URL. Stop with Ctrl-C. Rust is the default on Linux
-with worker confinement available. Follow the Rust project's bootstrap instructions
+Open the printed loopback URL. Stop with Ctrl-C. Rust is the default. Follow the Rust project's bootstrap instructions
 for cargo-component and wasm32-wasip2. Build the host and runner from the same
 revision. The component shipped in restact-js can have a different WIT contract.
 Both modes use the JWT library installed in restact-js.
@@ -101,8 +110,8 @@ Set `SCREENSHOTS` to an existing directory to save screenshots.
 
 ## Invite a contributor
 
-After a successful exercise, **Copy exercise link** under **What’s next?**
-copies the original request. It uses the configured demo URL and the
+To let someone try the exercise from scratch, choose **Copy exercise link**
+under **What’s next?** after completing it. It uses the configured demo URL and the
 exercise number only. No project or reader session is needed to copy it.
 If clipboard access is blocked, select the displayed address. A loopback
 link works only on the same machine. To show a specific saved result, use
@@ -432,4 +441,4 @@ cover this launcher and its temporary sessions. They do not track a person
 across new sessions or protect the network. Verify private upload defaults
 and permissions on the chosen build. Exercise crash cleanup, operator
 revocation and abuse reporting. Measure sustained load from another machine.
-See `EXPERIENCE_PLAN.md` in the protocol repo.
+See the [hosting guide](ops/acorn/README.md) for the launch checklist.

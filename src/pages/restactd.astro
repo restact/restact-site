@@ -13,7 +13,7 @@ import { GITHUB, RESTACTD_DOCS as D } from '../site.config';
    docs/reference/conformance.md); those documents win. */
 
 const facts: { term: string; html: string }[] = [
-  { term: 'Written in', html: 'Rust. Each call runs in its own Wasmtime store.' },
+  { term: 'Written in', html: 'Rust. Each call to an uploaded verb gets its own Wasmtime store.' },
   {
     term: 'Runs on',
     html: 'CI runs the test suite on x86-64 Linux. Releases also include builds for arm64 Linux and Apple silicon Macs, each smoke-tested on its own platform. Windows is unsupported.',
@@ -75,8 +75,8 @@ const docs = [
     links: [
       { label: 'Introduction', href: D.introduction, body: 'How restactd runs a function you upload.' },
       { label: 'Install', href: D.install, body: 'From source or with Docker, and the optional pieces.' },
-      { label: 'Quickstart', href: D.quickstart, body: 'Deploy and call a function and an action with the restact command line.' },
-      { label: 'Tutorial: build a small app', href: D.tutorial, body: 'A small multi-user app, end to end.' },
+      { label: 'Quickstart', href: D.quickstart, body: 'Use curl to filter a book list and save your club’s pick.' },
+      { label: 'Tutorial: build a small app', href: D.tutorial, body: 'Build a shared bookmark collection and decide who can edit each link.' },
     ],
   },
   {

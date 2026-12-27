@@ -236,7 +236,7 @@ const next = [
         For Python, upload the source with <span class="code-inline">lang=text/x-python</span>. Docker includes the Python runner. If you built from source, run <span class="code-inline">make build-py-runner</span>.
       </p>
       <p>
-        For Rust, use <span class="code-inline">restact-sdk</span> and build with <span class="code-inline">cargo build --target wasm32-wasip2</span>. Upload the compiled <span class="code-inline">.wasm</span> file without <span class="code-inline">lang=</span>. You can also use any language that produces a WASI 0.2 component.
+        For Rust, use <span class="code-inline">restact-sdk</span> and build with <span class="code-inline">cargo build --target wasm32-wasip2</span>. Upload the compiled <span class="code-inline">.wasm</span> file with <span class="code-inline">Content-Type: application/wasm</span> and omit <span class="code-inline">lang=</span>. You can also use any language that produces a WASI 0.2 component.
       </p>
       <p class="links">
         <a href={RESTACTD_DOCS.python}>Python</a>

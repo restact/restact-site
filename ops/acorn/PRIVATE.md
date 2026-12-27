@@ -1,7 +1,7 @@
 # Guided deployment on a private hostname
 
-Use this path for a clean Ubuntu 26.04 x86-64 host with
-[SSH, UFW and monitoring](../host/README.md) in place. The guided site
+Follow these steps to give testers access to the guided demo on a clean
+Ubuntu 26.04 x86-64 host. Set up [SSH, UFW and monitoring](../host/README.md) first. The guided site
 runs without restactd, a JavaScript runner or Turnstile. Its presets run
 in the browser. Only the launcher and the connector run on the VPS.
 The static site at `restact.org` does not change.

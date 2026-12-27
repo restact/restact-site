@@ -31,7 +31,7 @@ The trade-off is running someone else’s code. A site needs a [sandbox and perm
 | REST and OpenAPI | The API’s developers define the operations | A documented contract for HTTP clients |
 | RPC and gRPC | The developers, in an IDL compiled into the server | Code generation, bidirectional streaming, a binary wire format |
 | GraphQL | The developers write resolvers and the client picks the shape of each read | Ad hoc reads with no deployment |
-| Serverless platforms | The account that deploys the function | Outbound network access and any library |
+| Serverless platforms | The account that deploys the function | Network access and libraries supported by the runtime |
 | Wasm platforms | The application's developers or platform team | Packaging, workload placement, multi-host distribution |
 | Extism | The host defines where users can add plug-ins | Host SDKs for several environments |
 | Workers for Platforms | The platform, which deploys customers' code for them | Bindings to KV, D1 and R2 |
@@ -73,13 +73,13 @@ An ad hoc GraphQL read needs no deployment, while a REST:ACT function is a cache
 
 On AWS Lambda or Cloudflare Workers, the account that deploys a function typically owns its credentials and pays for its use. With REST:ACT, an authorized client installs a verb on a resource. By default, the server runs it with each caller’s permissions and charges that caller for the work.
 
-A function platform gives code outbound network access and any library. A verb gets no socket interface. With the optional `llm-connector` feature it can ask the server for one bounded model completion through an owner-governed connector, and its descriptor then reports `networkAccess: "outbound"`.
+Serverless functions can usually make outbound requests and use libraries their runtime supports. A verb gets no socket interface. With the optional `llm-connector` feature it can ask the server for one bounded model completion through an owner-governed connector, and its descriptor then reports `networkAccess: "outbound"`.
 
 ## Wasm platforms
 
 Spin and wasmCloud also run components with only the interfaces they are granted. There, the application's developers or platform team build and deploy components with tools like `spin` and `wash`.
 
-REST:ACT is a wire protocol for the clients of an API to upload components at runtime, bound to objects and run under per-caller authority. Packaging, workload placement and multi-host distribution belong to those platforms, and their standard interface sets are larger.
+With REST:ACT, an authorized client uploads a component over HTTP and binds it to an object. The server runs it with the caller’s permissions by default. The protocol leaves packaging and distribution across hosts to the platform.
 
 ## Extism
 
@@ -97,9 +97,9 @@ The draft names WebAssembly components as the canonical verb format and recommen
 
 ## PostgREST and Supabase
 
-PostgREST serves a Postgres database over HTTP. A function in the exposed schema is callable under `/rpc`. A function that does not modify the database also runs under `GET`, and a request with a valid JWT switches the database session to the role named in the token, so the database decides what the caller may do. Supabase's REST API is PostgREST, and `rpc()` calls its database functions. Supabase recommends `security invoker`, the default, so a function runs with the caller's privileges.
+PostgREST exposes database functions under `/rpc`. Supabase uses PostgREST for its REST API. When you call a function with a valid JWT, the database session takes the role named in the token. With the default `security invoker` setting, the function runs with that role’s privileges.
 
-PostgREST is the closest relative here. Both approaches use GET for reads and POST for changes, and both can run code with the caller’s permissions. PostgREST checks function volatility. GET is always read-only, and only a volatile function can write during a POST. REST:ACT uses the declared kind of verb. A function runs through a cacheable GET and an action through POST.
+Both systems use GET for reads and POST for changes. PostgREST checks the database function’s volatility. Only a volatile function can write during a POST. REST:ACT checks the declared kind of verb. You call a function with GET and an action with POST.
 
 In PostgREST the person who administers the database exposes database functions. With REST:ACT an authorized client can upload a verb while the server runs. It works on its bound object in a WebAssembly sandbox with time and memory limits, independently of the underlying database.
 

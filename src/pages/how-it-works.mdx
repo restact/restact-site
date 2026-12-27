@@ -50,7 +50,7 @@ If you later give note 42 its own word counter, the search stops at the first st
 <details>
 <summary>Does the object have to exist before I add a verb?</summary>
 
-By default, the server stores data and verbs independently. A verb can exist without any stored data. A server can also tie them together. In that mode, adding a verb to a missing object either creates the object or fails, and deleting an object removes its verbs. The server advertises which mode it uses.
+Check `service.objectBinding` in discovery. With `strict`, create the object first. If you try to add a verb to a missing object, the server returns `409`. With `implicit` or no mode listed, the verb can exist on its own. Uploading it won’t create the object.
 
 </details>
 
@@ -86,7 +86,7 @@ Counting words leaves the note alone. Archiving it can change its status. That d
 
 The word counter needs to read the note. It asks for the `object` interface by importing it into its WebAssembly component. If the server refuses any requested interface, the upload fails with `403`.
 
-An **ambient** interface normally needs no separate grant when the server supports it. A **gated** interface needs explicit permission.
+An **ambient** interface normally needs no separate grant when the server supports it. For a **gated** interface, the deployment decides whether to grant access. For example, `object` is allowed unless the deployment denies it. Publishing events requires an explicit grant.
 
 | Interface | Gives the verb | Grant |
 |---|---|---|
@@ -97,7 +97,7 @@ An **ambient** interface normally needs no separate grant when the server suppor
 | `event` | publish an event on a topic | gated |
 | `llm` | request a bounded text completion through a connector, where `llm-connector` is advertised | gated |
 
-The WIT package `rest-act:plugin@0.1.0` defines all six interfaces. New additions keep existing components compatible.
+The WIT package `rest-act:plugin@0.1.0` defines these interfaces. See the [capability registry](/spec/registries/#capability-interfaces) for the full list and the default grants.
 
 [Check whose notes the counter can read](/security/#whose-authority-a-verb-carries) or [run your first function locally](/start/#server).
 

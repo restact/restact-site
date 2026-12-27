@@ -1,14 +1,16 @@
 # Acorn on a private VPS
 
-Keep the existing static site on `restact.org`. The proposed live address is
-`https://demo.restact.org/issues/?implement=122`. Use one tunnel for that
-hostname and one supervised launcher. The browser gets HTML, assets, session
-requests and `/act/` from the same origin. Only the launcher talks to restactd.
-A second launcher would lose track of cookies, reader links and quotas.
+Use this guide to let testers try Acorn without changing the static site at
+`restact.org`. The proposed live address is `https://demo.restact.org/issues/?implement=122`.
 
-Start with access restricted to testers. **The base unit serves guided
-examples only.** Enabling uploads and advertising the live URL are separate
-steps. Every service restart ends all projects and reader links.
+**Start in guided mode with access restricted to testers.** The base service
+only serves preset examples. Enabling uploads and linking to the demo from
+the public site are separate steps. Every restart ends all projects and reader links.
+
+Route the hostname through one tunnel to one supervised launcher. The browser
+gets HTML, assets, session requests and `/act/` from the same origin. Only
+the launcher talks to restactd. A second launcher wouldn’t know about the
+first one’s cookies, reader links or quotas.
 
 Prepare [SSH, the firewall, updates and monitoring](../host/README.md) before
 deployment. Enable the optional service checks as each component comes online.

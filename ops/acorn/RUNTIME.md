@@ -1,7 +1,7 @@
 # Rehearse server-side edits before connecting Cloudflare
 
-Start once the [guided service](PRIVATE.md#stage-and-verify) works on loopback.
-You can do this while waiting for domain access. The rehearsal uses a separate
+Once the [guided service](PRIVATE.md#stage-and-verify) works on loopback, test
+whether the VPS can run and save a rule. You don’t need domain access yet. The rehearsal uses a separate
 release directory and temporary services. It never restarts the guided launcher,
 changes the firewall, installs a live drop-in or uses a Turnstile credential.
 

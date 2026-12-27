@@ -33,7 +33,7 @@ By default, the server checks **your** access. The search can read at most those
 
 ## The four rules
 
-1. **Run code in a sandbox.** Every verb runs as a WASI 0.2 WebAssembly component. A server can compile JavaScript or Python at upload time or interpret it inside the sandbox, as [restactd](/restactd/) does.
+1. **Run code in a sandbox.** The server runs uploaded code as a WASI 0.2 WebAssembly component. A server can compile JavaScript or Python at upload time or interpret it inside the sandbox, as [restactd](/restactd/) does.
 2. **Check what the verb needs.** The component’s imports list the interfaces it can use. The server rejects uploads that request an interface it won’t grant. The standard interfaces provide no direct access to files or sockets.
 3. **Use the caller’s permissions by default.** Each operation also has to fit the verb’s declared capabilities and the target’s access policy. The server charges the caller for the work.
 4. **Limit each call.** The server caps elapsed time and memory. The draft also recommends a compute limit. Calls to other verbs on the same server share the original deadline and compute budget.
@@ -42,7 +42,7 @@ By default, the server checks **your** access. The search can read at most those
 
 Before running a verb, the server can read the list of interfaces it imports directly from the WebAssembly component. A search that reads notes needs the `object` interface.
 
-The standard interfaces include `host` for logging and `identity` for reading caller information. Four others require a grant under server policy. They let a verb work with objects (`object`), call other verbs (`compose`), publish events (`event`) or request a model completion (`llm`).
+The standard interfaces include `host` for logging and `identity` for reading caller information. The deployment controls access to other interfaces. For example, a verb may need to work with objects (`object`), call other verbs (`compose`), publish events (`event`) or request a model completion (`llm`).
 
 New capabilities extend `rest-act:plugin` with another interface or a method with its own feature token. Earlier components keep working. A client can check the discovery document for support before uploading.
 
