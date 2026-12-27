@@ -8,10 +8,9 @@ web
 
 ## Users
 
-The home page starts with people who want to change something about a site they use. The game club
-example shows how a personal improvement can become a shared feature. The server and protocol details
-follow the example. AI is an optional way to write or call a verb. The docs pages serve three audiences, weighted equally, and the
-home page routes each to its own path rather than picking one:
+The home page introduces REST:ACT, then shows how editing a verb affects
+the next request. A sample issue tracker lets visitors try an edit. The
+site offers paths for three audiences:
 
 - **Protocol reviewers**: IETF participants, HTTP and API-standards people, security reviewers. They read the
   draft to judge its rigour and send critique.
@@ -36,7 +35,7 @@ Success over the next few months:
 
 REST:ACT is an HTTP protocol that lets an API's users, and the agents acting for them, add code to the server at
 runtime. A client uploads a small WebAssembly component, a **verb**, to a path in the server's object tree
-(`/v1/notes/42:wordCount`), and anyone allowed to can call it with an ordinary GET or POST. A verb runs as the
+(`/act/notes/42:wordCount`), and anyone allowed to can call it with an ordinary GET or POST. A verb runs as the
 caller by default and reaches only the host interfaces it imports. Servers limit time and memory,
 and the draft recommends a compute limit.
 
@@ -58,8 +57,8 @@ in REST:ACT the API's clients deploy it, it runs as each caller, and it is charg
 
 ## Capabilities and Constraints
 
-- Static Astro site, no adapter and no server runtime; deployed on Cloudflare (`wrangler.jsonc`).
-- Not public yet: `INDEXABLE = false` keeps every page `noindex` until launch.
+- Static Astro site for Cloudflare (`wrangler.jsonc`). The optional local launcher serves the same pages with a live issue tracker.
+- Open to search engines and AI crawlers: `INDEXABLE = true` in `src/site.config.ts`.
 - `scripts/check-site.mjs` gates every build: banned words in prose, no email addresses, one `<h1>` per page, no
   duplicate ids, no broken internal links or anchors, and kramdown leftovers on `/spec/` pages.
 - The specification text is verbatim and not ours to change; `SpecBody.astro` marks it so checks skip it.
@@ -80,7 +79,7 @@ in REST:ACT the API's clients deploy it, it runs as each caller, and it is charg
 ## Evidence on Hand
 
 - The draft and its companion documents (the extension drafts, registries), rendered under `/spec/`.
-- Interactive explanations: `GameShelf.astro` (local simulation of the restact-js walkthrough), `AnatomyDemo.astro` (four requests against `notes/42`), `ResolutionWalk.astro`.
+- Interactive explanations: `/issues/` (guided presets or live REST:ACT), `/examples/` (five runnable examples), `GameShelf.astro` (game club), `AnatomyDemo.astro` (four requests against `notes/42`), `ResolutionWalk.astro`.
 - Real behaviour from restactd: status codes 504/429/507, default limits, the `/.well-known/restact` document,
   verbatim shell sessions.
 - restactd, restact-js, restact-conformance, `restact mcp`, restact-sdk and the agent plugins exist and are linked.

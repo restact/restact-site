@@ -205,11 +205,25 @@ function parseFront(text: string): FrontMatter {
 // Link policy
 // --------------------------------------------------------------------------------------------
 
+// GitHub includes the literal {#id} in a heading slug. The rendered draft uses the explicit ID.
+const fragments = new Map<string, Map<string, string>>();
+function draftLink(file: string, fragment = '') {
+  const page = DRAFT_PAGES.get(file);
+  if (!page || !fragment) return page;
+  if (!fragments.has(file)) {
+    const ids = new Map<string, string>();
+    for (const { raw, id } of prepareDraft(readSpec(file)).plan) {
+      ids.set(slugify(raw + ' ' + id), id);
+    }
+    fragments.set(file, ids);
+  }
+  return page + '#' + (fragments.get(file)?.get(fragment) ?? fragment);
+}
+
 /** A link to a draft file in the specification repository on GitHub, as its on-site page and fragment, or null. */
 export function draftPageFor(url: string): string | null {
   const m = url.match(new RegExp(`^${SPECS_REPO.replace(/[.]/g, '\\.')}/blob/main/(draft-byrd-restact-[a-z-]+-00\\.md)(#.*)?$`));
-  const page = m && DRAFT_PAGES.get(m[1]);
-  return page ? page + (m[2] ?? '') : null;
+  return m ? draftLink(m[1], m[2]?.slice(1)) ?? null : null;
 }
 
 /** Rewrites a link found in a vendored file. Returns null to drop the link and keep its text. */
@@ -233,8 +247,8 @@ export function rewriteHref(href: string, opts: { file?: string; idPrefix?: stri
   }
   if (abs) {
     const fragPart = frag ? `#${frag}` : '';
-    const page = DRAFT_PAGES.get(abs);
-    if (page) return page + fragPart;
+    const page = draftLink(abs, frag);
+    if (page) return page;
     if (abs === 'presentation-verbs.md') return PV_PATH + fragPart;
     if (abs === 'registries/README.md') return `${REGISTRIES_PATH}#registries`;
     const reg = abs.match(/^registries\/(.+)\.md$/);
@@ -259,6 +273,10 @@ const DOC_LABELS: Record<string, string> = {
   'registries/source-languages.md': 'Source Languages',
   'registries/verb-property-names.md': 'Verb Property Names',
   'registries/ui-catalog-nodes.md': 'UI Catalog Nodes',
+  'registries/source-language-javascript.md': 'JavaScript guest contract',
+  'registries/source-language-python.md': 'Python guest contract',
+  'registries/webhook-schemes.md': 'Webhook schemes',
+  'registries/cors-header-fields.md': 'CORS header fields',
   'registries/llm-providers.md': 'LLM Providers',
 };
 function docLabel(codeText: string, hrefPath: string, from: string): string | null {
@@ -276,6 +294,10 @@ export const REGISTRY_FILES = [
   { slug: 'source-languages', file: 'registries/source-languages.md' },
   { slug: 'verb-property-names', file: 'registries/verb-property-names.md' },
   { slug: 'ui-catalog-nodes', file: 'registries/ui-catalog-nodes.md' },
+  { slug: 'source-language-javascript', file: 'registries/source-language-javascript.md' },
+  { slug: 'source-language-python', file: 'registries/source-language-python.md' },
+  { slug: 'webhook-schemes', file: 'registries/webhook-schemes.md' },
+  { slug: 'cors-header-fields', file: 'registries/cors-header-fields.md' },
   { slug: 'llm-providers', file: 'registries/llm-providers.md' },
 ];
 

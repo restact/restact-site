@@ -34,44 +34,44 @@ interface Req {
 }
 const reqs: Req[] = [
   {
-    method: 'PUT', methodTone: 'soft', path: '/v1/notes/42', short: 'data',
+    method: 'PUT', methodTone: 'soft', path: '/act/notes/42', short: 'data',
     parts: [
       { text: 'PUT', caption: 'method', tone: 'soft', rule: 'line', gap: true },
-      { text: '/v1/notes/42', caption: 'object path: the noun', tone: 'ink', rule: 'line' },
+      { text: '/act/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
     ],
-    kind: 'data', kindTone: 'soft', gist: 'The object’s data, a JSON document',
-    desc: 'Plain HTTP on the object path reads and writes its data. No verb is named, so a client that only reads and writes data sees an ordinary REST API.',
+    kind: 'data', kindTone: 'soft', gist: 'Save the note',
+    desc: 'PUT saves the JSON in the request as note 42. A GET at the same URL reads it back. Neither request names a verb.',
   },
   {
-    method: 'GET', methodTone: 'sig', path: '/v1/notes/42:wordCount', short: 'function',
+    method: 'GET', methodTone: 'sig', path: '/act/notes/42:wordCount', short: 'function',
     parts: [
       { text: 'GET', caption: 'method', tone: 'sig', rule: 'sig', gap: true },
-      { text: '/v1/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
+      { text: '/act/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
       { text: 'wordCount', caption: 'verb', tone: 'ink', rule: 'sig', lead: ':' },
     ],
-    kind: 'function', kindTone: 'sig', gist: 'Safe and cacheable',
-    desc: 'A function is called with GET. The server refuses any write it attempts, and a function may not call an action, so the response can be cached.',
+    kind: 'function', kindTone: 'sig', gist: 'Count the words',
+    desc: 'GET runs the word counter and returns a number. The server blocks writes and calls to actions, so the app can cache the answer for this caller.',
   },
   {
-    method: 'POST', methodTone: 'act', path: '/v1/notes/42:archive', short: 'action',
+    method: 'POST', methodTone: 'act', path: '/act/notes/42:archive', short: 'action',
     parts: [
       { text: 'POST', caption: 'method', tone: 'act', rule: 'act', gap: true },
-      { text: '/v1/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
+      { text: '/act/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
       { text: 'archive', caption: 'verb', tone: 'ink', rule: 'sig', lead: ':' },
     ],
-    kind: 'action', kindTone: 'act', gist: 'May change state',
-    desc: 'An action is called with POST. It can write the data of the object it is bound to, with the caller’s permissions, and its compute is charged to the caller.',
+    kind: 'action', kindTone: 'act', gist: 'Archive the note',
+    desc: 'POST runs the archive action. It can mark note 42 as archived if the caller has permission. The server charges the caller for the work.',
   },
   {
-    method: 'GET', methodTone: 'sig', path: '/v1/notes/42:archive/meta', short: 'verb property',
+    method: 'GET', methodTone: 'sig', path: '/act/notes/42:archive/meta', short: 'verb property',
     parts: [
       { text: 'GET', caption: 'method', tone: 'sig', rule: 'sig', gap: true },
-      { text: '/v1/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
+      { text: '/act/notes/42', caption: 'object path', tone: 'ink', rule: 'line' },
       { text: 'archive', caption: 'verb', tone: 'ink', rule: 'sig', lead: ':' },
       { text: '/meta', caption: 'property', tone: 'soft', rule: 'line' },
     ],
-    kind: 'verb property', kindTone: 'soft', gist: 'The verb’s own metadata',
-    desc: 'A verb is itself an object. Its meta property reports kind, capabilities and limits, and code and policy sit beside it.',
+    kind: 'verb property', kindTone: 'soft', gist: 'Inspect the archive action',
+    desc: 'The /meta property tells the app what kind of verb archive is, what it can access and which limits apply. Reading it leaves the note untouched.',
   },
 ];
 /** The request shown first: GET :wordCount. */

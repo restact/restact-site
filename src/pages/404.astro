@@ -8,12 +8,12 @@ import Base from '../layouts/Base.astro';
 
 <Base title="Not found" description="This page does not exist." canonical={false}>
   <section class="nf container">
-    <h1>No object at this path.</h1>
+    <h1>Page not found</h1>
     <p class="req mono"><span class="m">GET</span> <span data-path>/</span> <span class="status">404 Not Found</span></p>
-    <p class="lede">The page you asked for does not exist or has moved. Start from the home page or read the specification.</p>
+    <p class="lede">Check the address above, or use one of these links to find your way back.</p>
     <div class="actions">
-      <a class="btn btn--primary" href="/">Home</a>
-      <a class="btn" href="/spec/">Specification</a>
+      <a class="btn btn--primary" href="/">Return home</a>
+      <a class="btn" href="/spec/">Browse the specification</a>
     </div>
   </section>
 </Base>

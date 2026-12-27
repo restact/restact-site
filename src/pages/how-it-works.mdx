@@ -5,7 +5,7 @@ description: A REST:ACT server stores data at a URL. You can attach a small prog
 summary: Learn how REST:ACT adds verbs to URLs, how GET and POST differ, how the server finds a verb and which data the code can reach.
 chips:
   - Explanatory
-  - 'Normative text: draft §3, §5 to §8, §10'
+  - 'Normative text: draft §2, §4 to §8, §10 to §13'
 asideLinks:
   - label: Read the draft’s text
     href: /spec/draft/#addressing
@@ -20,73 +20,86 @@ import { RESTACTD_DOCS } from '../site.config';
 
 ## Objects, data and verbs
 
-A note is an **object**. You can save its text at `/v1/notes/42`. Add a word counter to the note and it gets a new address, `/v1/notes/42:wordCount`. The colon separates the object from the verb.
+Suppose your notes app shows the text of a note, and you’d like it to show a word count too. The note is an **object** at `/act/notes/42`. With permission, you can add a **verb** called `wordCount` to count the words on the server.
 
-The server uses the method and path to decide what to do with each request.
+The app asks for the count with `GET /act/notes/42:wordCount`. The colon separates the note’s address from the name of the verb.
+
+Compare the **POST** request with the **GET** ending in `/meta`. One archives the note. The other tells you about the action. Select each request to see how it works.
 
 <AnatomyDemo />
 
 ### How the server finds a verb
 
-A verb can apply to a whole group of objects. Suppose you keep records for several dogs. You can define `:noise` once on `/animals/dogs` and call it on any dog in the group.
-
-The server looks for a definition on Fido’s record first, then works up the path. The first match wins. At the same level, an exact name takes priority over a wildcard like `{id}`.
+What if you want a word count on every note? Define `:wordCount` once on `/act/notes`. When you ask for the count on note 42, the server checks that note first, then looks up the path until it finds a definition. At the same level, an exact name takes priority over a wildcard like `{id}`.
 
 <ResolutionWalk
   method="GET"
-  object="/animals/dogs/fido"
-  verb="noise"
-  caption="Fido inherits the verb from the dogs collection."
+  object="/act/notes/42"
+  verb="wordCount"
+  caption="The server uses the collection’s word counter on the text of note 42."
   steps={[
-    { path: '/animals/dogs/fido', note: 'no :noise here', state: 'miss' },
-    { path: '/animals/dogs', note: 'found, runs on Fido’s record', state: 'hit' },
-    { path: '/animals', note: 'not searched', state: 'skipped' },
-    { path: '/', note: 'not searched', state: 'skipped' },
+    { path: '/act/notes/42', note: 'No word counter on this note', state: 'miss' },
+    { path: '/act/notes', note: 'Found the shared word counter', state: 'hit' },
+    { path: '/act', note: 'Search stopped', state: 'skipped' },
+    { path: '/', note: 'Search stopped', state: 'skipped' },
   ]}
 />
 
-An object's data and its verbs are independent by default, so a verb can exist with no stored data. A server may instead couple them, so that deploying a verb on a missing object creates it or is refused, and deleting the object removes its verbs. The server advertises which mode it uses.
+If you later give note 42 its own word counter, the search stops at the first step. Other notes keep using the shared one.
+
+<details>
+<summary>Does the object have to exist before I add a verb?</summary>
+
+Check `service.objectBinding` in discovery. With `strict`, create the object first. If you try to add a verb to a missing object, the server returns `409`. With `implicit` or no mode listed, the verb can exist on its own. Uploading it won’t create the object.
+
+</details>
 
 ## Addressing
 
-A verb has properties of its own. Add a property name after the verb to read details about it.
+You can ask the server for the note, its word count or details about the counter itself. Each has its own URL.
 
 <CodeBlock
   label="http"
-  html={`/obj                    <span class="c-dim"># the object's data (the noun)</span>
-/obj<span class="c-sig">:</span>verb               <span class="c-dim"># the verb; the bare form invokes it</span>
-/obj<span class="c-sig">:</span>verb/&lt;property&gt;    <span class="c-dim"># a property of the verb</span>`}
+  html={`GET /act/notes/42                    <span class="c-dim"># read the note</span>
+GET /act/notes/42<span class="c-sig">:</span>wordCount          <span class="c-dim"># count its words</span>
+GET /act/notes/42<span class="c-sig">:</span>wordCount/meta     <span class="c-dim"># inspect the counter</span>`}
 />
 
-The usual verb properties are `code`, `policy` and `meta`. They are recommended names, not requirements; a client learns what a server supports from `OPTIONS` and the discovery document instead of guessing.
+The draft recommends the property names `code`, `policy` and `meta`. Check `OPTIONS` and the server’s discovery document to see which ones it supports.
 
 ### Functions and actions
+
+Counting words leaves the note alone. Archiving it can change its status. That distinction determines which HTTP method the app uses.
 
 | Behavior | Function | Action |
 |---|---|---|
 | Invoked with | `GET` | `POST` |
-| Side effects | none; writes are refused | allowed |
+| Side effects | writes are refused | allowed |
 | Cacheable | yes, per caller | no |
 | May call | functions it declared | functions and actions it declared |
 
 <Callout title="Compatible with AIP-136">
-  The colon and camelCase verb names come from Google's AIP-136 custom methods. REST:ACT also lets a path continue after the verb, a superset AIP-136 does not conflict with, so any AIP-136 custom method is already a valid REST:ACT verb invocation.
+  Google’s AIP-136 custom methods use a colon and camelCase names. REST:ACT accepts those calls and also lets the path continue after the name, as in <code>:wordCount/meta</code>.
 </Callout>
 
 ## What a verb can reach
 
-Each verb runs as a WebAssembly component. Its imports list every server interface it needs. If the server refuses any of them, the upload fails with `403`.
+The word counter needs to read the note. It asks for the `object` interface by importing it into its WebAssembly component. If the server refuses any requested interface, the upload fails with `403`.
+
+An **ambient** interface normally needs no separate grant when the server supports it. For a **gated** interface, the deployment decides whether to grant access. For example, `object` is allowed unless the deployment denies it. Publishing events requires an explicit grant.
 
 | Interface | Gives the verb | Grant |
 |---|---|---|
 | `host` | structured logging | ambient |
-| `identity` | a read-only view of the caller: subject, roles, scopes and claims; groups where `caller-groups` is advertised | ambient |
+| `identity` | read caller information when the server advertises `caller-identity`, including groups with `caller-groups` | ambient |
 | `object` | read and write the bound object's data, and others' under their access rules | gated |
 | `compose` | call the verbs it declared | gated |
 | `event` | publish an event on a topic | gated |
 | `llm` | request a bounded text completion through a connector, where `llm-connector` is advertised | gated |
 
-All six live in the WIT package `rest-act:plugin@0.1.0`, which only grows, so compiled verbs keep linking.
+The WIT package `rest-act:plugin@0.1.0` defines these interfaces. See the [capability registry](/spec/registries/#capability-interfaces) for the full list and the default grants.
+
+[Check whose notes the counter can read](/security/#whose-authority-a-verb-carries) or [run your first function locally](/start/#server).
 
 ## In restactd
 

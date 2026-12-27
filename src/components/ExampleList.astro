@@ -1,0 +1,34 @@
+---
+import { examples } from '../lib/examples';
+
+interface Props { local?: boolean }
+const { local = false } = Astro.props;
+---
+<nav aria-label="Application examples" class:list={{local}} data-example-index={local || undefined}>
+  {examples.map(item => (
+    <a href={(local ? '' : '/examples/') + '#' + item.id}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25"><path d={item.icon}/></svg>
+      <span><small>{item.label}</small>{item.title}</span>
+      <span aria-hidden="true" class="arrow">→</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  nav {border-block:1px solid var(--line);}
+  a {display:flex;gap:18px;align-items:center;text-decoration:none;color:var(--ink);padding:14px 6px;font-size:1.1rem;font-weight:620;line-height:1.4;letter-spacing:-.015em;}
+  a+a {border-top:1px solid var(--hair);}
+  small {display:block;color:var(--ink-3);font-size:.84rem;font-weight:500;letter-spacing:0;margin-bottom:2px;}
+  svg {flex:none;stroke:var(--signal);fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+  .arrow {margin-left:auto;color:var(--signal);}
+  a:hover,a[aria-current] {color:var(--signal);background:var(--band);}
+  .local a {font-size:.95rem;padding:15px 12px;gap:12px;}
+  .local svg {width:21px;}
+  .local .arrow {display:none;}
+  .local a[aria-current] {box-shadow:inset 3px 0 var(--signal);background:var(--surface-2);}
+  @media(max-width:860px) {
+    a,.local a {gap:12px;font-size:1rem;padding:10px 4px;}
+    .local .arrow {display:block;}
+    .local a[aria-current] {box-shadow:none;}
+  }
+</style>

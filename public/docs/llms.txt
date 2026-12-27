@@ -1,6 +1,6 @@
 # restactd
 
-> Documentation for restactd, the reference host for REST:ACT: run sandboxed WebAssembly verbs over plain HTTP, with budgets, capabilities and run-as-caller identity.
+> Let people and their agents add features to a running site. Learn to write verbs, control access and operate the Rust reference server for REST:ACT.
 
 ## Documentation Sets
 

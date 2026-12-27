@@ -1,7 +1,8 @@
 {
   "repository": "restact/restactd",
-  "commit": "3f2e8334713b091deb180d431f2b7cf7645707d7",
-  "date": "2026-12-10T02:23:54-06:00",
+  "release": "v0.1.0-rc.3",
+  "asset": "restactd-docs-v0.1.0-rc.3.tar.gz",
+  "sha256": "e613aa0e6651dc57b8aea4588f8ef71506cd193b4bc3dead8de7908a2d09a211",
   "built_for": "https://restact.org/docs/",
-  "tree_sha256": "1dae558477c81ccb1263aa955e1c77a43d40eb2d06e655d9ae7fd142618d1bee"
+  "tree_sha256": "7986242fc5e52e183989152b52b2b513022b6bf506806b59b9e05aaf0a9d9887"
 }

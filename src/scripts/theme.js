@@ -1,0 +1,65 @@
+// @ts-check
+// Inline in the head of both the main site and the restactd docs.
+(() => {
+  const key = 'restact-theme';
+  const root = document.documentElement;
+  const system = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const systemTheme = () => system?.matches ? 'dark' : 'light';
+  /** @type {string | null} */
+  let choice = null;
+
+  function readChoice() {
+    try {
+      const saved = localStorage.getItem(key);
+      choice = saved === 'light' || saved === 'dark' ? saved : null;
+    } catch {
+      // Keep any choice made on this page when storage is unavailable.
+    }
+  }
+
+  function apply() {
+    const theme = choice ?? systemTheme();
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
+    const next = theme === 'dark' ? 'light' : 'dark';
+    for (const button of document.querySelectorAll('[data-theme-toggle]')) {
+      button.setAttribute('aria-label', `Switch to the ${next} theme`);
+    }
+    const chrome = document.querySelector('meta[name="theme-color"]');
+    if (chrome && document.body) {
+      chrome.setAttribute('content', getComputedStyle(root).getPropertyValue('--ground').trim());
+    }
+  }
+
+  function refresh() {
+    readChoice();
+    apply();
+  }
+
+  root.classList.add('js');
+  refresh();
+  system?.addEventListener?.('change', apply);
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) refresh();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) refresh();
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    for (const button of document.querySelectorAll('[data-theme-toggle]')) {
+      button.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        // Switching back to the system theme resumes automatic tracking.
+        choice = system && next === systemTheme() ? null : next;
+        try {
+          if (choice === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, choice);
+        } catch {
+          // The toggle still works for this page view.
+        }
+        apply();
+      });
+    }
+  });
+})();

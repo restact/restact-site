@@ -12,7 +12,7 @@ const doc = renderDraft();
 const f = doc.front;
 const source = JSON.parse(readSpec('SOURCE.json')) as { commit: string; date: string };
 
-// The mandatory core is the list in "Conformance and Feature Discovery". The page words it in eleven
+// The mandatory core is the list in "Conformance and Feature Discovery". The page words it in twelve
 // lines; fail the build if the draft's list stops saying these things.
 const conformance = plain(sectionText(doc, 'conformance')).replace(/\s+/g, ' ');
 for (const phrase of [
@@ -27,26 +27,27 @@ for (const phrase of [
 ]) {
   if (!conformance.includes(phrase)) throw new Error(`spec hub: the draft's conformance text no longer contains "${phrase}"`);
 }
-// The list itself: exactly ten bullets between the lead-in and "Optional features, each implemented",
-// and the same words in the same order, so an eleventh item or a reordering also fails the build.
+// The list itself: exactly eleven bullets between the lead-in and "Optional features, each implemented",
+// and the same words in the same order, so a twelfth item or a reordering also fails the build.
 const coreList = sectionText(doc, 'conformance').split('the mandatory core of a server is:')[1]?.split('Optional features, each implemented')[0] ?? '';
 const bullets = coreList.split('\n').filter((l) => /^\* /.test(l));
-if (bullets.length !== 10) throw new Error(`spec hub: the draft's mandatory core now has ${bullets.length} bullets (the page words ten); update the page`);
-const order = ['addressing grammar', 'capability confinement', 'runs-as-caller', 'Problem Details', '`OPTIONS`', 'discovery', '`strict` default', 'operator subject', 'cross-origin', 'TLS'];
+if (bullets.length !== 11) throw new Error(`spec hub: the draft's mandatory core now has ${bullets.length} bullets (the page words eleven); update the page`);
+const order = ['addressing grammar', 'capability confinement', 'runs-as-caller', 'Problem Details', '`OPTIONS`', 'discovery', '`strict` default', 'operator subject', 'cross-origin', 'preflight answer', 'TLS'];
 const at = order.map((w) => bullets.findIndex((b) => b.includes(w)));
 if (at.some((n, i) => n < 0 || (i > 0 && n < at[i - 1]))) throw new Error('spec hub: the mandatory core bullets no longer match the page');
 const core = [
-  'Addressing and verb invocation',
-  'Capability confinement, deny by default',
-  'Per-invocation resource limits',
-  'The runs-as-caller authority rule',
-  'Problem Details error responses',
-  'OPTIONS on object, verb and verb-property paths',
-  'A discovery document',
-  'The strict default under authentication, where a strict binding mode is supported',
-  'Only an operator defines, replaces or rolls back a root-scope verb, where authentication is configured',
-  'Refusal of a cross-origin request, where a browser credential or an anonymous write is accepted',
-  'TLS on the transport, except over loopback',
+  'Follow the addressing rules and use GET for functions and POST for actions.',
+  'Grant a verb access only to interfaces it imports and the server permits.',
+  'Enforce resource limits on each call.',
+  'Run verbs with the caller’s permissions by default.',
+  'Report errors using Problem Details.',
+  'Support OPTIONS on objects, verbs and verb properties.',
+  'Publish a discovery document.',
+  'Default to strict object binding when authentication is on and strict mode is supported.',
+  'With authentication on, reserve root-level verb creation, replacement and rollback for operators.',
+  'Reject cross-origin requests when accepting automatic browser credentials or anonymous writes.',
+  'Handle preflight requests and specify allowed and exposed headers when permitting cross-origin scripts.',
+  'Use TLS except on loopback.',
 ];
 
 const sections = doc.sections
@@ -74,7 +75,7 @@ const tokens = featureTokens();
 const wit = witSummary();
 
 const documents = [
-  { name: 'The Internet-Draft', href: DRAFT_PATH, status: 'Normative', covers: 'The protocol: grammar, methods, capabilities, limits, discovery' },
+  { name: 'The Internet-Draft', href: DRAFT_PATH, status: 'Normative', covers: 'Addressing, methods, capabilities, limits and discovery' },
   {
     name: 'Objects and data',
     href: '/spec/objects/',
@@ -103,25 +104,25 @@ const documents = [
     name: 'Model Context Protocol facet',
     href: '/spec/mcp/',
     status: 'Normative, extension draft',
-    covers: 'Four MCP tools for invoking verbs and listing and reading objects',
+    covers: 'Six MCP tools for discovering and invoking verbs, listing and reading objects, and checking asynchronous operations',
   },
   {
     name: 'HTTP verbs',
     href: '/spec/http-verbs/',
     status: 'Normative, extension draft',
-    covers: 'A verb reads declared request headers and sets its response status and headers; webhook signature verification before the verb runs',
+    covers: 'Request headers, response status and headers, and how the server checks webhook signatures before calling a verb',
   },
   {
     name: 'Presentation verbs',
     href: '/spec/presentation-verbs/',
     status: 'Normative, extension draft',
-    covers: 'The application/vnd.restact.ui+json media type',
+    covers: 'The application/vnd.restact.ui+json format for describing a screen',
     mono: true,
   },
-  { name: 'Registries', href: REGISTRIES_PATH, status: 'Normative initial contents', covers: 'Feature tokens, interfaces, languages, property names, catalog nodes, LLM providers' },
-  { name: 'WIT package', href: `${DRAFT_PATH}#appendix-wit`, status: 'Normative, draft appendix', covers: 'The host interfaces a verb may import' },
-  { name: 'x-restact OpenAPI extension', href: `${GITHUB.restactd}/tree/main/openapi`, status: 'Companion schema', covers: 'The schema of the x-restact extension in an OpenAPI document' },
-  { name: 'How it works', href: '/how-it-works/', status: 'Explanatory', covers: 'The model in prose, with diagrams' },
+  { name: 'Registries', href: REGISTRIES_PATH, status: 'Normative initial contents', covers: 'Feature tokens, interfaces, languages, property names, catalog nodes, LLM providers, webhook schemes and CORS fields' },
+  { name: 'WIT package', href: `${DRAFT_PATH}#appendix-wit`, status: 'Normative, draft appendix', covers: 'The server interfaces available to a verb' },
+  { name: 'x-restact OpenAPI extension', href: `${GITHUB.restactd}/tree/main/openapi`, status: 'Companion schema', covers: 'How to describe REST:ACT operations in OpenAPI' },
+  { name: 'How it works', href: '/how-it-works/', status: 'Explanatory', covers: 'Follow a word counter from a note to a shared function.' },
 ];
 const implementations = [
   { name: 'restact-js', href: GITHUB.js, status: 'TypeScript server, pre-release', covers: 'Embed REST:ACT in a Hono, Express or Fetch application.' },
@@ -130,7 +131,7 @@ const implementations = [
     name: 'restact-conformance',
     href: RESTACTD_DOCS.conformance,
     status: 'Test suite',
-    covers: 'Black-box checks over HTTP: the behavior every server must have, then each feature the server advertises.',
+    covers: 'Tests the core over HTTP, then checks the optional features the server advertises.',
   },
 ];
 const registries = [
@@ -139,21 +140,31 @@ const registries = [
   ['capability-interfaces', 'Capability interfaces'],
   ['verb-property-names', 'Verb property names'],
   ['ui-catalog-nodes', 'UI catalog nodes'],
+  ['source-language-javascript', 'JavaScript guest contract'],
+  ['source-language-python', 'Python guest contract'],
+  ['webhook-schemes', 'Webhook schemes'],
+  ['cors-header-fields', 'CORS header fields'],
   ['llm-providers', 'LLM providers'],
 ];
 ---
 
 <Base
   title="Specification"
-  description="The REST:ACT specification, an Internet-Draft (Experimental, not yet submitted to the IETF): its section map, feature tokens, guest contract and tests."
+  description="Read the experimental REST:ACT draft, find the requirements for a server, look up optional features or test an implementation."
 >
   <section class="container opening">
     <h1>Specification</h1>
     <p class="lede">
-      REST:ACT is an experimental proposal. The core draft and its extensions describe what servers
-      and clients must do to work together. The drafts haven’t been submitted to the IETF or adopted as standards. The key words <span class="kw">MUST</span>, <span class="kw">SHOULD</span> and{' '}
-      <span class="kw">MAY</span> are used as BCP 14 defines them (RFC 2119, RFC 8174) when they appear in capitals.
+      The core draft describes how a client calls a verb and what the server must check before it runs.
+      Extensions cover optional features such as sharing access or subscribing to events.
+      REST:ACT is experimental. The drafts haven’t been submitted to the IETF or adopted as standards.
     </p>
+    <nav class="shortcuts" aria-label="Find a specification topic">
+      <a href="#read">Find a section</a>
+      <a href="#feature-tokens">Look up a feature</a>
+      <a href="#implementations">Test a server</a>
+      <a href="#documents">Browse the drafts</a>
+    </nav>
   </section>
 
   <section class="container sect draft" aria-labelledby="draft-title">
@@ -181,15 +192,13 @@ const registries = [
     <div class="mandatory">
       <h3>The mandatory core</h3>
       <p>
-        A conformant server implements these and advertises everything else
-        (<a href={`${DRAFT_PATH}#conformance`}>{doc.sections.find((s) => s.id === 'conformance')?.label}</a>).
+        Start with the <a href={`${DRAFT_PATH}#conformance`}>conformance requirements</a>. Each server implements the core and lists the optional features it supports in its discovery document.
       </p>
       <ul>
         {
           core.map((c) => (
             <li>
-              <span class="kw">MUST</span>{' '}
-              {c}
+              <span class="kw" aria-hidden="true">•</span>{c}
             </li>
           ))
         }
@@ -217,8 +226,8 @@ const registries = [
       </tbody>
     </table>
     <p class="note">
-      Tags follow <a href={`${DRAFT_PATH}#conformance`}>the conformance section</a>: core is what a conformant server
-      must implement, optional is what it may implement and advertise.
+      The <a href={`${DRAFT_PATH}#conformance`}>conformance section</a> distinguishes required behavior from optional features.
+      In the drafts, capitalized <span class="kw">MUST</span>, <span class="kw">SHOULD</span> and <span class="kw">MAY</span> have the meanings defined in BCP 14 (RFC 2119 and RFC 8174).
     </p>
   </section>
 
@@ -226,9 +235,12 @@ const registries = [
     <div class="intro">
       <h2 id="tokens-h">Feature tokens</h2>
       <p>
-        A server lists the optional features it supports in <span class="code-inline">service.features</span>. A client
-        may rely on a behavior only when its token is advertised. Token names are permanent; a feature whose contract
-        changes incompatibly takes a new token.
+        Can a client upload a rule? Look for <span class="code-inline">code-management</span> in
+        <span class="code-inline">service.features</span> at <span class="code-inline">/.well-known/restact</span>.
+        Search for that token here to see what it means.
+      </p>
+      <p>
+        Clients can rely only on features the server advertises. Token names are permanent. An incompatible change gets a new token.
       </p>
       <ul class="links">
         {
@@ -273,6 +285,7 @@ const registries = [
 
   <section class="container sect" id="wit" aria-labelledby="wit-h">
     <h2 id="wit-h">The guest contract</h2>
+    <p class="measure body">The verb is the guest and the server is its host. Interfaces describe what a verb can ask the server to do. A WebAssembly world groups the interfaces a component imports and exports.</p>
     <p class="note">
       <a href={`${DRAFT_PATH}#appendix-wit`}>{doc.sections.find((s) => s.id === 'appendix-wit')?.label}</a>{' '}
       of the draft, package rest-act:plugin@0.1.0
@@ -296,8 +309,7 @@ const registries = [
   <section class="container sect" id="implementations" aria-labelledby="implementations-h">
     <h2 id="implementations-h">Implementations and tests</h2>
     <p class="measure body">
-      restact-conformance is the executable form of the draft’s requirements, and restactd is the server it is developed
-      against. Point the suite at any server to see which checks it passes.
+      Use restact-conformance to check which requirements your server meets. The suite runs against restactd during development and can test other implementations over HTTP.
     </p>
     <div class="tablewrap">
       <table class="docs">
@@ -447,11 +459,8 @@ const registries = [
   .mandatory li:first-child {
     border-top: 1px solid var(--hair);
   }
-  .mandatory .kw {
-    width: 40px;
-    flex: none;
-    font-size: 12px;
-  }
+  .shortcuts { display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; }
+  .mandatory .kw { color: var(--signal); }
 
   /* Section table: hairline rows, the title links to that section of the draft. */
   table {

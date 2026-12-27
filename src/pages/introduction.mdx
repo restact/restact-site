@@ -1,8 +1,8 @@
 ---
 layout: ../layouts/MdPage.astro
-title: The mutable web
-description: Most sites let you change what’s on a page. What if you could change what the page does, too?
-summary: How REST:ACT lets people build and share new features on participating sites, from a personal reading list to a shift swap on a shared calendar.
+title: 'What is REST:ACT?'
+description: With REST:ACT, a site can let its members change how a feature works or add one of their own.
+summary: REST:ACT is an open HTTP protocol for adding programs to web resources. A site can let you run a program at one URL and edit its code at another.
 chips:
   - Explanatory
 asideLinks:
@@ -10,43 +10,59 @@ asideLinks:
     href: /spec/draft/#introduction
 ---
 
-import { DRAFT, GITHUB } from '../site.config';
+import { DEMO_URL, DRAFT, GITHUB, RESTACTD_DOCS } from '../site.config';
 import Feedback from '../components/Feedback.astro';
 
 ## What it is
 
 Your volunteer group already has a calendar. It tells you who’s on duty, but swapping a shift takes a dozen messages. You’d like to offer your Saturday slot to anyone who’s free and let the first volunteer claim it.
 
-On a site that supports REST:ACT, the coordinator could give members permission to add that feature. One member writes the rule for a swap and saves it on the calendar. The next time someone needs a Saturday off, the group has a way to handle it.
+Usually you’d ask the calendar developers for a swap button and wait for them to ship it. If the calendar supports REST:ACT, the coordinator can give a member permission to add the rule. Once the member saves it, the group can use it to offer and claim shifts.
 
-That’s the idea behind a **mutable web**. People who know a place well can help decide how it works, and their improvements can stick around for the next visitor.
+That’s the idea behind a **mutable web**. The people who use a site every day get a say in how it works.
 
 ## Why it exists
 
-A browser extension can change the page you see. A script on your laptop can reorganize a spreadsheet. A shift swap needs something else. Everyone has to see the same schedule, and the calendar has to check who can claim a shift.
+JavaScript in your browser can add a button to the calendar. What happens when two people click it at once? The server needs a rule for who gets the shift.
 
 REST:ACT gives that rule a home on the site’s server. The rule is a small program called a **verb**. It has a URL, so a web page, a phone app and an AI assistant can all use the same rule.
 
-The change can also be personal. On a library site you might want a view of unread books short enough for the train ride home. With [presentation verbs](/presentation-verbs/), a site can let you design that view using the controls it supports. Another reader can keep the original layout.
+Some rules are personal. If your news site lets you save a filter, you can put local stories first and group articles about the same event under one headline. Everyone else keeps their own feed.
+
+## A tool for your assistant
+
+Over breakfast, you ask your assistant, “What happened in town overnight? If three papers covered the same story, show it to me once.”
+
+If the site has no tool for that, you could start with a filter another reader shared or ask your assistant to write one. Try it on a few sample stories. Does it group three reports of the same meeting together? Can it tell two different meetings apart?
+
+With the site’s permission, you or your assistant can save the filter as a verb. The next morning, your assistant can call that verb. The server checks the latest stories and returns the matching headlines and links. Your assistant doesn’t have to download the whole feed. You can also bookmark the verb’s URL and read the morning news yourself.
+
+The site can let an assistant call a verb without letting it install new code. See <a href={RESTACTD_DOCS.aiAgents}>how to give an assistant access</a>.
 
 ## How a feature gets shared
 
 1. **Choose what to change.** A site decides which parts people can extend and who may add code.
-2. **Write the verb.** Write it yourself or ask an AI assistant for a first draft. Check the code and test what happens when someone lacks permission.
+2. **Write and test the rule.** For a shift swap, check what happens if someone tries to claim a shift that’s already taken.
 3. **Save it on the server.** On servers that accept uploads, an authorized user can install a verb over HTTP while the site is running.
 4. **Use it again.** A link can run a read-only filter. A button can submit a change, such as claiming a shift. The site checks access each time.
 
-Try the [game club example](/#mutable-web) or follow a request through the server in [How it works](/how-it-works/).
+You can try a smaller change in <a href={DEMO_URL}>the sample issue tracker</a>. Give older issues an extra point per day and see which one moves to the top. For another calendar example, [find the shifts that still need volunteers](/examples/#community).
 
-## Design goals
+## Why use a protocol?
 
-The draft defines a small set of rules that every server follows. Each server publishes a list of optional features, so an app can find out whether it can upload code, subscribe to events or ask for a custom view.
+An app developer can always build a shift swap into one calendar. What if you write a tool that helps people add features to many different sites?
+
+REST:ACT gives that tool a common way to find programs, call them and edit their code. It can read the server’s <a href={RESTACTD_DOCS.discovery}>discovery document</a> at `/.well-known/restact` to see which verbs and features are available.
+
+For example, you can [use the same client](/start/client/) to publish a JavaScript function on [restactd](/restactd/) or <a href={GITHUB.js}>restact-js</a> when both servers accept JavaScript uploads and you have permission.
 
 The server treats every upload as untrusted. A verb runs in a WebAssembly sandbox with limits on time and memory. By default, it runs with the permissions of the person using it. The [security model](/security/) explains how those limits work and where they stop.
 
 ## How it relates to REST
 
-An ordinary HTTP request still reads or updates a resource. To call a verb, add a colon and its name to the resource’s address. For example, `GET /v1/shelf` reads a game collection and `GET /v1/shelf:fits?input=5` lists the games that five people can play.
+In a calendar, `GET /act/shifts/42` reads a shift. Add a verb after a colon and `POST /act/shifts/42:claim` asks the server to run the claim action. The program can check that the shift is still available before assigning it.
+
+With permission, a calendar developer can read or replace the program at `/act/shifts/42:claim/code`. [Follow a request through the server](/how-it-works/).
 
 This convention builds on Google’s [AIP-136 custom methods](https://google.aip.dev/136). The [comparison guide](/compare/) covers the differences between REST:ACT, REST, GraphQL, serverless functions and other ways to extend an application.
 

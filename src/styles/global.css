@@ -312,6 +312,24 @@ pre.astro-code {
 .prose > * + * {
   margin-top: 22px;
 }
+.prose > details {
+  border-top: 1px solid var(--hair);
+}
+.prose > details + details {
+  margin-top: 8px;
+}
+.prose > details > summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 600;
+}
+.prose > details[open] > summary,
+.prose > details > summary:hover {
+  color: var(--signal);
+}
+.prose > details > p + p {
+  margin-top: 12px;
+}
 .prose > h2 {
   margin-top: 48px;
   font-size: 28px;
@@ -428,7 +446,7 @@ pre.astro-code {
 
 @media (prefers-reduced-motion: reduce) {
   * {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

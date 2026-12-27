@@ -3,27 +3,35 @@
  * A tone callout: a 1px border and a faint ground, both tinted from the tone.
  *
  * Props
- *   tone   "note" (blue, the default) | "warn" | "danger"
+ *   tone   "note" (blue, the default) | "success" | "warn" | "danger"
  *   title  bold first line
  * Slot: the body, as inline content or paragraphs.
  */
 interface Props {
-  tone?: 'note' | 'warn' | 'danger';
+  tone?: 'note' | 'success' | 'warn' | 'danger';
   title?: string;
+  icon?: boolean;
 }
-const { tone = 'note', title } = Astro.props;
+const { tone = 'note', title, icon = false } = Astro.props;
 ---
 
 <aside class={`callout ${tone}`} role="note">
-  {title && <div class="title">{title}</div>}
-  <div class="body"><slot /></div>
+  {icon && (
+    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d={tone === 'success' ? 'M8 12l3 3 5-6' : tone === 'note' ? 'M12 11v5M12 7.5v.2' : 'M12 8v5M12 16v.2'} />
+    </svg>
+  )}
+  <div class="content">
+    {title && <div class="heading">{title}</div>}
+    <div class="body"><slot /></div>
+  </div>
 </aside>
 
 <style>
   .callout {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    gap: 10px;
     padding: 14px 18px;
     border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line));
     border-radius: 8px;
@@ -32,6 +40,9 @@ const { tone = 'note', title } = Astro.props;
     line-height: 1.6;
     color: var(--ink-2);
   }
+  svg { color:var(--tone); flex:none; margin-top:2px; }
+  .content { min-width:0; }
+  .success { --tone:var(--good); }
   .note {
     --tone: var(--signal);
   }
@@ -41,7 +52,8 @@ const { tone = 'note', title } = Astro.props;
   .danger {
     --tone: var(--danger);
   }
-  .title {
+  .heading {
+    margin-bottom: 3px;
     font-weight: 700;
     color: var(--ink);
   }
