@@ -158,7 +158,10 @@ cd /opt/restact/site &&
 ```
 
 The first live operation starts the engine. A green probe alone cannot
-confirm worker startup, Turnstile or correct permissions.
+confirm worker startup, Turnstile or correct permissions. Once the browser
+save works, [enable the live checks](../host/README.md#monitor-the-live-demo)
+for a dedicated dashboard-managed tunnel. Review the expected Access
+mode again when opening the demo to the public.
 
 ## Respond to a report
 

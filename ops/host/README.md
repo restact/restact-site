@@ -119,6 +119,12 @@ other failures while the single check is already down.
 | disk | Root filesystem at or above 80% used. Check logs and storage growth. |
 | memory-pressure, oom | Full memory stalls at least 10% over five minutes or a kernel OOM event in this boot in the last 15 minutes |
 | demo, tunnel | Inactive unit or at least three scheduled restarts in 15 minutes. The tunnel also requires local readiness. |
+| demo-memory | Acorn's current service memory is at or above systemd MemoryHigh (2 GiB by default). Check project counts, workers and temporary storage. |
+| demo-exits | At least three engine exits or cleanup failures in the last 15 minutes. Check the Acorn journal. |
+| demo-config | Check the format and permissions of the live settings file. |
+| demo-http | The local tracker or anonymous verb probe failed. Check the origin, live configuration and listener. |
+| demo-runtime | Check the local operator socket and engine status. Launch backoff or a mode change triggers this alert. An idle engine is normal. |
+| demo-route | Check tunnel identity, ingress, Access settings, DNS, TLS and the expected signed-out response. |
 
 For an intentional key rotation test the new login, review the file and
 compare all fingerprints first. Then refresh the baseline explicitly.
@@ -138,6 +144,60 @@ confirm [readiness](https://developers.cloudflare.com/tunnel/reference/useful-co
 with `curl -fsS http://127.0.0.1:20241/ready`, then run
 `sudo touch /etc/restact-monitor/check-tunnel`. Run the local check again.
 Remove the corresponding marker when retiring a service.
+
+### Monitor the live demo
+
+The five-minute host check can also verify a dedicated, dashboard-managed
+Acorn tunnel after you confirm the route and complete a browser save.
+Keep the guided site and its `ops/acorn/probe.mjs` installed. The probe
+runs as `restact-acorn` and expects the live editor, cache protections and
+a 410 for an anonymous verb call on loopback. It never submits a challenge
+or creates a project.
+
+On the VPS, from a reviewed copy of this directory, run
+
+```sh
+python3 -B -m unittest
+python3 -I -B monitor.py --inspect-live demo.restact.org
+```
+
+Inspect the result before installing. Expect the exact hostname, `private`
+while testing or `public` after opening the demo, and a fingerprint of the
+tunnel ID, Access team and audience. Verify the tunnel and Access settings
+in the dashboard independently. The fingerprint detects later changes to
+the accepted configuration. A connector restart can change the replica ID
+without changing this fingerprint.
+
+Copy the entire verified line as one quoted argument below.
+
+```sh
+sudo bash upgrade-live-monitor.sh 'demo.restact.org private FINGERPRINT'
+```
+
+This updates just the monitor and its root-only `check-live` file. The
+timer, key baseline and Healthchecks URL stay in place. The script runs
+a local check first, then the normal scheduled service once. It restores
+the previous monitor and live settings on failure. The same command with
+a newly reviewed line handles an intentional change of tunnel or access
+mode. Investigate unexpected drift before accepting a new fingerprint.
+
+During a planned pause in guided mode, move `check-live` aside and keep
+`check-demo` and `check-tunnel` enabled. Restore the file when the live
+service is back and run the monitor again. If left enabled it will alert
+on a switch to guided mode.
+
+The connector must serve all paths for just this hostname on
+`http://127.0.0.1:8788` with no Host override, followed by a 404 fallback.
+The monitor uses the local cloudflared diagnostics at `/config` and
+`/diag/tunnel`. Recheck their format after connector upgrades. In private
+mode, signed-out requests to the homepage, exercise, verb and session
+endpoint must redirect to the expected team's Access login. In public
+mode the same read-only probe used on loopback runs over HTTPS too.
+
+These checks run from the VPS. They cannot validate the entire login,
+Turnstile or JavaScript execution path. Repeat a real save after a release.
+
+## Retire monitoring
 
 To stop monitoring, disable the timer with
 `sudo systemctl disable --now restact-monitor.timer` and pause the

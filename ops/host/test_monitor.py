@@ -149,3 +149,142 @@ class MonitorTest(unittest.TestCase):
                 contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
             self.assertEqual(m.main(), 2)
             self.assertNotIn(URL, log.getvalue())
+
+
+class LiveMonitorTest(unittest.TestCase):
+    host = "demo.example.org"
+
+    def setUp(self):
+        self.access = {"required": True, "teamName": "test", "audTag": ["a" * 64]}
+        self.rule = {"hostname": self.host, "service": "http://127.0.0.1:8788",
+                     "originRequest": {"access": self.access}}
+        self.config = {"ingress": [self.rule, {"service": "http_status:404"}]}
+        self.diag = {"tunnelID": "test-tunnel"}
+        self.enterContext(patch.object(m, "connector_json", side_effect={
+            "/config": {"config": self.config}, "/diag/tunnel": self.diag
+        }.__getitem__))
+        self.baseline, team = m.route(self.host)
+        self.assertEqual(team, "test")
+        self.assertNotIn(self.access["audTag"][0], self.baseline)
+        self.assertTrue(self.baseline.startswith(self.host + " private "))
+
+    def test_service_budget(self):
+        with patch.object(m, "command") as cli:
+            for current in [30, 99, 100, 101]:
+                cli.return_value = f"MemoryHigh=100\nMemoryCurrent={current}"
+                self.assertEqual(m.demo_memory(), current < 100)
+        with patch.object(m, "recent_log") as journal:
+            journal.return_value = "Acorn host exited. Temporary sessions retired.\n" * 2
+            self.assertTrue(m.runtime_stable())
+            journal.return_value += "Acorn project cleanup failed. Retrying.\n"
+            self.assertFalse(m.runtime_stable())
+
+    @patch.object(m.socket, "socket")
+    def test_read_only_runtime_status(self, sock):
+        client = sock.return_value.__enter__.return_value
+        stream = client.makefile.return_value.__enter__.return_value
+        for state in ["idle", "starting", "running", "backoff", "unknown"]:
+            stream.read.return_value = m.json.dumps({"mode": "restactd", "host": state})
+            self.assertEqual(m.runtime_ready(), state in ("idle", "starting", "running"))
+        stream.read.return_value = b'{"host":"idle","mode":"guided"}'
+        self.assertFalse(m.runtime_ready())
+        client.connect.assert_called_with("/run/restact-acorn/operator.sock")
+        self.assertTrue(all(call.args == (b"status",) for call in client.sendall.call_args_list))
+
+    @patch.object(m.os, "geteuid", return_value=0)
+    @patch.object(m.subprocess, "run")
+    def test_unprivileged_probe(self, run, uid):
+        run.return_value.returncode = 0
+        self.assertTrue(m.probe(self.host))
+        self.assertEqual(run.call_args.kwargs["user"], "restact-acorn")
+        self.assertEqual(run.call_args.kwargs["extra_groups"], ())
+        self.assertEqual(run.call_args.args[0][-3:], ["https://" + self.host, "live", "8788"])
+        self.access.clear()
+        baseline, team = m.route(self.host)
+        self.assertIn(" public ", baseline)
+        run.return_value.returncode = 1
+        self.assertFalse(m.edge(self.host, team))
+        self.assertEqual(run.call_args.args[0][-2:], ["https://" + self.host, "live"])
+
+    @patch.object(m, "edge", return_value=True)
+    def test_pinned_access_and_tunnel(self, edge):
+        verify = m.live_checks(self.baseline)["demo-route"]
+        self.diag["connectorID"] = "after-restart"
+        self.assertTrue(verify())
+        for obj, change in [(self.access, {"required": False}), (self.access, {"audTag": ["b" * 64]}),
+                            (self.access, {"teamName": "other"}), (self.diag, {"tunnelID": "other"})]:
+            with patch.dict(obj, change):
+                self.assertFalse(verify())
+        edge.assert_called_once_with(self.host, "test")
+
+    def test_route_drift(self):
+        for obj, change in [(self.rule, {"path": "/issues"}), (self.rule, {"hostname": "other.example.org"}),
+                            (self.rule, {"service": "http://localhost:1234"}),
+                            (self.rule["originRequest"], {"httpHostHeader": "other"}),
+                            (self.config["ingress"][1], {"service": "http://localhost:8788"}),
+                            (self.access, {"audTag": ["a" * 64, "b" * 64]})]:
+            with patch.dict(obj, change), self.assertRaises(ValueError):
+                m.route(self.host)
+        self.config["ingress"].append(self.rule)
+        with self.assertRaises(ValueError):
+            m.route(self.host)
+
+    @patch.object(m.http.client, "HTTPSConnection")
+    def test_signed_out_edge(self, connect):
+        response = connect.return_value.getresponse.return_value
+        response.status = 302
+        response.getheader.return_value = "https://test.cloudflareaccess.com/cdn-cgi/access/login/" + self.host + "?state=test"
+        self.assertTrue(m.edge(self.host, "test"))
+        self.assertEqual([c.args for c in connect.return_value.request.call_args_list],
+                         [("GET", p) for p in ("/", "/issues/?implement=122", "/act/issues:priority", "/_issuetracker")])
+        self.assertFalse(m.edge(self.host, "wrong-team"))
+        response.status = 200
+        self.assertFalse(m.edge(self.host, "test"))
+
+    def test_enablement_and_failed_checks(self):
+        for name in ("ssh_policy", "authorized_keys", "firewall", "updates", "updates_recent", "disk",
+                     "memory", "no_oom", "stable", "runtime_stable", "demo_memory", "tunnel", "probe", "runtime_ready"):
+            self.enterContext(patch.object(m, name, return_value=True))
+        self.enterContext(patch.object(m, "reboot_due", return_value=False))
+        config = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(m, "CONFIG", config))
+        (config / "check-demo").touch()
+        self.assertEqual(m.problems(), [])
+        m.probe.assert_not_called()
+        (config / "check-live").write_text("invalid")
+        self.assertEqual(m.problems(), ["demo-config"])
+        (config / "check-live").write_text(self.baseline + "\n")
+        m.probe.side_effect = subprocess.TimeoutExpired("node", 12)
+        m.runtime_ready.return_value = False
+        m.connector_json.side_effect = m.http.client.BadStatusLine("private-data")
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(m.problems(), ["demo-http-error", "demo-runtime", "demo-route-error"])
+            self.assertNotIn("private-data", errors.getvalue())
+
+    def test_inspect_requires_both_probes_and_never_pings(self):
+        output = io.StringIO()
+        with patch.object(m.sys, "argv", ["monitor", "--inspect-live", self.host]), \
+                patch.object(m, "report") as report, patch.object(m, "edge", return_value=True) as edge, \
+                patch.object(m, "probe", return_value=True) as probe, \
+                contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(m.main(), 0)
+            self.assertEqual(output.getvalue().strip(), self.baseline)
+            for check in (edge, probe):
+                check.return_value = False
+                with self.assertRaises(SystemExit):
+                    m.main()
+                check.return_value = True
+            report.assert_not_called()
+
+
+class ConnectorTest(unittest.TestCase):
+    @patch.object(m.http.client, "HTTPConnection")
+    def test_diagnostic_response(self, connect):
+        response = connect.return_value.getresponse.return_value
+        response.status = 200
+        response.read.return_value = b'{"tunnelID":"abc"}'
+        self.assertEqual(m.connector_json("/diag/tunnel"), {"tunnelID": "abc"})
+        connect.assert_called_once_with("127.0.0.1", 20241, timeout=3)
+        response.status = 500
+        with self.assertRaises(ValueError):
+            m.connector_json("/config")
