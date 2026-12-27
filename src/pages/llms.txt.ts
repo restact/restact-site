@@ -25,7 +25,7 @@ The experimental proposal ${DRAFT.docname} follows the Internet-Draft format. It
 - [Objects and data](${u('/spec/objects/')}): the extension draft for object listing and queries, property access, policy inheritance, accessor verbs and deployment history
 - [Events](${u('/spec/events/')}): the extension draft for lifecycle hooks, subscriptions, schedules and delivery over Server-Sent Events
 - [Identity and delegation](${u('/spec/delegation/')}): the extension draft for ownership reassignment, path-scoped sub-tokens and grants
-- [Connectors](${u('/spec/connectors/')}): the extension draft for the secrets mount, mediated outbound calls, model completion and webhook delivery
+- [Connectors](${u('/spec/connectors/')}): the extension draft for using and managing secrets, mediated outbound calls, model completion and webhook delivery
 - [Model Context Protocol facet](${u('/spec/mcp/')}): six MCP tools for discovering and invoking verbs, listing and reading objects, and checking asynchronous operations
 - [HTTP verbs](${u('/spec/http-verbs/')}): the extension draft for request headers, response status and headers, and webhook signature verification
 - [Presentation verbs and their media type](${u('/spec/presentation-verbs/')}): application/vnd.restact.ui+json, the extension draft, normative
