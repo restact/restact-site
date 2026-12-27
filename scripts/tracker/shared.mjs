@@ -6,7 +6,7 @@ import { initial, original } from '../../src/lib/issues.ts';
 async function privateProject(host, retire) {
   const id = randomBytes(16).toString('hex');
   const object = 'issues' + id;
-  const request = (path, init) => host.request(path, init, 'editor' + id);
+  const request = (path, init, role = 'editor') => host.request(path, init, role + id);
   async function remove() {
     // Strict object binding removes all of this project's verbs with the object.
     const response = await request('/act/' + object, { method: 'DELETE' });
@@ -15,7 +15,7 @@ async function privateProject(host, retire) {
   let retiring;
   const close = () => retiring ??= retire(remove);
   try {
-    return { app: await project(request, { object }), close };
+    return { app: await project(request, { object, reader: 'reader' + id }), close };
   } catch (error) {
     await close();
     throw error;
@@ -68,7 +68,7 @@ export async function sharedHost(host) {
     return {
       has: base.has,
       describe: async () => views,
-      run: name => base.run(name, 'editor' + id),
+      run: (name, reader) => base.run(name, reader, (reader ? 'reader' : 'editor') + id),
     };
   }
   async function fork(data) {

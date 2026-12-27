@@ -1,5 +1,4 @@
 import { recovery } from './recovery.mjs';
-import { localPreview } from './local.mjs';
 import { checkPermissions } from './permissions.mjs';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -130,59 +129,21 @@ async function revisit(origin, guided) {
   } finally { await page.close(); }
 }
 
-async function checkLocalPreview() {
-  const server = await localPreview();
-  const page = await browser.newPage();
-  const other = await browser.newPage();
-  const external = [];
-  page.on('request', r => {
-    if (new URL(r.url()).origin !== server.origin) external.push(r.url());
-  });
-  try {
-    const home = await page.goto(server.origin);
-    assert.match(home.headers()['cache-control'], /public, .*s-maxage=300/);
-    await page.click('.art a[href="/issues/?implement=122"]');
-    await page.click('#save');
-    await page.click('#visitor-check button:text-is("Reject")');
-    await page.waitForSelector('#try-guided');
-    assert.equal(server.status().sessions, 0);
-    assert.equal((await page.context().cookies()).length, 0);
-    assert.equal(await page.inputValue('#source'), proposals[0].source);
-    await page.click('#save');
-    await page.click('#visitor-check button:text-is("Approve")');
-    await order(page, ranked);
-    assert.equal(server.status().sessions, 1);
-    const [cookie] = await page.context().cookies();
-    assert(cookie.httpOnly && cookie.sameSite === 'Strict');
-    await page.reload();
-    await order(page, ranked);
-    await other.goto(page.url());
-    await order(other, votes);
-    assert.equal((await other.context().cookies()).length, 0);
-    assert.deepEqual(external, []);
-    console.log('Offline admission, rejection, session resume and separate visitor passed');
-  } finally {
-    await page.close();
-    await other.close();
-    await server.close();
-  }
-}
-
 async function check(mode) {
   const server = await serve(mode);
   const editor = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const other = await browser.newContext();
   const page = await editor.newPage();
-  const visitor = await other.newPage();
+  const reader = await other.newPage();
   const errors = [];
-  for (const p of [page, visitor]) {
+  for (const p of [page, reader]) {
     p.setDefaultTimeout(16000);
     p.on('pageerror', e => { errors.push(e.message); console.log(e.message); });
   }
   // Check the same requests a visitor sees in the Network panel.
   const history = [];
   const reads = [];
-  for (const [tab, requests] of [[page, history], [visitor, reads]]) {
+  for (const [tab, requests] of [[page, history], [reader, reads]]) {
     tab.on('response', response => {
       if (response.request().resourceType() === 'fetch') requests.push(response);
     });
@@ -248,12 +209,23 @@ async function check(mode) {
     assert.equal(history.at(-1).headers()['x-acorn-runs'], '1');
     expectTraffic(history, 'POST /_issuetracker', 'GET /act/issues:priority');
     await shot(page, 'edit');
-    await page.click('#wire summary');
-    assert.equal(await page.locator('#share, #reader').count(), 0);
-    await visitor.goto(server.origin + '/issues/?view=priority#preview=retired');
-    await visitor.waitForSelector('#closed-link');
-    assert.equal(visitor.url(), server.origin + '/issues/');
-    assert(!await visitor.isVisible('#workspace'));
+    await page.click('#share summary');
+    await page.click('#enable');
+    const href = await page.locator('#reader:visible').getAttribute('href');
+    assert.match(await page.innerText('#audience'), /Readers of/);
+    expectTraffic(history, 'POST /_issuetracker');
+    await reader.goto(server.origin + href);
+    await order(reader, votes);
+    expectTraffic(reads, 'GET /act/issues:priority');
+    assert.equal(await reader.isVisible('#edit'), false);
+    assert(await reader.isHidden('#local-view'));
+    assert(!await reader.isVisible('#about-demo'));
+    assert(!await reader.isVisible('#about-toggle'));
+    assert.match(await reader.innerText('#title'), /matches/);
+    assert.equal(await reader.inputValue('#source'), '');
+    await reader.click('[data-issue="124"]');
+    await reader.click('#to-preview');
+    await reader.waitForSelector('#preview');
     expectTraffic(reads);
     assert.equal((await other.request.get(api)).status(), 410);
     assert.equal((await editor.request.get(api + '/code')).status(), 404);
@@ -279,7 +251,7 @@ async function check(mode) {
     await shot(page, 'saved');
     await inView(page, '#output');
     await inView(page, '#bot');
-    // Copied exercise links contain only a site-defined proposal.
+    // The public exercise is safe to pass on even when the editor has created a reader link.
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
       configurable: true, value: { writeText: text => { window.copiedDemo = text; } },
     }));
@@ -320,17 +292,25 @@ async function check(mode) {
     };
     await output.reload();
     assert.deepEqual(await json(), ranked);
-    await visitor.goto(page.url());
-    await order(visitor, votes);
-    expectTraffic(reads);
-    await visitor.click('#edit');
-    await visitor.fill('#source', 'function invoke(){return [110,124]}');
-    await visitor.click('#save');
-    await order(visitor, [110,124]);
-    assert.deepEqual(await (await other.request.get(api)).json(), [110,124]);
-    assert.deepEqual(await (await editor.request.get(api)).json(), ranked);
-    await visitor.reload();
-    await order(visitor, [110,124]);
+    await reader.click('#refresh');
+    await order(reader, ranked);
+    expectTraffic(reads, 'GET /act/issues:priority');
+    assert.match(await reader.innerText('#title'), /#123 comes first/);
+    assert.match(await reader.innerText('#compared'), /from #124 to #123/);
+    await reader.click('#comparison summary');
+    assert.equal(await reader.innerText('#shared-ids'), '[' + ranked.join(', ') + ']');
+    await reader.click('#comparison summary');
+    await shot(reader, 'reader');
+    await reader.click('#refresh');
+    await reader.waitForFunction(() => document.querySelector('#compared').textContent.includes('same IDs'));
+    expectTraffic(reads, 'GET /act/issues:priority');
+    await reader.setViewportSize({ width: 360, height: 790 });
+    await shot(reader, 'phone-reader');
+    const [demo] = await Promise.all([other.waitForEvent('page'), reader.click('#reader-next a')]);
+    await demo.waitForSelector('#diff');
+    assert.equal(demo.url(), server.origin + '/issues/?implement=122');
+    assert.equal(await demo.evaluate(() => document.referrer), '');
+    await demo.close();
     await stale.click('#save');
     await stale.waitForSelector('#conflict');
     await stale.close();
@@ -387,16 +367,18 @@ async function check(mode) {
     await page.fill('#source', 'function invoke(){return [119,114]}');
     await page.click('#save');
     await order(page, [119,114]);
-    await visitor.goto(server.origin + '/issues/?view=firstIssues');
-    await order(visitor, [110,124]);
-    assert.deepEqual(await visitor.locator('#views option').allTextContents(), ['priority']);
-    assert.equal((await other.request.get(server.origin + '/act/issues:firstIssues')).status(), 404);
+    await reader.reload();
+    await order(reader, [119,114]);
+    assert.match(await reader.innerText('#title'), /2 of 7/);
     await page.click('#edit');
     await page.fill('#source', 'function invoke(){return []}');
     await page.click('#save');
     await order(page, []);
+    await reader.click('#refresh');
+    await order(reader, []);
     assert.deepEqual(await (await rerun()).json(), []);
     await message('No issues matched today.');
+    assert.match(await reader.innerText('#title'), /No issues/);
     await page.click('#restore');
     await order(page, [119,114]);
     await page.click('#edit');
@@ -411,19 +393,45 @@ async function check(mode) {
     assert(!await page.isVisible('#output'));
     assert(!await page.isVisible('#bot'));
     assert(!await page.isVisible('#prior'));
-    assert.deepEqual(await (await other.request.get(api)).json(), [110,124]);
+    await reader.click('#refresh');
+    await reader.waitForSelector('#closed-link');
+    assert(!await reader.isVisible('#workspace'));
+    assert.equal(await reader.getAttribute('#closed-link a', 'href'), '/issues/?implement=122');
+    assert(await reader.evaluate(() => document.activeElement.id === 'closed-link'
+      && document.getElementById('problem').getBoundingClientRect().top > 60));
+    assert.match(await reader.innerText('#problem'), /valid issue list/);
+    await shot(reader, 'unavailable');
     await page.click('#restore');
     await order(page, [119,114]);
+    await reader.reload();
+    await order(reader, [119,114]);
+    if (!await page.isVisible('#revoke')) await page.click('#share summary');
+    await page.click('#revoke');
+    await page.waitForSelector('#enable');
+    await reader.click('#refresh');
+    await reader.waitForSelector('#closed-link');
+    assert(!await reader.isVisible('#workspace'));
+    assert.match(await reader.textContent('#problem'), /revoked/);
+    await reader.goto(server.origin + '/issues/');
+    await reader.waitForSelector('#implement');
+    assert.match(await reader.innerText('#hint'), /most votes first/);
+    await reader.click('#implement');
+    await reader.waitForSelector('#diff');
+    await reader.click('#cancel');
+    await reader.click('#wire summary');
+    await reader.click('#run');
+    await reader.waitForSelector('#json', { timeout: 60000 });
+    await order(reader, votes);
     const run = (action, name, extra = {}) => editor.request.post(server.origin + '/_issuetracker', {
       data: { action, name, ...extra }, headers: { Origin: server.origin },
     });
-    const snapshot = await (await run('resume', 'priority')).json();
-    assert(snapshot.views.every(v => !('link' in v)));
-    for (const action of ['share', 'revoke']) assert.equal((await run(action, 'priority')).status(), 403);
-    const auth = { Authorization: 'Bearer retired', Origin: server.origin };
+    const snapshot = await (await run('share', 'priority')).json();
+    const { link } = snapshot.views.find(v => v.name === 'priority');
+    assert(link);
+    const auth = { Authorization: 'Bearer ' + link, Origin: server.origin };
     assert.equal((await run('save', 'priority')).status(), 403);
     assert.equal((await editor.request.put(api + '/code', { headers: auth, data: original })).status(), 403);
-    assert.equal((await editor.request.get(api, { headers: auth })).status(), 403);
+    assert.equal((await editor.request.get(server.origin + '/act/issues:firstIssues', { headers: auth })).status(), 410);
     assert.equal((await editor.request.post(server.origin + modulePath('extra') + '&exec=public', {
       headers: { Origin: server.origin, 'If-None-Match': '*', 'Content-Type': 'text/javascript' }, data: original,
     })).status(), 400);
@@ -433,9 +441,9 @@ async function check(mode) {
     assert.equal(await bot.textContent('#bot-ids'), '');
     assert.equal(await bot.innerText('#bot-state'), 'Unavailable');
     await bot.close();
+    assert.equal((await editor.request.get(api, { headers: auth })).status(), 410);
     assert.equal((await editor.request.get(api)).status(), 410);
-    await visitor.reload();
-    await order(visitor, [110,124]);
+    await order(reader, votes);
     console.log(mode, 'live tracker passed');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(server.origin);
@@ -601,11 +609,16 @@ async function lifecycle(mode) {
     assert.equal((await second.cookies()).length, 0);
     await shot(other, 'draft');
     await page.goto(url + '?implement=122');
+    await page.click('#share summary');
+    await page.click('#enable');
+    const href = await page.locator('#reader:visible').getAttribute('href', { timeout: 60000 });
+    const reader = await second.newPage();
+    await reader.goto(server.origin + href);
+    await order(reader, votes);
     await page.click('#save');
     await order(page, ranked);
-    const isolated = await second.newPage();
-    await isolated.goto(page.url());
-    await order(isolated, votes);
+    await reader.reload();
+    await order(reader, ranked);
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
     assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), [{ name: 'priority', source: proposals[0].source }]);
     await page.click('#edit');
@@ -628,14 +641,16 @@ async function lifecycle(mode) {
       assert(await other.isVisible('#json'));
       await order(other, votes);
     }
-    await isolated.reload();
-    await order(isolated, votes);
+    await reader.reload();
+    await order(reader, ranked);
     assert.equal((await (await status()).json()).expires, extended.expires);
     await page.waitForSelector('#dismiss');
     assert.match(await page.innerText('#notice'), /draft/);
     assert.equal(await page.inputValue('#source'), draft);
     assert.equal((await status()).status(), 410);
-    assert.equal((await first.request.get(server.origin + '/act/issues:priority')).status(), 410);
+    await reader.reload();
+    await reader.waitForSelector('#problem:not(:empty)');
+    assert.match(await reader.innerText('#problem'), /expired/);
     await other.click('#save');
     await order(other, [110,124]);
     assert(!await other.isVisible('#fallback'));
@@ -645,7 +660,7 @@ async function lifecycle(mode) {
     await other.waitForSelector('#run');
     await page.click('#save');
     await order(page, [110,124]);
-    console.log(mode, 'one editing slot, expiry, retry and visitor isolation passed');
+    console.log(mode, 'one editing slot, expiry, retry and read-only sharing passed');
   } finally {
     await first.close();
     await second.close();
@@ -655,7 +670,6 @@ async function lifecycle(mode) {
 
 try {
   for (const mode of process.argv.length > 2 ? process.argv.slice(2) : ['restactd', 'restact-js']) {
-    if (mode === 'restact-js') await checkLocalPreview();
     if (mode === 'restactd') await checkPermissions();
     await check(mode);
     await lifecycle(mode);

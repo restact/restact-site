@@ -32,23 +32,27 @@ export async function serve(mode) {
   const engine = await runtime(mode);
   try {
     const app = await shelf(engine.request);
+    const links = new Map();
     const cookie = 'editor_' + token() + '=' + token();
     const editor = req => req.headers.cookie?.split('; ').includes(cookie);
     let entry = '/open/' + token();
     let busy = false;
     async function api(req) {
-      if (!editor(req) || req.headers.authorization !== undefined) refuse(403, 'Open the editor link from the terminal.');
       const data = await payload(req);
-      const { action, rule, players } = data;
+      const { action, rule, players, preview } = data;
       if (!rules.includes(rule)) refuse(400, 'Invalid rule.');
-      if (data.preview !== undefined || !['view', 'save', 'create', 'restore', 'record'].includes(action)) {
-        refuse(403, 'Unsupported club operation.');
+      if (preview !== undefined) {
+        if (action !== 'view' || !preview || preview !== links.get(rule)) refuse(403, 'Preview unavailable.');
+        return app.view(rule, players, true);
       }
-      if (action === 'view') return { ...await app.view(rule, players), mode };
+      if (!editor(req)) refuse(403, 'Open the editor link from the terminal.');
+      if (action === 'view') return { ...await app.view(rule, players), link: links.get(rule), mode };
       if (busy) refuse(409, 'Another edit is in progress. Try again.');
       busy = true;
       try {
-        await app.change(data);
+        if (action === 'share') links.set(rule, links.get(rule) || token());
+        else if (action === 'revoke') links.delete(rule);
+        else await app.change(data);
         return { ok: true };
       } finally { busy = false; }
     }
@@ -77,7 +81,7 @@ export async function serve(mode) {
         const type = types[extname(file)];
         if (!type || !file.startsWith('dist/')) refuse(404, 'Not found.');
         let body = await readFile(file).catch(() => refuse(404, 'Not found.'));
-        if (path === '/club/') {
+        if (type === 'text/html') {
           const flag = editor(req) ? ' data-editor' : '';
           body = body.toString().replace('<head>', `<head><meta name="club-runtime" content="${mode}"${flag}>`);
         }

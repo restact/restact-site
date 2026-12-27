@@ -58,11 +58,11 @@ const server = await serve(mode, undefined, count, idle, { benchmark: true });
 const priority = '/act/issues:priority';
 const js = { 'content-type': 'text/javascript' };
 function visitor() {
-  let cookie, tag;
+  let cookie, tag, reader;
   async function request(path, method = 'GET', body, headers, status = 200) {
     const res = await fetch(server.origin + path, {
       method, body, redirect: 'error', signal: AbortSignal.timeout(90000),
-      headers: { origin: server.origin, ...(cookie && { cookie }), ...headers },
+      headers: { origin: server.origin, ...(cookie && !headers?.authorization && { cookie }), ...headers },
     });
     const data = await res.json();
     assert.equal(res.status, status, method + ' ' + path + ' ' + (data.error || res.status));
@@ -74,13 +74,18 @@ function visitor() {
   const manage = (action, status) => request('/_issuetracker', 'POST',
     JSON.stringify({ action, name: 'priority' }), { 'content-type': 'application/json' }, status);
   const save = (source, status) => request(priority + '/code', 'PUT', source, { ...js, 'if-match': tag }, status);
-  const check = async source => {
-    assert.deepEqual(await request(priority), guidedResult(source));
+  const check = async (source, shared = false) => {
+    const headers = shared ? { authorization: 'Bearer ' + reader } : {};
+    assert.deepEqual(await request(priority, 'GET', undefined, headers), guidedResult(source));
   };
   return {
     async start() {
       await manage('open');
       await check(original);
+    },
+    async share() {
+      reader = (await manage('share')).views[0].link;
+      assert(reader);
     },
     async add() {
       await request(modulePath('unanswered'), 'POST', proposals[2].source, { ...js, 'if-none-match': '*' });
@@ -96,7 +101,7 @@ function visitor() {
     },
     async expired() {
       await manage('status', 410);
-      await request(priority, 'GET', undefined, {}, 410);
+      await request(priority, 'GET', undefined, { authorization: 'Bearer ' + reader }, 410);
     },
     save, check, manage,
   };
@@ -132,12 +137,13 @@ async function benchmark() {
   const guided = await fetch(server.origin + '/issues/?guided=1');
   assert.equal(guided.status, 200);
   assert.match(await guided.text(), /id="implement"/);
+  await all(v => v.share());
   const editCpu = cpu();
   await all(async (v, i) => {
     for (let j = 0; j < 6; j++) {
       const source = (i + j) % 2 ? original : balanced;
       await timed('saveToResult', () => v.edit(source));
-      await timed('refresh', () => v.check(source));
+      await timed('reader', () => v.check(source, true));
     }
   });
   const workCpuMs = Math.round((cpu() - editCpu) / 1000);
@@ -152,7 +158,7 @@ async function benchmark() {
   await visitors[0].setLoop();
   await Promise.all([
     timed('overrun', () => visitors[0].overrun()),
-    ...visitors.slice(1, active).map((v, i) => timed('neighbour', () => v.check(i % 2 ? original : balanced))),
+    ...visitors.slice(1, active).map((v, i) => timed('neighbour', () => v.check(i % 2 ? original : balanced, true))),
   ]);
   await visitors[0].edit(original);
   sample('recovered');

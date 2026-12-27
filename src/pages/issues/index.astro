@@ -35,8 +35,8 @@ const leaders = guidedResult(proposals[0].source).slice(0, 2).map(id => issues.f
         </div>
         <div>
           <dt>Who can see my changes?</dt>
-          <dd data-mode="live">Only tabs in this browser profile can open your live project. On a shared device, choose <strong>End project</strong> and close your tabs when you finish.</dd>
-          <dd data-mode="guided">Your changes stay in this tab. An exercise link opens the original example.</dd>
+          <dd data-mode="live">Your copy is private. A read-only link shows your latest results until you revoke it or the project ends. An exercise link opens the original example.</dd>
+          <dd data-mode="guided">Only you. Your changes stay in this tab. If you share an exercise link, the other person gets the original example.</dd>
         </div>
         <div>
           <dt>How long do my changes last?</dt>
@@ -64,9 +64,10 @@ const leaders = guidedResult(proposals[0].source).slice(0, 2).map(id => issues.f
       <a id="try-guided" href="/issues/?guided=1" target="_blank" rel="noreferrer">Open the guided demo ↗</a>
     </div>
     <section id="closed-link" class="frame" tabindex="-1" aria-labelledby="closed-title" hidden>
-      <h2 id="closed-title">Shared views have closed</h2>
-      <p>Acorn no longer lets visitors share results. You can try the exercise in your own browser.</p>
+      <h2 id="closed-title">This shared view is unavailable</h2>
+      <p id="closed-reason"></p>
       <a class="btn btn--primary" href={DEMO_URL} rel="noreferrer">Try Acorn yourself →</a>
+      <a href="/issues/build/" rel="noreferrer">How shared views work</a>
     </section>
     <div class="workspace" id="workspace" hidden>
       <section aria-label="Issue tracker" id="board" tabindex="-1">
@@ -80,6 +81,7 @@ const leaders = guidedResult(proposals[0].source).slice(0, 2).map(id => issues.f
           <div class="line toolbar">
             <strong id="list-title" hidden></strong>
             <label id="views-label" for="views">View</label>
+            <strong id="reading-view" hidden></strong>
             <select id="views"></select>
             <button class="btn" id="edit">Edit rule</button>
             <button id="add">+ Add view</button>
@@ -108,9 +110,25 @@ const leaders = guidedResult(proposals[0].source).slice(0, 2).map(id => issues.f
         </div>
         <h2 id="title"></h2>
         <p id="story"></p>
+        <div id="preview" hidden>
+          <details id="comparison">
+            <summary>Compare the issue numbers</summary>
+            <div>By votes</div>
+            <code id="original-ids"></code>
+            <div>Shared result · <code id="reader-path"></code></div>
+            <code id="shared-ids"></code>
+          </details>
+          <p>After the editor saves a change, run the rule again to see the latest list.</p>
+          <button class="btn btn--primary" id="refresh">Run again on the server</button>
+          <p id="compared" role="status"></p>
+          <div id="reader-next">
+            <a href={DEMO_URL} target="_blank" rel="noreferrer">Try the ranking rule in your own copy ↗</a>
+          </div>
+        </div>
         <div id="inspect">
           <p id="hint"></p>
           <button class="btn btn--primary" id="implement">Review the suggested rule →</button>
+          <button id="to-preview" hidden>← Back to the shared result</button>
           <button id="back">View issue list ↓</button>
         </div>
         <form id="editor" hidden>
@@ -131,7 +149,7 @@ const leaders = guidedResult(proposals[0].source).slice(0, 2).map(id => issues.f
               </details>
             </div>
             <textarea id="source" aria-label="JavaScript source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="9"></textarea>
-            <p>Return an array of issue IDs with no duplicates. Acorn fills in the titles and labels. Use sample data only. Keep personal information and secrets out of your code.</p>
+            <p>Return an array of issue IDs with no duplicates. Acorn fills in the titles and labels.</p>
             <button type="button" id="download">Download JS</button>
           </details>
           <details id="current"><summary>See the current rule</summary><pre id="before"></pre></details>
@@ -189,12 +207,21 @@ const leaders = guidedResult(proposals[0].source).slice(0, 2).map(id => issues.f
           <button id="run" hidden>Run original first</button>
           <a id="json" target="_blank" rel="noreferrer" hidden>Open JSON ↗</a>
         </details>
+        <details id="share" class="extra" name="inspection" hidden>
+          <summary id="share-label">Share a read-only link</summary>
+          <p>Anyone with this link can refresh the list to see your latest changes. They can’t edit your rule or see its code.</p>
+          <button id="enable">Create read-only link</button>
+          <div id="shared" class="line" hidden>
+            <a id="reader" target="_blank" rel="noreferrer">Open reader view ↗</a>
+            <button id="copy">Copy link</button><button id="revoke">Revoke</button>
+          </div>
+        </details>
       </section>
     </div>
     <details id="report" hidden>
       <summary>Report abuse</summary>
       <p>Send the project reference <code id="report-id"></code> and a short description to our <a href="/.well-known/security.txt" target="_blank" rel="noreferrer">private security contact</a>.
-        Keep cookies and code out of your report.</p>
+        Keep reader links, cookies and code out of your report.</p>
     </details>
     <section class="next" id="next" aria-labelledby="next-heading" hidden>
       <div class="line next-heading">

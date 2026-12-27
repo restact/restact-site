@@ -24,6 +24,7 @@ export async function checkTurnover({ visitor, count, active, idle, scratch, sam
   async function create(v) {
     await v.start();
     await timed('firstSave', () => v.edit(changed));
+    await v.share();
   }
 
   await group(create);
@@ -49,7 +50,7 @@ export async function checkTurnover({ visitor, count, active, idle, scratch, sam
       const rule = ++round % 2 ? original : changed;
       await group(async v => {
         await timed('saveToResult', () => v.edit(rule));
-        await timed('refresh', () => v.check(rule));
+        await timed('reader', () => v.check(rule, true));
       });
       await sleep(1000);
     } while (Date.now() - start <= idle);

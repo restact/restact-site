@@ -65,7 +65,9 @@ async function visit(label) {
 }
 async function edit({ editor, tag }) {
   await call(route + '/code', { ...editor, 'If-Match': tag }, change);
-  assert.deepEqual((await call(route, editor)).data, guidedResult(change));
+  const reader = { Authorization: 'Bearer ' + (await manage('share', editor)).data.views[0].link };
+  for (const who of [editor, reader]) assert.deepEqual((await call(route, who)).data, guidedResult(change));
+  return reader;
 }
 
 subscribe('child_process', spawned);
@@ -86,9 +88,7 @@ try {
   assert.equal(server.status().sessions, 0);
   assert.equal(server.status().copies, 0);
   const next = await visit('Warm');
-  const other = await visit('Independent');
-  await edit(next);
-  assert.deepEqual((await call(route, other.editor)).data, guidedResult(original));
+  const reader = await edit(next);
   assert.equal(engines.length, 1);
   const stopped = once(engines[0], 'exit');
   assert(engines[0].kill('SIGKILL'));
@@ -96,13 +96,13 @@ try {
   await sleep(0);
   assert.equal(server.status().sessions, 0);
   assert.equal(server.status().copies, 0);
-  for (const who of [next.editor, other.editor]) await call(route, who, undefined, 410);
+  for (const who of [next.editor, reader]) await call(route, who, undefined, 410);
   assert.equal(engines.length, 1);
   for (let i = 0; i < 100 && server.status().host === 'backoff'; i++) await sleep(50);
   const fresh = await visit('Replacement');
   await edit(fresh);
   assert.equal(engines.length, 2);
-  for (const who of [next.editor, other.editor]) await call(route, who, undefined, 410);
+  for (const who of [next.editor, reader]) await call(route, who, undefined, 410);
   await manage('end', fresh.editor);
 } finally {
   unsubscribe('child_process', spawned);

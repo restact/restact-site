@@ -34,19 +34,16 @@ async function payload(req, type, limit) {
 async function operation(req, url, origin) {
   const { pathname, search, searchParams } = url;
   const route = pathname.match(/^\/act\/issues:([a-z][a-zA-Z0-9]{0,23})(\/code)?$/);
-  if (req.headers.authorization !== undefined && (route || pathname === '/_issuetracker' || pathname === '/act/modules')) {
-    fail(403, 'Use your browser session.');
-  }
   if (req.method === 'GET') {
     if (!route || route[2]) return;
     if (search) fail(400, 'This view takes no input.');
     return { action: 'run', name: route[1] };
   }
-  if (req.headers.origin !== origin) fail(403, 'Editor access required.');
+  if (req.headers.origin !== origin || req.headers.authorization !== undefined) fail(403, 'Editor access required.');
   if (pathname === '/_issuetracker' && req.method === 'POST') {
     const data = JSON.parse(await payload(req, 'application/json', 3072));
     if (!data || !validName(data.name)) fail(400, 'Check the view name.');
-    if (data.preview !== undefined || !['open', 'resume', 'status', 'keep', 'end'].includes(data.action)) {
+    if (data.preview !== undefined || !['open', 'resume', 'status', 'keep', 'share', 'revoke', 'end'].includes(data.action)) {
       fail(403, 'Unsupported project operation.');
     }
     return { action: data.action, name: data.name, proof: data.proof };
@@ -72,7 +69,6 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
   maxProjects ??= shared ? 64 : 3;
   const maxSessions = shared ? maxProjects + 256 : maxProjects;
   const { origin: publicOrigin, siteKey, verify, guidedOnly } = options.access || {};
-  if (publicOrigin && options.localWidget) throw Error('Local test widgets cannot be hosted.');
   if (publicOrigin && !guidedOnly && (!shared || !siteKey || !verify || options.benchmark)) {
     throw Error('Hosted live sessions require shared restactd and verification.');
   }
@@ -98,7 +94,7 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       const started = Date.now();
       host.exited.then(() => {
         if (stopping || pool !== current) return;
-        // Never replay writes or map an old project onto a fresh store.
+        // Never replay writes or map an old reader link onto a fresh store.
         pool = pendingPool = undefined;
         projects.clear();
         if (Date.now() - started > 60_000) failures = 0;
@@ -201,10 +197,10 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       const app = shared ? pool.sample() : await project(engine.request);
       if (stopping || res.destroyed) fail(503, 'Server stopping or visitor disconnected.');
       const id = token();
-      // A report reference grants no authority. Never expose the session cookie to operators.
+      // A report reference grants no authority. Never expose the cookie or a reader token to operators.
       const session = { id, report: randomBytes(10).toString('hex'), generation: token(), engine, app, pool,
-        editor: limit(30, 5), writes: limit(16, 1),
-        limit: Date.now() + lifetime, runs: 0, revision: token() };
+        editor: limit(30, 5), reader: limit(15, 3), writes: limit(16, 1),
+        links: new Map(), limit: Date.now() + lifetime, runs: 0, revision: token() };
       renew(session);
       projects.set(id, session);
       res.setHeader('Set-Cookie', cookie + id + attributes + Math.ceil(lifetime / 1000));
@@ -217,49 +213,58 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
   }
 
   async function api(req, res, data, signal) {
-    const { action } = data;
-    const session = editorSession(req);
-    if (!session && action === 'open') {
-      starts();
-      if (retryAt > Date.now()) unavailable('The server is restarting.', (retryAt - Date.now()) / 1000);
-      if (verify) await checkVisitor(() => verify(data.proof), signal);
-      return bounded(async () => {
-        const fresh = await open(res);
-        return perform(fresh, res, data);
-      }, signal);
+    const { action, name } = data;
+    const reader = req.headers.authorization !== undefined;
+    let session;
+    if (reader) {
+      const preview = req.headers.authorization.match(/^Bearer ([a-f0-9]{48})$/)?.[1];
+      if (!preview || action !== 'run') fail(403, 'Read-only link.');
+      session = [...projects.values()].find(s => s.links.get(name) === preview);
+    } else {
+      session = editorSession(req);
+      if (!session && action === 'open') {
+        starts();
+        if (retryAt > Date.now()) unavailable('The server is restarting.', (retryAt - Date.now()) / 1000);
+        if (verify) await checkVisitor(() => verify(data.proof), signal);
+        return bounded(async () => {
+          const fresh = await open(res);
+          return perform(fresh, res, data, false);
+        }, signal);
+      }
     }
-    if (!session || Date.now() >= session.expires) fail(410, 'This project has expired.');
+    if (!session || Date.now() >= session.expires) fail(410, reader ? 'This link expired or was revoked.' : 'This project has expired.');
     // An older tab can share a cookie with a replacement project.
     const expected = req.headers['x-acorn-project'];
     if (expected && expected !== session.generation) fail(410, 'This project has expired.');
-    if (action !== 'end') session.editor();
+    if (action !== 'end') (reader ? session.reader : session.editor)();
     if (action === 'save' || action === 'create') session.writes();
     if (action === 'status') return deadlines(session);
     if (action === 'keep') {
       renew(session);
       return deadlines(session);
     }
-    if (action === 'end') return perform(session, res, data);
+    if (action === 'end') return perform(session, res, data, reader);
     return bounded(() => {
-      if (!projects.has(session.id) || Date.now() >= session.expires) {
-        fail(410, 'This project has expired.');
+      if (!projects.has(session.id) || Date.now() >= session.expires ||
+          (reader && 'Bearer ' + session.links.get(name) !== req.headers.authorization)) {
+        fail(410, reader ? 'This link expired or was revoked.' : 'This project has expired.');
       }
-      return perform(session, res, data);
+      return perform(session, res, data, reader);
     }, signal);
   }
 
-  async function perform(session, res, data) {
+  async function perform(session, res, data, reader) {
     const { action, name } = data;
     if (session.busy) fail(409, 'Another request is in progress. Try again.');
     session.busy = true;
     if (publicOrigin) res.setHeader('X-Acorn-Report', session.report);
     try {
-      const { app } = session;
+      const { app, links } = session;
       if (action === 'run') {
-        if (app.has(name)) renew(session);
+        if (!reader && app.has(name)) renew(session);
         res.setHeader('X-Acorn-Expires', session.expires);
-        res.setHeader('X-Acorn-Revision', session.revision);
-        const ids = await app.run(name);
+        if (!reader) res.setHeader('X-Acorn-Revision', session.revision);
+        const ids = await app.run(name, reader);
         res.setHeader('X-Acorn-Runs', ++session.runs);
         return ids;
       }
@@ -268,12 +273,16 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
         res.setHeader('Set-Cookie', cookie + attributes + '0');
         return { ok: true };
       }
-      if (action === 'create' || action === 'save') {
+      if (action === 'share' || action === 'revoke') {
+        if (!app.has(name)) fail(404, 'Unknown view.');
+        if (action === 'share') links.set(name, links.get(name) || token());
+        else links.delete(name);
+      } else if (action === 'create' || action === 'save') {
         await change(session, data);
       }
       if (action !== 'open' && action !== 'resume') session.revision = token();
       renew(session);
-      const views = await session.app.describe();
+      const views = (await session.app.describe()).map(v => ({ ...v, link: links.get(v.name) }));
       return { views, generation: session.generation, revision: session.revision, ...deadlines(session), runs: session.runs };
     } finally {
       session.busy = false;
@@ -286,7 +295,7 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
   }
 
   const server = createServer(async (req, res) => {
-    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Cache-Control', 'no-store');
     if (publicOrigin) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -315,12 +324,8 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       if (type === 'text/html' && !guidedOnly) {
         const resume = path === '/issues/' && editorSession(req) ? ' data-resume' : '';
         const challenge = siteKey && path === '/issues/' ? ' data-site-key="' + siteKey + '"' : '';
-        const widget = path === '/issues/' && options.localWidget ? '<script>' + options.localWidget + '</script>' : '';
-        body = body.toString().replace('<head>', '<head><meta name="tracker-runtime" content="' + mode + '"' + resume + challenge + '>' + widget);
+        body = body.toString().replace('<head>', '<head><meta name="tracker-runtime" content="' + mode + '"' + resume + challenge + '>');
       }
-      // The homepage only varies by deployment mode. It never looks up a session.
-      // Keep errors, project HTML and all API responses private by default.
-      if (req.url === '/') res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, must-revalidate');
       res.writeHead(200, { 'Content-Type': type });
       res.end(body);
     } catch (error) {

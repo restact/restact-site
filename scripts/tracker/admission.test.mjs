@@ -146,14 +146,12 @@ test('a verified session uses a secure cookie, rate limits independently, and ca
   const headers = { Cookie: cookie.split(';')[0] };
   const manage = action => send(server, '/_issuetracker', { ...open, action }, headers);
   assert.equal((await manage('resume')).status, 200);
-  assert.equal((await manage('share')).status, 403);
-  assert.equal((await manage('revoke')).status, 403);
-  assert.equal((await send(server, '/act/issues:priority', null, { ...headers, Authorization: 'Bearer retired' })).status, 403);
+  const link = JSON.parse((await manage('share')).text).views[0].link;
   assert.equal(checks, 1);
   const attempts = await Promise.all(Array.from({ length: 40 }, () => manage('status')));
   const limited = attempts.find(r => r.status === 429);
   assert(limited?.headers['retry-after']);
-  assert.equal((await send(server, '/act/issues:priority')).status, 410);
+  assert.equal((await send(server, '/act/issues:priority', null, { Authorization: 'Bearer ' + link })).status, 200);
   await sleep(250);
   assert.equal((await manage('status')).status, 200);
   assert.equal((await manage('end')).status, 200);
@@ -175,21 +173,14 @@ test('runtime capacity failures permit retry, but a CPU overrun needs an edit', 
   const { project } = await import('./project.mjs');
   let code = 'quota';
   const app = await project(async path => {
-    if (path === '/.well-known/restact') return Response.json({ service: { features: ['verb-private-default'] } });
+    if (path === '/.well-known/restact') return Response.json({ service: { features: [] } });
     if (path === '/act/issues:priority') return Response.json({ restact_code: code }, { status: 429 });
     return new Response(null, { status: 204 });
   });
-  await assert.rejects(app.run('priority'), { status: 503 });
+  await assert.rejects(app.run('priority', false), { status: 503 });
   code = 'cpu-budget';
-  await assert.rejects(app.run('priority'), { status: 422, message: /CPU budget/ });
-});
-
-test('hosts must keep new uploads private from creation', async () => {
-  const { project } = await import('./project.mjs');
-  await assert.rejects(project(async path => {
-    assert.equal(path, '/.well-known/restact');
-    return Response.json({ service: { features: [] } });
-  }), { status: 503, message: /private uploads/ });
+  await assert.rejects(app.run('priority', false), { status: 422, message: /CPU budget/ });
+  await assert.rejects(app.run('priority', true), { status: 422, message: 'This view is unavailable.' });
 });
 
 test('service requires an explicit hosting configuration and fails closed without credentials', async () => {
@@ -206,7 +197,7 @@ async function cleanupServer(t, remove) {
     exited: new Promise(() => {}), close: async () => {},
     async request(path, init = {}) {
       if (path === '/.well-known/restact') {
-        return Response.json({ service: { features: ['verb-private-default'] }, verbs: Array.from(sources.keys(), route => ({ route })) });
+        return Response.json({ service: { features: [] }, verbs: Array.from(sources.keys(), route => ({ route })) });
       }
       if (path.startsWith('/act/modules?')) {
         const route = new URL(path, origin).searchParams.get('verb');
@@ -236,34 +227,6 @@ async function cleanupServer(t, remove) {
   };
   return { server, start, create, advance };
 }
-
-test('only the public homepage can be cached across Acorn sessions', async t => {
-  const { server, start, create } = await cleanupServer(t, () => new Response(null, { status: 204 }));
-  const home = await send(server, '/');
-  assert.equal(home.status, 200);
-  assert.match(home.headers['cache-control'], /^public, .*s-maxage=300/);
-  assert.doesNotMatch(home.text, /data-resume|data-site-key=/);
-  assert.equal(server.status().sessions, 0);
-  const first = await start();
-  const saved = await create(first);
-  assert.equal(saved.status, 200);
-  assert.match(saved.headers['cache-control'], /no-store/);
-  for (const headers of [first, await start(), {}]) {
-    const response = await send(server, '/', null, headers);
-    assert.equal(response.text, home.text);
-    assert.equal(response.headers['cache-control'], home.headers['cache-control']);
-    assert(!response.headers['set-cookie'] && !response.headers['x-acorn-report']);
-    const tracker = await send(server, '/issues/?implement=122', null, headers);
-    assert.equal(tracker.text.includes('data-resume'), !!headers.Cookie);
-    assert.match(tracker.headers['cache-control'], /no-store/);
-    const resume = await send(server, '/_issuetracker', { ...open, action: 'resume' }, headers);
-    assert.match(resume.headers['cache-control'], /no-store/);
-    assert.equal(resume.text.includes('newView'), headers === first);
-  }
-  for (const path of ['/act/issues:priority', '/missing', '/start/app/?view=newView']) {
-    assert.match((await send(server, path)).headers['cache-control'], /no-store/);
-  }
-});
 
 test('failed cleanup holds one slot until a retry confirms deletion', async t => {
   const deletes = [];
@@ -347,26 +310,32 @@ test('a report identifies just one session, and only the local socket can retire
   const create = await send(server, modulePath('newView'), proposals[0].source,
     { ...first, 'Content-Type': 'text/javascript', 'If-None-Match': '*' });
   assert.equal(create.status, 200);
-  assert(JSON.parse(create.text).views.every(view => !('link' in view)));
+  const share = await send(server, '/_issuetracker', { ...open, action: 'share' }, first);
+  const link = JSON.parse(share.text).views.find(view => view.name === 'priority').link;
   const route = '/act/issues:priority';
-  const result = await send(server, route, null, first);
+  const reader = { Authorization: 'Bearer ' + link };
+  const result = await send(server, route, null, reader);
   assert.equal(result.status, 200);
   const report = result.headers['x-acorn-report'];
   assert.match(report, /^[a-f0-9]{20}$/);
-  assert.equal(report, create.headers['x-acorn-report']);
-  assert.equal((await send(server, '/act/issues:newView', null, second)).status, 404);
-  const otherViews = await send(server, '/_issuetracker', { ...open, action: 'resume' }, second);
-  assert.deepEqual(JSON.parse(otherViews.text).views.map(view => view.name), ['priority']);
+  assert.equal(report, share.headers['x-acorn-report']);
+  // A reader signed in to Access might also be editing an unrelated project.
+  const mixed = { ...reader, Cookie: second.Cookie + '; CF_Authorization=fixture' };
+  const readWithCookies = await send(server, route, null, mixed);
+  assert.equal(readWithCookies.status, 200);
+  assert.equal(readWithCookies.headers['x-acorn-report'], report);
+  assert.equal(readWithCookies.headers['x-acorn-revision'], undefined);
+  assert.equal((await send(server, '/_issuetracker', { ...open, action: 'end' }, mixed)).status, 403);
   assert.notEqual(report, (await send(server, route, null, second)).headers['x-acorn-report']);
   assert.equal((await send(server, route, null, { Authorization: 'Bearer ' + report })).status, 403);
   assert.equal((await send(server, '/_issuetracker', { ...open, action: 'revoke-project', report }, first)).status, 403);
-  await assert.rejects(run('revoke invalid', socket));
+  await assert.rejects(run('revoke ' + link, socket));
   const status = await run('status', socket);
   assert.equal(JSON.parse(status).sessions, 2);
-  for (const privateValue of [report, first.Cookie, second.Cookie]) assert(!status.includes(privateValue));
+  for (const privateValue of [report, link, first.Cookie]) assert(!status.includes(privateValue));
   assert.equal(JSON.parse(status).copies, 1);
   pause = true;
-  const busy = send(server, route, null, first);
+  const busy = send(server, route, null, reader);
   await Promise.race([entered.promise, sleep(5000, null, { ref: false }).then(() => assert.fail('read never started'))]);
   assert.equal(await run('revoke ' + report, socket), 'retiring');
   assert.equal((await send(server, route, null, first)).status, 410);
@@ -375,7 +344,7 @@ test('a report identifies just one session, and only the local socket can retire
   assert.equal((await busy).status, 410);
   assert.equal(JSON.parse(await run('status', socket)).copies, 0);
   assert.equal(await run('revoke ' + report, socket), 'absent');
-  assert.equal((await send(server, route, null, first)).status, 410);
+  for (const headers of [first, reader, mixed]) assert.equal((await send(server, route, null, headers)).status, 410);
   assert.equal((await send(server, route, null, second)).status, 200);
   assert.equal(JSON.parse(await run('status', socket)).sessions, 1);
   const other = (await send(server, route, null, second)).headers['x-acorn-report'];

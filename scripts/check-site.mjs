@@ -145,7 +145,7 @@ for (const file of pages) {
   const og = (html.match(/<meta property="og:image" content="([^"]*)"/) ?? [])[1];
   if (!og) err(page, 'no og:image');
   else if (!og.startsWith(SITE_URL) || !existsSync(join(DIST, new URL(og).pathname))) err(page, `og:image ${og} is not a file on the site`);
-  // The shared demo card represents the exercise, never a session or query.
+  // The shared demo card represents the exercise, never a session, query or reader link.
   if (page !== '/404') {
     const title = decode(html.match(/<title>([^<]+)<\/title>/)?.[1] ?? '');
     if (!title || titles.has(title)) err(page, 'expected a unique page title');

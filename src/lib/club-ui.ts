@@ -5,9 +5,11 @@ interface View {
   ids: string[];
   source?: string;
   tag?: string;
+  link?: string;
   restore?: boolean;
   added?: boolean;
   conditional?: boolean;
+  privateUpload?: boolean;
   error?: string;
 }
 interface Demo {
@@ -32,16 +34,10 @@ const write = (id: string, value: string) => { el(id).textContent = value; };
 
 export function init() {
   const url = new URL(location.href);
-  if (new URLSearchParams(url.hash.slice(1)).has('preview')) {
-    history.replaceState(null, '', '/club/');
-    for (const id of ['guide', 'more']) show(id, false);
-    document.querySelector<HTMLElement>('[data-shelf]')!.hidden = true;
-    write('problem', 'Shared views have closed. Open the game club to try your own rule.');
-    show('recover', true);
-    return;
-  }
+  const preview = new URLSearchParams(url.hash.slice(1)).get('preview');
+  const reader = preview !== null;
   const host = document.querySelector<HTMLMetaElement>('meta[name=club-runtime]');
-  const runtime = host?.hasAttribute('data-editor') ? host?.content : undefined;
+  const runtime = reader || host?.hasAttribute('data-editor') ? host?.content : undefined;
   if (runtime) {
     write('club-mode', 'Live REST:ACT demo');
     el('club-mode').classList.add('live');
@@ -64,7 +60,7 @@ export function init() {
   async function api(action: string, fields: object = {}) {
     const response = await fetch('/_club', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, rule, players, ...fields }),
+      body: JSON.stringify({ action, rule, players, ...(reader ? { preview } : {}), ...fields }),
     });
     const data = await response.json();
     if (!response.ok) throw Object.assign(Error(data.error), { status: response.status });
@@ -88,6 +84,7 @@ export function init() {
     write('empty', result.error || 'No games match. Try another player count.');
     show('empty', !ids.length);
     write('matches', players + ' players. ' + (names.join(', ') || el('empty').textContent));
+    if (reader) return;
     show('record', true);
     const repeat = names.includes(result.last);
     write('why', repeat ? 'Why is ' + result.last + ' still here?' : 'What happens with four players?');
@@ -103,9 +100,19 @@ export function init() {
         : 'Try another player count to see how your rule handles it.';
     write('effect', result.error ? 'The saved rule couldn’t return a valid list. Edit it again or restore the previous version.'
       : (names.length ? 'For ' + players + ' players, the club suggests ' + names.join(' and ') + '. ' : 'No games match. ') + effect);
-    write('next', runtime ? 'Reload this tab to see the saved rule. Other browsers still get the original example.'
-      : 'Only this tab changed. Try another player count to see which games fit.');
+    write('next', runtime ? (result.link
+      ? 'Refresh the read-only link to check the result as a club member.'
+      : 'Create a read-only link to check the result as a club member.')
+      : 'Only this tab changed. On a live server, other members would see the new suggestions when they refresh.');
     el<HTMLSelectElement>('game').value = result.last;
+    if (runtime) {
+      show('share', true);
+      show('enable', !result.link);
+      show('sharing', !result.link);
+      show('shared', !!result.link);
+      if (result.link) link('reader').href = page(rule) + '#preview=' + result.link;
+      write('copy', 'Copy link');
+    }
     for (const name of rules) link(name).href = page(name);
     link(rule).setAttribute('aria-current', 'page');
     show('rules', !!result.added && !!el('edit').hidden);
@@ -135,12 +142,17 @@ export function init() {
     write('problem', ''); write('failure', '');
     try { await task(); }
     catch (error) {
-      if (!state) {
-        show('recover', true);
-        show('guide', false);
+      if (reader) {
         document.querySelector<HTMLElement>('[data-shelf]')!.hidden = true;
+        write('problem', 'This preview is unavailable. Ask the editor for a new link.');
+      } else {
+        if (!state) {
+          show('recover', true);
+          show('guide', false);
+          document.querySelector<HTMLElement>('[data-shelf]')!.hidden = true;
+        }
+        write(el('edit').hidden ? 'problem' : 'failure', (error as Error).message || 'Could not reach the club.');
       }
-      write(el('edit').hidden ? 'problem' : 'failure', (error as Error).message || 'Could not reach the club.');
     } finally {
       pending = false;
       controls.forEach(b => b.disabled = false);
@@ -159,13 +171,22 @@ export function init() {
   for (const [id, step] of [['minus', -1], ['plus', 1]] as const) {
     bind(id, async () => {
       players += step;
-      history.replaceState(null, '', page(rule));
+      history.replaceState(null, '', page(rule) + (reader ? location.hash : ''));
       await refresh();
     });
   }
+  if (reader) {
+    for (const id of ['edit-rule', 'guide', 'more']) show(id, false);
+    write('mode', 'Read-only preview · Refresh to see the latest suggestions.');
+    void run(async () => {
+      if (!runtime) throw Error();
+      await refresh();
+    });
+    return;
+  }
   if (runtime) {
-    write('mode', 'Your local club is available in this browser profile until you stop the server.');
-    write('first-tip', 'Save your rule, then change the player count to try it again.');
+    write('mode', 'You’re editing a local club. Its links work until the server stops.');
+    write('first-tip', 'Create a read-only link before saving, then refresh it in a second browser to see the change.');
     write('http-title', 'Under the hood · HTTP requests on ' + runtime);
     write('program-label', 'Edit the JavaScript');
     source.readOnly = false;
@@ -200,9 +221,10 @@ export function init() {
       + (runtime ? ' You can also write your own JavaScript.' : ' Choose a preset below.'));
     write('suggest', adding ? 'Allow one more player' : 'Skip the last game');
     write('save', runtime ? (adding ? 'Add rule to server' : 'Save change to server') : 'Apply in this tab');
-    const effect = adding ? 'You can switch between the two filters in this browser.'
-      : 'This changes the suggestions in your local club.';
+    const effect = adding ? 'The new filter gets its own link. Only you and readers you invite can use it here.'
+      : 'Readers will see the new suggestions at the same link. Permissions stay the same.';
     write('scope', runtime ? effect
+      + (adding && !state.privateUpload ? ' This server can expose source on upload. Use sample code only.' : '')
       + (!state.conditional ? ' Use one editor at a time.' : '')
       : adding ? 'Both filters will be available in this tab.' : 'This changes the filter in this tab. The game record stays the same.');
     preset(adding ? extra : state.source!);
@@ -268,6 +290,13 @@ export function init() {
     lastRequest = 'PUT ' + path(rule).split(':')[0] + '\n\n';
     await refresh();
     el<HTMLDetailsElement>('record').open = false;
+  });
+  for (const [id, action] of [['enable', 'share'], ['revoke', 'revoke']] as const) {
+    bind(id, async () => { await api(action); await refresh(); link(action === 'share' ? 'reader' : 'enable').focus(); });
+  }
+  bind('copy', async () => {
+    await navigator.clipboard.writeText(link('reader').href);
+    write('copy', 'Copied');
   });
   bind('download', () => {
     const a = document.createElement('a');

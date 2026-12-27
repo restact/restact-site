@@ -4,7 +4,7 @@ type Turnstile = {
 };
 const api = () => (window as Window & { turnstile?: Turnstile }).turnstile;
 
-// Only load on explicit admission. Static pages and the guided path never need a token.
+// Only load on explicit admission. Reader links, static pages and the guided path never need a token.
 export async function visitorCheck(sitekey: string) {
   const dialog = document.querySelector<HTMLDialogElement>('#visitor-check')!;
   const target = dialog.querySelector('div')!;
