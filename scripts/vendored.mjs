@@ -56,6 +56,19 @@ export const scanText = (dir) => {
   return hits;
 };
 
+// Pass every script element of a page to `fn` and put its answer in the element's place.
+function mapScripts(html, fn) {
+  let out = '', at = 0;
+  for (;;) {
+    const start = html.indexOf('<script', at);
+    const end = start < 0 ? -1 : html.indexOf('</script>', start);
+    if (end < 0) return out + html.slice(at);
+    const next = end + '</script>'.length;
+    out += html.slice(at, start) + fn(html.slice(start, next));
+    at = next;
+  }
+}
+
 // Share the site's theme on the served pages, leaving the pinned docs tree intact.
 const theme = readFileSync(new URL('../src/scripts/theme.js', import.meta.url), 'utf8');
 export function docsOutput(path, bytes, indexable) {
@@ -63,8 +76,8 @@ export function docsOutput(path, bytes, indexable) {
   if (!path.endsWith('.html')) return bytes;
   // The standalone docs mark their theme script. Older releases split it across two scripts.
   let marked = 0, providers = 0, toggles = 0;
-  let html = bytes.toString().replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, script => {
-    if (/^<script\b[^>]*\sdata-restact-theme(?=[\s=>])/.test(script)) {
+  let html = mapScripts(bytes.toString(), script => {
+    if (/\sdata-restact-theme[\s=>]/.test(script.slice(0, script.indexOf('>') + 1))) {
       marked++;
       return `<script>${theme}</script>`;
     }
