@@ -305,6 +305,15 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       const url = new URL(req.url, origin);
       const path = url.pathname;
       if (req.headers.host !== host || url.origin !== origin) fail(403, 'Invalid host.');
+      // A credential-free check from the public site. Never boot a host, claim a
+      // slot, read an editor cookie or expose session information to this origin.
+      if (req.method === 'GET' && path === '/_issuetracker/ready' && !url.search) {
+        res.setHeader('Access-Control-Allow-Origin', 'https://restact.org');
+        const ready = !guidedOnly && !stopping && retryAt <= Date.now()
+          && projects.size + starting + closing.size < maxSessions && (pool?.copies ?? 0) < maxProjects;
+        res.writeHead(ready ? 204 : 503);
+        return res.end();
+      }
       const data = await operation(req, url, origin);
       if (data) {
         if (guidedOnly) unavailable('Live projects are paused. Try the guided demo.', 60);

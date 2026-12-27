@@ -198,7 +198,10 @@ previews, four concurrent operations on the shared host and 24 waiting.
 An extra visitor can run the original even when all private copies are in use.
 The comparison modes (`pnpm tracker restactd-dedicated` or
 `pnpm tracker restact-js`) create a runtime per project on first use and retain
-the three-project default. The static site offers the guided version only.
+the three-project default. The static site runs only guided presets. At
+public launch it can [check live availability](ops/acorn/README.md#first-visits-during-an-outage)
+and open the selected exercise on the demo host. Explicit guided links,
+reader links and existing views skip that check.
 
 The UI handles only functions returning a unique subset of seven public IDs.
 The service allows one view operation at a time per project,

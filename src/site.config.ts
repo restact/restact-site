@@ -9,7 +9,8 @@ export const INDEXABLE = true;
 
 // Opt in only on the static site's launch build. The VPS uses the default relative links.
 export const LIVE_DEMO = import.meta.env.PUBLIC_ACORN_LIVE === '1';
-export const TRACKER_URL = (LIVE_DEMO ? 'https://demo.restact.org' : '') + '/issues/';
+// Enter through the static exercise so a tunnel outage can never strand a homepage click.
+export const TRACKER_URL = '/issues/';
 export const DEMO_URL = TRACKER_URL + '?implement=122';
 
 export const SITE = {
