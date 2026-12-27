@@ -52,111 +52,111 @@ Every C4 view of restactd on one page, from the system context down to the host 
 
 ## System context
 
-[](/docs/diagrams/c0fa7c1b2cb55fec.svg)
+[](/docs/diagrams/f3d5d26e9ad6148d.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/c0fa7c1b2cb55fec.svg)[Download SVG](/docs/diagrams/c0fa7c1b2cb55fec.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/f3d5d26e9ad6148d.svg)[Download SVG](/docs/diagrams/f3d5d26e9ad6148d.svg)
 
 ## Containers
 
-[](/docs/diagrams/77ba7c804bc1db9a.svg)
+[](/docs/diagrams/56488c89ee144e0f.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/77ba7c804bc1db9a.svg)[Download SVG](/docs/diagrams/77ba7c804bc1db9a.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/56488c89ee144e0f.svg)[Download SVG](/docs/diagrams/56488c89ee144e0f.svg)
 
 ## Host components
 
-[](/docs/diagrams/05745705444dd61b.svg)
+[](/docs/diagrams/d1f83e92f22a6a51.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/05745705444dd61b.svg)[Download SVG](/docs/diagrams/05745705444dd61b.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/d1f83e92f22a6a51.svg)[Download SVG](/docs/diagrams/d1f83e92f22a6a51.svg)
 
 ## Host: capability confinement
 
-[](/docs/diagrams/9830553c19a4024b.svg)
+[](/docs/diagrams/d8c0f9e7e6a76f64.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/9830553c19a4024b.svg)[Download SVG](/docs/diagrams/9830553c19a4024b.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/d8c0f9e7e6a76f64.svg)[Download SVG](/docs/diagrams/d8c0f9e7e6a76f64.svg)
 
 ## Host: discovery
 
-[](/docs/diagrams/e9854a624efe1c7a.svg)
+[](/docs/diagrams/fdba90c0f5cfdf84.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/e9854a624efe1c7a.svg)[Download SVG](/docs/diagrams/e9854a624efe1c7a.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/fdba90c0f5cfdf84.svg)[Download SVG](/docs/diagrams/fdba90c0f5cfdf84.svg)
 
 ## Host: execution engine
 
-[](/docs/diagrams/f99a32fe4e6cc93a.svg)
+[](/docs/diagrams/9f438e81a09f8f87.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/f99a32fe4e6cc93a.svg)[Download SVG](/docs/diagrams/f99a32fe4e6cc93a.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/9f438e81a09f8f87.svg)[Download SVG](/docs/diagrams/9f438e81a09f8f87.svg)
 
 ## Host: executor backends (1 of 2)
 
-[](/docs/diagrams/5054ad3a62e190ab.svg)
+[](/docs/diagrams/52d1ae09f0afddf1.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/5054ad3a62e190ab.svg)[Download SVG](/docs/diagrams/5054ad3a62e190ab.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/52d1ae09f0afddf1.svg)[Download SVG](/docs/diagrams/52d1ae09f0afddf1.svg)
 
 ## Host: executor backends (2 of 2)
 
-[](/docs/diagrams/d6749574f9853890.svg)
+[](/docs/diagrams/b6b6745abe874e18.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/d6749574f9853890.svg)[Download SVG](/docs/diagrams/d6749574f9853890.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/b6b6745abe874e18.svg)[Download SVG](/docs/diagrams/b6b6745abe874e18.svg)
 
 ## Host: http surface (1 of 3)
 
-[](/docs/diagrams/58365a9acc73e759.svg)
+[](/docs/diagrams/817e1f77338c93a7.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/58365a9acc73e759.svg)[Download SVG](/docs/diagrams/58365a9acc73e759.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/817e1f77338c93a7.svg)[Download SVG](/docs/diagrams/817e1f77338c93a7.svg)
 
 ## Host: http surface (2 of 3)
 
-[](/docs/diagrams/7bbd54164aa2d3e8.svg)
+[](/docs/diagrams/1044fbd38f3f4d48.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/7bbd54164aa2d3e8.svg)[Download SVG](/docs/diagrams/7bbd54164aa2d3e8.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/1044fbd38f3f4d48.svg)[Download SVG](/docs/diagrams/1044fbd38f3f4d48.svg)
 
 ## Host: http surface (3 of 3)
 
-[](/docs/diagrams/44667f42a598391d.svg)
+[](/docs/diagrams/1ab377d80a9a1de0.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/44667f42a598391d.svg)[Download SVG](/docs/diagrams/44667f42a598391d.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/1ab377d80a9a1de0.svg)[Download SVG](/docs/diagrams/1ab377d80a9a1de0.svg)
 
 ## Host: support (1 of 4)
 
-[](/docs/diagrams/343bd4bd3fb0d87b.svg)
+[](/docs/diagrams/d7cdaec9f8cd4480.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/343bd4bd3fb0d87b.svg)[Download SVG](/docs/diagrams/343bd4bd3fb0d87b.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/d7cdaec9f8cd4480.svg)[Download SVG](/docs/diagrams/d7cdaec9f8cd4480.svg)
 
 ## Host: support (2 of 4)
 
-[](/docs/diagrams/3a62b9fa88b2577e.svg)
+[](/docs/diagrams/c21955d0c9458887.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/3a62b9fa88b2577e.svg)[Download SVG](/docs/diagrams/3a62b9fa88b2577e.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/c21955d0c9458887.svg)[Download SVG](/docs/diagrams/c21955d0c9458887.svg)
 
 ## Host: support (3 of 4)
 
-[](/docs/diagrams/b150b7f8f7353944.svg)
+[](/docs/diagrams/c1c4481530de9a97.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/b150b7f8f7353944.svg)[Download SVG](/docs/diagrams/b150b7f8f7353944.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/c1c4481530de9a97.svg)[Download SVG](/docs/diagrams/c1c4481530de9a97.svg)
 
 ## Host: support (4 of 4)
 
-[](/docs/diagrams/7fa475f0975741a7.svg)
+[](/docs/diagrams/1cc0d0e338f5bfe9.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/7fa475f0975741a7.svg)[Download SVG](/docs/diagrams/7fa475f0975741a7.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/1cc0d0e338f5bfe9.svg)[Download SVG](/docs/diagrams/1cc0d0e338f5bfe9.svg)
 
 ## restact mcp components
 
-[](/docs/diagrams/2722973c97aedb10.svg)
+[](/docs/diagrams/77ddbf5e88b6edb0.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/2722973c97aedb10.svg)[Download SVG](/docs/diagrams/2722973c97aedb10.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/77ddbf5e88b6edb0.svg)[Download SVG](/docs/diagrams/77ddbf5e88b6edb0.svg)
 
 ## Client core components
 
-[](/docs/diagrams/dc7dbb4905476f47.svg)
+[](/docs/diagrams/7ac5931b96c6189b.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/dc7dbb4905476f47.svg)[Download SVG](/docs/diagrams/dc7dbb4905476f47.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/7ac5931b96c6189b.svg)[Download SVG](/docs/diagrams/7ac5931b96c6189b.svg)
 
 ## Deployment
 
-[](/docs/diagrams/2cc6fa72f13c10b4.svg)
+[](/docs/diagrams/2114f322568d8fcd.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/2cc6fa72f13c10b4.svg)[Download SVG](/docs/diagrams/2cc6fa72f13c10b4.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/2114f322568d8fcd.svg)[Download SVG](/docs/diagrams/2114f322568d8fcd.svg)
 
 # Host components
 
@@ -166,9 +166,9 @@ Read an arrow from the Rust module that uses a dependency to the module it uses.
 
 The overview shows the most frequent dependencies. Open it at full size to trace a path, or jump to a subsystem below to find one module. Modules that don’t appear in a subsystem note are under [Support](#support).
 
-[](/docs/diagrams/05745705444dd61b.svg)
+[](/docs/diagrams/d1f83e92f22a6a51.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/05745705444dd61b.svg)[Download SVG](/docs/diagrams/05745705444dd61b.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/d1f83e92f22a6a51.svg)[Download SVG](/docs/diagrams/d1f83e92f22a6a51.svg)
 
 The overview shows only arrows with at least 35 references and the modules they connect. The group views below include every module in each group, plus neighbours linked to a member by at least 35 references. Groups with more than 12 modules span several views.
 
@@ -178,37 +178,37 @@ The router and the handlers behind it: invocation, the management plane for depl
 
 **Part 1 of 3**
 
-[](/docs/diagrams/58365a9acc73e759.svg)
+[](/docs/diagrams/817e1f77338c93a7.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/58365a9acc73e759.svg)[Download SVG](/docs/diagrams/58365a9acc73e759.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/817e1f77338c93a7.svg)[Download SVG](/docs/diagrams/817e1f77338c93a7.svg)
 
 **Part 2 of 3**
 
-[](/docs/diagrams/7bbd54164aa2d3e8.svg)
+[](/docs/diagrams/1044fbd38f3f4d48.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/7bbd54164aa2d3e8.svg)[Download SVG](/docs/diagrams/7bbd54164aa2d3e8.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/1044fbd38f3f4d48.svg)[Download SVG](/docs/diagrams/1044fbd38f3f4d48.svg)
 
 **Part 3 of 3**
 
-[](/docs/diagrams/44667f42a598391d.svg)
+[](/docs/diagrams/1ab377d80a9a1de0.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/44667f42a598391d.svg)[Download SVG](/docs/diagrams/44667f42a598391d.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/1ab377d80a9a1de0.svg)[Download SVG](/docs/diagrams/1ab377d80a9a1de0.svg)
 
 ## Execution engine
 
 The engine resolves a route to a verb, instantiates the component with its limits, runs it and mediates every capability call. It also manages the verb registry, composition and native verbs.
 
-[](/docs/diagrams/f99a32fe4e6cc93a.svg)
+[](/docs/diagrams/9f438e81a09f8f87.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/f99a32fe4e6cc93a.svg)[Download SVG](/docs/diagrams/f99a32fe4e6cc93a.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/9f438e81a09f8f87.svg)[Download SVG](/docs/diagrams/9f438e81a09f8f87.svg)
 
 ## Capability confinement
 
 The code that decides what a verb may do: the policy matchers, the identity chain, and the shared read and write rules for object data. A verb’s authority is bounded here, and the data plane and the verb capabilities share this code.
 
-[](/docs/diagrams/9830553c19a4024b.svg)
+[](/docs/diagrams/d8c0f9e7e6a76f64.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/9830553c19a4024b.svg)[Download SVG](/docs/diagrams/9830553c19a4024b.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/d8c0f9e7e6a76f64.svg)[Download SVG](/docs/diagrams/d8c0f9e7e6a76f64.svg)
 
 ## Executor backends
 
@@ -216,23 +216,23 @@ The HTTP layer can run verbs in process or in a separate worker. These modules i
 
 **Part 1 of 2**
 
-[](/docs/diagrams/5054ad3a62e190ab.svg)
+[](/docs/diagrams/52d1ae09f0afddf1.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/5054ad3a62e190ab.svg)[Download SVG](/docs/diagrams/5054ad3a62e190ab.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/52d1ae09f0afddf1.svg)[Download SVG](/docs/diagrams/52d1ae09f0afddf1.svg)
 
 **Part 2 of 2**
 
-[](/docs/diagrams/d6749574f9853890.svg)
+[](/docs/diagrams/b6b6745abe874e18.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/d6749574f9853890.svg)[Download SVG](/docs/diagrams/d6749574f9853890.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/b6b6745abe874e18.svg)[Download SVG](/docs/diagrams/b6b6745abe874e18.svg)
 
 ## Discovery
 
 The discovery document and the generated OpenAPI description. Both are built from the live state of the server, so optional features appear exactly when they are active.
 
-[](/docs/diagrams/e9854a624efe1c7a.svg)
+[](/docs/diagrams/fdba90c0f5cfdf84.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/e9854a624efe1c7a.svg)[Download SVG](/docs/diagrams/e9854a624efe1c7a.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/fdba90c0f5cfdf84.svg)[Download SVG](/docs/diagrams/fdba90c0f5cfdf84.svg)
 
 ## Support
 
@@ -240,43 +240,43 @@ Modules that serve several concerns: configuration of quotas and limits, telemet
 
 **Part 1 of 4**
 
-[](/docs/diagrams/343bd4bd3fb0d87b.svg)
+[](/docs/diagrams/d7cdaec9f8cd4480.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/343bd4bd3fb0d87b.svg)[Download SVG](/docs/diagrams/343bd4bd3fb0d87b.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/d7cdaec9f8cd4480.svg)[Download SVG](/docs/diagrams/d7cdaec9f8cd4480.svg)
 
 **Part 2 of 4**
 
-[](/docs/diagrams/3a62b9fa88b2577e.svg)
+[](/docs/diagrams/c21955d0c9458887.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/3a62b9fa88b2577e.svg)[Download SVG](/docs/diagrams/3a62b9fa88b2577e.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/c21955d0c9458887.svg)[Download SVG](/docs/diagrams/c21955d0c9458887.svg)
 
 **Part 3 of 4**
 
-[](/docs/diagrams/b150b7f8f7353944.svg)
+[](/docs/diagrams/c1c4481530de9a97.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/b150b7f8f7353944.svg)[Download SVG](/docs/diagrams/b150b7f8f7353944.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/c1c4481530de9a97.svg)[Download SVG](/docs/diagrams/c1c4481530de9a97.svg)
 
 **Part 4 of 4**
 
-[](/docs/diagrams/7fa475f0975741a7.svg)
+[](/docs/diagrams/1cc0d0e338f5bfe9.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/7fa475f0975741a7.svg)[Download SVG](/docs/diagrams/7fa475f0975741a7.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/1cc0d0e338f5bfe9.svg)[Download SVG](/docs/diagrams/1cc0d0e338f5bfe9.svg)
 
 ## restact mcp components
 
 The MCP bridge is the `restact mcp` subcommand, with its own small set of modules: tool listing and calling, the built-in admin tools and the transports. Discovery reading, route building and the HTTP calls live in the client core below. The bridge turns what the host advertises into tools an AI agent can call.
 
-[](/docs/diagrams/2722973c97aedb10.svg)
+[](/docs/diagrams/77ddbf5e88b6edb0.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/2722973c97aedb10.svg)[Download SVG](/docs/diagrams/2722973c97aedb10.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/77ddbf5e88b6edb0.svg)[Download SVG](/docs/diagrams/77ddbf5e88b6edb0.svg)
 
 ## Client core components
 
 The `restact` client core is the library the MCP bridge builds on for every call to a host. A library is not a deployable unit, so the diagram shows the bridge depending on it and no arrow from it to restactd. It holds the discovery model, the route builder that refuses unsafe paths, problem parsing and the HTTP client.
 
-[](/docs/diagrams/dc7dbb4905476f47.svg)
+[](/docs/diagrams/7ac5931b96c6189b.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/dc7dbb4905476f47.svg)[Download SVG](/docs/diagrams/dc7dbb4905476f47.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/7ac5931b96c6189b.svg)[Download SVG](/docs/diagrams/7ac5931b96c6189b.svg)
 
 # Containers
 
@@ -295,9 +295,9 @@ Start at the host. It receives HTTP requests, runs verbs and controls access to 
 
 The trust boundary separates the trusted host and runners from the untrusted verbs they run.
 
-[](/docs/diagrams/77ba7c804bc1db9a.svg)
+[](/docs/diagrams/56488c89ee144e0f.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/77ba7c804bc1db9a.svg)[Download SVG](/docs/diagrams/77ba7c804bc1db9a.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/56488c89ee144e0f.svg)[Download SVG](/docs/diagrams/56488c89ee144e0f.svg)
 
 ## Relationships worth noting
 
@@ -320,9 +320,9 @@ The diagram reflects the code in this checkout (see [How the diagrams are made](
 
 Arrows point from the caller to the system it calls. Labels describe the protocol or purpose.
 
-[](/docs/diagrams/c0fa7c1b2cb55fec.svg)
+[](/docs/diagrams/f3d5d26e9ad6148d.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/c0fa7c1b2cb55fec.svg)[Download SVG](/docs/diagrams/c0fa7c1b2cb55fec.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/f3d5d26e9ad6148d.svg)[Download SVG](/docs/diagrams/f3d5d26e9ad6148d.svg)
 
 ## Reading it
 
@@ -342,9 +342,9 @@ Read this as three ways to run restactd. Start with the Docker image on its own,
 
 The generator reads service names from the Compose files. If the connections change, update the relationships in the generator too. The generated model is `docs/architecture/c4/workspace.c4`, and [How the diagrams are made](/docs/architecture/c4-model/) lists the rule for each node.
 
-[](/docs/diagrams/2cc6fa72f13c10b4.svg)
+[](/docs/diagrams/2114f322568d8fcd.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/2cc6fa72f13c10b4.svg)[Download SVG](/docs/diagrams/2cc6fa72f13c10b4.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/2114f322568d8fcd.svg)[Download SVG](/docs/diagrams/2114f322568d8fcd.svg)
 
 ## Reading it
 
@@ -580,9 +580,9 @@ curl -X POST localhost:8080/act/counters/a:increment     # an action, POST: {"co
 
 ## The path in one picture
 
-[](/docs/diagrams/04ded87522976e27.svg)
+[](/docs/diagrams/a491791660a14ef2.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/04ded87522976e27.svg)[Download SVG](/docs/diagrams/04ded87522976e27.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/a491791660a14ef2.svg)[Download SVG](/docs/diagrams/a491791660a14ef2.svg)
 
 ## A function call, step by step
 
@@ -602,9 +602,9 @@ curl -X POST localhost:8080/act/counters/a:increment     # an action, POST: {"co
 
 An action follows the same first five steps. If the request has an idempotency key, the host checks whether it can replay a stored result before running the action.
 
-[](/docs/diagrams/0a69a3e6e24bd1e1.svg)
+[](/docs/diagrams/f3ef53d644bc27ef.svg)
 
-[Open full size (opens in a new tab)](/docs/diagrams/0a69a3e6e24bd1e1.svg)[Download SVG](/docs/diagrams/0a69a3e6e24bd1e1.svg)
+[Open full size (opens in a new tab)](/docs/diagrams/f3ef53d644bc27ef.svg)[Download SVG](/docs/diagrams/f3ef53d644bc27ef.svg)
 
 * `invoke_action` first handles an `Idempotency-Key`. A repeated key from the same authenticated caller replays the original result, with the media type its first response had, instead of running again. A claim on a key lasts as long as the run, even if the client disconnects, so a retry cannot run the action twice.
 * The executor runs the action under the same checks. Writes to the verb’s own object are buffered and merged into the store only if the invocation succeeds. Writes to other objects commit at the call, unless the server runs at the `atomic-invocation` consistency level or the verb is an HTTP verb (`http=true`): then the whole write set commits together.

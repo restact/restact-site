@@ -1,7 +1,7 @@
 {
   "repository": "restact/restactd",
-  "commit": "c66f6d47eba96dbf65f25994a15af1167623e970",
-  "date": "2026-12-26T21:15:21-06:00",
+  "commit": "1076f8b036a02713bc57ecdb80678f8a5c9e5f47",
+  "date": "2026-12-26T21:41:51-06:00",
   "built_for": "https://restact.org/docs/",
-  "tree_sha256": "47ce90ab1e4bc23187601bdfeea5f4a651166104e6daaa5061de79db975746ff"
+  "tree_sha256": "8c4cf1abb4f52622ff515a553e3690ac53c321443c6b192fb6493e295ab5d644"
 }

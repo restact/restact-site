@@ -61,21 +61,27 @@ const theme = readFileSync(new URL('../src/scripts/theme.js', import.meta.url), 
 export function docsOutput(path, bytes, indexable) {
   if (!indexable && path === 'robots.txt') return Buffer.from('User-agent: *\nDisallow: /\n');
   if (!path.endsWith('.html')) return bytes;
-  // restactd ships two standalone scripts, one for first paint and one for the buttons.
-  let replaced = 0;
+  // The standalone docs mark their theme script. Older releases split it across two scripts.
+  let marked = 0, providers = 0, toggles = 0;
   let html = bytes.toString().replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, script => {
+    if (/^<script\b[^>]*\sdata-restact-theme(?=[\s=>])/.test(script)) {
+      marked++;
+      return `<script>${theme}</script>`;
+    }
     if (!script.includes('restact-theme')) return script;
     if (script.includes('data-theme-toggle')) {
-      replaced++;
+      toggles++;
       return '';
     }
     if (script.includes('root.dataset.theme')) {
-      replaced++;
+      providers++;
       return `<script>${theme}</script>`;
     }
     return script;
   });
-  if (replaced !== 2) throw Error(`Check the restactd theme integration in /docs/${path}`);
+  if (marked + providers !== 1 || toggles !== providers) {
+    throw Error(`Check the restactd theme integration in /docs/${path}`);
+  }
   if (!indexable && !html.includes('<meta name="robots" content="noindex')) {
     html = html.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>');
   }

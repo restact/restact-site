@@ -19,7 +19,7 @@
     "sync:spec": "node scripts/sync-spec.mjs",
     "sync:docs": "node scripts/sync-docs.mjs",
     "check:content": "node scripts/check-site.mjs",
-    "verify": "pnpm run check && pnpm run build && pnpm run check:content"
+    "verify": "node --test scripts/vendored.test.mjs && pnpm run check && pnpm run build && pnpm run check:content"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",

@@ -118,6 +118,12 @@ corepack pnpm sync:docs ../restactd                # or a local restactd checkou
 corepack pnpm verify
 ```
 
+If you change the theme, run `node scripts/sync-theme.mjs ../../restact-site`
+from `restactd/docs-site/` and commit the updated files there before syncing
+the docs back here. The wordmark, theme toggle, colors and
+fonts come from this site. The GitHub Pages mirror uses its own saved theme.
+Readers on `/docs/` keep the theme they chose anywhere on this site.
+
 Commit the verified copy. For a release, the sync checks the tarball against
 the published SHA-256 digest. For a checkout, it runs `make docs-site-check`
 in restactd. Run `make docs-site-install` in that checkout first to install
