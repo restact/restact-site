@@ -2,7 +2,8 @@
 
 A verb has a **source representation** (in some programming language) and an **executable
 representation** (a WebAssembly component). This registry maps the source media type supplied on
-`PUT …:verb/code` (via `Content-Type`) to its handling requirements (draft §Verb code,
+`PUT …:verb/code` (via `Content-Type`) or `POST /act/modules` (via `lang`, or `Content-Type`
+when `lang` is absent) to its handling requirements (draft §Verb code,
 [ADR-0010](https://github.com/restact/restactd/blob/main/spec/decisions/0010-language-agnostic-via-mime.md)). The `x-restact-verb.sourceMediaType`
 field references this registry.
 

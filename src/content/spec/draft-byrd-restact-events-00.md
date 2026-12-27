@@ -120,6 +120,7 @@ requirements apply.
 | `lifecycle-hooks` (data-plane CRUD subset) | {{events}} |
 | `schedules` | {{events}}, {{schedules}}, {{registrations}} |
 | `event-subscriptions` | {{event-publish}}, {{event-sse}} |
+| `event-publish-policy` | {{event-publish}} |
 | `admin-checkpoint` | {{event-publish}} (reserved host topics) |
 | `targeted-invalidation` | {{event-publish}}, {{read-set-headers}}, {{event-sse}} |
 | `verb-subscriptions`, `verb-subscriptions-read-gate` | {{verb-subscriptions}}, {{registrations}} |
@@ -169,7 +170,7 @@ reusing existing constructs:
   the identity out of the input, so a hook MUST NOT take its absence to mean an anonymous writer.
   Firing is **best-effort**: a hook error or trap does not roll back or fail the mutation (the
   mutation is the client's authoritative intent). A hook paused by an operator's ownership recovery
-  is not invoked (the "Operator ownership recovery (OPTIONAL, feature `admin-reown`)" section of {{RESTACT-DELEGATION}}). Nor is a hook whose registrant may not read the object: before
+  is not invoked (the "Operator ownership recovery (OPTIONAL, feature `admin-reown`)" section of {{RESTACT-DELEGATION}}). Nor is a hook whose registrant the operator refuses (the "Authentication" section of {{RESTACT}}). Nor is a hook whose registrant may not read the object: before
   it invokes a hook, on every mutation that fires one, a server MUST evaluate whether the hook's
   registrant, attenuated as for any server-initiated invocation, is authorized to read the object
   (the "Authorization and Identity" section of {{RESTACT}}). For `onCreate` and `onChange` the gate is evaluated against the object as the
@@ -234,6 +235,59 @@ discovery token is omitted.
 is a write that the scope bounds, and its target is `topic`. A publish the scope refuses fails with
 `forbidden`, and the server MUST NOT retain or deliver the event. An event the server publishes
 itself is not bounded.
+
+**Publish policy (OPTIONAL, feature `event-publish-policy`).** The owner of an object decides who
+publishes to its topic. On a server that advertises `event-publish-policy`, the object's `$policy`
+(the "Representations" section of {{RESTACT}}) accepts a member `publish`, a list of 1 to 64 entries
+that admits a publish when any of them does. An entry is one of:
+
+* an authorization subject that the `write` list of a `$policy` accepts on that server. It is matched
+  against the principal the publishing invocation runs as, exactly as for a write by that invocation;
+* `code:owner` or `code:sub:<id>`. It admits a publish, whatever principal the invocation runs as,
+  when the subject it names owns the verb definition whose invocation called `publish` and that
+  subject wrote the definition's current code. `code:owner` names the owner of the object whose
+  `$policy` holds the entry. Code written by any other principal, or under a credential that carries
+  less than the owner's full authority, does not match. A definition owned by the anonymous identity
+  matches as long as no other principal has written its code;
+* an object with the member `code`, whose value is `owner` or `sub:<id>`, and with `verb`, `principal`
+  or both. It admits a publish when all its members match: `code` as the entry `code:<value>` does;
+  `verb`, a route, when the definition whose invocation called `publish` is deployed at that route,
+  compared without regard to the names of its parameters; `principal`, an authorization subject, as
+  in the first item.
+
+A `$policy` without `publish` stands for the server's default list. That is
+`["owner", "code:owner"]`, with which the owner of the object publishes through any verb and code the
+owner wrote publishes whoever runs it, unless the server's operator has set another. In the default
+list, `owner` and `code:owner` name the owner of the object whose `$policy` governs the topic, or of
+the topic's own object where there is none, and match nothing where no object exists.
+
+A server MUST refuse a write whose `publish` list is empty, has more than 64 entries or holds an entry
+of any other form, with `400` (`invalid-input`) and without storing any of the write. An object with
+any other member, without `code`, with `code` alone or with a `*` in `verb` is of another form. A
+`code:` entry or an object in any other list or policy is refused the same way. A server MUST NOT
+refuse or flag a `verb` because nothing is deployed at that route, since the answer would disclose
+verbs the caller may not see.
+
+The policy that governs an object governs its topic, one supplied by an ancestor included (the
+"Prefix-inherited object policy" section of {{RESTACT-OBJECTS}}). Where no object exists at the
+topic, such an ancestor's policy governs it, or else the default, and the `read` list of that policy
+stands in for the object's. An object that the invocation has created and the server has not stored
+yet counts as an object owned by the principal the invocation runs as.
+
+A server MUST evaluate the policy in force at each `publish`, after the write scope and the rules on
+the topic and the name, and before the rules on `data`. A server that holds an event until the
+invocation's writes commit evaluates it again, on the stored object, for an object the invocation
+created, and drops the event if the policy refuses it then. A publish the policy refuses fails with
+`forbidden`. Where the principal may not read the object, it fails instead as the same publish does at
+that path with no object there, and with `not-found` where that publish would succeed (the "Refusing
+a caller who may not read" section of {{RESTACT}}). At a path with no object, a refused publish by a
+principal the `read` list does not admit fails with `not-found`. A server that cannot establish the
+policy MUST fail the publish with `unavailable`. In each of these cases it MUST NOT retain or deliver
+the event. An event the server publishes itself is not subject to the policy.
+
+A server that advertises `event-publish-policy` returns `publish` in the effective policy it reads
+back, its default list where none is set. It returns `publish` in the read-back of what was
+explicitly set only when it was set.
 
 **Names and payloads.** An event name MUST be non-empty and MUST NOT contain a control character
 (U+0000 through U+001F, or U+007F), because it travels as a line of the SSE framing
@@ -416,7 +470,13 @@ floor records does not receive an event published before it. The floor is the mo
   deletion that sets, replaces or removes the `$policy`, or reassigns the `$owner`, of an ancestor
   that was the object's governing anchor before the change or is after it, and a write that changes
   a member of the governing anchor that a `prop:` matcher reads in a rule of the anchor's `$policy`
-  that covers `read`.
+  that covers `read`;
+* on a server that advertises `object-read-inheritance` ({{RESTACT-OBJECTS}}), the same changes to an
+  ancestor whose `$policy` handed its readers to the object before the change or does so after it, and
+  to an ancestor whose `$policy` kept a farther one from doing so;
+* on a server that advertises `inherited-matcher` ({{RESTACT-OBJECTS}}), the same changes to each
+  anchor whose readers an `inherited` matcher admitted to the object before the change, or admits
+  after it.
 
 "Before" is the topic's own event order: the floor falls after every event the server accepted for
 the topic before the change committed, and before every event it accepts after. The floor applies
@@ -468,7 +528,8 @@ are **not** subject to the replay guarantee above — that guarantee covers only
 delivered on its own subscription. Delivery of a subtree event is gated exactly as an ordinary
 subscription would gate a direct subscription to the mutated object — the same read-authorization
 rule stated above, evaluated per delivered object, not merely once at subscribe time against the
-topic. For a deletion, a server MUST evaluate that gate against the authorization the deleted object
+topic. Where the policy of the object has a `list` member (feature `object-list-policy`), the subscriber
+must also be one that list admits. For a deletion, a server MUST evaluate that gate against the authorization the deleted object
 would have had **immediately before** its removal (the object's own policy if it had one, else its
 governing context, precisely as a `GET` issued an instant earlier would have been gated) rather than
 refusing outright merely because the object no longer exists — the event describes a past state, and
@@ -508,7 +569,7 @@ matches it, at registration and at every delivery.
 
 **At registration.** A server MUST refuse to create a subscription whose topic object the requesting
 principal is not authorized to read (the "Authorization and Identity" section of {{RESTACT}}), and MUST give an absent topic and an unreadable
-topic the same refusal: `404` `not-found`, the refusal a `GET` of the topic gives the same principal
+topic the same refusal: `404` `not-found`, the refusal a `GET` of an absent topic gives the same principal
 (the "Refusing a caller who may not read" section of {{RESTACT}}). A subscription to a topic that does not exist yet is therefore refused; the topic object
 is created first. When the requester is authorized to read the topic but the attenuated registrant
 authority is not, the server MUST refuse the registration, and SHOULD do so with `403` `forbidden`,
@@ -690,6 +751,10 @@ with a list body `{"subscriptions":[…]}`. Both collections follow these rules:
   one principal holds, and refuses a create beyond the bound with `429` `quota`. That response
   carries no `Retry-After`: the bound does not lapse with time, only when the principal deletes a
   registration.
+* **Who may create one.** A server MAY let its operator limit which principals can create
+  registrations. It then refuses a create by any other authenticated principal with `403`
+  `forbidden`. The limit applies to the create only: a registration that exists keeps firing, and its
+  owner can still list, read, and delete it. No feature token announces the limit.
 * **Times.** Every time in a representation or a firing's input is an integer number of seconds
   since 1970-01-01T00:00:00Z, leap seconds not counted (Unix time).
 * **The representation.** Every registration's representation carries `id` (string), the last
@@ -797,7 +862,9 @@ any member the request does not define ({{registrations}}), and no request sets 
   held or deferred publish, a restart's drain. The per-event read gate alone would not stop these,
   because it is evaluated at delivery time. The delivery floor ({{event-sse}}) cuts that history at
   a deletion and at every change the server makes to what governs a read of the object: its own or
-  its governing policy and owner, and a property that a `prop:` matcher in that policy reads. A
+  its governing policy and owner, a policy above it that hands it readers, itself or through an
+  `inherited` matcher, and a
+  property that a `prop:` matcher in one of these reads. A
   reader admitted by such a change does not receive an event published before it. The floor cannot
   see a change made elsewhere: a role, group, scope or claim that an identity provider removes from
   a subscriber and later restores, or a change to the server's default policy. Nor does it cover a
@@ -807,8 +874,11 @@ any member the request does not define ({{registrations}}), and no request sets 
   since a subscriber that sends an old cursor can replay whatever is retained since the last change
   the floor records. The gap a floor causes carries no content or count, but tells a re-admitted
   subscriber that the topic had events it does not receive.
-* **Forged events.** Publishing needs no authority over the topic, so any verb that may publish can
-  reach any topic it can address, and the topic's readers act on what arrives. A server therefore
+* **Forged events.** A topic's readers act on what arrives. On a server that does not advertise
+  `event-publish-policy`, any verb that may publish can reach any topic it can address. On one that
+  does, the topic's publish policy limits that ({{event-publish}}). A `code:` entry admits every verb
+  its subject wrote, so a verb that relays a topic and a payload it is given lends that admission to
+  its callers; an entry that also names the verb narrows it to one. Whatever the policy, a server
   keeps the lifecycle and gap names to itself (the "Grammar" section of {{RESTACT}}) and attests the
   publisher of every event ({{event-publish}}). A client that acts on an event's content checks `$publisher` first, and a
   verb that consumes events through its input remembers that its input can come from any caller

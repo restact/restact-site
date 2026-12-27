@@ -84,6 +84,7 @@ position, and may pass those of `obj.query` by the keywords the declaration give
 PropertyValue = Union[str, int, float, bool, Sequence[Optional["PropertyValue"]], Mapping[str, Optional["PropertyValue"]]]
 
 def log(message: str, /) -> None: ...
+def api_root() -> str: ...
 def compose(verb: str, input: str = "") -> str: ...
 def publish(topic: str, name: str, data: str = "") -> None: ...
 
@@ -118,10 +119,14 @@ class Obj:
     def set_at_if(self, path: str, name: str, value: PropertyValue, expected: Optional[PropertyValue] = None) -> None: ...
     def remove(self, name: str) -> None: ...
     def remove_at(self, path: str, name: str) -> None: ...
+    def delete(self) -> None: ...
+    def delete_at(self, path: str) -> None: ...
     def set_subject(self, name: str) -> None: ...
     def set_subject_at(self, path: str, name: str) -> None: ...
     def get_bytes(self) -> Optional[BinaryValue]: ...
     def get_bytes_at(self, path: str) -> Optional[BinaryValue]: ...
+    def remove_bytes(self) -> None: ...
+    def remove_bytes_at(self, path: str) -> None: ...
     def shape(self) -> ObjShape: ...
     def shape_at(self, path: str) -> ObjShape: ...
     def query(
@@ -166,6 +171,7 @@ class LlmUsage:
 
 class LlmCompletion:
     text: str
+    dropped_content: bool
     stop_reason: str
     model: str
     usage: LlmUsage
@@ -176,6 +182,8 @@ class Llm:
 class Request:
     def method(self) -> str: ...
     def header(self, name: str) -> Optional[str]: ...
+    def query(self, name: str) -> Optional[str]: ...
+    def query_all(self, name: str) -> list[str]: ...
 
 class Response:
     def set_status(self, status: int) -> None: ...
@@ -200,22 +208,26 @@ imports, and the flags of its deployment grant or withhold each (draft §Verb de
 | Binding | Interface function | Feature token | The verb holds it | Reference |
 |---|---|---|---|---|
 | `log` | `host.log`, at level `info` | none: every server | always | draft §Capability Model |
+| `api_root` | `host.api-root` | `host-api-root` | always | draft §The API root's path |
 | `compose` | `compose.invoke` | `composition` | unless its deployment says `compose=deny` | draft §Composition |
 | `obj.get`, `obj.get_at`, `obj.set`, `obj.set_at`, `obj.shape`, `obj.shape_at` | `object.get`, `get-at`, `set`, `set-at`, `shape`, `shape-at` | `object-data-access`; for the reads, also `object-data-read` | unless its deployment says `object=deny` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.path` | `object.path` | `object-self-path` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.set_at_if` | `object.set-at-if` | `object-cas` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.remove`, `obj.remove_at` | `object.remove`, `remove-at` | `object-remove` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
+| `obj.delete`, `obj.delete_at` | `object.delete`, `delete-at` | `object-delete` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.set_subject`, `obj.set_subject_at` | `object.set-subject`, `set-subject-at` | `object-set-subject` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.get_bytes`, `obj.get_bytes_at` | `object.get-bytes`, `get-bytes-at` | `object-binary` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
+| `obj.remove_bytes`, `obj.remove_bytes_at` | `object.remove-bytes`, `remove-bytes-at` | `object-binary-write` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.query` | `object.query` | `verb-object-query` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `publish` | `event.publish` | `event-subscriptions` | only when its deployment says `event=allow` | [draft-byrd-restact-events-00](../draft-byrd-restact-events-00.md) §Publishing events |
 | `llm.complete` | `llm.complete` | `llm-connector` | only when its deployment says `llm=allow` | [draft-byrd-restact-connectors-00](../draft-byrd-restact-connectors-00.md) §Model Completion |
 | `caller.subject`, `caller.is_anonymous`, `caller.roles`, `caller.scopes`, `caller.claim` | `identity.subject`, `is-anonymous`, `roles`, `scopes`, `claim` | `caller-identity` | always: the interface is not gated | draft §Caller Identity |
 | `caller.subject_kind` | `identity.subject-kind` | `identity-subject-kind` | always | draft §Caller Identity |
 | `caller.groups` | `identity.groups` | `caller-groups` | always | draft §Caller Identity |
-| `caller.invoker` | `identity.invoker` | `identity-invoker` | always, and it returns `None` unless the deployment grants `invoker` | draft §Caller Identity |
+| `caller.invoker` | `identity.invoker` | `identity-invoker` | always; a call ends the verb with `forbidden` where the verb may not read the originator, as without the `invoker` grant | draft §Caller Identity |
 | `caller.actor` | `identity.actor` | `identity-actor` | always | draft §Caller Identity |
 | `request.method`, `request.header` | `request.method`, `header` | `verb-http-handler` | only an HTTP verb | [draft-byrd-restact-http-verbs-00](../draft-byrd-restact-http-verbs-00.md) §The guest contract |
+| `request.query`, `request.query_all` | `request.query`, `query-all` | `verb-http-query` | only an HTTP verb | [draft-byrd-restact-http-verbs-00](../draft-byrd-restact-http-verbs-00.md) §Declared query parameters |
 | `response.set_status`, `response.set_header`, `response.set_content_type` | `response.set-status`, `set-header`, `set-content-type` | `verb-http-handler` | only an HTTP verb | [draft-byrd-restact-http-verbs-00](../draft-byrd-restact-http-verbs-00.md) §The guest contract |
 
 A call through a binding whose capability the verb does not hold has the outcome that the
@@ -260,7 +272,13 @@ end of the invocation with `trap`.
   token of at most 64 bytes is answered as `invalid-input`, with the message kept.
 - **Only the last exception counts.** The server reads the exception that leaves the entry
   point and no other. A refusal that the script caught and did not raise again leaves no code
-  in the outcome.
+  in the outcome, unless the draft that defines the call says that the refusal ends the
+  invocation, as for a write refused under a property's `final` or `acl`
+  ([draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Declared Data Properties)
+  and a refused `response` setter
+  ([draft-byrd-restact-http-verbs-00](../draft-byrd-restact-http-verbs-00.md) §The guest contract).
+  The outcome is then the one that the draft gives that refusal, whatever the script returns or
+  raises after it.
 
 ## Left to the server
 

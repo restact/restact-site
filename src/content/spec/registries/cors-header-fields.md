@@ -35,6 +35,8 @@ expose as absent, with no error. A server that allows no cross-origin call is no
 | `Restact-Write-Scope` | `invocation-write-scope` | bound what the request may write | provisional | draft §Invocation write scope |
 | `Last-Event-ID` | `event-subscriptions` | resume an event stream after the last event received | provisional | [draft-byrd-restact-events-00](../draft-byrd-restact-events-00.md) §Delivering events to clients |
 | `MCP-Protocol-Version` | `mcp-facet` | name the negotiated MCP revision on a request to `/mcp` | provisional | [draft-byrd-restact-mcp-00](../draft-byrd-restact-mcp-00.md) §Model Context Protocol Facet |
+| `Mcp-Method` | `mcp-facet` | name the JSON-RPC method of a request to `/mcp`, which MCP revision 2026-07-28 requires on every request | provisional | [draft-byrd-restact-mcp-00](../draft-byrd-restact-mcp-00.md) §Model Context Protocol Facet |
+| `Mcp-Name` | `mcp-facet` | name the tool, resource or prompt a request to `/mcp` addresses, which MCP revision 2026-07-28 requires on `tools/call`, `resources/read` and `prompts/get` | provisional | [draft-byrd-restact-mcp-00](../draft-byrd-restact-mcp-00.md) §Model Context Protocol Facet |
 
 ## Response fields (`Access-Control-Expose-Headers`)
 
