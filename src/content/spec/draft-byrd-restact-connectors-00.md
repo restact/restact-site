@@ -186,7 +186,8 @@ This applies to every creating write at a mount path: a `PUT`, a `seal`, or a wr
 from a verb. When the creating write carries no `$policy`, the server MUST give the reference an
 owner-only one. When it carries a `$policy` broader than owner-only, the server MUST refuse it with
 `400` (`invalid-input`) and create nothing. A `$policy` is owner-only when each of `read`, `write`
-and `delete` admits only the owner, an omitted action taking its default from {{RESTACT}}. The owner
+and `delete`, and `list` where it has one, admits only the owner, an omitted action taking its default from {{RESTACT}}; a `read`
+list that holds `inherited` is broader, whatever lies above the path. The owner
 shares a reference after birth with an ordinary `$policy` write.
 
 **The `seal` verb.** A server MUST provide the verb `seal` at every mount pattern. It is an action
@@ -310,7 +311,8 @@ paths), `splice` (required exactly when `secretRefs` is non-empty: JSON `{"heade
 {…}}` whose values are owner-written templates), optional `pathPrefixes`, and optional `limits`. A
 connector is a **capability**: holding `read` on one means the server will splice its owner's
 credential on the reader's behalf. A server MUST therefore refuse a call through a connector that
-does not carry its own `$policy` — an inherited one is never a use-grant — or whose `write` and
+does not carry its own `$policy` — an inherited one is never a use-grant, and neither is an
+`inherited` matcher in its own `read` list ({{RESTACT-OBJECTS}}) — or whose `write` and
 `delete` matcher lists are not each exactly `["owner"]`, since those members ARE the capability. A
 server MAY additionally declare a prefix under which connectors are created and refuse a creating
 write there that is not born so governed.
@@ -325,12 +327,15 @@ the inbound request; the embedder's handler MUST NOT be able to name a principal
 principal and a path-scoped sub-token (the "Path-scoped sub-tokens (OPTIONAL, feature `path-scoped-tokens`)" section of {{RESTACT-DELEGATION}}) MUST both be refused. The use-grant
 is `read` on the connector's own policy — evaluated by the server's one policy engine, with a
 refusal indistinguishable from "no such connector" — and, for each spliced reference, `read` on that
-reference as well.
+reference as well. Both are decided without the `inherited` matcher: a principal that only it admits
+may see the connector or the reference, and may not use it.
 
 **Destination affinity.** A `${secret:<path>}` placeholder is honored ONLY inside the connector's own
 `splice` templates. It MUST name a reference the connector declares in `secretRefs`, that reference
 MUST list the connector's own path in its `connectors` member (both sides, byte-for-byte), and the
-reference MUST live under the secrets mount ({{secrets-mount}}). The caller's own headers, body and
+reference MUST live under the secrets mount ({{secrets-mount}}). A server MUST take the `connectors`
+member only from the value the reference itself stores, never from an inherited value or a declared
+default, and MUST NOT show such a value for it in any read of the reference. The caller's own headers, body and
 request target are data: no placeholder in them is ever honored, and the literal `${secret:`
 appearing in any of them MUST be refused rather than passed through. A caller header colliding with a
 splice slot, an occupied body slot, and a non-JSON body when body slots are declared MUST each be
@@ -395,7 +400,7 @@ also covers the code and is listed in the row's Covered by cell. REST:ACT HTTP V
 | `egress-connector-ungoverned` | 403 | `mediated-egress`, `llm-connector`, `webhook-connector` | the connector carries no `$policy` of its own, or its `write` or `delete` list is not exactly `["owner"]` |
 | `egress-not-allowed` | 403 | `mediated-egress`, `llm-connector`, `webhook-connector` | the destination is outside what the operator's configuration admits, or the request path is outside the connector's `pathPrefixes` |
 | `egress-blocked-address` | 403 | `mediated-egress`, `llm-connector`, `webhook-connector` | an address the destination's name resolves to is in a range no mediated call may reach |
-| `egress-connector-invalid` | 422 | `mediated-egress`, `llm-connector`, `webhook-connector` | the call names a connector path that is not an object path, or a connector member is absent or malformed, such as an address-literal `host` or a `tls` other than `"required"` |
+| `egress-connector-invalid` | 422 | `mediated-egress`, `llm-connector`, `webhook-connector` | the call names a connector path that is not an object path, or a connector member is absent or malformed, such as an address-literal `host` or a `tls` other than `"required"`, or a member the server needs has a value the principal may not read; the answer does not name that member |
 | `egress-bounds-exceeded` | 413 | `mediated-egress`, `llm-connector`, `webhook-connector` | the request is over a byte or header bound |
 | `egress-redirect-refused` | 502 | `mediated-egress`, `llm-connector`, `webhook-connector` | the destination answered with a redirect (`3xx`), which the server does not follow |
 | `egress-upstream-error` | 502 | `mediated-egress`, `llm-connector`, `webhook-connector` | the destination could not be reached: name resolution, connection or TLS failed, or the wall-clock bound ran out |
@@ -694,7 +699,7 @@ The codes a refusal of `complete` carries, with the HTTP status class of each, a
 | `llm-model-not-allowed` | 403 | the model is outside `models.allowed`, or none was named and the connector has no default |
 | `llm-request-too-large` | 413 | too many messages, or too many request bytes |
 | `llm-calls-exceeded` | 429 | the invocation tree has used its calls |
-| `budget-unconfigured` | 422 | the connector has no budget, or its `state` is absent, malformed or owned by someone else |
+| `budget-unconfigured` | 422 | the connector has no budget, or its `state` is absent, malformed or owned by someone else, or a member of `state` the server needs has a value the budget's owner may not read; the answer does not name that member |
 | `budget-ungoverned` | 403 | the budget's `state` is writable by someone other than its owner, or its ledger refuses the owner's row |
 | `budget-exhausted` | 429 | a root or per-principal ceiling would be exceeded; the detail names which, but not the principal. Transient: the caller backs off, and the server does not retry |
 | `typed-call-unavailable-under-isolation` | 501 | the server runs the frame where no secret may be resolved, a fixed property of its configuration |

@@ -178,7 +178,6 @@ such a verb follows the rules in {{http-features}}.
 | `verb-http-query` | {{http-query}} and the `request_query` declaration, `query` and `query-all` functions and `requestQuery` member wherever the preceding sections name them |
 | `webhook-verification` | {{http-webhooks}} |
 | `verb-relative-location` | the relative reference of {{http-location}} (form 3) |
-| `request-api-root` | the `api-root` function of {{http-guest}} and {{http-request}} |
 
 This document relaxes requirements of {{RESTACT}} at two of the extension points that the
 "Extension specifications" section of {{RESTACT}} names, and only while the token is advertised:
@@ -240,9 +239,8 @@ no other feature. A server that offers declared query parameters ({{http-query}}
 `verb-http-query`, and MUST NOT advertise it unless it also advertises `verb-http-handler`.
 
 A server that accepts a relative reference as a verb's `Location` ({{http-location}}) MUST
-advertise `verb-relative-location`, and a server that offers the `api-root` function of the
-`request` interface ({{http-guest}}) MUST advertise `request-api-root`. A server MUST NOT advertise
-either unless it also advertises `verb-http-handler`. Neither depends on the other.
+advertise `verb-relative-location`, and MUST NOT advertise it unless it also advertises
+`verb-http-handler`.
 
 While a server does not advertise a token, it emits no discovery member, deployment parameter,
 response header field or code that the token covers. In particular:
@@ -250,11 +248,6 @@ response header field or code that the token covers. In particular:
 * A component that imports the `request` or `response` interface is refused at upload, as the
   "The guest contract (WIT)" section of {{RESTACT}} requires for an import the server does not
   grant.
-* A component that imports the `api-root` function of `request` is refused at upload in the same
-  way while the server does not advertise `request-api-root`, whether or not it advertises
-  `verb-http-handler`. A call of `api-root()` by a verb in a source-only language is then a fault
-  in the verb's code, with the outcome {{http-guest}} sets for a call of an interface the verb
-  does not hold.
 * A component that imports `query` or `query-all` of `request` is refused at upload in the same
   way while the server does not advertise `verb-http-query`.
 * A relative reference as a verb's `Location` is refused (`invalid-verb-response`) while the
@@ -298,11 +291,6 @@ interface request {
     /// error (`invalid-input`) that names `request_headers`.
     header: func(name: string)
         -> result<option<string>, invocation-error>;
-
-    /// The path of the API root as a client reaches it: the path
-    /// prefix of the server's base URL, then `/act`. For example
-    /// `/restact/act`. Feature `request-api-root`.
-    api-root: func() -> string;
 
     /// The first value of a query parameter that the verb declared
     /// in `request_query`; none when the request does not carry
@@ -512,18 +500,6 @@ OpenAPI document, with its descriptor unchanged. A client tells that its route e
 `501` by a name in the verb's `httpVerb.requestHeaders` that `service.httpVerbs.requestHeaders`
 does not hold ({{http-discovery}}).
 
-**The API root's path.** On a server that advertises `request-api-root`, `api-root()` returns the
-path of the API root as a client reaches it: the path prefix of the server's base URL followed by
-`/act` (the "Base URL" and "API root" sections of {{RESTACT}}). It is `/restact/act` on a server
-whose base URL is `https://h.example/restact`, and `/act` on a server with the empty prefix. The
-value begins with `/`, does not end with `/`, and carries no scheme and no authority. The prefix in
-it is the one the server writes into its own URI references, which the "Base URL" section of
-{{RESTACT}} says how a server learns. The function is for the links a verb writes into a body: the
-value followed by an `act-path`, joined as text, is a reference that names that object or verb on
-this server, as `/restact/act/orders/17` names the object `/orders/17`. The value is the server's,
-not the request's, so every frame reads the same value, a frame that sees the synthetic request
-included.
-
 **Query.** A verb reads a query parameter only as {{http-query}} provides, on a server that
 advertises `verb-http-query`. A function's `?input=` is its input, as for any verb.
 
@@ -711,9 +687,9 @@ otherwise:
 On a server whose base URL has a path prefix (the "Base URL" section of {{RESTACT}}), a path that
 names one of the server's resources includes the prefix. The prefix is not a deployment parameter,
 and a verb does not need it in its code. On a server that advertises `verb-relative-location`, a
-relative reference (form 3) takes the prefix from the URL of the request. On a server that
-advertises `request-api-root`, `api-root()` returns the prefix with the API root, for the links a
-verb writes into a body ({{http-request}}).
+relative reference (form 3) takes the prefix from the URL of the request. For the links a verb
+writes into a body, the `api-root` function of the `host` interface returns the prefix with the API
+root (the "The API root's path (OPTIONAL, feature `host-api-root`)" section of {{RESTACT}}).
 A verb written for a server without a prefix that answers
 `201` with `Location: /orders/1` names, on a server whose base URL is `https://h.example/restact`,
 a path outside that server's resources; form 1 still accepts it, because it is on the origin.
@@ -900,7 +876,8 @@ structured content is an object that the server writes, never the verb's body in
 * `status`, the status, as a number, always present;
 * `location`, the `Location` value the server sent, when the response carries one;
 * `body`, the verb's body, unchanged, when it has one and its bytes are valid UTF-8: its JSON value
-  where the content is JSON, and otherwise the content as text.
+  where the content is JSON, as the "Parity" paragraph of {{RESTACT-MCP}} decides it, and otherwise
+  the content as text.
 
 A body whose bytes are not valid UTF-8 is never turned into text, and `body` is then absent. The
 server carries it, base64-encoded, in a content item of its own after the first: an image content
@@ -1088,7 +1065,10 @@ A secret reference under the mount carries the routes allowed to verify with it 
 members `route`, the verb's route written as its discovery entry writes it, and `owner`, the
 subject of the principal that deploys it. The reference's owner writes it under the reference's
 own policy, like its `connectors` member. A server compares both members byte for byte, with no
-normalization, and treats a member that does not parse as listing nothing.
+normalization, and treats a member that does not parse as listing nothing. A server MUST take
+the `connectors` and `verifiers` members only from the values the reference itself stores, never
+from an inherited value or a declared default; a member the reference does not store lists nothing,
+and no read of the reference shows a value for it.
 
 Because only the verb's owner deploys or replaces a verify-gated verb ({{http-verify-deploy}}),
 `owner` names the verb's owner. An entry for a route therefore binds the secret to that route only
@@ -1427,12 +1407,11 @@ This document requests the following registrations in registries that {{RESTACT}
 new registry.
 
 * In the "REST:ACT Feature Tokens" registry: `verb-http-handler` ({{http-features}}),
-  `verb-http-query` ({{http-query}}), `webhook-verification` ({{http-webhooks}}),
-  `verb-relative-location` ({{http-location}}) and `request-api-root` ({{http-request}}).
+  `verb-http-query` ({{http-query}}), `webhook-verification` ({{http-webhooks}}) and
+  `verb-relative-location` ({{http-location}}).
 * In the "REST:ACT Capability Interfaces" registry: `rest-act:plugin/request` and
-  `rest-act:plugin/response` ({{http-guest}}), both under `verb-http-handler`, with the `api-root`
-  function of `request` under `request-api-root` and its `query` and `query-all` functions under
-  `verb-http-query`.
+  `rest-act:plugin/response` ({{http-guest}}), both under `verb-http-handler`, with the `query` and
+  `query-all` functions of `request` under `verb-http-query`.
 * In the "REST:ACT Error Codes" registry: the codes of {{http-codes}}, neither guest-raisable. The
   entries for `secret-not-mount`, `secret-not-bound`, `secret-denied` and `secret-too-short` that
   {{RESTACT-CONNECTORS}} registers also list `webhook-verification`.

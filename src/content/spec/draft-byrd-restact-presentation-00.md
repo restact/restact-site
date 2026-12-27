@@ -306,9 +306,10 @@ inert-with-notice when the token is absent — the node is known, the capability
   `subscribe` with the anchor's path, and have the application's action verbs — granted the
   `event.publish` capability — publish an event named `invalidate` to the anchor topic after
   mutating any member (a detail view needs no pattern: subscribing to the object itself hears
-  the auto-published lifecycle events directly). A verb cannot publish under a lifecycle name or
-  `gap`, because {{RESTACT}} keeps those names for the server, so the anchor idiom has a name of
-  its own. Publishing an event never fires the object's lifecycle hooks (hooks fire on
+  the auto-published lifecycle events directly). On a server that advertises
+  `event-publish-policy`, the anchor's publish policy has to admit those verbs. A verb cannot publish
+  under a lifecycle name or `gap`, because {{RESTACT}} keeps those names for the server, so the anchor
+  idiom has a name of its own. Publishing an event never fires the object's lifecycle hooks (hooks fire on
   mutation, not on published events). Like any published
   event, it is delivered to any registered topic subscription bound to the anchor, under the
   server's existing rate-limit and quota bounds.

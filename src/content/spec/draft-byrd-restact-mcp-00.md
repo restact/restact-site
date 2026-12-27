@@ -43,6 +43,10 @@ normative:
       Internet-Draft: draft-byrd-restact-delegation-00
     target: https://github.com/restact/restact/blob/main/draft-byrd-restact-delegation-00.md
 informative:
+  MCP-2026-07-28:
+    title: "Model Context Protocol Specification, Revision 2026-07-28"
+    date: 2026-07-28
+    target: https://modelcontextprotocol.io/specification/2026-07-28
   RESTACT-OBJECTS:
     title: "REST:ACT Objects and Data"
     author:
@@ -222,7 +226,12 @@ reads that annotation at the default {{MCP}} gives it.
 principal: the same policies decide it and the same quotas are charged. The one difference is the
 wait of the "Asynchronous operations" paragraph. A successful result whose
 content is JSON is returned as the tool's structured content where the negotiated revision admits
-that value there, and other content whose bytes are valid UTF-8 as text. Content whose bytes are not
+that value there, and other content whose bytes are valid UTF-8 as text. Content is JSON when the
+media type of the HTTP response is `application/json`, `text/json` or a media type with the
+structured syntax suffix `+json`, and never because of its bytes alone. A verb declares a media type
+when its deployment or its own response gives one, or when its descriptor shows a default. The result
+of a verb that declares none is not JSON, even when its bytes parse as JSON: a server MUST NOT return
+it as structured content, whatever type the HTTP response carries. Content whose bytes are not
 valid UTF-8 is never turned into text: it is returned base64-encoded, as an image content item for an
 `image/*` media type, an audio content item for an `audio/*` media type, and otherwise an embedded
 resource whose `uri` is the URI of the equivalent HTTP request. Its `mimeType` is the response's media
@@ -263,9 +272,11 @@ with `get_operation`. The facet has no tool that cancels an operation.
 (the "Security Considerations" section of {{RESTACT}}) unless its origin is one the server names as allowed, or the server allows every
 origin and the request is one a browser sends only after a successful preflight. It SHOULD refuse
 any other cross-origin request to `/mcp` the same way, and SHOULD refuse a request whose `Host` it
-does not recognize. A server that lets a cross-origin script call it names `MCP-Protocol-Version`,
-which an MCP client sends on each request after `initialize` ({{MCP}}), among the request fields it
-allows, as the "Cross-origin scripts" section of {{RESTACT}} requires of a registered field.
+does not recognize. A server that lets a cross-origin script call it names three fields that an MCP
+client sends among the request fields it allows, as the "Cross-origin scripts" section of {{RESTACT}}
+requires of a registered field: `MCP-Protocol-Version`, which a client sends on each request after
+`initialize` ({{MCP}}), and `Mcp-Method` and `Mcp-Name`, which a client of a later MCP revision
+sends to name the method and the tool it calls ({{MCP-2026-07-28}}).
 
 ## Delegated tokens (OPTIONAL, feature `mcp-delegated-tokens`) {#mcp-delegated}
 
@@ -318,5 +329,5 @@ creates no registry.
 
 * In the "REST:ACT Feature Tokens" registry: `mcp-facet` ({{mcp-facet}}) and
   `mcp-delegated-tokens` ({{mcp-delegated}}).
-* In the "REST:ACT CORS Header Fields" registry: the request field `MCP-Protocol-Version`
-  ({{mcp-facet}}), for a server that advertises `mcp-facet`.
+* In the "REST:ACT CORS Header Fields" registry: the request fields `MCP-Protocol-Version`,
+  `Mcp-Method` and `Mcp-Name` ({{mcp-facet}}), for a server that advertises `mcp-facet`.

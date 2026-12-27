@@ -485,6 +485,9 @@ fresh exchange.
   or a `DELETE` needs no new token to take effect. The last item of this list says when it does.
 * **The actor adds no authority.** Policy is evaluated as the subject; a matcher naming the actor's
   own principal does not admit a delegated request.
+* While the operator refuses the subject or the actor of a grant (the "Authentication" section of
+  {{RESTACT}}), the server treats tokens, exchanges and installed work under that grant as if it
+  were revoked. The grant stays stored, and its subject can still read and revoke it.
 * Liveness is checked once, when the request is authenticated; a request already in flight
   completes. A server MAY cache grant state for at most the advertised
   `revocationLatencySeconds`. A `PATCH` or a `DELETE` of a grant therefore MUST take effect on
