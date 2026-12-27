@@ -73,7 +73,7 @@ const { method, object, verb, steps, caption } = Astro.props;
   .colon {
     color: var(--signal);
   }
-  ol {
+  .walk ol {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -132,6 +132,8 @@ const { method, object, verb, steps, caption } = Astro.props;
     color: var(--ink-3);
   }
   @media (max-width: 520px) {
+    .walk { padding: 14px; }
+    .walk ol { font-size: 13px; }
     li {
       flex-wrap: wrap;
       gap: 2px 14px;

@@ -1,4 +1,4 @@
-/* Light by default. Base restores an explicit theme choice before first paint. */
+/* Light fallback. The head script resolves the saved or system theme before first paint. */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;

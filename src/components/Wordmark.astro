@@ -1,4 +1,8 @@
-<a class="wordmark" href="/" aria-label="REST:ACT home">
+---
+interface Props { href?: string }
+const { href = '/' } = Astro.props;
+---
+<a class="wordmark" href={href} aria-label="REST:ACT home">
   <svg width="38" height="34" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
     <path d="m0 19 9-5 9 5-9 5zm22 0 9-5 9 5-9 5z"/>
     <path fill="var(--signal)" d="m10 7 10-6 10 6v5l-10 6-10-6zm0 17 10-6 10 6v5l-10 6-10-6z"/>

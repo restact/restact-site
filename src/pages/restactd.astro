@@ -13,22 +13,22 @@ import { GITHUB, RESTACTD_DOCS as D } from '../site.config';
    docs/reference/conformance.md); those documents win. */
 
 const facts: { term: string; html: string }[] = [
-  { term: 'Written in', html: 'Rust. Each call runs in its own Wasmtime store.' },
+  { term: 'Written in', html: 'Rust. Each call to an uploaded verb gets its own Wasmtime store.' },
   {
     term: 'Runs on',
-    html: 'x86-64 Linux, where CI builds and tests it. Release archives are also built for arm64 Linux and Apple-silicon macOS, each built and smoke-tested on its own platform. Windows is not supported.',
+    html: 'CI runs the test suite on x86-64 Linux. Releases also include builds for arm64 Linux and Apple silicon Macs, each smoke-tested on its own platform. Windows is unsupported.',
   },
   {
     term: 'Verb languages',
-    html: 'JavaScript and Python, interpreted by runner components inside the same sandbox; Rust with restact-sdk; any toolchain that emits a WASI 0.2 component.',
+    html: 'JavaScript and Python run in the sandbox through interpreters. For Rust, use restact-sdk. Other languages work if they compile to WASI 0.2 components.',
   },
   {
     term: 'Limits per call',
-    html: '200,000,000 fuel, 2 s and 32 MiB by default, answered with <span class="code-inline">429</span>, <span class="code-inline">504</span> and <span class="code-inline">507</span>. An operator sets the ceilings.',
+    html: 'Defaults are 200,000,000 units of fuel (429), 2 seconds (504) and 32 MiB (507). The operator sets the ceilings.',
   },
   {
     term: 'Storage',
-    html: 'In memory by default; a data directory, or PostgreSQL, which several nodes can share.',
+    html: 'Data lives in memory by default. To keep it across restarts, use a data directory or a PostgreSQL database that several nodes can share.',
   },
   {
     term: 'Authentication',
@@ -40,7 +40,7 @@ const facts: { term: string; html: string }[] = [
   },
   {
     term: 'Discovery',
-    html: '<span class="code-inline">/.well-known/restact</span> lists the optional features it advertises, its languages, default limits and verbs. <span class="code-inline">/openapi.json</span> describes the live surface.',
+    html: '<span class="code-inline">/.well-known/restact</span> lists the optional features it advertises, its languages, default limits and verbs. <span class="code-inline">/openapi.json</span> describes the available routes.',
   },
   {
     term: 'Agents',
@@ -73,10 +73,10 @@ const docs = [
   {
     reader: 'Get started',
     links: [
-      { label: 'Introduction', href: D.introduction, body: 'What restactd is, and what it is not.' },
+      { label: 'Introduction', href: D.introduction, body: 'How restactd runs a function you upload.' },
       { label: 'Install', href: D.install, body: 'From source or with Docker, and the optional pieces.' },
-      { label: 'Quickstart', href: D.quickstart, body: 'Deploy and call a function and an action with the restact command line.' },
-      { label: 'Tutorial: build a small app', href: D.tutorial, body: 'A small multi-user app, end to end.' },
+      { label: 'Quickstart', href: D.quickstart, body: 'Use curl to filter a book list and save your club’s pick.' },
+      { label: 'Tutorial: build a small app', href: D.tutorial, body: 'Build a shared bookmark collection and decide who can edit each link.' },
     ],
   },
   {
@@ -91,7 +91,7 @@ const docs = [
   {
     reader: 'Write verbs',
     links: [
-      { label: 'JavaScript', href: D.javascript, body: 'Upload source; the server needs no toolchain.' },
+      { label: 'JavaScript', href: D.javascript, body: 'Upload JavaScript source to the server’s runner.' },
       { label: 'Python', href: D.python, body: 'Upload source to the Python runner.' },
       { label: 'Rust', href: D.rust, body: 'Build a component with restact-sdk and plain cargo.' },
       { label: 'Authoring reference', href: D.authoringVerbs, body: 'Every language, including any that emits a WASI 0.2 component.' },
@@ -146,18 +146,18 @@ const repo = [
 
 <Base
   fullTitle="restactd, the REST:ACT reference server"
-  description="restactd is the reference server for REST:ACT, in Rust on Wasmtime: what it implements, its documentation, and how to test a server against the draft."
+  description="Run restactd locally, check its defaults and test a REST:ACT server against the draft."
   jsonLd={jsonLd}
 >
   <section class="container opening" aria-labelledby="title">
     <h1 id="title">restactd, the reference server</h1>
     <p class="lede">
-      Run REST:ACT as a standalone server. Written in Rust, restactd uses Wasmtime to run each verb
-      in its own sandbox. It includes a command line client and a test suite for checking servers against the draft.
+      With restactd you can save a JavaScript function on a local server and call it with curl.
+      The server runs each function in a WebAssembly sandbox. It also includes a command-line client and tests for checking a server against the draft.
     </p>
-    <p class="say">For an existing TypeScript app, see <a href={GITHUB.js}>restact-js</a>.</p>
+    <p class="say">Already using Express or Hono? <a href="/start/app/">Add REST:ACT to your app</a> with <a href={GITHUB.js}>restact-js</a>.</p>
     <div class="actions">
-      <a class="btn btn--primary" href="/start/">Get started</a>
+      <a class="btn btn--primary" href="/start/#server">Run restactd locally</a>
       <a class="btn" href={D.home}>Documentation</a>
       <a class="btn" href={GITHUB.restactd}>Source on GitHub</a>
     </div>
@@ -180,8 +180,7 @@ const repo = [
   <section class="container sect" id="docs" aria-labelledby="docs-h">
     <h2 id="docs-h">Documentation</h2>
     <p class="measure body">
-      The restactd documentation is written in the restactd repository, beside the code it describes, and served
-      here under <a href={D.home}>/docs</a>.
+      For a first run, follow the <a href={D.quickstart}>quickstart</a>. If you’re setting up a shared server, start with the <a href={D.production}>production checklist</a>. You can also <a href={D.home}>browse all server docs</a>.
     </p>
     <ReaderGroups groups={docs} />
   </section>
@@ -190,15 +189,13 @@ const repo = [
     <h2 id="conformance-h">Test a server against the draft</h2>
     <div class="measure flow">
       <p>
-        restact-conformance tests a server over HTTP. It reads the discovery document, checks the behavior every server
-        must have, then checks each optional feature the server advertises and skips the rest. In a restactd checkout, one
-        script runs it against restactd:
+        restact-conformance reads the server’s discovery document and tests it over HTTP. It checks the required behavior, then the optional features the server advertises. To test restactd itself, run this script from its repository.
       </p>
       <CodeBlock variant="terminal" html={conformanceShell} />
       <p>
         To test another server, build the runner and set <span class="code-inline">RESTACT_BASE_URL</span>. The suite
-        deploys its fixture verbs through <span class="code-inline">POST /v1/modules</span> first, or uses the same verbs already
-        deployed. <a href={D.conformance}>The conformance suite</a> lists the variables and how checks are gated.
+        deploys its fixture verbs through <span class="code-inline">POST /act/modules</span> first, or uses the same verbs already
+        deployed. <a href={D.conformance}>The conformance guide</a> explains which variables to set and when each test runs.
       </p>
     </div>
   </section>

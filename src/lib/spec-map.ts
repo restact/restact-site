@@ -3,7 +3,7 @@
  * section anchors. Section numbers and titles come from the vendored draft at build time; a
  * top-level section with no entry here fails the build, so a changed draft gets a human read.
  *
- * Tags follow "Conformance and Feature Discovery" (draft section 4). `core` means the section is
+ * Tags follow "Conformance and Feature Discovery" (draft section 9). `core` means the section is
  * one of the things a conformant server MUST implement: addressing and invocation, capability
  * confinement, per-invocation limits, runs-as-caller, Problem Details errors and the discovery
  * document. `optional` means the section describes only features the draft lists as OPTIONAL.
@@ -14,30 +14,34 @@ export type Tag = 'core' | 'optional' | 'core + optional' | 'informative' | 'reg
 
 export const SECTION_MAP: Record<string, { gist: string; tag: Tag }> = {
   introduction: {
-    gist: 'Verbs added to the REST nouns: sandboxed uploads invoked over ordinary HTTP. Design goals.',
+    gist: 'Why clients can attach a program to a resource and call it over HTTP.',
     tag: 'informative',
   },
-  terminology: { gist: 'The BCP 14 key words and the terms used throughout: object, verb, principal, capability.', tag: 'informative' },
-  'protocol-overview': { gist: 'A tree of objects, each with data and verbs, and single inheritance down the path.', tag: 'informative' },
-  conformance: { gist: 'The mandatory core, how everything else is advertised as an optional feature, and what extension drafts add.', tag: 'core' },
-  addressing: { gist: 'The path grammar in ABNF, with the colon as verb separator, and the three addressing forms.', tag: 'core' },
+  terminology: { gist: 'What object, verb, principal and capability mean, and how to read BCP 14 key words.', tag: 'informative' },
+  'protocol-overview': { gist: 'How objects store data and inherit verbs from their parents.', tag: 'informative' },
+  conformance: { gist: 'What every server must implement and how clients discover optional features.', tag: 'core' },
+  addressing: { gist: 'How to address an object, a verb or one of its properties. Includes the ABNF grammar.', tag: 'core' },
   'http-method-semantics': {
     gist: 'The standard methods on object data, the function and action rule for verbs, and verb properties.',
     tag: 'core + optional',
   },
-  resolution: { gist: 'The search walks from the target object up to the root, and the first definition runs.', tag: 'core' },
-  representations: {
-    gist: 'Native JSON and its system fields, object policy, verb source and executable, and deployment.',
+  resolution: { gist: 'The server searches from the target object toward the root and runs the first definition it finds.', tag: 'core' },
+  deployment: {
+    gist: 'Create a verb, override an inherited definition or change the source of a local verb while keeping its policy.',
     tag: 'optional',
   },
-  capabilities: { gist: 'Layered host interfaces, deny by default; the guest contract and the read-only caller identity.', tag: 'core + optional' },
-  limits: { gist: 'Wall-clock and memory limits per invocation, and a recommended compute limit, answered with 504, 507 and 429.', tag: 'core' },
+  representations: {
+    gist: 'Native JSON, system fields, object policy, verb source and executable.',
+    tag: 'optional',
+  },
+  capabilities: { gist: 'Which interfaces the server grants, what it denies by default and what a verb can learn about its caller.', tag: 'core + optional' },
+  limits: { gist: 'Time (504) and memory (507) limits per call, plus the recommended compute limit (429).', tag: 'core' },
   composition: { gist: 'One verb calls another through the host, under a declared call graph and a shared budget.', tag: 'optional' },
   authz: {
     gist: 'Authentication mechanisms, policy matchers, the simple profile, fixed ownership and the execution identity.',
     tag: 'core + optional',
   },
-  'consistency-txn': { gist: 'Consistency levels from eventual to transactional, advertised and never over-claimed.', tag: 'optional' },
+  'consistency-txn': { gist: 'How a server states the consistency it can guarantee, from eventual to transactional.', tag: 'optional' },
   collections: { gist: 'Pagination, filter, order and field masks on collection reads.', tag: 'optional' },
   operations: { gist: 'Prefer: respond-async returns 202 and an operation resource the client polls.', tag: 'optional' },
   'admin-reset': { gist: 'An operator-authenticated reset of a server’s stored state, advertised as its own feature.', tag: 'optional' },

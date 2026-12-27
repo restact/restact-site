@@ -2,7 +2,7 @@ import { term } from './term';
 
 /** The reading-list UI document shown beside its rendered screen (home page and Presentation verbs). */
 export const viewJson = term(`
-⟨GET /v1/lists/7¦detailView⟩
+⟨GET /act/lists/7¦detailView⟩
 {
   «"type"»: "page",
   «"title"»: "Reading list",

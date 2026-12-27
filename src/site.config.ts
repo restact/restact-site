@@ -1,18 +1,27 @@
 /**
  * Site-wide configuration: the one place pages, layouts and the check script read from.
  *
- * INDEXABLE is the single switch for search-engine visibility. While it is false the site emits
- * `<meta name="robots" content="noindex, nofollow">` on every page and `/robots.txt` disallows
- * everything. Flip it to true at launch (see README, "Going public").
+ * INDEXABLE is the single switch for search-engine visibility. While it is true `/robots.txt` allows
+ * every crawler and names the sitemap. Set to false, every page carries
+ * `<meta name="robots" content="noindex, nofollow">` and `/robots.txt` disallows everything.
  */
-export const INDEXABLE = false;
+export const INDEXABLE = true;
+
+// Opt in only on the static site's launch build. The VPS uses the default relative links.
+export const LIVE_DEMO = import.meta.env.PUBLIC_ACORN_LIVE === '1';
+export const TRACKER_URL = (LIVE_DEMO ? 'https://demo.restact.org' : '') + '/issues/';
+export const DEMO_URL = TRACKER_URL + '?implement=122';
 
 export const SITE = {
   name: 'REST:ACT',
-  /** The default meta description: under 160 characters, so search results show it whole. */
+  /** Keep the default description short enough for a link preview. */
   description:
-    'REST:ACT is an open-source HTTP protocol that lets people add features to the sites they use. Try a game club demo and explore the draft and both servers.',
-  /** The link-preview image (public/og.png, made with scripts/og/og-image.css). */
+    'REST:ACT is an open HTTP protocol for adding features to web apps while they’re running. Give a server-side program a URL and edit its code over HTTP.',
+  /** Public assets only. Never build a preview from a visitor's project. */
+  acornImage: {
+    path: '/og-acorn.png', width: 1200, height: 630,
+    alt: 'Change the rule. Keep the URL. GET /act/issues:priority returns issue 123 first instead of 124 after a point is added for each day open.',
+  },
   image: { path: '/og.png', width: 1200, height: 630, alt: 'REST:ACT — A web you can shape. An open-source HTTP protocol.' },
 };
 
@@ -84,8 +93,10 @@ export interface NavLink {
 
 /** The header navigation, in order. A link is current when the page path starts with its href. */
 export const NAV: NavLink[] = [
-  { label: 'The mutable web', href: '/introduction/' },
+  { label: 'Introduction', href: '/introduction/' },
   { label: 'How it works', href: '/how-it-works/' },
+  { label: 'Examples', href: '/examples/' },
+  { label: 'Sample app', href: DEMO_URL },
   { label: 'Get started', href: '/start/' },
   { label: 'Specification', href: '/spec/' },
   { label: 'Docs', href: '/docs/' },
@@ -104,7 +115,7 @@ export const DOCS_NAV: NavGroup[] = [
   {
     title: 'Protocol',
     items: [
-      { label: 'The mutable web', href: '/introduction/' },
+      { label: 'What is REST:ACT?', href: '/introduction/' },
       { label: 'How it works', href: '/how-it-works/' },
       { label: 'Security', href: '/security/' },
       { label: 'Compared with other approaches', href: '/compare/' },
@@ -115,7 +126,12 @@ export const DOCS_NAV: NavGroup[] = [
   {
     title: 'Build',
     items: [
+      { label: 'What could you build?', href: '/examples/' },
+      { label: 'Build the issue tracker', href: '/issues/build/' },
+      { label: 'Build the game filter', href: '/club/build/' },
       { label: 'Get started', href: '/start/' },
+      { label: 'Add to an existing app', href: '/start/app/' },
+      { label: 'Write a client', href: '/start/client/' },
       { label: 'restactd, the reference server', href: '/restactd/' },
     ],
   },
@@ -135,6 +151,3 @@ export const DOCS_NAV: NavGroup[] = [
     ],
   },
 ];
-
-/** localStorage key holding the chosen theme: "light" or "dark". Absent means light; dark is opt-in. */
-export const THEME_KEY = 'restact-theme';

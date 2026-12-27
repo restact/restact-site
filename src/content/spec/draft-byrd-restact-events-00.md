@@ -74,38 +74,46 @@ advertises each feature with its own token.
 
 # Introduction {#events-introduction}
 
-REST:ACT {{RESTACT}} runs a verb when a client invokes it. This document defines the optional
-features under which a server also runs verbs on its own, and publishes and delivers events:
+Two people are reading the same discussion. One posts a reply.
+How does the other see it without reloading the page?
 
-* lifecycle hooks, subscriptions and schedules, each run under the authority of the principal that
-  registered it ({{events}});
-* the event-publish capability, through which a verb publishes an event on a topic, and the events
-  the server publishes itself ({{event-publish}});
-* the read set, which tells a client which objects a rendered view depends on
-  ({{read-set-headers}});
-* delivery of a topic's events to clients over Server-Sent Events ({{event-sse}});
-* verb subscriptions, which deliver a topic's events to a verb ({{verb-subscriptions}});
-* schedules, which run a verb on a recurrence ({{schedules}});
-* the rules that subscriptions and schedules share as registered resources, and how a server
-  reports how their firings ended ({{registrations}}, {{registration-outcomes}}).
+On a {{RESTACT}} server offering `event-subscriptions` and
+Server-Sent Events ({{event-sse}}), a client can listen to the
+discussion object.
 
-Each is optional, and a server advertises each one it implements with its own feature token
-({{events-relationship}}).
+~~~
+GET /act/threads/42
+Accept: text/event-stream
+~~~
+
+Suppose posting a reply updates that object and the server publishes
+`onChange` automatically ({{event-publish}}). The event tells the
+client when to fetch `GET /act/threads/42:view` again. The view
+({{RESTACT-PRESENTATION}}) determines which replies the reader sees.
+The server checks access when opening the stream and delivering events.
+
+A server can also run a verb on a change ({{events}}), deliver events
+to a subscribed verb ({{verb-subscriptions}}) or schedule a weekly
+digest ({{schedules}}). Each runs under the registrant's limited
+authority. Clients can inspect which objects a view read
+({{read-set-headers}}), manage registrations ({{registrations}})
+and check outcomes ({{registration-outcomes}}). Support varies by
+feature ({{events-relationship}}).
 
 ## Relationship to REST:ACT {#events-relationship}
 
-This document is a REST:ACT extension, as described in the "Extension specifications" section of
-{{RESTACT}}. That section says whom this document binds: a server that offers a mechanism one of
-these feature tokens covers advertises the token and is bound by what this document requires of
-that mechanism, and a requirement on a mechanism no token covers, such as a lifecycle hook outside
-the data-plane CRUD subset, binds every server that offers the mechanism. The tokens are
-`lifecycle-hooks`, `event-subscriptions`, `verb-subscriptions`, `verb-subscriptions-read-gate`,
-`schedules`, `registration-outcomes`, `targeted-invalidation` and `admin-checkpoint`. The token
-`events` is registered and reserved; no server advertises it. A requirement that also names a
-feature or mechanism of another
-document, such as a delegated credential or a presentation verb, binds a server that this document
-binds when that server also offers that feature or mechanism. A client does not assume any behavior of this document from a server that does not
-advertise its token.
+The "Extension specifications" section of {{RESTACT}} governs which
+requirements apply.
+
+* A server that offers a mechanism covered by a token in the table
+  advertises that token and follows the requirements for that mechanism.
+  A client does not assume support when the token is absent.
+* Requirements on a mechanism with no token, such as a lifecycle hook
+  outside the data-plane CRUD subset, apply to every server offering
+  that mechanism.
+* If a requirement also depends on another document's feature or
+  mechanism, such as a delegated credential or a presentation verb,
+  it applies when the server also offers that feature or mechanism.
 
 | Feature tokens | Section |
 |---|---|
@@ -116,7 +124,7 @@ advertise its token.
 | `targeted-invalidation` | {{event-publish}}, {{read-set-headers}}, {{event-sse}} |
 | `verb-subscriptions`, `verb-subscriptions-read-gate` | {{verb-subscriptions}}, {{registrations}} |
 | `registration-outcomes` | {{registration-outcomes}} |
-| `events` | none: registered and reserved |
+| `events` | Registered and reserved. No server advertises it. |
 
 Every invocation this document starts without a request caller (a lifecycle hook, a subscription
 delivery or a scheduled firing) runs under the authority of the principal that registered it,
@@ -204,12 +212,14 @@ gated on any delegation token.
 
 ## Publishing events {#event-publish}
 
-The **event-publish capability** is a gated host capability (the "Capability Model" section of {{RESTACT}}), granted to a verb the
-same way as composition and object-data access (deny-by-default; a deployment MAY withhold it from a
-verb that declares it). It exposes one operation,
+The **event-publish capability** is a gated host capability (the "Capability Model" section of {{RESTACT}}), which a verb holds
+only when it declares it and its deployment grants it with the flag `event=allow`; an omitted flag
+withholds it, as `event=deny` does (the "Verb declaration (deployment profile)" section of {{RESTACT}}). It exposes one operation,
 `publish(topic, name, data) -> result<_, invocation-error>`, which appends an
 event (a name and a payload) to the named topic's event log. The topic MUST be a
-client-addressable object path. Because publishing is an observable side effect, a **function MUST
+client-addressable object path. It is a name and not a URL: it carries no prefix and no `/act`,
+and a server reads a topic it is given with one leading `/`, in `publish` or in a subscription, as
+the topic without it (the "API root" section of {{RESTACT}}). Because publishing is an observable side effect, a **function MUST
 NOT publish** (the "Verb invocation (the bare verb)" section of {{RESTACT}}); a server MUST refuse a publish attempt by a function with `403`
 `forbidden-side-effect`. A server MAY additionally **auto-publish** a system event to an object's
 topic when that object is mutated through the data plane, so subscribers observe mutations without a
@@ -280,8 +290,7 @@ form and the topics it publishes.
 
 A server that advertises the **`targeted-invalidation`** feature (the "Discovery" section of {{RESTACT}}) MUST auto-publish
 the lifecycle event on every committed object mutation — a data-plane `PUT`/`DELETE` AND a verb's
-object capability (`set`/`set-at`, `set-subject`/`set-subject-at`, `remove`/`remove-at`, and delete where a deployment profile
-exposes one) alike, closing the base rule's data-plane-only scope for such a server. Its auto-published payload MUST be a JSON
+object capability (`set`/`set-at`, `set-subject`/`set-subject-at`, `remove`/`remove-at`, and `delete`/`delete-at`) alike, closing the base rule's data-plane-only scope for such a server. Its auto-published payload MUST be a JSON
 object carrying at least an `object` member (the mutated object's path — the target this feature
 turns on); a `subject` member (the triggering principal) MAY also be present. Where it is, its
 value MUST be the real subject of the principal the write ran as, the same for every recipient, a
@@ -361,9 +370,9 @@ whatever unscoped refresh it would have performed without this feature; a server
 narrower value than it can justify, since an under-stated read set is silently stale rendering,
 which is the failure this feature exists to prevent.
 
-Both header names are outside the CORS-safelist, so a server that supports browser clients
-(the "Security Considerations" section of {{RESTACT}}) MUST expose them via `Access-Control-Expose-Headers` alongside the other REST:ACT
-response headers it exposes. A server that does not advertise `targeted-invalidation` emits neither
+Both header names are outside the CORS-safelist. This document registers them in the REST:ACT CORS
+Header Fields registry ({{events-iana}}), so a server that lets a cross-origin script call it
+exposes them as the "Cross-origin scripts" section of {{RESTACT}} requires. A server that does not advertise `targeted-invalidation` emits neither
 header (the "Extension specifications" section of {{RESTACT}}), and a client that does not see the
 token MUST NOT rely on them.
 
@@ -378,7 +387,7 @@ object's representation MUST NOT receive its events. A server MUST evaluate that
 stream opens and again for each event it delivers afterwards; the retained events it sends as the
 stream opens, all published before that evaluation, MAY rely on it. Each of the topic's OWN events carries a
 monotonic id; a client MAY request **replay** of the topic's own retained events it missed by sending
-`Last-Event-ID` (or an equivalent query parameter), and the server resumes after that id. A
+`Last-Event-ID` (or, on a server that accepts it, the query parameter `after`, which stands in for that field), and the server resumes after that id. A
 subscriber that sends no cursor is making no claim about what it has already seen: a server MAY
 begin the stream with the topic's retained events, and MAY instead begin at the live tail. A client
 that requires only new events MUST therefore be prepared to receive retained ones it has already
@@ -543,7 +552,7 @@ that subscriptions are read-gated.
 
 ### The subscription resource {#subscription-resource}
 
-A subscription is a registration ({{registrations}}) in the collection `/v1/subscriptions`. The
+A subscription is a registration ({{registrations}}) in the collection `/act/subscriptions`. The
 body of a request creating one is a JSON object with these members and no others:
 
 * `target` (string, REQUIRED): the route of the action to invoke ({{registrations}}).
@@ -580,7 +589,7 @@ A **schedule** binds a recurrence to a target action ({{events}}): each time the
 due, the server invokes the target as a server-initiated invocation under the authority of the
 principal that registered it (the **registrant**), attenuated as {{events}} requires and billed to
 that principal. A schedule is a registration ({{registrations}}) in the collection
-`/v1/schedules`. A server that supports schedules advertises the `schedules` feature token (the
+`/act/schedules`. A server that supports schedules advertises the `schedules` feature token (the
 "Discovery" section of {{RESTACT}}).
 
 **The create request.** Its body is a JSON object with these members and no others:
@@ -634,12 +643,12 @@ requests:
 
 | Request | Result |
 |---|---|
-| `POST /v1/schedules` | `201` with the new schedule's representation, and a `Location` header naming its item `/v1/schedules/{id}` (a URI reference that resolves under the server's base URL: the "Base URL" section of {{RESTACT}}) |
-| `GET /v1/schedules` | `200`, the caller's own schedules, in a body `{"schedules":[…]}` |
-| `GET /v1/schedules/{id}` | `200` with the representation, or `404` `not-found` when the schedule is absent or is not the caller's: one answer for both |
-| `DELETE /v1/schedules/{id}` | `204`; the schedule is removed. Absent, or another's: `404` as for `GET`. |
+| `POST /act/schedules` | `201` with the new schedule's representation, and a `Location` header naming its item `/act/schedules/{id}` (a URI reference that resolves under the server's base URL: the "Base URL" section of {{RESTACT}}) |
+| `GET /act/schedules` | `200`, the caller's own schedules, in a body `{"schedules":[…]}` |
+| `GET /act/schedules/{id}` | `200` with the representation, or `404` `not-found` when the schedule is absent or is not the caller's: one answer for both |
+| `DELETE /act/schedules/{id}` | `204`; the schedule is removed. Absent, or another's: `404` as for `GET`. |
 
-A server that advertises `verb-subscriptions` serves the same four requests on `/v1/subscriptions`,
+A server that advertises `verb-subscriptions` serves the same four requests on `/act/subscriptions`,
 with a list body `{"subscriptions":[…]}`. Both collections follow these rules:
 
 * **Owned by the registrant.** The principal that creates a registration is its registrant. Only
@@ -819,3 +828,7 @@ creates no registry.
 * In the "REST:ACT Feature Tokens" registry: the tokens in the table of {{events-relationship}},
   with `events` registered as reserved.
 * In the "REST:ACT Capability Interfaces" registry: `rest-act:plugin/event` ({{event-publish}}).
+* In the "REST:ACT CORS Header Fields" registry: the request field `Last-Event-ID`
+  ({{event-sse}}), for a server that advertises `event-subscriptions`, and the response fields
+  `Restact-Read-Set` and `Restact-Read-Set-Coarse` ({{read-set-headers}}), for a server that
+  advertises `targeted-invalidation`.

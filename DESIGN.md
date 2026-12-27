@@ -136,7 +136,7 @@ The current site uses the color and spacing values in `src/styles/tokens.css`. T
 frontmatter and design brief below document the previous design.
 
 - White and ink frame the page. Blue marks interactive elements, the colon in REST:ACT and the
-  globe illustration. Dark mode remains a stored visitor preference.
+  globe illustration. Follow the system theme unless the visitor chooses a different one.
 - The homepage pairs a large, two-line heading with an original SVG illustration. The interactive
   game shelf uses the restact-js example data. The labels, URLs and results must stay consistent.
 - Public Sans is the reading face. JetBrains Mono is for requests, code and identifiers. Serve
@@ -154,14 +154,14 @@ The site reads as the documentation hub for a protocol proposal, not a product l
 
 Density is moderate and textual. Petrol is the only hue in the interface; it marks the masthead, links, focus rings, GET and verbs in examples. Rust appears only where a request writes (POST). Everything else is ink at three weights, white, and grey-green hairlines. Code is set in JetBrains Mono on a faintly tinted ground; prose, headings and UI share one face, Public Sans.
 
-Light is the site's look and the default for every visitor; dark is an opt-in through the masthead toggle and never follows the OS preference. The old dark, teal, Space Grotesk landing-page look (status pill, two-tone slogan H1, stat strip, eyebrows, numbered feature cards, closing CTA card) is the confirmed anti-reference.
+The site follows the system theme by default. The old dark, teal, Space Grotesk landing-page look (status pill, two-tone slogan H1, stat strip, eyebrows, numbered feature cards, closing CTA card) is the confirmed anti-reference.
 
 **Key Characteristics:**
 - A petrol masthead band and pale-petrol tagline bar frame every page except the home page, which sets the tagline in its opening; below them, only white, ink and hairlines.
 - Sections are separated by a single hairline with 32px either side (28px on phones), never by boxes or grey bands.
 - One sans family for everything readable; mono only for code, paths, identifiers and the docname.
 - Link lists are headed groups of rows (title link plus a one-line note), not cards; rules between rows are kept for records and tables.
-- Light by default; dark is a deliberate, stored choice.
+- Follow the system theme and remember manual overrides.
 
 ## Colors
 
@@ -185,7 +185,7 @@ A one-hue palette: petrol for brand and signal, rust for writes, and a cool grey
 - **Ink / Ink 2 / Ink 3** (`ink`, `ink-2`, `ink-3`): headings and primary text; leads, notes and code; captions, metadata, the docname and secondary tagline line.
 - **Status tones** (`good`, `warn`, `danger`): callout tones and status words only, tinted at 6% for grounds and 35% for borders. Never decoration.
 
-### Dark (opt-in)
+### Dark
 The dark theme keeps the same roles: band `dark-petrol-band`, tint `dark-petrol-tint`, ground `dark-ground`, ink ramp `dark-ink` to `dark-ink-3`, hairlines `dark-hairline` / `dark-rule` / `dark-rule-strong`. Signal lifts to a light petrol (`dark-signal`, hover `dark-signal-hover`) and rust to `dark-rust` for contrast.
 
 ### Named Rules
@@ -193,7 +193,7 @@ The dark theme keeps the same roles: band `dark-petrol-band`, tint `dark-petrol-
 
 **The Rust Means Write Rule.** Rust marks POST and action verbs. It is never a highlight, a badge colour or an accent.
 
-**The Light Default Rule.** Light is the default for every visitor. Dark is chosen through the toggle and remembered; the OS preference is not consulted.
+**Theme preference.** Follow the system setting unless a visitor chooses a different theme. Switching back to the system theme restores automatic updates.
 
 ## Typography
 
@@ -294,7 +294,7 @@ Each protocol page (How it works, Security, Compare, Presentation verbs) closes 
 - **Do** reserve rust for POST and action verbs.
 - **Do** set code, paths, identifiers and the docname in JetBrains Mono, everything else in Public Sans.
 - **Do** present next steps as headed link groups, a one-line note under each link and space between rows; keep row hairlines for records and tables.
-- **Do** keep light the default and dark an opt-in stored by the toggle.
+- **Do** use light when neither a saved choice nor a system preference is available.
 - **Do** give every interactive target at least 44px of hit area (48px for menu rows and buttons).
 
 ### Don't:

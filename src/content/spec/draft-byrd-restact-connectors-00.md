@@ -61,6 +61,16 @@ informative:
     seriesinfo:
       Internet-Draft: draft-byrd-restact-events-00
     target: https://github.com/restact/restact/blob/main/draft-byrd-restact-events-00.md
+  RESTACT-MCP:
+    title: "REST:ACT Model Context Protocol Facet"
+    author:
+      -
+        ins: N. Byrd
+        name: Nathan Byrd
+    date: 2026-11
+    seriesinfo:
+      Internet-Draft: draft-byrd-restact-mcp-00
+    target: https://github.com/restact/restact/blob/main/draft-byrd-restact-mcp-00.md
   RESTACT-OBJECTS:
     title: "REST:ACT Objects and Data"
     author:
@@ -91,37 +101,33 @@ registry.
 
 # Introduction {#connectors-introduction}
 
-An application often calls services outside the server for its users, with credentials that belong
-to them: an API key for a model provider, or a token for a ticketing system. REST:ACT {{RESTACT}}
-gives a verb no network access. A verb reaches an outside service only through a host interface
-that names the operation (the "Capability Model" section of {{RESTACT}}). This document defines
-four features for that, each optional and each advertised by its own feature token:
+A community wiki wants a "Draft translation" button. Editors can
+change the instructions sent to a language model. How can the site
+keep its API key private and limit spending?
 
-* The mediated secrets mount ({{secrets-mount}}, `secrets-management`): object paths at which a
-  credential written by a client goes to an external secrets backend. The server stores only
-  metadata there, and no path on the server returns the value.
-* The mediated outbound call ({{mediated-egress}}, `mediated-egress`): one bounded outbound HTTP
-  request that the server makes as the request's principal through a governed **connector**
-  object, placing a mounted credential into the request at the moment of sending. It belongs to
-  the server's embedding surface and defines no HTTP route.
-* Model completion ({{llm}}, `llm-connector`): the `llm` capability interface, through which a verb
-  asks a language model for one bounded, text-only completion over a connector, billed to the
-  caller against a budget that the connector's owner controls.
-* Webhook delivery ({{webhook}}, `webhook-connector`): the `webhook` capability interface, through
-  which a verb sends one signed JSON `POST` to the destination and path that a connector's owner
-  fixed, and learns only the status it was answered with.
+The {{RESTACT}} action `POST /act/wiki:translate` can ask for a
+bounded text completion ({{llm}}) through a **connector**. The
+connector's owner selects the service and sets the budget. The
+server checks permission, builds the request and bills the caller.
+The action gets the result without direct network access or the key.
 
-Each builds on the one before it. An outbound call places only credentials held in the mount, and
-a model completion or a webhook delivery is made under the rules of the outbound call, through a
-connector of kind `llm` or `webhook`. The tokens are still advertised separately;
-{{llm-discovery}} and {{webhook-discovery}} say when a server advertises `llm-connector` and
-`webhook-connector`.
+A second interface lets an action send a signed JSON webhook
+({{webhook}}). The action supplies the message. The connector's owner
+fixes the destination and path. A function cannot send a webhook, so
+opening a page cannot trigger a delivery through that function.
+For receiving signed notices, see {{RESTACT-HTTP-VERBS}}.
 
-`llm` and `webhook` are typed interfaces: each names the one operation it performs, and the server,
-not the verb, builds the request on the wire. No feature of this document gives a verb a request
-whose method, target, header fields and content are all its own. An outside service that needs a
-shape these interfaces do not offer is reached through a further typed interface under its own
-feature token, or not from a verb.
+Each interface offers one operation. A different operation requires
+its own interface and feature token. Both use a **mediated outbound
+call** ({{mediated-egress}}), a bounded HTTP request the server
+makes as the request's principal. This mechanism has no HTTP route
+of its own.
+
+A client stores a credential by calling `seal` at a **secrets mount**
+({{secrets-mount}}). The server passes the value to an external
+secrets backend and keeps only metadata at the mount path. No path
+returns the value. The server can use it to sign a webhook or insert
+it into an outbound request as it sends it.
 
 The decision records for this document are
 [ADR-0087](https://github.com/restact/restactd/blob/main/spec/decisions/0087-secrets-backend-and-mediated-mount.md),
@@ -131,17 +137,26 @@ in the reference implementation.
 
 ## Relationship to REST:ACT {#connectors-relationship}
 
-This document is a REST:ACT extension, as described in the "Extension specifications" section of
-{{RESTACT}}. The server requirements of each section bind only a server that advertises the token
-that section names: `secrets-management` for {{secrets-mount}}, `mediated-egress` for
-{{mediated-egress}}, `llm-connector` for {{llm}}, and `webhook-connector` for {{webhook}}. A requirement that also names a feature or
-mechanism of another document, such as the refusal of a path-scoped sub-token, binds a server that
-this document binds when that server also offers that feature or mechanism. A client does not assume any behavior of this document from a server
-that does not advertise its token.
+Under the "Extension specifications" section of {{RESTACT}}, the
+requirements for each feature apply only to a server advertising
+its token. A client checks for the token before relying on the
+feature. Where a rule also concerns another document's feature or
+mechanism, such as the refusal of a path-scoped sub-token, it
+applies when the server also offers that feature or mechanism.
 
-A secrets mount serves a `PUT` on a mount path by passing its `value` member to a system outside
-the server without storing it. That is extension point E7 of the "Extension specifications"
-section of {{RESTACT}}, and the object's own policy still governs the `PUT`.
+| Feature token | Requirements |
+|---|---|
+| `secrets-management` | {{secrets-mount}} |
+| `mediated-egress` | {{mediated-egress}} |
+| `llm-connector` | {{llm}}, including discovery in {{llm-discovery}} |
+| `webhook-connector` | {{webhook}}, including discovery in {{webhook-discovery}} |
+
+A secrets mount takes a secret as the input of `seal`, a verb that the server provides at every
+mount pattern (the "Resource Limits" section of {{RESTACT}}) and that passes the value to a system
+outside the server without storing it. No data-plane method on a mount path carries a secret, so
+the mount serves none under extension point E7 of the "Extension specifications" section of
+{{RESTACT}}. What {{secrets-mount}} requires of `seal` and of a `PUT` on a mount path beyond the
+rules of {{RESTACT}} are refusals, which that section lets an extension add.
 
 {::boilerplate bcp14-tagged}
 
@@ -150,27 +165,104 @@ section of {{RESTACT}}, and the object's own policy still governs the `PUT`.
 An application often holds a credential belonging to a workspace owner — an API key, a token — that
 must be governable, rotatable and auditable as a resource without ever being readable as data. A
 server MAY designate an operator-configured **mount** (a route pattern over the object grammar, e.g.
-`ws/{ws}/secrets/{name}`) at which object writes are natively **mediated**: a `PUT` carrying a
-`value` member forwards that value to an external secrets backend and persists metadata only, and no
-path on the server ever returns it.
+`ws/{ws}/secrets/{name}`) at which a secret is natively **mediated**: the `seal` verb, which the
+server provides there, forwards the value it is given to an external secrets backend and persists
+metadata only, and no path on the server ever returns it.
 
 **The reference object.** An object under the mount is an ordinary governed object in every respect
 a client can observe — it has a `$policy`, an `$owner`, lifecycle events, Problem Details — except
-that two of its members are **reserved to the mediation**: `value` is write-only and never persisted
-or returned, and `version` is mediation-owned and MUST be refused on any client write. A server MUST
-refuse a `PUT` that names `version` with `400` (`invalid-input`), and a verb's write that names
+that two of its members are **reserved to the mediation**: `value` names the secret, which only the
+`seal` verb takes and which is never persisted or returned, and `version` is mediation-owned. A
+server MUST refuse a `PUT` on a mount path that names either reserved member with `400`
+(`invalid-input`), and forwards and stores nothing; the detail of the refusal of `value` names the
+`seal` verb. A `PUT` of other members, `$policy` included, is served as on any other object. A
+server MUST refuse a verb's write that names
 either reserved member with `forbidden`, as it refuses any member it reserves at a path (the "Object
-Data Access" section of {{RESTACT-OBJECTS}}). `value` is a JSON string, and the secret is that
-string's UTF-8 octets; a server MUST refuse a `PUT` whose `value` is any other JSON type with `400`
-(`invalid-input`). A server MUST refuse a non-JSON (binary) `PUT` on a mount path, since a
+Data Access" section of {{RESTACT-OBJECTS}}). Off the mount, `value` is an ordinary member name.
+A server MUST refuse a non-JSON (binary) `PUT` on a mount path, since a
 content-addressed blob IS a persisted value. A `GET` serves metadata only. A reference MUST be
 owner-only from its creating write, so no other principal can read or resolve it for an instant.
-This applies to every creating write at a mount path, with or without `value`, on the data plane or
+This applies to every creating write at a mount path: a `PUT`, a `seal`, or a write
 from a verb. When the creating write carries no `$policy`, the server MUST give the reference an
 owner-only one. When it carries a `$policy` broader than owner-only, the server MUST refuse it with
 `400` (`invalid-input`) and create nothing. A `$policy` is owner-only when each of `read`, `write`
 and `delete` admits only the owner, an omitted action taking its default from {{RESTACT}}. The owner
 shares a reference after birth with an ordinary `$policy` write.
+
+**The `seal` verb.** A server MUST provide the verb `seal` at every mount pattern. It is an action
+(the "Verb invocation (the bare verb)" section of {{RESTACT}}) and a server-provided verb (the
+"Resource Limits" section of {{RESTACT}}). A client writes or rotates a secret by invoking it on
+the reference's path, with one of these inputs:
+
+~~~
+POST /act/<mount path>:seal
+
+{"value":"sk-…"}                  create or rotate
+{"value":"sk-…","ifVersion":"3"}  rotate only at version 3
+{"value":"sk-…","ifVersion":"0"}  only if no value has ever been set
+~~~
+
+The input is a JSON object. `value` is REQUIRED and is a JSON string; the secret is that string's
+UTF-8 octets. `ifVersion` is OPTIONAL and is a JSON string. A server MUST refuse an input that is
+not such an object, or that has any other member, with `400` (`invalid-input`). A successful
+`seal` forwards the value to the backend and stores metadata only. It gives the reference a new
+`version`, creates the reference where the path holds none, with the owner-only `$policy` above,
+and fires the lifecycle events that a write of the reference fires. The server answers `200` with
+`{"version":"<new version>"}`.
+
+**Conditional `seal`.** `seal` is an action, so a server refuses one that carries `If-Match` or
+`If-None-Match` with `400`, as it does for every action (the "Consistency" section of {{RESTACT}}).
+`ifVersion` takes their place. The server compares it with the reference's `version`, and `"0"`
+matches a path that holds no reference and a reference that has no `version`. On a mismatch the
+server MUST answer `412` (`precondition-failed`) and MUST NOT forward the value. The comparison and
+the write MUST be one atomic step. A `seal` that carries `ifVersion` from a caller who may write
+the reference and may not read it fails with `412` without the comparison, as a `set-at-if` from
+such a caller does (the "Refusing a caller who may not read" section of {{RESTACT-OBJECTS}}).
+(Informative: `version` is compared and not the entity tag, because the tag also changes on a
+`$policy` write, so sharing a reference would fail a pending rotation.)
+
+**Who may call `seal`.** A server MUST admit a call of `seal` for exactly the callers, each with the
+credential it presents, that it would admit for a `PUT` writing a member of the reference, or
+creating the reference where the path holds none. It decides this from the reference's own
+effective policy and the rules for creating an object, and never from an `execute` policy alone. A
+path-scoped sub-token gets what it gets for a write of the path, and a delegated token is refused
+`403` (`delegation-bound`) (the "Path-scoped sub-tokens (OPTIONAL, feature `path-scoped-tokens`)"
+and "Delegated tokens (OPTIONAL, feature `delegated-tokens`)" sections of {{RESTACT-DELEGATION}}).
+
+**The value is held nowhere.** A server MUST refuse a call of `seal` on a mount path, before it reads
+the value into any stored record, when the request:
+
+* asks for an asynchronous answer (the "Asynchronous Operations" section of {{RESTACT}}), with `400`
+  (`invalid-input`);
+* carries `Idempotency-Key` (the "Verb invocation (the bare verb)" section of {{RESTACT}}), with
+  `400` (`invalid-input`);
+* carries a query parameter, whatever its name, with `400` (`invalid-input`);
+* comes from another verb through composition (the "Composition" section of {{RESTACT}}) or from a
+  lifecycle hook (the "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}), with `403`
+  (`forbidden`);
+* comes from a schedule or an event trigger (the same section of {{RESTACT-EVENTS}}); or
+* comes through the MCP facet (the "Model Context Protocol Facet (OPTIONAL, feature `mcp-facet`)"
+  section of {{RESTACT-MCP}}), with a tool error carrying a `403` (`forbidden`) problem.
+
+A composed call that the "Composition" section of {{RESTACT}} refuses as undeclared or as a side
+effect keeps the code that section gives it, and one past that section's bounds MAY keep it.
+
+The server MUST decide the refusal of a query parameter without looking at the reference, so a caller
+who may not read it gets the same `400` whether or not it exists. A refusal that depends only on the
+request and its credential, such as that of an anonymous caller, a delegated token, a path-scoped
+sub-token or a write scope, MAY come first.
+
+The input of `seal` MUST NOT appear in a log, an operation record, the idempotency ledger, an
+event or an audit record.
+
+**The name is the server's.** While a server advertises `secrets-management`, the verb name `seal`
+means only the verb above, at every path. The server MUST refuse every deployment of a verb named
+`seal`, at a mount pattern or anywhere else. It MUST refuse a call of `seal` on a path that is not a
+mount path with `404` (`not-found`), before it reads the input into any stored record, and MUST NOT
+give the input to any verb, including one deployed under that name before the server advertised the
+token. The owner of such a verb can still remove it.
+A secret sent to a mistyped path therefore reaches no deployed code. A server that does not advertise
+the token does not reserve the name.
 
 **No accessor dispatch.** The server serves every data-plane request on a mount path itself, and a
 server MUST NOT dispatch such a request to an accessor verb (the "Active Properties (Accessor
@@ -178,23 +270,29 @@ Verbs)" section of {{RESTACT-OBJECTS}}), wherever the accessor is deployed: it w
 another principal may have deployed on the request's body, `value` included, and its answer would
 stand in for the server's own. A server MUST NOT give a mount path's `value` to a verb in any other
 way either, and a lifecycle hook's input and an event's payload never carry it (the "Events,
-Triggers, and Scheduling" section of {{RESTACT-EVENTS}}). A request that names a verb, such as `POST
-…:update`, is an ordinary invocation, which the mediation does not serve: its body is the named
-verb's input, so a client sends a `value` only in a `PUT` of the path.
+Triggers, and Scheduling" section of {{RESTACT-EVENTS}}). A request that names any other verb, such
+as `POST …:update`, is an ordinary invocation, which the mediation does not serve: its body is the
+named verb's input, so a client sends a `value` only to `seal`.
 
-**Failure.** When the backend cannot be reached, the server MUST refuse with `503` (`restact_code`
+**Failure.** When the backend cannot be reached, the server MUST refuse the `seal` with `503` (`restact_code`
 `unavailable`, which the "Errors" section of {{RESTACT}} registers) and MUST NOT fall back to
 storing the value.
 
-**`null` members.** On a mount path the reserved members keep their rules: a server MUST refuse
-`"value": null` with `400` (`invalid-input`), `version` stays refused on every client write, `null`
-included, and a server MUST refuse a `PUT` that carries `value` together with a `null` member. On a
+**`null` members.** On a mount path the reserved members keep their rules: a server MUST refuse a
+`PUT` that names `value` or `version` with `400` (`invalid-input`) whatever the member holds, `null`
+included, and whatever other members the `PUT` carries. On a
 server that also advertises `put-null-removes`, a `"$policy": null` member on a mount path would
 leave a reference without the policy it must carry, so the server refuses it with `422`
 (`invalid-input`) instead of removing the policy.
 
 **Discovery.** A server supporting this profile MUST advertise `secrets-management`; absent it, a
-client MUST NOT assume a mount exists, and MUST treat a `value` member as ordinary data.
+client MUST NOT assume a mount exists. A server lists `seal` in the `verbs` array of its discovery
+document as it lists any verb (the "Discovery" section of {{RESTACT}}), with the mount pattern as
+the entry's `route`. That entry is how a client learns where the mount is. It is listed to a caller
+who could call the verb, and so never to the anonymous principal. This document defines no member
+of the `service` object that names a mount. On a server that does not advertise the token, a
+`POST …:seal` is an ordinary invocation: it is refused where no verb is deployed under that name, and
+otherwise its body is that verb's input.
 
 # The mediated outbound call (OPTIONAL, feature `mediated-egress`) {#mediated-egress}
 
@@ -326,17 +424,22 @@ request or response on the wire, and never the credential. The interface has one
   text-only completion. The request carries `connector` (the connector's object path), an optional
   `system` prompt, `messages` (each a `role`, `user` or `assistant`, and a string `content`), and
   an optional `model`, `max-output-tokens` and `temperature`. The completion carries the model's
-  `text`; a `stop-reason` normalized to `end`, `max-tokens`, `stop-sequence` or `other`; the `model`
+  `text`; a boolean `dropped-content`;
+  a `stop-reason` normalized to `end`, `max-tokens`, `stop-sequence` or `other`; the `model`
   the provider reports having used; and `usage`: input, output and cache-read token counts, an
   optional `estimated-usd-micros`, and the `meter-tier` that produced them ({{llm-budget}}).
 
 A server MUST pass a finite `temperature` to the provider as given and never drop it silently.
 
+A server MUST set `dropped-content` to true when it left a non-text block of the provider's response
+out of `text`, and to false otherwise.
+
 Every refusal is an `invocation-error` carrying a stable code ({{llm-discovery}}), never a trap, so
 a verb can degrade.
 
-The capability is gated the same way as composition and object-data access: a server links it only
-for a component that imports it, a deployment MAY withhold it from a verb that declares it
+The capability is gated: a server links it only for a component that imports it, a verb holds it
+only when its deployment grants it with the flag `llm=allow`, an omitted flag withholding it as
+`llm=deny` does
 (the "Verb declaration (deployment profile)" section of {{RESTACT}}), and it is attenuated down a composition tree, so a called verb never holds it when
 its caller's frame does not (the "Composition" section of {{RESTACT}}). A call from a verb that does not hold it is refused
 with `forbidden`.
@@ -642,7 +745,7 @@ and by the connector's owner. Every refusal is an `invocation-error` carrying a 
 ({{webhook-discovery}}), never a trap.
 
 The capability is gated as `llm` is ({{llm}}): a server links it only for a component that imports
-it, a deployment MAY withhold it from a verb that declares it with the grant flag `webhook=deny`
+it, a verb holds it only when its deployment grants it with the flag `webhook=allow`
 (the "Verb declaration (deployment profile)" section of {{RESTACT}}), and it is attenuated down a
 composition tree. A call from a verb that does not hold it is refused with `forbidden`.
 
@@ -768,9 +871,18 @@ and the owner of a connector or a mount.
   admits, at an address that passes the range check unless the operator has explicitly acknowledged
   that destination as a deterministic test harness, without following a redirect ({{mediated-egress}}). Holding `read` on a connector lets a caller have the server splice the
   owner's credential into a call; it never lets the caller see the credential.
-* A value written to a mount path goes to the secrets backend and is never persisted or returned,
-  and no verb receives it: no accessor serves a mount path, and no hook input or event payload
-  carries it ({{secrets-mount}}). The server refuses a call through a connector whose own `$policy`
+* A secret travels only as the input of `seal`, which the server provides at a mount path and
+  nowhere else; a `PUT` on a mount path cannot carry one. A server that advertises
+  `secrets-management` reserves the name, so a `seal` that misses the mount reaches no verb. That
+  does not cover a server without the token, where anyone who may deploy can own a verb named `seal`,
+  so a client checks for the token before it sends a secret. Nor does it cover a request that names
+  another verb by mistake: that verb receives the body. The value goes to the secrets backend and is
+  never persisted or returned, and no verb receives it: no accessor serves a mount path, no hook input or event payload
+  carries it, and no verb, hook, schedule or event trigger can call `seal`. The server keeps the
+  input in no log, operation record, idempotency ledger, event or audit record ({{secrets-mount}}).
+  The MCP facet neither lists nor calls `seal`, but a server cannot tell a third-party MCP wrapper
+  that calls it over plain HTTP from any other client, so that rule does not keep a secret out of
+  a model's context where such a wrapper is in use. The server refuses a call through a connector whose own `$policy`
   does not limit `write` and `delete` to its owner, and refuses to use a budget `state` whose own
   `$policy` does not, since those objects decide where a credential goes and how much may be spent
   ({{mediated-egress}}, {{llm-budget}}).

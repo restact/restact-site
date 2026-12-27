@@ -14,5 +14,7 @@
   "build": { "command": "pnpm run build" },
   // Serve dist/404.html (the built src/pages/404.astro) with status 404 for any path that is not a
   // file. Without this, assets default to "none" and an unknown path gets a bare 404.
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // `wrangler preview`, which builds the preview of a pull request, refuses to run without this block.
+  "previews": {}
 }

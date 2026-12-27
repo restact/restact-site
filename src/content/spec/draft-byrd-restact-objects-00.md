@@ -81,73 +81,72 @@ informative:
 
 --- abstract
 
-This document specifies an optional extension to REST:ACT, the protocol for invoking sandboxed
-verbs over HTTP. It defines what a server may do with the data stored at an object path beyond
-reading and writing it whole. A client can list and query the objects under a path and remove a single
-property. An object can declare how each of its properties is stored and who may
-read or change it. An object's
-policy can be inherited from an ancestor, and an object can own the verbs bound to it. A verb can
-read and write object data through the `object` capability, and an accessor verb can serve the data
-plane for its object. The document also defines deployment history, rollback and conditional
-requests on verb management, and a JSON:API representation. A server advertises each feature with
-its own token.
+REST:ACT lets clients invoke server-side programs called verbs over
+HTTP. This extension defines how a verb can read or change stored data
+and how a server can use a verb to handle requests for that data.
+
+It also defines object listings and queries, property storage and
+access controls, policy inheritance, object binding, binary values
+and a JSON:API representation. Clients can use conditional requests
+to protect concurrent edits and deployment history to restore earlier
+code. Servers advertise these optional features individually.
 
 --- middle
 
 # Introduction {#objects-introduction}
 
-REST:ACT {{RESTACT}} lets a server store data at an object path and serve it with the ordinary HTTP
-methods: `GET` reads the object, `PUT` writes it, and `DELETE` removes it, each gated by the
-object's `$policy`. That is enough for a server that keeps object data.
-This document defines the optional features that build on it:
+A library member renews a loan. The next time the member checks
+the due date, the new date appears.
 
-* the object collection listing and its query parameters ({{object-listing}});
-* the `strict` object-binding mode, under which an object owns the verbs bound to it, and the rule
-  that guards creating an object below another principal's ({{object-binding}});
-* policy inherited from a governing ancestor, and governed creation
-  ({{object-policy-inheritance}});
-* a JSON:API representation ({{optional-json-api-representation}});
-* deployment history and rollback of a verb's code ({{verb-history}}), and conditional requests on
-  verb management ({{verb-conditional}});
-* the `object` capability, through which a verb reads and writes object data
-  ({{object-data}}), and sealed subject values, which a verb reads only in pairwise form
-  ({{sealed-subjects}});
-* accessor verbs, which serve data-plane methods for an object ({{active-properties}});
-* declared data properties, and the removal of a property by a `null` member of a `PUT`
-  ({{data-properties}}).
+~~~
+GET  /act/loans/42:due    June 4
+POST /act/loans/42:renew
+GET  /act/loans/42:due    June 18
+~~~
 
-Each is optional, and a server advertises each one it implements with its own feature token
-({{objects-relationship}}).
+Both {{RESTACT}} verbs use the `dueDate` property of `loans/42`.
+The `due` function reads it. The `renew` action checks eligibility
+and updates it. The `object` interface ({{object-data}}) gives both
+verbs access to the same data, subject to grants and policy.
+
+A librarian can also change how `due` formats dates. This extension
+lets an editor detect a concurrent edit ({{verb-conditional}}) or
+restore earlier code ({{verb-history}}). Restoring the old format
+leaves the new due date in place.
 
 ## Relationship to REST:ACT {#objects-relationship}
 
-This document is a REST:ACT extension, as described in the "Extension specifications" section of
-{{RESTACT}}. The server requirements of each section bind only a server that advertises a token
-that section names, as listed here. A requirement that also names a feature or mechanism of another document, such as a lifecycle hook
-or a delegated credential, binds a server that this document binds when that server also offers
-that feature or mechanism. A server
-that offers a feature with a token advertises the token, and a requirement on a mechanism no token
-covers, such as a lifecycle hook outside the data-plane CRUD subset, binds every server that offers
-the mechanism (the "Extension specifications" section of {{RESTACT}}). A client does not assume any
-behavior of this document from a server that does not advertise its token. A requirement this
-document places on a client, or on the author of a verb, binds every client or verb author that
-uses the feature or mechanism the requirement concerns. The token `object-set-invoker` is
-registered and reserved for a later amendment ({{object-data}}); no server advertises it yet.
+The "Extension specifications" section of {{RESTACT}} governs which
+requirements apply.
+
+* **Servers.** A server advertises each feature it offers that has a
+  token. A section's server requirements apply only to servers that
+  advertise a token the section names, as listed below. If a requirement
+  also depends on a feature or mechanism from another document, such as
+  a delegated credential, it applies when the server also offers that
+  feature or mechanism. A requirement on a mechanism with no token,
+  such as a lifecycle hook outside the data-plane CRUD subset, applies
+  to every server offering that mechanism.
+* **Clients and verb authors.** A client does not assume support for
+  a feature whose token is absent. Requirements on clients or verb
+  authors apply to everyone in that role using the feature or mechanism
+  concerned.
 
 | Feature tokens | Section |
 |---|---|
 | `object-listing`, `object-query`, `object-listing-prefix` | {{object-listing}} |
 | `object-binding`, `ancestor-creation-guard` | {{object-binding}} |
+| `delete-refuse-cascade` | {{object-binding}} |
 | `object-policy-inheritance`, `governed-creation` | {{object-policy-inheritance}} |
 | `jsonapi` | {{optional-json-api-representation}} |
 | `verb-history` | {{verb-history}} |
 | `verb-conditional-requests` | {{verb-conditional}} |
-| `object-data-access`, `object-data-read`, `object-cas`, `verb-object-query`, `object-self-path`, `object-remove`, `object-set-subject`, `object-binary`, `object-binary-write` | {{object-data}} |
+| `object-data-access`, `object-data-read`, `object-cas`, `verb-object-query`, `object-self-path`, `object-remove`, `object-delete`, `object-set-subject`, `object-binary`, `object-binary-write` | {{object-data}} |
 | `sealed-subjects` | {{sealed-subjects}} |
 | `active-properties`, `set-list-accessors`, `bare-path-accessor-dispatch` | {{active-properties}} |
 | `data-properties`, `property-inheritance`, `property-defaults`, `put-null-removes` | {{data-properties}} |
 | `binary-values` | {{binary-values}} |
-| `object-set-invoker` | none: reserved for a later amendment |
+| `object-set-invoker` | Registered and reserved. No server advertises it yet. |
 
 Most of these features only add requirements. Four of their tokens change a rule of {{RESTACT}},
 each at the extension point that the "Extension specifications" section of {{RESTACT}} names for it, and
@@ -169,7 +168,7 @@ extension sets on the credential. Such bounds only narrow what the credential ma
 
 A server MAY support enumerating the objects that have stored data. When it does, it advertises the
 `object-listing` token (distinct from the `data-plane` token for the object data plane itself) and
-answers `GET` at the API root (`/v1`) with a JSON object whose `objects` member lists each
+answers `GET` at the API root (`/act`, the "API root" section of {{RESTACT}}) with a JSON object whose `objects` member lists each
 client-addressable object the caller may read, as `{ "path", "properties" }` entries (`properties`
 is the count of caller-readable members). The listing MUST be filtered by the same per-property read
 authorization as `GET` on the object itself, so it never reveals an object — or a property count —
@@ -186,28 +185,40 @@ read, on an anonymous, public-read deployment it is anonymously enumerable (as t
 is); a server exposing it to untrusted callers SHOULD require authentication and apply rate limiting.
 
 A server that advertises the `object-query` token MAY further accept a `filter` parameter
-({{AIP160}}) and a `read_mask` parameter ({{AIP161}}) on the listing. The `filter` restricts the
+({{AIP160}}) and a `readMask` parameter ({{AIP161}}) on the listing. The `filter` restricts the
 result to objects matching the expression — at minimum a single `key=value` property equality — and
 a `key=value` literal matches a stored string byte-for-byte, and any other stored value whose canonical
 form {{RFC8785}} equals the literal parsed as JSON (so `n=3` matches `"3"` and `3`).
-`read_mask` is a comma-separated set of property names whose values are projected into a `values`
+`readMask` is a comma-separated set of property names whose values are projected into a `values`
 member on each entry. Both MUST operate over only the caller-readable members: a property the caller
-cannot read MUST NOT match a `filter` and MUST NOT be projected by `read_mask`, so neither parameter
+cannot read MUST NOT match a `filter` and MUST NOT be projected by `readMask`, so neither parameter
 reveals a value the caller could not already read with `GET` on the object. A malformed `filter`
 SHOULD be rejected with a `400` problem (`invalid-filter`) rather than answered with an empty
-result. The field mask is spelled `read_mask` on this listing, not the `readMask` of the
-"Collections: Listing, Pagination, Filtering, Field Masks" section of {{RESTACT}}.
+result.
+
+The field mask has two spellings on this listing. `readMask` is the preferred one, the spelling of
+the "Collections: Listing, Pagination, Filtering, Field Masks" section of {{RESTACT}}, and a client
+SHOULD send it. `read_mask` is an alias with the same meaning, kept for clients written before
+`readMask` was accepted here. A server that accepts either MUST accept both. A request MAY carry
+both when their decoded values are identical, and is then treated as carrying one; a server MUST
+reject with a `400` problem (`invalid-input`) a request that carries both with values that differ,
+and MUST NOT let either one win.
 
 A server that advertises the `object-listing-prefix` token accepts a `prefix` parameter on the
 listing. Its value, decoded as `application/x-www-form-urlencoded` (so `+` is a space and `%2B` a
 literal `+`), is either empty, which is the same as no `prefix`, or ends in `/`. The server MUST then
 list only objects whose path begins with that value, compared code point by code point,
 case-sensitive and with no normalization: `ws/1/` lists every object below `ws/1` and not `ws/1`
-itself. The prefix only narrows the listing; authorization, `filter`, `read_mask`, pagination and
-any page-size limit apply exactly as without it. A server MUST reject with a `400` problem
+itself. The prefix only narrows the listing; authorization, `filter`, `readMask`, pagination and
+any page-size limit apply exactly as without it. A server first removes one leading `/` from the
+value (the "API root" section of {{RESTACT}}), so `/ws/1/` is the prefix `ws/1/` and `/` alone is
+the empty prefix. A server MUST reject with a `400` problem
 (`invalid-input`) a non-empty prefix that does not end in `/`, and a prefix that no object path can
-begin with: one that begins with `/`, contains `//`, or has a segment beginning with `@`. It MAY
-reject a prefix holding a character it cannot store in the same way. The trailing `/` keeps a timed
+begin with: one that still begins with `/`, contains `//`, or has a segment beginning with `@`. It MAY
+reject a prefix holding a character it cannot store in the same way. A prefix is judged by its form and
+never by its length: a server that limits the length of an object path MUST NOT reject a prefix as
+longer than that limit, and the listing under such a prefix is empty. A limit on the size of the whole
+request still applies. The trailing `/` keeps a timed
 probe to whole path segments ({{objects-security}}). A `pageToken` is bound to the prefix it was issued
 under, and the server MUST reject it with a `400` problem (`invalid-input`) when it arrives with a
 different prefix or none. A server that does not advertise the token may ignore the parameter, so a
@@ -307,7 +318,56 @@ remove anything) unless the caller is authorized to delete *every* verb the casc
 same authority a direct `DELETE /obj:verb/code` requires — so the cascade can never remove a verb the
 caller could not have removed directly. The same `DELETE` also removes every definition whose
 binding path's deepest concrete ancestor is the deleted object, under the same fail-closed precheck.
-Removing a verb (`DELETE /obj:verb/code`) never deletes the object in any mode.
+Removing a verb (`DELETE /obj:verb/code`) never deletes the object in any mode. In every mode, on a
+server that advertises `object-policy-inheritance`, the `DELETE` of a governing anchor is subject
+to the further rule of {{object-policy-inheritance}}.
+
+**Verbs that lend authority or see the originator.** Under `strict`, a `DELETE` on an object MUST
+NOT remove a verb that runs as its owner (the "Execution identity" section of {{RESTACT}}) or a verb
+with the invoker grant where supported (the "Caller Identity" section of {{RESTACT}}), including one
+deployed while the request is processed. While the cascade would remove such a verb, the server MUST
+refuse the `DELETE` with `409` (`object-binding`), removing nothing. Who owns the verb makes no
+difference. A client deletes each such verb first (`DELETE /obj:verb/code`) and then the object, with
+which the remaining verbs are removed as before.
+
+The server evaluates this rule after every other check that would refuse the `DELETE`, except the
+`governing-anchor` rule of {{object-policy-inheritance}}, so the refusal reaches only a caller
+authorized to remove every verb the cascade would remove. The problem MUST carry the extension member
+`restact_blocking_verbs`, a JSON array of strings: the definition path of each verb that blocks the
+`DELETE`, as the discovery document writes it. A server MAY limit the number of entries to a bound
+that it documents. The bound MUST be at least one, and an array of that length may be incomplete. The
+refusal SHOULD state that resubmitting the request unchanged will not succeed. This document defines
+the member for this refusal and for that of `_cascade=refuse` below only.
+
+~~~json
+{ "status": 409, "restact_code": "object-binding",
+  "restact_blocking_verbs": [ "notes/{id}:archive", "notes:purge" ] }
+~~~
+
+**Refusing the cascade (OPTIONAL, feature `delete-refuse-cascade`).** A client can ask that a
+`DELETE` remove no verb, for example because the person it acts for may delete data and not code:
+
+~~~
+DELETE /act/notes/42?_cascade=refuse
+~~~
+
+A server that advertises the token accepts the query parameter `_cascade` on the `DELETE` of an
+object, with the value `refuse`. While that `DELETE` would remove any verb, including one deployed
+while the request is processed, the server MUST refuse it with `409` (`object-binding`), removing
+nothing. The refusal is evaluated where the rule above is and carries `restact_blocking_verbs` in the
+same way, listing any verb the cascade would remove. The parameter changes no answer that is decided
+before this refusal: a caller whose `DELETE` is refused by an earlier check gets the same refusal with
+it.
+
+Under `implicit` a `DELETE` removes no verb, so the parameter has no effect there. The same holds for a
+`DELETE` served by a deployed accessor, whose own delete never removes a verb ({{object-data}}); the
+accessor does not receive the parameter.
+
+A server MUST refuse any other value, and a request that carries the parameter with two different
+values, with `400` (`invalid-input`) and a detail that names the parameter. A server that does not
+advertise the token refuses the parameter as one it does not recognize (the "Object data (the
+noun)" section of {{RESTACT}}). A client MUST NOT rely on that refusal, since the `DELETE` it guards
+cannot be undone: it checks the token first.
 
 The mode governs **deployment and deletion** only; it does not change **invocation**. A deployed verb
 is still invoked on any concrete object the resolution rules (the "Verb Resolution and Inheritance" section of {{RESTACT}}) match — including an
@@ -334,16 +394,47 @@ Two rules protect the tree: **creation** — a first write that would create a n
 governing anchor MUST be admitted by the anchor's `write` policy before first-writer-owns assigns
 `$owner` (a denied create behaves as not-found when the creator also cannot read the location, else
 as forbidden); and **descendant-policy management** — writing a descendant's own `$policy` (including
-the `{}` opt-out) under a governing anchor is a **manage** act that MUST require the anchor's owner,
+the `{}` opt-out, and including a descendant that is itself a governing anchor) under a governing anchor is a **manage** act that MUST require the anchor's owner,
 in place of the descendant's own (the "Native representation" section of {{RESTACT}}). Creating an object is also subject to the ancestor-creation rule
 ({{object-binding}}). An object's own declared-member ACLs, and the rule that ownership is fixed
 (the "Ownership is fixed" section of {{RESTACT}}), are unchanged by inheritance. When the feature is enabled, `?meta=policy` gains an additive
 `source` member — `"self"`, `"default"`, or the governing anchor's path — reporting where the
 effective policy came from; the `raw=1` view is unchanged (the object's own stored record, including
-an `inherit` marker if present). An object's entity tag covers only its own stored `$policy` (the
+an `inherit` marker if present). Under this feature the access read of {{RESTACT}} (`?meta=access`, feature `object-access-read`) reflects the governing anchor's policy and does not name the anchor. An object's entity tag covers only its own stored `$policy` (the
 "Consistency" section of {{RESTACT}}): changing a governing anchor's policy changes the anchor's tag
 and not the tags of the descendants it governs, so a client that rewrites a descendant's policy from
 its inherited view cannot make that write conditional on the anchor's.
+
+**Deleting a governing anchor.** Deleting a governing anchor removes the policy it supplies, as
+removing its `$policy` does ({{data-properties}}): each descendant that stores no `$policy` of its
+own and has no nearer governing anchor would fall to the next governing anchor above it or to the
+omitted-policy defaults, which are `read: [public]`. Two rules therefore govern a `DELETE` of an
+object whose stored `$policy` is a governing anchor. First, the delete needs, in addition to the
+`delete` policy, exactly the authority that writing that object's `$policy` needs there; a caller
+without it is refused as a caller the `delete` policy refuses is (`403`, or the non-reader answer
+of {{objects-non-reader}}), whether or not the anchor has descendants. Second, a server MUST refuse
+the delete with `409` (`governing-anchor`), removing nothing, while any object exists below the
+anchor whose effective policy the anchor supplies, that is, one that stores no `$policy` of its own
+and has no nearer governing anchor. A descendant that stores its own `$policy`, or that a nearer
+governing anchor governs, does not block the delete. The server evaluates the second rule after
+every other check that would refuse the delete (authentication, both authorities above, the
+authority over the verbs a cascading delete would remove, and the refusal of a cascade that would
+remove a verb that runs as its owner or has the invoker grant, or any verb where the request carries
+`_cascade=refuse`, {{object-binding}}); a delete refused for another reason receives that refusal,
+so the `409` reaches only a caller who would otherwise have been allowed. The refusal MUST NOT
+identify a descendant, and SHOULD state that resubmitting the request unchanged will not succeed. A
+server MAY bound the work it spends on this check. A delete whose check reaches the bound is refused
+as if such a descendant existed, and the refusal's status, code and detail MUST NOT reveal which of
+the two occurred. A server SHOULD make the check and the removal one step, so that an object created
+below the anchor in between is not left ungoverned. An owner who means to remove the anchor first
+deletes the descendants it governs, gives them policies of their own, or removes the anchor's policy
+or its `inherit` marker with a `$policy` write, which the owner's authority already covers; an
+object whose stored `$policy` is no longer a governing anchor is deleted under the `delete` policy
+alone. The rule applies to every interface that can delete an object, including a deletion a verb
+performs where an advertised feature lets a verb delete one (`object-delete`, {{object-data}}), for
+which the authority is that of the principal the deletion runs as. Where a `delete` accessor serves
+the `DELETE` ({{active-properties}}), the accessor's policy governs the method, and any deletion of
+the object that follows is subject to this rule.
 
 **Governed creation (OPTIONAL, feature `governed-creation`).** The creation rule above governs only
 paths a governing anchor reaches; where none does, first-writer-owns applies and the omitted-policy
@@ -375,75 +466,86 @@ extension-member mechanism, as `:` is reserved by {{RESTACT}} as the verb separa
 
 # Deployment history and rollback (OPTIONAL, feature `verb-history`) {#verb-history}
 
-This profile adds two properties to a verb (the "Verb properties (the program itself)" section of
-{{RESTACT}}):
+A rollback restores a verb's code. The object's data and the verb's
+current access policy stay in place.
+
+A server MAY offer this OPTIONAL profile by advertising `verb-history` (the "Discovery"
+section of {{RESTACT}}). It adds two verb properties (the "Verb properties
+(the program itself)" section of {{RESTACT}}).
 
 ~~~
-GET    /obj:verb/history    read deployment history
-POST   /obj:verb/rollback   roll code back to a prior deployment
+GET  /act/loans/42:due/history   Find an earlier version
+POST /act/loans/42:due/rollback  Restore its code
 ~~~
 
-Because every code replacement (the "Verb properties (the program itself)" section of {{RESTACT}}) simply overwrites a verb's registration, an
-implementation that retains no further record makes a bad redeploy unrecoverable in place and
-attributes no deployer identity distinct from the (possibly unchanged) owner. A server MAY support
-this OPTIONAL profile, advertised via the `verb-history` feature token (the "Discovery" section of {{RESTACT}}), to make
-deployment reversible without a client round-trip of code bytes.
+**Reading history.** For each verb registration the server MUST keep a bounded
+history of superseded deployments, newest first, and MUST expose it through
+`GET …:verb/history`. The verb's `write` action governs access (the "Authorization
+and Identity" section of {{RESTACT}}). A caller with only `execute` permission
+MUST NOT see the history. The response MUST NOT include code bytes.
 
-**History.** A server supporting this profile MUST maintain, per verb registration, a bounded,
-newest-first history of the deployments a code replacement has SUPERSEDED, and MUST expose it via
-`GET …:verb/history`. Each entry MUST identify the superseded version's full **hash triple** — the
-executable's content address, and, for a source-language verb (the "Verb code: source and executable" section of {{RESTACT}}), the source's content
-address together with its media type — and SHOULD additionally record the deployer's identity, when
-the code landed, and when it was superseded. A history entry MUST NOT be pushed when a property
-write does not change the effective hash triple (for example, a policy-only replacement of
-`policy`): pushing on every unrelated write would make the history record cost unbounded in the
-number of touches rather than the number of code changes. The response MUST NOT include the code's
-bytes; access is governed by the verb's `write` action (the "Authorization and Identity" section of {{RESTACT}}), since a principal entitled to
-replace the code is already entitled to see its lineage, while a principal that may merely `execute`
-the verb MUST NOT. A server MAY bound the retained history to a fixed depth per registration,
-discarding the oldest entries first, and MUST document that bound.
+The response is a JSON object describing the current version. Its
+`history` array contains one object per earlier version retained. Each entry MUST identify the
+superseded version by its full **hash triple**. Both the top-level object and
+each entry use the same fields.
 
-The `history` response is a JSON object. Its members `sha256`, `sourceSha256` and
-`sourceMediaType` give the current version's hash triple, and its `history` member is the array
-of entries, newest first. An entry is a JSON object whose `sha256` is the executable's content
-address and, for a source-language verb, whose `sourceSha256` and `sourceMediaType` are the
-source's content address and media type. For a verb with no source, the response and each entry
-omit both members. A content address is the SHA-256 digest of the bytes, written as 64 lowercase
-hexadecimal digits. An entry MAY carry
-`kind` (`function` or `action`), `deployedBy` (the deployer's subject) and `supersededAtUnix` (when
-it was superseded, in seconds since the Unix epoch), and the object MAY carry `kind`,
-`deployedBy` and `codeDeployedAtUnix` for the current version. A client ignores a member it does
-not recognize.
+| Field | Identifies | When present |
+|-------|------------|--------------|
+| `sha256` | Executable | Always |
+| `sourceSha256` | Source | Only for a verb with source |
+| `sourceMediaType` | Source media type | Only for a verb with source |
 
-**Rollback.** A server supporting this profile SHOULD expose `POST …:verb/rollback` to rebind a
-verb's code to a version named in its own history. The request body MUST supply an **expected echo**
-of the target entry's full hash triple: a JSON object holding the entry's `sha256` and, exactly
-when the entry has them, its `sourceSha256` and `sourceMediaType`, with the values the `history`
-response gave. The server MUST refuse the request (`409`) if no entry in
-the CURRENT history matches the echo exactly — a stale echo (superseded again since the client last
-read `history`, or naming an entry evicted by the retention bound) MUST be refused rather than
-silently applied to a different version, so a concurrent redeploy cannot be raced into a rollback the
-client did not intend. A rollback of a **wasm** verb rebinds `code` to the named executable
-directly. A rollback of a **source-language** verb MUST re-run source deployment (the "Verb code: source and executable" section of {{RESTACT}})
-against the server's CURRENT runtime registered for the entry's source media type, using the
-entry's stored source — it MUST NOT reinstate whatever runtime component was current when that
-source was originally deployed, since a source-language verb's semantic identity is its source, and
-the runtime is host-provided infrastructure a server may have since upgraded. If either the target
-executable or source cannot be retrieved, the server MUST fail the request rather than silently no-op.
-Because a rollback IS a code replacement, it is authorized identically to `PUT …:verb/code`
-(the "Verb properties (the program itself)" section of {{RESTACT}}) — including the runs-as-owner and, where supported, invoker-grant
-(the "Caller Identity" section of {{RESTACT}}) restriction to the owner, and the lifecycle-hook restriction to the
-owner (the "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}) — except that, under the `strict` object-binding mode
-({{object-binding}}), a server MUST exempt rollback from that mode's ancestor-ownership
-requirement, since a rollback can only rebind code to a hash triple already recorded in the
-route's own history, named by an exact expected echo, and therefore never introduces code the
-caller was not already authorized to install. That exemption does not reach the rule of the "Verbs
-at Root Scope" section of {{RESTACT}}: a rollback still chooses which recorded version runs, so on
-a server with authentication configured its `403` (`forbidden`) refuses a rollback of a verb at
-root scope by a caller who is not an operator subject, whatever the history holds. A rollback MUST
-itself push the ROLLED-BACK-FROM version into history, so that rolling forward again is simply
-another rollback. A rollback MUST NOT change the verb's owner or policy, and MUST NOT accept
-parameters that would.
+The two source fields appear together for a source-language verb and are
+omitted for a verb with no source. Each content address is the SHA-256 digest
+of the corresponding bytes in 64 lowercase hexadecimal digits.
+
+An entry SHOULD also record who deployed the code, when it was deployed
+and when it was superseded. It MAY carry `kind` (`function` or `action`),
+`deployedBy` (the deployer's subject) and `supersededAtUnix`. The top-level
+object MAY carry `kind`, `deployedBy` and `codeDeployedAtUnix` for the current
+version. Times are in seconds since the Unix epoch. Clients ignore unknown members.
+
+A property write that leaves the hash triple unchanged, such as a policy edit,
+MUST NOT add an entry. The server MAY limit history to a fixed depth per
+registration, dropping the oldest entries first, and MUST document the bound.
+
+**Choosing a version.** A server supporting this profile SHOULD expose
+`POST …:verb/rollback`. Two checks serve different purposes.
+
+* **Which version to restore?** The request body MUST be a JSON object
+  repeating the selected entry's full hash triple (the **expected echo**).
+  Copy `sha256` and, exactly when present, `sourceSha256` and `sourceMediaType`.
+  The server MUST match these values exactly against this registration's
+  current history. If no entry matches, it MUST refuse with `409`. For
+  example, the server may have dropped the oldest entry since the client
+  read the history.
+* **Which version to replace?** The selected entry may still be available
+  after another edit. With `verb-conditional-requests` ({{verb-conditional}}),
+  a client can send the current code's entity tag in `If-Match` to detect
+  a change to that code.
+
+**Authorization.** Rollback follows the rules for `PUT …:verb/code` (the
+"Verb properties (the program itself)" section of {{RESTACT}}). Only the owner
+can roll back a verb that runs as its owner, a verb with the invoker grant
+where supported (the "Caller Identity" section of {{RESTACT}}), or a lifecycle
+hook (the "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}).
+
+In `strict` mode the server MUST exempt rollback from the ancestor-ownership
+requirement ({{object-binding}}). The target is already in this route's own
+history. The operator restriction still applies (the "Verbs at Root Scope"
+section of {{RESTACT}}). A server with authentication configured refuses a
+non-operator's rollback at root scope with `403` (`forbidden`).
+
+**Restoring the code.** For a wasm verb the server rebinds `code` directly
+to the named executable. For a source-language verb the server MUST deploy
+the stored source again using the current runtime for its media type (the
+"Verb code: source and executable" section of {{RESTACT}}). It MUST NOT
+reinstate the former runtime. If the target executable or source cannot
+be retrieved, the server MUST fail the request.
+
+A rollback MUST add the version it replaces to history, so another rollback
+can restore it. A rollback MUST NOT change the verb's owner or policy and
+MUST NOT accept parameters that would.
 
 # Conditional verb management (OPTIONAL, feature `verb-conditional-requests`) {#verb-conditional}
 
@@ -476,7 +578,7 @@ precondition is compared against the property as a `GET` at the request's own pa
 (the "Verb Resolution and Inheritance" section of {{RESTACT}}).
 
 **Create-only deployment.** A server supporting this profile MUST honour `If-None-Match: *` on its
-deployment profile (`POST /v1/modules` in the reference profile). If the request would otherwise be
+deployment profile (`POST /act/modules` in the reference profile). If the request would otherwise be
 a replacement (the "Verb declaration (deployment profile)" section of {{RESTACT}}), because a definition exists on the same path pattern and verb name,
 the server MUST respond `412` and change nothing, unless the deployer could not have replaced the
 existing verb, in which case that refusal (`401`/`403`) comes first (Evaluation, below). Path
@@ -501,11 +603,15 @@ conditional writers to the same property succeeds.
 
 # Object Data Access {#object-data}
 
-The "world" tier of the "Capability Model" section of {{RESTACT}} is an OPTIONAL feature (token `object-data-access`). Its first increment lets
-a verb read and write the **declared data properties** ({{data-properties}}) of the object it is
-bound to, through a gated `object` capability interface the verb imports. A server that can read
-object data but not write it can offer its read tier alone (token `object-data-read`,
-{{object-data-read}}). The functions of the interface are:
+The `due` function uses `get("dueDate")`. The read tier
+(`object-data-read`, {{object-data-read}}) suffices. The `renew`
+action also needs `set`, which requires `object-data-access`.
+
+This is the OPTIONAL "world" tier of the "Capability Model" section
+of {{RESTACT}}. A verb imports the `object` capability interface to
+work with the bound object's data properties ({{data-properties}}).
+The server still checks the verb's grant and the authority under which
+it runs. The interface provides the following operations.
 
 * `path() -> option<string>` returns the path of the bound object itself (OPTIONAL feature, token
   `object-self-path`). The value MUST be the **concrete** object the verb was invoked on, never the
@@ -607,7 +713,8 @@ object data but not write it can offer its read tier alone (token `object-data-r
   `inherit` property, the inherited value or the declared `default` ({{data-properties}}). It is
   authorized exactly as a `set` of the same name, and a `shared`-scoped property is removed from the
   state of its declaration, where `set` writes it. Removing a property that is not set succeeds and
-  changes nothing.
+  changes nothing, unless the removal exceeds the server's limit on held removals (step 7 of the
+  order below).
 * `remove-at(path, name) -> result<_, invocation-error>` removes a property of another object by path (token
   `object-remove`), under the same cross-object write-policy intersection as `set-at`: it is
   permitted only where the **runs-as-caller** principal could have written that property directly,
@@ -615,10 +722,46 @@ object data but not write it can offer its read tier alone (token `object-data-r
   since a removal never creates an object, and it refuses the reserved (`@`/`$`) namespaces and
   `shared`-scoped properties as `set-at` does. A `remove-at` of the verb's own bound object is
   equivalent to `remove`.
+* `delete() -> result<_, invocation-error>` and `delete-at(path) -> result<_, invocation-error>` delete
+  the bound object, or the object at `path` (OPTIONAL feature, token `object-delete`). Each is
+  authorized exactly as a data-plane `DELETE` of that object by the **runs-as-caller** principal
+  would be: by the object's `delete` policy (the "Object data (the noun)" section of {{RESTACT}}),
+  by the credential's own bounds ({{objects-relationship}}), and, where the object is a governing
+  anchor, by both rules of {{object-policy-inheritance}}, whose refusal the call returns as
+  `governing-anchor`. A verb is therefore never a confused deputy. The answers are those of the
+  `DELETE`: a refused caller who may read the object gets `forbidden`, and one who may not gets
+  `not-found`, which is also the answer where no object is stored at the target, as the invocation
+  sees it with its own buffered writes applied ({{objects-non-reader}}). A `delete-at` whose path
+  does not address an object, such as an empty path or one in the reserved `@` namespace, fails
+  with `forbidden`, as does either call by a verb the server has not granted the `object`
+  capability. A `function` verb that calls either gets `forbidden-side-effect`.
+  A `delete` or `delete-at` never removes a verb, and a server MUST NOT remove a verb definition
+  as an effect of one. Under the `strict` object-binding mode, where a data-plane `DELETE` of the
+  object would remove a verb definition ({{object-binding}}: a verb bound exactly to the object,
+  or a definition whose binding path's deepest concrete ancestor is the object), the server MUST
+  refuse the call with `object-binding` and delete nothing, whether or not the principal could
+  have removed that verb. Under `strict`, then, a verb cannot delete the object it is bound to,
+  and no verb changes the set of deployed verbs through this interface. An object to which no
+  definition is bound in either way is deleted as under `implicit`: the record `notes/42`, reached
+  by a verb defined at `notes/{id}:archive`, has no verb a `DELETE` would remove. The server
+  decides this refusal after the authority above, so that it reaches only a principal who may
+  delete the object, and before the `governing-anchor` refusal, which {{object-policy-inheritance}}
+  places after every other check.
+  The delete is recorded with the invocation's writes (the "Consistency" section of {{RESTACT}}): a
+  `delete` with the bound object's buffered writes, and a `delete-at` at the call, as a `set-at`
+  commits. A `delete-at` of the bound object is equivalent to `delete`. A later read of the object
+  in the same invocation sees it absent ("What a read sees", below). A committed delete is a
+  `DELETE` of the object to everything that observes one: the server fires the lifecycle hook and
+  publishes the lifecycle event that a data-plane `DELETE` of the object would (`onDelete`, the
+  "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}), under the same gates. A server
+  that advertises `object-data-access` but not `object-delete` MUST refuse at upload a component
+  that imports either function, with `403` (`disallowed-import`), as it refuses any import it does
+  not support.
 * `shape() -> object-shape` and `shape-at(path) -> object-shape` enumerate an object's shape — the
   `properties` it exposes (readable property names), its direct `children` (readable child object
   paths), and the `verbs` invokable on it — each ACL-filtered against the runs-as-caller principal
-  (verb names follow the runs-as-caller principal's discovery listing (the "Discovery" section of {{RESTACT}})). `shape` reflects committed state.
+  (verb names follow the runs-as-caller principal's discovery listing (the "Discovery" section of {{RESTACT}})). Both read committed state only: they do not see the
+  invocation's own buffered writes ("What a read sees", below).
   A server MAY bound the number of direct children that one call examines, at a limit of its
   choosing that is not less than 1,000, and then lists the readable children among those it
   examined. The limit counts every child the call examines, whether or not the principal may read
@@ -634,7 +777,7 @@ object data but not write it can offer its read tier alone (token `object-data-r
   read and a path that does not address an object all return none, so the call is no existence
   oracle. An unbound verb's `get-bytes`, and either call by a verb the server has not granted the
   `object` capability, also return none. Both see the invocation's own earlier `set-bytes` and
-  `set-bytes-at`. A server that fails to read a stored value MUST fail the invocation rather than
+  `set-bytes-at`, buffered or not ("What a read sees", below). A server that fails to read a stored value MUST fail the invocation rather than
   return none. A server MAY fail the invocation with `memory-limit` when the value is larger than a
   bound it sets for the frame's memory. Both are pure reads, so a `function` verb MAY call them.
 * `set-bytes(content-type, data) -> result<_, invocation-error>` and `set-bytes-at(path, content-type, data) ->
@@ -653,6 +796,17 @@ object data but not write it can offer its read tier alone (token `object-data-r
   `set-bytes-at` of the bound object is equivalent to `set-bytes`. A `function` verb that calls either
   gets `forbidden-side-effect`. A server that advertises `object-binary` or `object-binary-write` MUST
   also advertise `binary-values`.
+* `remove-bytes() -> result<_, invocation-error>` and `remove-bytes-at(path) -> result<_, invocation-error>`
+  remove the binary value of the bound object or of the object at `path` (token
+  `object-binary-write`). Each is authorized, and refused, exactly as a `set-bytes` or a
+  `set-bytes-at` of that object is, except that it fails with `not-found` where no object is
+  stored at the target, since a removal never creates an object; that is then also the answer to a
+  caller who may not read an existing object ({{objects-non-reader}}). Afterwards the object reads
+  as one that never held a binary value. Its properties and its `$owner` are left as they are, and
+  the call never deletes the object. Removing the binary value of an object that holds none
+  succeeds and changes nothing. `remove-bytes` commits as `set-bytes` does and `remove-bytes-at`
+  as `set-bytes-at` does, and a `remove-bytes-at` of the bound object is equivalent to
+  `remove-bytes`. A `function` verb that calls either gets `forbidden-side-effect`.
 * `query(prefix, order-by, descending, predicate, limit, cursor) -> query-page` reads a PAGE of the
   objects under a path prefix — each row carrying the object's path and its caller-**readable**
   property map — in ONE call, rather than one `get-at` per property per object (OPTIONAL feature,
@@ -662,8 +816,15 @@ object data but not write it can offer its read tier alone (token `object-data-r
   before `true`, arrays and objects unordered, with the path breaking ties (`order-by` absent = path
   order). A row whose order-by property the caller may not read is ordered as a row where it is
   absent, with an order-value of `text("")`. `descending` reverses the whole order, the path
-  tie-break included. `prefix` is empty or ends in `/`, as the object-listing prefix ({{object-listing}}); any other prefix
-  returns a `query-page` with no rows and no cursor. `predicate` is a single `key == literal` equality, the
+  tie-break included. `prefix` is empty or ends in `/`, as the object-listing prefix
+  ({{object-listing}}). A server MUST fail the invocation with `invalid-input`, before it reads any
+  object, on a prefix that the listing rejects with `400`: a non-empty prefix that does not end in
+  `/`, or one that no object path can begin with. It MAY fail the invocation in the same way on a
+  prefix holding a character it cannot store. As on the listing, a prefix's length is never a reason to
+  refuse it. A verb can therefore query the `path` of any row it was given with `/` added, however long
+  a path another principal chose. A call by a verb the server has not granted the
+  `object` capability returns a `query-page` with no rows and no cursor, whatever its arguments.
+  `predicate` is a single `key == literal` equality, the
   literal being a string that matches a stored string byte-for-byte and any other stored value whose
   canonical form equals the literal parsed as JSON, applied to the **readable** value, so a property the caller may not read never matches and the filter is no
   information-leak oracle; `cursor` is an opaque keyset continuation the caller threads back
@@ -678,6 +839,9 @@ object data but not write it can offer its read tier alone (token `object-data-r
   objects it has not examined remain. Every row is filtered by exactly
   the gate `get-at` applies — the query is an access *accelerator*, never a widening of authority —
   and it is a pure read, so a `function` verb MAY call it.
+  `query` reads committed state only. It does not see the invocation's own buffered writes: which
+  objects are under the prefix, which rows the predicate matches, where a row orders and the
+  properties a row carries are all those of committed state ("What a read sees", below).
 
 Access is evaluated against the **runs-as-caller** principal (the "Authorization and Identity" section of {{RESTACT}}): a verb can read or write a
 property only where the caller could on the data plane — where the object's own policy allows it **and** the property's ACL allows it. The capability is gated
@@ -740,6 +904,9 @@ interface object {
     remove: func(name: string) -> result<_, invocation-error>;
     remove-at: func(path: string, name: string)
         -> result<_, invocation-error>;
+    delete: func() -> result<_, invocation-error>;
+    delete-at: func(path: string)
+        -> result<_, invocation-error>;
     shape: func() -> object-shape;
     shape-at: func(path: string) -> object-shape;
     get-bytes: func() -> option<tuple<string, list<u8>>>;
@@ -749,6 +916,9 @@ interface object {
         -> result<_, invocation-error>;
     set-bytes-at: func(path: string, content-type: string,
                        data: list<u8>)
+        -> result<_, invocation-error>;
+    remove-bytes: func() -> result<_, invocation-error>;
+    remove-bytes-at: func(path: string)
         -> result<_, invocation-error>;
     query: func(prefix: string, order-by: option<string>,
                 descending: bool,
@@ -776,6 +946,19 @@ atomic with the invocation. A precondition on an action request is therefore ref
 "Consistency" section of {{RESTACT}}). A verb that needs a lost-update-free write makes it through
 its object capability instead (`object-cas`). A server providing a transactional consistency level
 MAY make the whole tree atomic.
+
+**What a read sees.** A read of a named object sees the invocation's own buffered writes. `get`,
+`get-at`, `get-bytes` and `get-bytes-at` answer from the object as the invocation's own earlier
+writes and removals leave it, whether or not they have committed, and after its own `delete` or
+`delete-at` of the object they answer as for a path that holds no object. `query`, `shape` and `shape-at`
+read committed state only, and do not see the invocation's own buffered writes. A verb that
+writes a property and then calls `query` in the same invocation, while that write is buffered,
+therefore gets the page that committed state gives: a row for the object it wrote carries the
+committed value and is matched and ordered on it, and an object that the write would create has
+no row. The verb reads its own write back with `get` or `get-at`. The reason is the page: its
+rows are ordered and its cursor continues that order on a later call, and a page built partly
+from writes that have not committed would have no coherent order and no cursor that means the
+same on the next call.
 
 A server that advertises both `atomic-conditional` (the "Consistency" section of {{RESTACT}}) and
 `object-cas` exposes the atomic compare-and-swap of `atomic-conditional` to verb code as a
@@ -810,7 +993,14 @@ of the first step that fails. A call that fails removes nothing.
    as for `set`. A refused caller who may read the object gets `forbidden`, and one who may not
    gets `not-found` ({{objects-non-reader}}).
 6. A `final` property that is set gives `property-final`.
-7. The removal is recorded with the invocation's writes (the "Consistency" section of {{RESTACT}}): a `remove` with the
+7. The removal fits the server's limit on held removals, if it has one; else `object-too-large`. A
+   server MAY limit the removals that one invocation holds for one object until it commits, by the
+   number of distinct names and by the total size of those names. The limit MUST be large enough to
+   remove every property an object can hold on that server, and a name already held MUST NOT count
+   again. Whether a removal fits MUST be decided from the invocation's own calls, never from whether
+   the property is set, so the refusal tells the caller nothing about stored data. A `remove-at` that
+   commits at the call is not held, so the limit does not apply to it.
+8. The removal is recorded with the invocation's writes (the "Consistency" section of {{RESTACT}}): a `remove` with the
    bound object's buffered writes, and a `remove-at` at the call, as a `set-at` commits. Whether the
    property is set is decided against the state the removal commits to. A property that is not set
    there is left alone, and the call still succeeds.
@@ -823,10 +1013,11 @@ refuses any import it does not support.
 
 **Write scope.** On a server that advertises `invocation-write-scope` (the "Invocation write scope
 (OPTIONAL, feature `invocation-write-scope`)" section of {{RESTACT}}), every function of the
-`object` interface that writes or removes is a write that the scope bounds: `set`, `set-at`,
-`set-at-if`, `remove`, `remove-at`, `set-bytes`, `set-bytes-at`, `set-subject` and
+`object` interface that writes, removes or deletes is a write that the scope bounds: `set`, `set-at`,
+`set-at-if`, `remove`, `remove-at`, `delete`, `delete-at`, `set-bytes`, `set-bytes-at`,
+`remove-bytes`, `remove-bytes-at`, `set-subject` and
 `set-subject-at`, and the creation of an object by any of them. The target is the path of the
-object written; for a `shared`-scoped name it is the path of the object the property is declared on
+object written or deleted; for a `shared`-scoped name it is the path of the object the property is declared on
 ({{data-properties}}). When that path is a definition pattern with a wildcard segment, such as
 `counters/{id}`, no member names it, since a member holds no brace. Such a target is inside only a
 member that stops before its first wildcard segment, such as `counters`. A call the scope refuses
@@ -847,8 +1038,8 @@ function that reads under a token of its own that the server advertises: `path`
 does not cover: a server offers `path`, for example, exactly when it advertises `object-self-path`,
 with or without `object-data-access`. A server that advertises `object-self-path`,
 `object-binary` or `verb-object-query` MUST also advertise `object-data-read`. A server that
-advertises a token whose functions write, `object-cas`, `object-set-subject`, `object-remove` or
-`object-binary-write`, MUST also advertise `object-data-access`. `shape` and `shape-at` are outside
+advertises a token whose functions write, `object-cas`, `object-set-subject`, `object-remove`,
+`object-delete` or `object-binary-write`, MUST also advertise `object-data-access`. `shape` and `shape-at` are outside
 the read tier: only `object-data-access` covers them. A function of the read tier is authorized,
 and answers, exactly as on a server that advertises `object-data-access`.
 
@@ -965,11 +1156,17 @@ section of {{RESTACT-EVENTS}}).
 # Refusing a caller who may not read {#objects-non-reader}
 
 The non-reader rule (the "Refusing a caller who may not read" section of {{RESTACT}}) covers the
-requests this document defines: the `object` capability's `set`, `set-at`, `set-at-if`, `set-subject`, `set-subject-at`, `remove` and
-`remove-at` ({{object-data}}); a `PUT` with `null` members ({{data-properties}}); a refusal by a
+requests this document defines: the `object` capability's `set`, `set-at`, `set-at-if`, `set-subject`, `set-subject-at`, `remove`,
+`remove-at`, `delete`, `delete-at`, `remove-bytes` and `remove-bytes-at` ({{object-data}}); a `PUT` with `null` members ({{data-properties}}); a refusal by a
 declared member's `acl` ({{data-properties}}); and, under the `strict` object-binding mode
 ({{object-binding}}), defining, replacing or removing a verb bound to the object, a `DELETE`'s
-authority over the verbs it would remove, and that mode's authority over the object's verbs.
+authority over the verbs it would remove, and that mode's authority over the object's verbs. It
+also covers, on a server that advertises `object-policy-inheritance`, the authority over `$policy`
+that the `DELETE` of a governing anchor needs ({{object-policy-inheritance}}). That section's `409`
+(`governing-anchor`) and the `409` (`object-binding`) of a `DELETE` that would remove a verb that
+runs as its owner or has the invoker grant, or any verb
+where the request carries `_cascade=refuse` ({{object-binding}}), are not refusals for want of
+authority and are decided after it, so the rule does not change them.
 
 The rule governs only how a refusal is answered, so it does not refuse a `set-at-if` by a principal
 who may write a property and may not read it. That call fails with `precondition-failed` without
@@ -979,7 +1176,8 @@ object's entity tag (the "Refusing a caller who may not read" section of {{RESTA
 For a path that holds no object, the answers to these requests are:
 
 * a `remove` or `remove-at` of an `instance`-scoped or undeclared property gets an
-  `invocation-error` with code `not-found`, since a removal never creates an object. A data-plane
+  `invocation-error` with code `not-found`, since a removal never creates an object, as do a
+  `remove-bytes` or `remove-bytes-at` and a `delete` or `delete-at`. A data-plane
   `PUT` with `null` members is a write and gets the answer of the next item;
 * a write that would create the object gets the answer of the creation rules
   ({{object-policy-inheritance}}). Those rules refuse it as not-found where a governing anchor's
@@ -1061,6 +1259,18 @@ policy governs.
 A request that a server dispatches to an accessor verb passes its body to the verb as it arrived,
 `null` members included; the rules for `null` members ({{data-properties}}) govern only the
 server's own handling of `PUT`.
+
+**Query parameters.** The "Object data (the noun)" section of {{RESTACT}} sets which query
+parameters a request on an object path may carry. When a server dispatches such a request to a
+deployed accessor, they are `input`, the names that accessor declared, and the names the server
+answers before it chooses an accessor, which never reach the accessor. A `get` or `list` accessor
+is a function, and the request's `input` parameter is its input, as in a request to its route (the
+"Verb invocation (the bare verb)" section of {{RESTACT}}); an accessor that is an action takes the
+request body, and `input` is refused as that section requires for an action. An accessor MAY
+declare a name of the object listing ({{object-listing}}), such as `pageSize` and `pageToken`, so
+that a `list` accessor can page. It cannot declare a name that the server answers before it
+chooses an accessor: a server refuses that deployment. A request that carries any other name is
+refused as that section of {{RESTACT}} requires, after the authorization checks.
 
 # Declared Data Properties {#data-properties}
 
@@ -1165,7 +1375,8 @@ changes no value does, and once admitted it is handled as such a `PUT` is. A `PU
 are all `null`, sent to a path that holds no object, creates an empty object as `PUT {}` would,
 under the same creation rules ({{object-policy-inheritance}}, {{object-binding}}) and with the same
 answers to a caller who may not create it ({{objects-non-reader}}). A removal never deletes the object, even
-when it removes the last data member: the object keeps its `$owner`, and only `DELETE` deletes it.
+when it removes the last data member: the object keeps its `$owner`, and only `DELETE`, or a verb's `delete` or `delete-at`
+({{object-data}}), deletes it.
 The rules for a `null` system field follow. A server that does not advertise `put-null-removes`
 refuses every `null` member, as the "Native representation" section of {{RESTACT}} requires.
 
@@ -1200,12 +1411,13 @@ write set exactly as a write of the same property would: a `remove` commits with
 other writes to its bound object, a `remove-at` commits at the call as a `set-at` does, and at
 `atomic-invocation` both join the invocation's write set, which commits on return or is discarded
 as a whole. Unlike the compare-and-swap, `remove` and `remove-at` are admitted at every level. The
-invocation's own later reads see a removal and answer as for a property that was never set, and
+invocation's own later reads of that object see a removal and answer as for a property that was never set
+(a `query` or a `shape` reads committed state, {{object-data}}), and
 of a `set` and a `remove` of the same property, the later call wins. Where a `set` and a later
 `remove` of the same property are buffered in one write set at a path that holds no object, nothing
 is written there for that property. Unless another buffered write leaves a property or a binary
-value set at that path, the invocation's later calls see no object there, as if neither call had
-been made, and its commit creates none. A removal is decided against
+value set at that path, the invocation's later calls that see its buffered writes ({{object-data}})
+see no object there, as if neither call had been made, and its commit creates none. A removal is decided against
 the state it commits to: a property that is not set there is left alone, a server that re-checks a
 buffered write at commit re-checks a removal the same way, and an object deleted while the
 invocation ran is not a refusal, since there is nothing left to remove.
@@ -1216,7 +1428,7 @@ A server that advertises `binary-values` lets an object hold a **binary value**:
 client wrote them, with the media type they were written with, beside the object's properties
 ({{data-properties}}).
 
-A `PUT /v1/<obj>` whose body is not empty and whose `Content-Type` is a single media type other than
+A `PUT /act/<obj>` whose body is not empty and whose `Content-Type` is a single media type other than
 `application/json`, `text/json`, and a type with the structured syntax suffix `+json` {{RFC6839}}
 writes the body as the object's binary value, with that media type. A body with one of those JSON
 media types keeps the meaning that the "Object data (the noun)" section of {{RESTACT}} gives it.
@@ -1248,13 +1460,13 @@ what was written is a server error (`500`).
 # Security Considerations {#objects-security}
 
 * **Listing by prefix.** A listing narrowed by a client-chosen prefix ({{object-listing}}) still
-  reads, and then drops, each object in range that the caller cannot read, so its response time
-  grows with the number of such objects. Were any string accepted as a prefix, a caller could extend
-  it one character at a time toward whichever request ran slow and recover the names of paths it
-  cannot read. Requiring the prefix to end in `/` limits each probe to one whole guessed path
-  segment; timing still reveals whether unreadable objects sit below a guessed name, and roughly how
-  many. A server exposing the listing to untrusted callers SHOULD require authentication and SHOULD
-  rate-limit it.
+  reads, and then drops, each object in range that the caller cannot read, as does a verb's `query`
+  ({{object-data}}), so the response time of either grows with the number of such objects. Were any
+  string accepted as a prefix, a caller could extend it one character at a time toward whichever
+  request ran slow and recover the names of paths it cannot read. Requiring the prefix to end in `/`
+  limits each probe to one whole guessed path segment; timing still reveals whether unreadable
+  objects sit below a guessed name, and roughly how many. A server exposing the listing to untrusted
+  callers SHOULD require authentication and SHOULD rate-limit it.
 * **A bounded shape.** A server that bounds the children a `shape` or `shape-at` call examines
   ({{object-data}}) counts the children the caller may not read, so that the bound limits its work.
   A caller who finds through `query` a readable child that `shape` did not list therefore learns
@@ -1299,6 +1511,24 @@ what was written is a server error (`500`).
   rules admit ({{object-policy-inheritance}}). Under `strict` the discovery document lists the
   definition path of each verb the caller may see, so an object with such a verb bound to it is
   known to that caller to exist.
+* **Deleting a governing anchor.** A governing anchor's `delete` list can name a principal who is
+  not its owner, and deleting the anchor would otherwise do what only a `$policy` write may do:
+  move every object the anchor governs to the next anchor's policy or to the public-read defaults.
+  The deletion rule of {{object-policy-inheritance}} therefore asks for the authority a `$policy`
+  write needs and refuses the delete while the anchor governs any object. The refusal is decided
+  after authority, so only a caller who holds that authority learns from it that a governed
+  descendant exists, or that the server's check reached its bound. A descendant with its own
+  `$policy` does not block the delete and afterwards stands alone under that policy. The rule does
+  not cover an owner who un-marks the anchor or removes its policy: that is a `$policy` write, it
+  changes the effective policy of the same descendants, and the server answers it with an ordinary
+  success. A server that cannot make the check and the removal one step can leave an object created
+  below the anchor in between on the defaults.
+* **Deleting an object with elevated verbs.** A cascading `DELETE` names one object and can remove
+  several verbs. Without a further rule, a guard, a log or a person that watches changes to verbs
+  would not see the removal of a verb that runs with its owner's authority. The rule of
+  {{object-binding}} makes each such removal a request that names the verb. It gives no protection
+  against a caller who holds the owner's authority and names the verbs. The refusal lists only verbs
+  that caller may remove, and so discloses nothing that discovery would not show.
 * **Binding under authentication.** Under `implicit`, a principal can bind a verb on an ancestor
   of another principal's objects and act on requests to them. The `strict` object-binding mode ties
   each binding to ownership of the bound object, and the ancestor-creation rule keeps a principal
@@ -1346,7 +1576,8 @@ The error codes this document defines, with the HTTP status of each, are:
 
 | `restact_code` | Status | Meaning |
 |---|---|---|
-| `object-binding` | 409 | the `strict` object-binding mode ({{object-binding}}) refused the deploy/bind: the object is absent, the caller may not read it, or the verb's path begins with a wildcard ({{objects-non-reader}}) |
+| `object-binding` | 409 | the `strict` object-binding mode ({{object-binding}}) refused the deploy/bind: the object is absent, the caller may not read it, or the verb's path begins with a wildcard ({{objects-non-reader}}); or it refused a verb's `delete` or `delete-at` of an object because a `DELETE` of that object would remove a verb ({{object-data}}); or it refused a `DELETE` of an object that would remove a verb that runs as its owner or has the invoker grant ({{object-binding}}); or it refused a `DELETE` that carries `_cascade=refuse` and would remove a verb ({{object-binding}}) |
 | `invalid-filter` | 400 | a malformed collection/listing `filter` ({{object-listing}}) |
 | `ancestor-claim` | 409 | the object was not created because objects stored below its path might be owned by another principal ({{object-binding}}) |
+| `governing-anchor` | 409 | the object was not deleted because it is a governing anchor and an object below it might take its effective policy from it ({{object-policy-inheritance}}) |
 | `property-final` | 409 | write to a write-once (`final`) data property, or removal of one that is set |

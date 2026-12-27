@@ -22,42 +22,49 @@ import { RESTACTD_DOCS } from '../site.config';
 
 export const deploy = term(`
 $ curl -g -X POST --data-binary @detail-view.js \\
-    'localhost:8080/v1/modules?verb=lists/{id}¦detailView&kind=function&lang=text/javascript&produces=application%2Fvnd.restact.ui%2Bjson'
-$ curl -i localhost:8080/v1/lists/7¦detailView
+    'localhost:8080/act/modules?verb=lists/{id}¦detailView&kind=function&lang=text/javascript&produces=application%2Fvnd.restact.ui%2Bjson'
+$ curl -i localhost:8080/act/lists/7¦detailView
 «HTTP/1.1 200 OK»
 content-type: application/vnd.restact.ui+json
 x-content-type-options: nosniff
 `);
 
-A library page might show every book as a large cover. A reader who checks the catalog on a phone might prefer a compact list with a checkbox for each title. With a compatible client, the reader can add that view without waiting for a new version of the app.
+Your reading list shows a large cover for every book. On your phone, you’d like to see how many books you have left to read. With permission, you can add a compact view and leave the original available to everyone else.
 
-The verb describes the page in JSON. The client turns that description into controls and checks which links, actions and embedded content are allowed. The [extension draft](/spec/presentation-verbs/) defines the format and the client’s responsibilities.
+## A document and the screen it becomes
+
+The server sends a description of the screen in JSON. Find the two `stat` entries below. The app turns them into the counts at the top of the reading list. The `card` entry describes one unread item.
+
+<UiDocumentDemo />
+
+The outermost entry is always a `page`. Each entry has a `type` that names a component in the catalog. Its other fields tell the app what to display.
 
 ## What a presentation verb is
 
-A presentation verb is an ordinary verb with three properties.
+A **presentation verb** is the server function that returns that description. The [extension draft](/spec/presentation-verbs/) gives it three requirements.
 
 1. Its kind is `function`, so it is invoked with `GET`, is cacheable, and cannot write.
 2. It declares `produces=application/vnd.restact.ui+json` at deploy time.
 3. It returns a UI document, a JSON tree of catalog nodes. It usually reads the bound object's data through the gated `object` capability.
 
-Nothing else is special. It runs under the same sandbox, the same limits and the same run-as-caller rule as any verb, so a view only ever contains what the caller may read.
+The server applies the same sandbox and limits as for other verbs. By default, the view runs with the reader’s permissions.
+
+<details>
+<summary>How does the reading list get its URL?</summary>
+
+The first request registers a function called `detailView` for lists under `/act/lists`. In the second request, `7` picks a particular list. This example assumes you already have the function in `detail-view.js`.
 
 <CodeBlock variant="terminal" html={deploy} />
 
-Two naming conventions are in use. A top-level view binds a collection with no `{id}` template, such as `library:homeView`, and becomes a navigation entry. A per-object view is templated, such as `library/book/{id}:detailView`, renders one object, and is reached by drill-down.
+A collection view such as `library:homeView` can appear in the app’s navigation. A view with a placeholder, such as `library/book/{id}:detailView`, opens when a reader picks a book.
 
-## A document and the screen it becomes
-
-The document below is the output of a small view. A client that knows the catalog turns it into the screen beside it.
-
-<UiDocumentDemo />
-
-Every node is a JSON object with a `type` naming a catalog component. The rest of its fields are that component's properties. The root of a document is always a `page`.
+</details>
 
 ## The catalog is the trust boundary
 
-An untrusted verb can only compose from the catalog, and the catalog has no node for `<script>`, inline event handlers, `javascript:` URLs or arbitrary tags. The client is trusted and generic, and it does the following with whatever arrives.
+The person who wrote the view can ask for a card or a button. The app decides how to draw it and which actions to allow. The catalog has no entry for arbitrary tags, `<script>`, inline event handlers or `javascript:` URLs.
+
+The client checks every document before displaying it.
 
 - It escapes every string, and creates text only through text nodes.
 - It restricts every URL field to safe schemes. Object-path fields resolve only against the server's own data plane, so an external URL or a `data:` URI cannot appear in one.
@@ -65,29 +72,29 @@ An untrusted verb can only compose from the catalog, and the catalog has no node
 - It renders an unknown node type as an inert placeholder and ignores unknown fields on known nodes, so a newer verb degrades safely on an older client.
 - It parses markdown, where a field is declared as markdown source, to a closed set of elements. Raw HTML inside it shows as literal text.
 
-The catalog has one exception that carries code, `sandboxIframe`. It shows author-supplied content in an opaque-origin iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, and the frame holds only a read-only, short-lived token confined to a subtree. No other node may emit markup, load a remote URL or run code.
-
-Because the view runs as the caller, a document cannot carry data past the object access rules.
+Only `sandboxIframe` may display author-supplied markup, load a remote URL or run code. It uses an opaque-origin iframe with `sandbox="allow-scripts"` and leaves out `allow-same-origin`. The frame gets a short-lived, read-only token for a single subtree.
 
 <Callout title="Declared constraints are advice">
-  A form can declare constraints and confirm prompts, and a client may use them to decline a submit. They are interface help, not a security control. The server validates all input whatever the document said.
+  A client can check a form field or ask for confirmation before sending a request. The server still has to validate every input.
 </Callout>
 
 ## Node types
 
-The registry lists {nodeCount} node types, and it only grows: a registered type is never removed or redefined, and new capability arrives as new types or new optional fields. The names below are grouped for reading. Each field of each node, and the client's obligation for it, is in the registry.
+The [registry](/spec/registries/#ui-catalog-nodes) defines {nodeCount} node types and explains how to handle each field. New types and optional fields can be added. Existing types keep their meaning.
 
 <NodeFamilies />
 
 ## How a client finds views
 
-A server that supports presentation verbs lists `presentation-verbs` in `service.features`, and marks each view in its descriptor with `role: "view"`. A client fetches `GET /.well-known/restact`, takes every verb with that role, treats the untemplated ones as navigation and the templated ones as per-object views, and renders each by calling it. The client needs no built-in knowledge of the application's domain.
+1. Request `GET /.well-known/restact` and look for `presentation-verbs` in `service.features`.
+2. Find the verbs marked `role: "view"`. Put collection views in the navigation and offer per-object views when someone selects an item.
+3. Call the selected verb and render the returned document using the catalog.
 
 Some nodes depend on other optional features. The `upload` node needs `binary-values` in the discovery document, and a client renders it inert, with a notice, when the token is missing. A view can ask for a refresh on a timer with `page.refresh`, or for a refetch when named objects change with `page.subscribe`, which needs `event-subscriptions`.
 
 ## Where it sits
 
-The earlier technique for a verb to show something is [restactd](/restactd/)'s `render-html` example verb, a function that reads object data and returns a finished HTML page for a browser. A presentation verb returns a structured tree instead. That moves the trust boundary from sanitizing the verb's HTML to the verb never emitting HTML.
+The [restactd](/restactd/) example `render-html` sends a finished HTML page to a browser. A presentation verb sends a description of the page to an app that knows the catalog. The app builds the controls itself, so it can apply its own rules for links, forms and embedded content.
 
 A view can also take the name of a reserved accessor, `:get` or `:list`, so that a plain `GET` of the object serves the UI document.
 

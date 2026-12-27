@@ -1,0 +1,9 @@
+# Replace @RELEASE@ with the absolute path of the verified candidate.
+[Service]
+WorkingDirectory=@RELEASE@/site
+Environment=ACORN_GUIDED_ONLY=0
+Environment=RESTACTD_BIN=@RELEASE@/engine/restactd
+Environment=RESTACT_JS_RUNNER_WASM=@RELEASE@/engine/js_runner.wasm
+Environment=RESTACT_JS=@RELEASE@/restact-js
+EnvironmentFile=/etc/restact/acorn.env
+LoadCredential=turnstile:/etc/restact/turnstile.secret
