@@ -16,7 +16,7 @@ export const SITE = {
   name: 'REST:ACT',
   /** Keep the default description short enough for a link preview. */
   description:
-    'What if you could edit what a website does as naturally as you edit what it says? REST:ACT is an open HTTP protocol for a mutable web.',
+    'REST:ACT is an open HTTP protocol for adding features to web apps while they’re running. Give a server-side program a URL and edit its code over HTTP.',
   /** Public assets only. Never build a preview from a visitor's project. */
   acornImage: {
     path: '/og-acorn.png', width: 1200, height: 630,
@@ -93,9 +93,10 @@ export interface NavLink {
 
 /** The header navigation, in order. A link is current when the page path starts with its href. */
 export const NAV: NavLink[] = [
-  { label: 'Try the demo', href: DEMO_URL },
-  { label: 'Examples', href: '/examples/' },
+  { label: 'Introduction', href: '/introduction/' },
   { label: 'How it works', href: '/how-it-works/' },
+  { label: 'Examples', href: '/examples/' },
+  { label: 'Sample app', href: DEMO_URL },
   { label: 'Get started', href: '/start/' },
   { label: 'Specification', href: '/spec/' },
   { label: 'Docs', href: '/docs/' },
@@ -114,7 +115,7 @@ export const DOCS_NAV: NavGroup[] = [
   {
     title: 'Protocol',
     items: [
-      { label: 'The mutable web', href: '/introduction/' },
+      { label: 'What is REST:ACT?', href: '/introduction/' },
       { label: 'How it works', href: '/how-it-works/' },
       { label: 'Security', href: '/security/' },
       { label: 'Compared with other approaches', href: '/compare/' },
@@ -150,6 +151,3 @@ export const DOCS_NAV: NavGroup[] = [
     ],
   },
 ];
-
-/** localStorage key holding the chosen theme: "light" or "dark". Absent means light; dark is opt-in. */
-export const THEME_KEY = 'restact-theme';

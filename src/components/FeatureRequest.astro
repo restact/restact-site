@@ -1,40 +1,31 @@
 ---
 import { DEMO_URL, LIVE_DEMO } from '../site.config';
-import Acorn from './Acorn.astro';
 import { issues } from '../lib/issues';
 const feature = issues.find(i => i.id === 122)!;
 ---
-<article class:list={{ live: LIVE_DEMO }}>
+<article>
   <header>
-    <Acorn /> Acorn
+    Issue tracker
     <span class="demo"><span class="live-only">Live REST:ACT demo</span><span class="guided-only">Guided REST:ACT demo</span></span>
   </header>
   <div class="request">
-    <div class="ticket">Feature request #{feature.id}</div>
-    <h2>{feature.title}</h2>
-    <p>{feature.body}</p>
+    <h3>{feature.title}</h3>
     <div class="sample">
       {issues.slice(0, 2).map(issue => <div>
         <span>#{issue.id}</span><strong>{issue.title}</strong>
         <span>{issue.votes} votes</span><span>{issue.daysOpen} days</span>
       </div>)}
     </div>
-    <a href={DEMO_URL} class="btn btn--primary">Try the new rule in Acorn →</a>
+    <a href={DEMO_URL} class="btn btn--primary"><span class="live-only">Try a live sample app →</span><span class="guided-only">Try the guided sample app →</span></a>
     <p class="step">
-      <span class="live-only">Review the one-line edit and choose <strong>Save change to server</strong>. Only your copy changes.</span>
-      <span class="guided-only">Review the one-line edit and choose <strong>Apply in this tab</strong> to see the preset result.</span>
+      <span class="live-only">Choose <strong>Save change to server</strong>, then run the triage bot to see if it picks the same issue.</span>
+      <span class="guided-only">Choose <strong>Apply in this tab</strong> to see the preset result.</span>
     </p>
     {LIVE_DEMO && <a class="guided" href="/issues/?implement=122&guided=1">Use the guided example instead</a>}
   </div>
 </article>
 <style>
   article { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 15px 36px #10265412,0 3px 8px #1026540a; }
-  /* The launch build links to the demo host. A local launcher marks its own live pages. */
-  article.live, :global(html:has(meta[name="tracker-runtime"])) article {
-    --live-display:inline;
-    --guided-display:none;
-    --status:var(--good);
-  }
   .live-only {display:var(--live-display,none);}
   .guided-only {display:var(--guided-display,inline);}
   header,.sample div {display:flex; align-items:center; gap:12px;}
@@ -42,12 +33,10 @@ const feature = issues.find(i => i.id === 122)!;
   .demo {margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.92rem;font-weight:650;color:var(--status,var(--signal));}
   .demo::before {content:'';width:8px;height:8px;flex:none;border-radius:50%;background:currentColor;}
   .request {padding:5%;}
-  .ticket {font-size:.9rem;font-weight:650;color:var(--signal);}
-  h2 {font-size:clamp(1.55rem,2.3vw,2rem);margin:8px 0 10px;}
+  h3 {font-size:clamp(1.55rem,2.3vw,2rem);margin:0;}
   p {color:var(--ink-2);line-height:1.5;}
   .sample {margin:18px 0;border-bottom:1px solid var(--hair);font-size:.91rem;}
   .sample div {padding:10px 0;border-top:1px solid var(--hair);}
-  .sample div:last-child {border-bottom:1px solid var(--hair);}
   .sample span {white-space:nowrap; font-variant-numeric:tabular-nums;color:var(--ink-3);}
   .sample span:last-child {min-width:7ch;text-align:right;}
   .sample strong {margin-right:auto; font-weight:600;}
@@ -65,14 +54,13 @@ const feature = issues.find(i => i.id === 122)!;
   @media(max-width:800px) {
     .btn {padding-inline:8px;font-size:.96rem;}
     header {padding:7px 5%;gap:8px;}
-    h2 {margin:4px 0 6px;}
+    h3 {margin:4px 0 6px;}
     .demo {font-size:.84rem;}
     .request {padding:14px 5%;}
     .step {font-size:.92rem;margin-top:10px;}
   }
   @media(max-width:360px) {
-    header {font-size:1rem;gap:5px;}
-    header :global(svg) {width:24px;}
+    header {font-size:.91rem;gap:5px;flex-wrap:wrap;}
     .demo {font-size:.75rem;gap:5px;}
   }
 </style>

@@ -1,6 +1,6 @@
 # Acorn issue tracker
 
-The live experience begins at **Try the new rule in Acorn** on the homepage.
+The live experience begins at **Try a live sample app** on the homepage.
 The visitor only needs a browser. The website serves the built Astro files,
 shows a sample on the first visit to `/issues/` and routes a small set of
 operations to REST:ACT. On restactd the first save creates a private copy.

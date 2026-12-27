@@ -1,13 +1,10 @@
 ---
-import { guidedResult, original, proposals } from '../lib/issues';
-import Callout from '../components/Callout.astro';
 import Base from '../layouts/Base.astro';
 import ExampleList from '../components/ExampleList.astro';
+import WebIllustration from '../components/WebIllustration.astro';
 import FeatureRequest from '../components/FeatureRequest.astro';
-import { GITHUB, RESTACTD_DOCS, SITE, TRACKER_URL } from '../site.config';
+import { GITHUB, LIVE_DEMO, RESTACTD_DOCS, SITE, TRACKER_URL } from '../site.config';
 
-const before = guidedResult(original);
-const after = guidedResult(proposals[0].source);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -22,56 +19,45 @@ const jsonLd = {
 
 <Base fullTitle="REST:ACT — A web you can shape" jsonLd={jsonLd}>
   <section class="hero container" aria-labelledby="title">
-    <div>
+    <div id="mutable-web">
       <h1 id="title">A web you <br />can shape<span>.</span></h1>
-      <p>
-        REST:ACT is an open HTTP protocol that lets you add or change features with a site’s permission.
-      </p>
-      <p class="example">Take <strong>Acorn</strong>, our sample issue tracker. It ranks issues by votes, so a request for a dark theme beats a 90-day-old export bug.</p>
-      <p class="example">Usually you’d ask the developers to change the ranking and wait for a release. REST:ACT lets you edit the rule yourself.</p>
+      <p><strong>REST:ACT</strong> is an open HTTP protocol that lets people add features to web apps while they’re running.</p>
+      <p class="detail">Want local news first, with one headline per story? With the site’s permission, you can change how the server builds your feed. Your laptop, phone and AI assistant all get the same headlines.</p>
+      <div class:list={['actions', { live: LIVE_DEMO }]}>
+        <a class="btn" href="#verbs">How it works ↓</a>
+        <a class="btn" href="#sample"><span class="live-only">Try a live sample app ↓</span><span class="guided-only">Try a guided sample app ↓</span></a>
+        <a class="btn" href="/start/#server">Run it yourself →</a>
+      </div>
     </div>
-    <div class="art" id="mutable-web"><FeatureRequest /></div>
-    <div class="actions">
-      <a href="#verbs">How the edit works ↓</a>
-      <a href={TRACKER_URL}>Browse Acorn’s issues</a>
-    </div>
+    <WebIllustration />
   </section>
 
   <section class="container split mechanics" aria-labelledby="verbs">
     <div class="copy">
-      <h2 id="verbs">How the edit works</h2>
-      <p>Acorn asks the server for a list of issue IDs in priority order. The server runs a small JavaScript function called <code>priority</code>. In REST:ACT, that function is a <strong>verb</strong>.</p>
-      <p>In the live demo, you save a one-line change to <code>priority</code>. The server uses it on the next request. The developers don’t have to redeploy Acorn or restart the server.</p>
-      <Callout icon title="Why the export bug moves up">
-        With one point per day, the bug gets 42 + 90 = <strong>132 points</strong>. The dark theme gets 84 + 6 = <strong>90 points</strong>. Acorn’s morning triage bot reads the same list, so it now reports the bug first.
-      </Callout>
-      <p>Prefer to keep the original ranking? <a href={TRACKER_URL + '?implement=114'}>Add a separate view for unanswered issues</a>.</p>
-      <a href="/issues/build/">Build the tracker step by step</a>
+      <h2 id="verbs">How REST:ACT works</h2>
+      <p>A food pantry keeps its inventory at <code>/act/pantry</code>. A volunteer adds a program that checks what’s running low. Donors open <code>/act/pantry:needed</code> to see what to bring.</p>
+      <p>REST:ACT calls the inventory an <strong>object</strong> and the program a <strong>verb</strong>. The colon in the URL separates the two.</p>
+      <p>A donor asks, “How many cans?” The volunteer adds <code>/code</code> to the URL and edits the program to show quantities. The next donor gets the new answer at the original link. The developers don’t have to redeploy the site.</p>
+      <a href="/how-it-works/">Explore objects, verbs and HTTP requests →</a>
     </div>
-    <div class="requests">
+    <figure class="requests">
+      <figcaption>What should I bring?</figcaption>
       <div>
-        <h3>By votes alone, the dark theme (#124) comes first</h3>
-        <code><strong>GET</strong> /act/issues:priority<br />[<strong>{before[0]}</strong>, {before.slice(1).join(', ')}]</code>
+        <p>Open the donation list</p>
+        <code><strong>GET</strong> /act/pantry<b>:needed</b></code>
+        <samp>Tomatoes, Beans</samp>
       </div>
       <div>
-        <h3>Acorn saves the function with one line changed</h3>
-        <code><strong>PUT</strong> /act/issues:priority/code<br />return issue.votes <strong>+ issue.daysOpen</strong>;</code>
+        <p>Read the code and save the revised program</p>
+        <code><strong>GET</strong> /act/pantry<b>:needed</b>/code</code>
+        <code><strong>PUT</strong> /act/pantry<b>:needed</b>/code</code>
       </div>
       <div>
-        <h3>The same request now puts the export bug (#123) first</h3>
-        <code><strong>GET</strong> /act/issues:priority<br />[<strong>{after[0]}</strong>, {after.slice(1).join(', ')}]</code>
+        <p>Open the same list again</p>
+        <code><strong>GET</strong> /act/pantry<b>:needed</b></code>
+        <samp>Tomatoes <b>(4)</b>, Beans <b>(2)</b></samp>
       </div>
-    </div>
-  </section>
-
-  <section class="container split examples" aria-labelledby="ideas">
-    <div class="copy">
-      <h2 id="ideas">What could you build?</h2>
-      <p>Who decides when to flag an urgent support ticket? A support lead could set a two-hour deadline and have it apply to both the inbox and the shift report.</p>
-      <p>Compare two outcomes for each feature request. See the data and JavaScript behind each one, or try it on a local server.</p>
-      <a href="/examples/">Explore all five examples →</a>
-    </div>
-    <ExampleList />
+    </figure>
   </section>
 
   <section class="container split limits" aria-label="Ways to use REST:ACT">
@@ -80,45 +66,65 @@ const jsonLd = {
         <rect x="3" y="5" width="26" height="22" rx="3"/>
         <path d="M3 12h26M12 12v15M7 8.5h2"/>
       </svg>
-      <h2>Why use REST:ACT?</h2>
-      <p>If your team owns every rule, an ordinary endpoint may be enough. REST:ACT lets a person using your API install a new rule that other clients can discover and call.</p>
-      <a href="/compare/">Compare REST, GraphQL and plug-ins</a>
+      <h2>Who writes the code?</h2>
+      <p>You can write a rule yourself, adapt one someone shared or ask an AI assistant to draft it. The site owner decides who can install it and where.</p>
+      <a href="/introduction/">How people add features</a>
     </div>
     <div class="copy">
       <svg aria-hidden="true" viewBox="0 0 32 32">
         <path d="M16 3c3 2 7 4 11 4v8q0 9-11 14Q5 24 5 15V7c4 0 8-2 11-4Z"/>
         <path d="m11 16 3.5 3.5L22 12"/>
       </svg>
-      <h2>Who sets the limits?</h2>
-      <p>Each site decides who can add code and what it can reach. Verbs run in a WebAssembly sandbox
-        with time and memory limits. By default, they use the permissions of whoever calls them.</p>
-      <a href="/security/">Explore the security model</a>
+      <h2>What can the code do?</h2>
+      <p>The server runs each verb in a WebAssembly sandbox with time and memory limits. By default, a verb runs with the permissions of the person who calls it.</p>
+      <a href="/security/">How permissions work</a>
     </div>
     <div class="copy">
       <svg aria-hidden="true" viewBox="0 0 32 32">
         <path d="M5 5h22a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H14l-7 5v-5H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/>
         <path d="m10 11 4 4-4 4m7-1h5"/>
       </svg>
-      <h2>Where AI fits</h2>
-      <p>Ask an AI assistant to draft a filter, then review and test it. Once you save the verb,
-        anyone with access can use it again without a model or a prompt.</p>
-      <a href={RESTACTD_DOCS.aiAgents}>Connect an AI agent</a>
+      <h2>How can AI use it?</h2>
+      <p>Your assistant can use your news filter as a tool. The server checks the latest stories and sends back only the headlines you asked for.</p>
+      <a href="/introduction/#a-tool-for-your-assistant">How an assistant uses a verb</a>
     </div>
+  </section>
+
+  <section class:list={['container split sample-app', { live: LIVE_DEMO }]} id="sample" aria-labelledby="try">
+    <div class="copy">
+      <h2 id="try">Change a ranking rule</h2>
+      <p>Our sample issue tracker ranks issues by votes. That puts a popular request for a dark theme ahead of a 90-day-old bug.</p>
+      <p>Give each issue an extra point for every day it’s been open. Which one comes first now?</p>
+      <a href={TRACKER_URL + '?implement=114'}>Or add a view for unanswered issues →</a>
+    </div>
+    <FeatureRequest />
+  </section>
+
+  <section class="container split examples" aria-labelledby="ideas">
+    <div class="copy">
+      <h2 id="ideas">What could you build?</h2>
+      <p>A read-only <strong>function</strong> can tell volunteers which shifts still need help. An <strong>action</strong> can let someone claim a shift and update the schedule.</p>
+      <p>Both are verbs. A client calls a function with <code>GET</code> and an action with <code>POST</code>. Explore the requests and code behind five everyday tasks.</p>
+      <a href="/examples/">Browse the examples →</a>
+    </div>
+    <ExampleList />
   </section>
 
   <section class="project" aria-labelledby="open-source">
     <div class="container split">
       <div class="copy">
-        <h2 id="open-source">An open protocol</h2>
-        <p>REST:ACT is an experimental proposal. The <a href="/spec/draft/">Internet-Draft</a> hasn’t
-          been submitted to the IETF. Both implementations are open source and still evolving.</p>
-        <a href={GITHUB.specsNewIssue}>Comment on the draft</a>
+        <h2 id="open-source">Build with REST:ACT</h2>
+        <p>REST:ACT is an experimental proposal with two open source implementations. The <a href="/spec/draft/">draft specification</a> follows the Internet-Draft format and hasn’t been submitted to the IETF.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="/start/">Get started →</a>
+          <a href={GITHUB.specsNewIssue}>Comment on the draft</a>
+        </div>
       </div>
       <div class="servers">
         <h3><a href="/restactd/">restactd</a></h3>
         <p>Run the standalone Rust server or use its <a href={RESTACTD_DOCS.conformance}>conformance tests</a> to check your own implementation.</p>
-        <h3><a href={GITHUB.js}>restact-js</a></h3>
-        <p>Add REST:ACT to an existing TypeScript app with Hono, Express or a Fetch handler.</p>
+        <h3><a href="/start/app/">restact-js</a></h3>
+        <p>Embed the <a href={GITHUB.js}>TypeScript server</a> in an existing app with Hono, Express or a Fetch handler.</p>
       </div>
     </div>
   </section>
@@ -132,9 +138,6 @@ const jsonLd = {
     gap: 5%;
   }
   .hero { padding-block: clamp(54px, 5vw, 72px) clamp(60px, 5.6vw, 82px); column-gap: 6%; row-gap: 0; }
-  .hero > div:first-child { align-self: end; }
-  .hero .art { grid-area: 1 / 2 / 3 / 3; }
-  .hero .actions { align-self: start; }
   h1 {
     font-size: clamp(3.65rem, 7vw, 6.1rem);
     font-weight: 750;
@@ -152,21 +155,36 @@ const jsonLd = {
     max-width: 42ch;
   }
   .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
-  .actions a { font-weight: 600; padding-block: 6px; }
-  .hero .example { margin-top: 16px; font-size: 1.12rem; max-width: 50ch; }
-  .hero strong { color: var(--ink); }
-  .art { position: relative; min-width: 0; width: calc(100% - 5px); }
-  .mechanics { border-top: 1px solid var(--line); }
-  .examples {position:relative;}
-  .art::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -10% -7%;
-    background: radial-gradient(var(--line-strong) .9px, transparent 1.1px) center / 19px 19px;
-    opacity: .6;
-    mask-image: radial-gradient(ellipse, black 65%, transparent 99%);
+  .actions a { font-weight: 600; font-size: 1rem; }
+  #mutable-web { container-type: inline-size; }
+  .hero .actions { display: grid; grid-template-columns: auto auto auto; gap: 10px; align-items: stretch; }
+  .hero .btn {
+    padding: 8px;
+    font-size: clamp(.9375rem, 2.9cqi, 1rem);
+    color: var(--signal);
+    border-color: var(--signal);
   }
+  .hero .btn:first-child { background: var(--brand-tint); font-weight: 700; }
+  .hero .btn:hover { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+  @container (max-width: 31rem) {
+    .hero .actions { grid-template-columns: auto auto; gap: 8px; }
+    .hero .btn:first-child { grid-column: 1 / -1; }
+    .hero .btn { min-height: 46px; padding-inline: 6px; font-size: clamp(.875rem, 4.16cqi, .9375rem); }
+  }
+  @container (max-width: 20.75rem) {
+    .hero .actions { grid-template-columns: 1fr; }
+  }
+  /* The launch build links to the demo host. Local servers mark live pages at runtime. */
+  .live, :global(html:has(meta[name="tracker-runtime"])) :is(.actions, .sample-app) {
+    --live-display: inline;
+    --guided-display: none;
+    --status: var(--good);
+  }
+  .live-only { display: var(--live-display, none); }
+  .guided-only { display: var(--guided-display, inline); }
+  .hero .detail { margin-top: 16px; font-size: 1.12rem; max-width: 50ch; }
+  .hero strong { color: var(--ink); }
+  .mechanics, .sample-app, .examples { position: relative; }
   .project {
     background: var(--band);
     border-top: 1px solid var(--line);
@@ -183,20 +201,22 @@ const jsonLd = {
   .split p { color: var(--ink-2); font-size: 1.125rem; line-height: 1.62; }
   p + p { margin-top: 16px; }
   .copy > a { display: inline-block; padding-block: 10px; margin-top: 12px; font-weight: 620; }
-  .mechanics .copy > p:nth-of-type(2) { margin-bottom: 20px; }
-  .mechanics .copy > p:last-of-type { margin-top: 18px; }
-  .mechanics .copy code {font-size:.9em;overflow-wrap:anywhere;}
-  .requests { background: var(--sunk); padding: clamp(18px, 2vw, 30px); border-radius: 12px; }
-  .requests div + div { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-  .requests h3 { font-size: 1rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-bottom: 5px; }
-  .requests code { font-size: clamp(.83rem, 1.31vw, 1.14rem); overflow-wrap: anywhere; }
-  .requests strong { color: var(--signal); }
+  .copy code {font-size:.9em;overflow-wrap:anywhere;color:var(--ink);}
+  .requests { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .requests figcaption, .requests div { padding: 18px 6%; }
+  .requests figcaption { font-size: 1.3rem; font-weight: 680; background:var(--band); letter-spacing: -.025em; }
+  .requests div { border-top: 1px solid var(--hair); }
+  .requests p { font-size: 1rem; line-height:1.4; margin-bottom: 7px; }
+  .requests code, .requests samp { display:block; font-size: clamp(.86rem, 1.24vw, 1.12rem); overflow-wrap:anywhere; }
+  .requests code strong {display:inline-block; width:3.3ch; font-weight:700;}
+  .requests b { color:var(--signal); font-weight:650; }
+  .requests samp {color:var(--ink-2); margin-top:6px; padding-left: 4.3ch;}
   .limits { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5%; align-items: start; }
   .limits svg {
     width: 36px; height: 36px; fill: none; stroke: var(--signal); stroke-width: 2;
     stroke-linecap: round; stroke-linejoin: round; margin-bottom: 16px;
   }
-  .examples::before, .limits::before {
+  .mechanics::before, .sample-app::before, .examples::before, .limits::before {
     content: ''; position: absolute; inset: 0 var(--gutter) auto; border-top: 1px solid var(--line);
   }
   .limits h2 { font-size: clamp(1.55rem, 2.25vw, 1.95rem); margin-bottom: 16px; }
@@ -208,14 +228,16 @@ const jsonLd = {
   @media (max-width: 800px) {
     .hero, .split, .limits { grid-template-columns: 1fr; gap: 32px; }
     .hero { padding-block: 20px 38px; gap: 16px; }
-    .hero .art { grid-area: auto; }
+    .hero :global(.web) { max-width:420px; justify-self:center; }
     h1 { font-size: clamp(3.125rem, 14vw, 5.5rem); }
     .hero p { margin-top: 14px; max-width: 45ch; font-size: 1.125rem; line-height: 1.45; }
-    .hero .example { margin-top: 10px; font-size: 1rem; }
-    .actions { justify-content:center; margin:0; }
-    .art::before { inset: -7% -4%; }
-    .art { width: min(calc(100% - 5px), 520px); justify-self: center; }
-    .split { padding-block: 52px; }
+    .hero .detail { margin-top: 10px; font-size: 1rem; }
+    .actions {gap: 12px 20px;}
+    .requests figcaption, .requests div {padding: 14px 5%;}
+    .split { padding-block: 44px; }
+    .sample-app { gap: 18px; padding-block: 28px; }
+    .sample-app h2 { margin-bottom: 12px; }
+    .sample-app .copy > a { margin-top: 4px; font-size: 1rem; }
     h2 { margin-bottom: 18px; }
     .split p { font-size: 1.0625rem; }
     .copy { max-width: 60ch; }

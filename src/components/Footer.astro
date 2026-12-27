@@ -5,13 +5,13 @@ interface Props { wide?: boolean }
 const { wide = false } = Astro.props;
 const groups = [
   {title: 'Protocol', links: [
-    ['The mutable web', '/introduction/'], ['How it works', '/how-it-works/'],
+    ['What is REST:ACT?', '/introduction/'], ['How it works', '/how-it-works/'],
     ['Presentation verbs', '/presentation-verbs/'], ['Security', '/security/'], ['Compare', '/compare/'],
     ['Frequently asked questions', '/faq/'],
   ]},
   {title: 'Build', links: [
-    ['Examples', '/examples/'], ['Try the issue tracker', DEMO_URL], ['Build the tracker', '/issues/build/'],
     ['Get started', '/start/'], ['restactd', '/restactd/'], ['restact-js', GITHUB.js],
+    ['Examples', '/examples/'], ['Try the sample app', DEMO_URL], ['Build the tracker', '/issues/build/'],
     ['Server docs', RESTACTD_DOCS.home], ['AI agents', RESTACTD_DOCS.aiAgents],
   ]},
   {title: 'Contribute', links: [

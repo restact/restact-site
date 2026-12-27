@@ -1,66 +1,165 @@
----
-import globe from '../assets/globe.svg?url';
----
-<svg class="web" aria-hidden="true" viewBox="0 0 590 466" fill="none" width="590" height="466">
+<svg class="web" role="img" aria-labelledby="web-title" viewBox="0 0 590 480" width="590" height="480"
+  fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round">
+  <title id="web-title">A reader replaces newestFirst() with localFirst() and clicks PUT to save the code on the server. The laptop, phone and AI assistant all get the same local story first.</title>
   <defs>
-    <pattern id="screen" width="4" height="4" patternUnits="userSpaceOnUse">
-      <path d="M0 0h2v2H0zM2 2h2v2H2z" fill="currentColor"/>
+    <pattern id="web-dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".92" fill="var(--signal)" stroke="none"/>
     </pattern>
-    <path id="spark" d="M0-22C2-6 6-2 20 0C6 2 2 6 0 22C-2 6-6 2-20 0C-6-2-2-6 0-22Z" fill="currentColor"/>
-    <path id="cross" d="M-6 0H6M0-6V6" stroke="currentColor" stroke-width="1.6"/>
-    <path id="cursor" d="M0 0h8v8h8v8h8v8h8v8h8v8h8v8h8v8H32v8h8v16h8v8H32v-8h-8V64h-8v-8H8v8H0z"/>
+    <pattern id="web-mesh" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 0h1.5v1.5H0zM1.5 1.5H3V3H1.5z" fill="var(--signal)" stroke="none"/>
+    </pattern>
+    <path id="web-star" d="M0-21C2-6 5-2 19 0C5 2 2 6 0 21C-2 6-5 2-19 0C-5-2-2-6 0-21Z" stroke="none" fill="currentColor"/>
+    <path id="web-cursor" d="M0 0h7v7h7v7h7v7h7v7h7v7h7v7h7v7H28v7h7v14h7v7H28v-7h-7V56h-7v-7H7v7H0z"/>
+    <path id="web-top" d="m141 186 75-46q3-2 7-2l265 16-75 49z"/>
+    <path id="web-keyboard" d="m23 131 182-1 61 22-175 5z"/>
+    <g id="web-rack">
+      <path d="M410 202l76-48q5-3 5 3v33q0 5-5 8l-76 48Z" fill="var(--ground)"/>
+      <path d="M410 202l76-48q5-3 5 3v33q0 5-5 8l-76 48Z" fill="url(#web-mesh)"/>
+      <g transform="matrix(1 .06 0 1 139 185)">
+        <rect width="276" height="44" rx="5" fill="var(--ground)"/>
+        <path d="M18 0v44M258 0v44" stroke-width="2.2"/>
+        <g stroke="none" fill="currentColor">
+          <circle cx="9" cy="10" r="2.5"/><circle cx="9" cy="34" r="2.5"/>
+          <circle cx="267" cy="10" r="2.5"/><circle cx="267" cy="34" r="2.5"/>
+        </g>
+        <path d="M32 11v22m10-22v22m10-22v22m10-22v22m10-22v22m10-22v22m10-22v22m10-22v22"
+          stroke-linecap="round" stroke-width="5"/>
+        <g fill="var(--signal)" stroke-width="2.6">
+          <circle cx="126" cy="20" r="5"/><circle cx="142" cy="20" r="5"/><circle cx="158" cy="20" r="5"/>
+        </g>
+        <rect x="178" y="8" width="70" height="28" rx="3" stroke-width="2.5"/>
+        <path d="M178 22h70" stroke-width="2"/>
+        <path d="M187 15h37m-37 14h37" stroke-width="4" stroke-linecap="round"/>
+        <path d="M237 15h1m-1 14h1" stroke="var(--signal)" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </g>
+    <!-- All clients display the same lead story. -->
+    <g id="web-story" stroke="none">
+      <rect width="140" height="52" rx="1" fill="var(--brand)"/>
+      <g fill="white">
+        <circle cx="42" cy="38" r="15"/>
+        <path d="M42 18V7m-10 13-6-10m-2 17-11-6m9 16H9m43-17 6-10m2 17 11-6m-9 16h10" stroke="white" stroke-width="3"/>
+        <path d="M2 52q19-18 38-9 18-10 30 0v9M63 52V39l10-8 10 8v13M85 52V32h12v20M120 52V38l8-7 8 7v14"/>
+        <rect x="99" y="13" width="19" height="39"/>
+      </g>
+      <path d="M71 52v-9h4v9M87 36h3v5h-3zM92 36h3v5h-3zM123 41h4v5h-4zM129 41h4v5h-4z" fill="var(--brand)"/>
+      <path d="M102 19h13M102 27h13M102 35h13M102 43h13" stroke="var(--brand)" stroke-width="4" stroke-dasharray="5 3"/>
+      <path d="M17 50q29-23 49-5l-1 7H17z" fill="var(--brand)"/>
+      <path d="M0 59h129v6H0zm0 12h140v3H0zm0 7h101v3H0z" fill="currentColor"/>
+    </g>
+    <rect id="web-panel" width="225" height="148" rx="9"/>
   </defs>
 
-  <g transform="rotate(-23 304 227)" stroke="currentColor" stroke-width="1.6">
-    <ellipse cx="304" cy="227" rx="291" ry="78" stroke-dasharray="6 6"/>
-    <circle cx="57" cy="186" r="6" fill="var(--ground)"/>
+  <!-- A wireframe hemisphere behind the server. -->
+  <g transform="translate(260 6) scale(.62)" stroke="var(--signal)" stroke-width="2.8">
+    <path d="M95 208a192 192 0 0 1 384 0M165 185C171 92 223 16 287 16s116 76 122 169M287 16c-28 0-53 68-55 152M287 16v130"/>
+    <path d="M221 28c-22 14 154 14 132 0M155 69c33 34 234 34 264 0M115 124c57 42 288 42 344 0M98 176l48 14"/>
   </g>
-  <circle cx="306" cy="224" r="180" fill="var(--ground)"/>
-  <image href={globe} x="126" y="44" width="360" height="360"/>
-  <circle cx="306" cy="224" r="180" stroke="var(--signal)" stroke-width="2"/>
-  <g transform="rotate(-23 304 227)">
-    <path d="M13 227a291 78 0 0 0 582 0" stroke="currentColor" stroke-width="1.8"/>
-    <circle cx="518" cy="280" r="9" fill="var(--ink)"/>
-    <circle cx="559" cy="265" r="5" fill="var(--signal)"/>
-  </g>
-  <g stroke="currentColor" stroke-width="2.5">
-    <rect x="413" y="66" width="135" height="102" rx="7" fill="currentColor"/>
-    <rect x="407" y="60" width="135" height="102" rx="7" fill="var(--brand)"/>
-    <path d="M407 82h135"/>
-    <path d="M409 80V67q0-5 6-5h120q5 0 5 5v13" fill="var(--ground)" stroke="none"/>
-    <g fill="currentColor" stroke="none">
-      <circle cx="420" cy="71" r="3"/><circle cx="431" cy="71" r="3"/><circle cx="442" cy="71" r="3"/>
-    </g>
-    <path d="m455 108-16 14 16 14m39-28 16 14-16 14m-13-35-13 42" stroke="white" stroke-width="6" stroke-linejoin="round"/>
-    <rect x="52" y="235" width="231" height="166" rx="7" fill="url(#screen)"/>
-    <rect x="43" y="226" width="231" height="166" rx="7" fill="var(--ground)"/>
-    <path d="M43 255h231"/>
-    <g fill="currentColor" stroke="none">
-      <circle cx="60" cy="241" r="4"/><circle cx="74" cy="241" r="4"/><circle cx="88" cy="241" r="4"/>
-    </g>
-    <path d="M244 236h15m-15 5h15m-15 5h15" stroke-width="2"/>
-    <rect x="64" y="276" width="64" height="50" rx="2" fill="var(--brand-tint)" stroke="var(--signal)" stroke-width="2"/>
-    <path d="m65 318 18-20 11 10 12-15 21 24v8H65Z" fill="var(--signal)" stroke="none"/>
-    <circle cx="82" cy="288" r="5" fill="var(--signal)" stroke="none"/>
-    <path d="M144 281h84" stroke-width="8"/>
-    <path d="M144 300h106m-106 12h77M64 344h70m-70 12h91m-91 12h51" stroke-width="3.5"/>
-    <rect x="176" y="334" width="76" height="40" rx="3" fill="var(--brand)" stroke="none"/>
-    <path d="M205 354h18m-9-9v18" stroke="white" stroke-width="3.5"/>
-  </g>
-  <g transform="translate(229 363) scale(.96)">
-    <use href="#cursor" x="5" y="5" fill="currentColor" stroke="currentColor" stroke-width="6"/>
-    <use href="#cursor" fill="var(--ground)" stroke="currentColor" stroke-width="5"/>
-  </g>
-  <use href="#spark" transform="translate(118 95) scale(1.18)"/>
-  <use href="#spark" transform="translate(493 349) scale(.95)" color="var(--signal)"/>
-  <use href="#spark" transform="translate(518 322) scale(.48)"/>
-  <use href="#cross" x="60" y="143" color="var(--signal)"/>
-  <use href="#cross" x="384" y="416"/>
-  <use href="#cross" x="374" y="29" color="var(--signal)"/>
-  <use href="#cross" x="69" y="431"/>
-</svg>
 
+  <use href="#web-star" transform="translate(76 15) scale(.54)"/>
+  <use href="#web-star" transform="translate(265 46) scale(.82)" color="var(--signal)"/>
+  <use href="#web-star" transform="translate(564 42) scale(.75)"/>
+  <path d="M261 272h13m-6.5-6.5v13M561 224h14m-7-7v14" stroke="var(--signal)" stroke-width="2"/>
+
+  <!-- The code window covers the middle of the laptop’s arrow. -->
+  <g stroke-width="3.4">
+    <path d="M51 289C52 233 78 186 118 156C160 124 210 110 261 119
+      L257 106Q272 115 289 129Q272 137 257 146L261 130
+      C221 122 166 137 130 170C98 200 74 244 76 286Q66 285 51 289Z"/>
+    <g stroke="var(--signal)">
+      <path d="M313 194C273 223 198 215 148 263Q146 256 141 250Q138 270 131 286
+        Q149 279 167 279Q162 274 155 270C203 235 271 249 328 211Q319 204 313 194Z"/>
+      <path d="M395 206Q380 243 343 264L339 251Q331 272 323 288
+        Q339 283 362 282L351 272Q395 251 418 214Q403 211 395 206Z"/>
+      <path d="M478 219Q501 239 499 262Q493 261 487 258Q496 272 506 288
+        Q514 271 524 258L509 263Q515 236 499 210Q491 216 478 219Z"/>
+    </g>
+  </g>
+
+  <!-- Server -->
+  <g transform="translate(191 -30) scale(.77)">
+    <path d="m143 275 82-50 277 15-81 58z" fill="currentColor"/>
+    <use href="#web-rack" y="44"/>
+    <use href="#web-top" fill="var(--ground)"/>
+    <use href="#web-top" fill="url(#web-dots)"/>
+    <use href="#web-rack"/>
+  </g>
+
+  <!-- Edit the rule behind the feed. -->
+  <g transform="translate(13 39) rotate(-3) scale(.97)">
+    <use href="#web-panel" x="5" y="5" fill="currentColor"/>
+    <use href="#web-panel" fill="var(--ground)"/>
+    <path d="M0 26h225"/>
+    <path d="M14 13h1m10 0h1m10 0h1" stroke-linecap="round" stroke-width="6"/>
+    <rect x="2" y="28" width="221" height="31" fill="var(--band)" stroke="none"/>
+    <rect x="2" y="59" width="221" height="31" fill="var(--brand-tint)" stroke="none"/>
+    <path d="M13 44h15" stroke="var(--ink-2)"/>
+    <path d="M13 75h15m-7.5-7.5v15" stroke="var(--signal)"/>
+    <g font-family="var(--font-mono),monospace" font-weight="700" stroke="none" fill="currentColor">
+      <text x="214" y="18" text-anchor="end" font-size="14">/act/me:feed/code</text>
+      <text x="40" y="51" font-size="21" fill="var(--ink-2)">newestFirst()</text>
+      <text x="40" y="82" font-size="21" fill="var(--signal)">localFirst()</text>
+    </g>
+    <rect x="104" y="102" width="104" height="36" rx="5" fill="currentColor"/>
+    <rect x="101" y="99" width="104" height="36" rx="5" fill="var(--brand)"/>
+    <text x="153" y="126" text-anchor="middle" font-family="var(--font-mono),monospace" font-size="25" font-weight="700" fill="white" stroke="none">PUT</text>
+    <path d="M184 113l-3-7m11 7 4-7m0 12 5-2" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+    <g transform="translate(188 124) rotate(-7) scale(.68)" stroke-width="5" stroke-linejoin="miter">
+      <use href="#web-cursor" stroke-width="12" stroke="var(--ground)" fill="currentColor"/>
+      <use href="#web-cursor" x="3" y="4" fill="currentColor"/>
+      <use href="#web-cursor" fill="var(--ground)"/>
+    </g>
+  </g>
+
+  <!-- Laptop -->
+  <g transform="translate(12 309) rotate(-4) scale(.91)">
+    <path d="M31 132h169l53 26-160 8-81-27z" fill="currentColor"/>
+    <g transform="skewX(10)">
+      <rect width="181" height="132" rx="10" fill="var(--ground)" stroke-width="4"/>
+      <rect x="9" y="9" width="163" height="114" rx="4" stroke-width="2.5"/>
+      <path d="M10 25V13q0-3 4-3h154q3 0 3 3v12z" fill="var(--brand)" stroke="none"/>
+      <path d="M18 17h1m9 0h1m9 0h1" stroke="white" stroke-linecap="round" stroke-width="5"/>
+      <use href="#web-story" x="20" y="32"/>
+    </g>
+    <path d="m23 131 182-1 61 22q4 5-3 10l-173 5-67-28z" fill="var(--brand)"/>
+    <use href="#web-keyboard" fill="var(--ground)"/>
+    <use href="#web-keyboard" fill="url(#web-dots)" stroke-width="2"/>
+    <path d="M54 136h149m-137 5h149" stroke-dasharray="11 2.6" stroke-width="3.4"/>
+    <path d="m128 146 40-1 19 9-38 1Z" fill="var(--ground)" stroke-width="2"/>
+  </g>
+
+  <!-- Phone -->
+  <g transform="translate(290 302) rotate(3) scale(.95)">
+    <path d="M3 153h109l12 5-29 6H24z" fill="currentColor"/>
+    <rect x="8" y="3" width="99" height="154" rx="15" fill="var(--ground)"/>
+    <rect x="8" y="3" width="99" height="154" rx="15" fill="url(#web-mesh)"/>
+    <rect width="99" height="154" rx="14" fill="var(--ground)" stroke-width="3.8"/>
+    <path d="M41 10h17" stroke-linecap="round" stroke-width="4"/>
+    <use href="#web-story" transform="translate(8 21) scale(.59 .64)"/>
+    <path d="M8 78h52" stroke-width="2"/>
+    <rect x="8" y="90" width="28" height="29" fill="var(--brand)" stroke="none"/>
+    <path d="M42 94h46m-46 8h42m-42 8h40m-40 8h30"/>
+    <path d="M0 130h99" stroke-width="2.5"/>
+    <circle cx="50" cy="142" r="6" stroke-width="2.4"/>
+  </g>
+
+  <!-- The assistant presents the same news in a message. -->
+  <g transform="translate(417 302) rotate(3 82 75)">
+    <path id="web-message" d="M17 0h125q17 0 17 17v91q0 17-17 17h-12l7 24-37-24H17q-17 0-17-17V17Q0 0 17 0Z"/>
+    <use href="#web-message" x="5" y="5" fill="currentColor"/>
+    <use href="#web-message" fill="var(--ground)"/>
+    <path d="M0 44h159" stroke-width="2.4"/>
+    <g transform="translate(17 14)">
+      <path d="M15 0v-5M-4 6v9m38-9v9" stroke-linecap="round"/>
+      <circle cx="15" cy="-5" r="2" fill="currentColor"/>
+      <rect width="30" height="21" rx="6" fill="var(--brand)" stroke-width="2.6"/>
+      <path d="M10 8v5m10-5v5" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <path d="M62 21h76" stroke-width="6"/>
+    <path d="M62 31h46" stroke-width="3"/>
+    <use href="#web-story" transform="translate(22 51) scale(.82)"/>
+  </g>
+</svg>
 <style>
   .web { width: 100%; height: auto; display: block; }
-  :global([data-theme='dark']) image { filter: brightness(1.8) saturate(.7); }
 </style>

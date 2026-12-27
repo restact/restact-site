@@ -248,7 +248,7 @@ if (existsSync(DOCS)) {
   const src = existsSync(join(DOCS, 'SOURCE.json')) ? JSON.parse(readFileSync(join(DOCS, 'SOURCE.json'), 'utf8')) : {};
   const original = new URL('../public/docs/', import.meta.url).pathname;
   const expected = treeHash(original, [], (path, bytes) => docsOutput(path, bytes, indexable));
-  if (treeHash(DOCS) !== expected) err('/docs/', 'built docs differ from the vendored copy and site indexing policy');
+  if (treeHash(DOCS) !== expected) err('/docs/', 'built docs differ from the vendored copy with site theme and indexing policy');
   if (src.tree_sha256 !== treeHash(original, ['SOURCE.json'])) err('/docs/', 'files differ from SOURCE.json; re-run `pnpm sync:docs` rather than editing public/docs/');
   for (const [f, what] of scanText(DOCS)) err(`/docs/${f}`, what);
   if (!existsSync(join(DOCS, '404.html'))) err('/docs/', 'no 404.html of its own');

@@ -10,19 +10,17 @@ import { DEMO_URL, GITHUB, RESTACTD_DOCS } from '../site.config';
 
 ### What can I change with REST:ACT?
 
-A site chooses which features you can change and who can edit them. In <a href={DEMO_URL}>Acorn, our sample issue tracker</a>, you can give older issues extra points. When you save the change in the live demo, both the tracker and the morning triage bot use your new rule.
+With permission, you can add a new feature or change the rule behind an existing one. For instance, a calendar might let you build a [list of unfilled shifts](/examples/#community). The site decides who can run your program, who can edit it and whether it can change the calendar.
 
 ### Why let people add features to my site?
 
 Members often spot a need before the developers do. The person who writes your game club’s most popular reviews might want a [filter for games that fit tonight’s group](/club/). If you let them build it, the whole club can use it next week.
 
-People might even follow a favorite filter author the way they follow a reviewer. That can bring readers back, which matters for sites that earn revenue from repeat visits.
-
 ### Why is it called a verb?
 
 We borrowed the term from [LambdaMOO](https://lambda.moo.mud.org/pub/MOO/html/ProgrammersManual_7.html), an early online world where players could program the objects around them. You could give a door a `knock` verb and decide what happened when the next visitor knocked.
 
-In Acorn, the object is the list of issues and the **verb** is `priority`. It tells the server how to rank that list. With the site’s permission you can edit the verb to change which issue the bot picks first.
+In a notes app, a note is an **object**. A program that counts its words is a **verb**. You can see both in the URL `/act/notes/42:wordCount`. [Try a few requests](/how-it-works/) to see what the server does.
 
 ### Why wouldn’t I add an ordinary API endpoint?
 
@@ -46,9 +44,9 @@ Yes, if the site supports REST:ACT and gives you permission. If you run the site
 
 ### Can I add a feature if I don’t code?
 
-Yes, on a site that supports REST:ACT and gives you permission. Tell an <a href={RESTACTD_DOCS.aiAgents}>AI assistant</a> what you want in everyday language. Try asking, “Show me games for five people that we can finish in under an hour.”
+Yes, if the site allows it. You might find that another club has already shared a game filter you can use. Or you could ask an <a href={RESTACTD_DOCS.aiAgents}>AI assistant</a> to write one. Try asking, “Show me games for five people that we can finish in under an hour.”
 
-Ask it to write the filter and show you how to test it. Try a game that takes exactly an hour. Did the filter leave it out? Once you’ve checked the results and saved the filter, anyone with access can use it without an AI assistant.
+Check the filter on a few games you know. Try a game that takes exactly an hour. Did the filter leave it out? Once you’ve checked the results and saved the filter, anyone with access can use it without an AI assistant.
 
 ### Will my changes affect everyone?
 
@@ -86,7 +84,7 @@ If you build with REST:ACT, we’d appreciate a link to [restact.org](/) in your
 
 ### How can I contribute?
 
-Share the <a href={DEMO_URL}>issue tracker</a> with your community, give the <a href={GITHUB.specs}>project a star on GitHub</a> or tell us about a feature you’d like to build. We welcome examples, bug reports, documentation fixes and code.
+Try the protocol in your own app, give the <a href={GITHUB.specs}>project a star on GitHub</a> or tell us about a feature you’d like to build. We welcome examples, bug reports, documentation fixes and code.
 
 - **Protocol** · <a href={GITHUB.specs + '/blob/main/CONTRIBUTING.md'}>Specification contribution guide</a> · <a href={GITHUB.specs + '/issues'}>Draft issues</a>
 - **Rust server** · <a href={GITHUB.restactd + '/blob/main/CONTRIBUTING.md'}>restactd contribution guide</a> · <a href={GITHUB.restactd + '/issues'}>restactd issues</a>

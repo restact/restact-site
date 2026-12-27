@@ -21,6 +21,40 @@ async function inView(page, selector) {
     return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
   }), selector + ' should be visible without scrolling');
 }
+async function checkTheme(origin) {
+  const page = await browser.newPage({ colorScheme: 'dark' });
+  const saved = () => page.evaluate(() => localStorage.getItem('restact-theme'));
+  const toggle = page.locator('[data-theme-toggle]:visible').first();
+  async function expectTheme(theme) {
+    await page.waitForSelector(`html[data-theme="${theme}"]`, { timeout: 4000 });
+    const next = theme === 'dark' ? 'light' : 'dark';
+    assert.equal(await toggle.getAttribute('aria-label'), `Switch to the ${next} theme`);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), theme);
+  }
+  try {
+    await page.goto(origin);
+    await expectTheme('dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expectTheme('light');
+    assert.equal(await saved(), null);
+    await toggle.click();
+    assert.equal(await saved(), 'dark');
+    await page.goto(origin + '/docs/');
+    await expectTheme('dark');
+    await toggle.click();
+    await expectTheme('light');
+    assert.equal(await saved(), null);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expectTheme('dark');
+    await toggle.click();
+    await page.goto(origin);
+    await expectTheme('light');
+    assert.equal(await saved(), 'light');
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkDemoHelp(page, mode) {
   const help = page.locator('#about-demo');
   const toggle = page.locator('#about-toggle');
@@ -153,19 +187,33 @@ async function check(mode) {
   }
   const api = server.origin + '/act/issues:priority';
   try {
+    await checkTheme(server.origin);
     await page.goto(server.origin);
     await shot(page, 'home');
-    assert.equal(await page.innerText('.art .demo'), 'Live REST:ACT demo');
-    assert.match(await page.innerText('.art .step'), /Save change to server/);
+    assert.match(await page.innerText('.hero'), /open HTTP protocol/);
+    assert.doesNotMatch(await page.innerText('main'), /Acorn/);
+    assert.equal(await page.innerText('.hero a[href="#sample"]'), 'Try a live sample app ↓');
+    await page.click('.hero a[href="/start/#server"]');
+    await inView(page, '#server > li:first-child h2');
+    await page.goto(server.origin);
+    await page.click('.hero a[href="#verbs"]');
+    await inView(page, '#verbs');
+    assert.deepEqual(await page.locator('.requests code').allInnerTexts(), [
+      'GET /act/pantry:needed', 'GET /act/pantry:needed/code',
+      'PUT /act/pantry:needed/code', 'GET /act/pantry:needed',
+    ]);
+    assert.equal(await page.innerText('#sample .btn'), 'Try a live sample app →');
+    assert.equal(await page.innerText('#sample .demo'), 'Live REST:ACT demo');
+    assert.match(await page.innerText('#sample .step'), /Save change to server/);
     assert.equal(await page.getAttribute('#site-nav a[href^="/issues/"]', 'href'), '/issues/?implement=122');
     const another = await editor.newPage();
-    await another.goto(server.origin + await page.getAttribute('.mechanics a[href$="implement=114"]', 'href'));
+    await another.goto(server.origin + await page.getAttribute('#sample a[href$="implement=114"]', 'href'));
     await another.waitForSelector('#name');
     assert(await another.isChecked('#create'));
     assert.equal(await another.inputValue('#name'), 'unanswered');
     await another.close();
     assert.equal((await editor.cookies()).length, 0);
-    await page.click('.art a[href="/issues/?implement=122"]');
+    await page.click('#sample a[href="/issues/?implement=122"]');
     await page.waitForSelector('#diff', { timeout: 60000 });
     await order(page, votes);
     expectTraffic(history);
@@ -448,10 +496,13 @@ async function check(mode) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(server.origin);
     await shot(page, 'phone-home');
+    await inView(page, '.hero a[href="#sample"]');
+    await page.click('.hero a[href="#sample"]');
+    await shot(page, 'phone-sample');
     await inView(page, '.sample div:last-child');
-    await inView(page, '.art a[href="/issues/?implement=122"]');
+    await inView(page, '#sample a[href="/issues/?implement=122"]');
     history.length = 0;
-    await page.click('.art a[href="/issues/?implement=122"]');
+    await page.click('#sample a[href="/issues/?implement=122"]');
     await page.waitForSelector('#diff');
     await shot(page, 'phone-edit');
     await inView(page, '#save');
@@ -499,8 +550,10 @@ async function check(mode) {
     // The static homepage has no runtime marker and should offer the matching guided step.
     await page.route(server.origin + '/', route => route.fulfill({ path: 'dist/index.html' }), { times: 1 });
     await page.goto(server.origin + '/');
-    assert.equal(await page.innerText('.art .demo'), 'Guided REST:ACT demo');
-    assert.match(await page.innerText('.art .step'), /Apply in this tab/);
+    assert.equal(await page.innerText('.hero a[href="#sample"]'), 'Try a guided sample app ↓');
+    assert.equal(await page.innerText('#sample .demo'), 'Guided REST:ACT demo');
+    assert.equal(await page.innerText('#sample .btn'), 'Try the guided sample app →');
+    assert.match(await page.innerText('#sample .step'), /Apply in this tab/);
     await page.goto(server.origin + '/issues/?guided=1&implement=122');
     await page.waitForSelector('#diff');
     assert(await page.locator('#source').evaluate(el => el.readOnly));

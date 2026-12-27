@@ -56,18 +56,33 @@ export const scanText = (dir) => {
   return hits;
 };
 
-// Keep the original docs intact. A prelaunch website can be more restrictive than its source.
+// Share the site's theme on the served pages, leaving the pinned docs tree intact.
+const theme = readFileSync(new URL('../src/scripts/theme.js', import.meta.url), 'utf8');
 export function docsOutput(path, bytes, indexable) {
-  if (indexable) return bytes;
-  if (path === 'robots.txt') return Buffer.from('User-agent: *\nDisallow: /\n');
+  if (!indexable && path === 'robots.txt') return Buffer.from('User-agent: *\nDisallow: /\n');
   if (!path.endsWith('.html')) return bytes;
-  const html = bytes.toString();
-  if (html.includes('<meta name="robots" content="noindex')) return bytes;
-  return Buffer.from(html.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>'));
+  // restactd ships two standalone scripts, one for first paint and one for the buttons.
+  let replaced = 0;
+  let html = bytes.toString().replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, script => {
+    if (!script.includes('restact-theme')) return script;
+    if (script.includes('data-theme-toggle')) {
+      replaced++;
+      return '';
+    }
+    if (script.includes('root.dataset.theme')) {
+      replaced++;
+      return `<script>${theme}</script>`;
+    }
+    return script;
+  });
+  if (replaced !== 2) throw Error(`Check the restactd theme integration in /docs/${path}`);
+  if (!indexable && !html.includes('<meta name="robots" content="noindex')) {
+    html = html.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>');
+  }
+  return Buffer.from(html);
 }
 
-export function setDocsIndexing(dir, indexable) {
-  if (indexable) return;
+export function prepareDocs(dir, indexable) {
   const root = fileURLToPath(new URL('docs/', dir));
   for (const file of walk(root)) {
     if (!file.endsWith('.html') && !file.endsWith('robots.txt')) continue;
@@ -75,6 +90,23 @@ export function setDocsIndexing(dir, indexable) {
     const after = docsOutput(relative(root, file), before, indexable);
     if (!before.equals(after)) writeFileSync(file, after);
   }
+}
+
+// Astro dev normally serves public files unchanged and only at their exact paths.
+export function docsMiddleware(indexable) {
+  const root = fileURLToPath(new URL('../public/docs/', import.meta.url));
+  const pages = new Map();
+  for (const file of walk(root)) {
+    if (file.endsWith('.html')) pages.set('/docs/' + relative(root, file).split(sep).join('/'), file);
+  }
+  return (req, res, next) => {
+    const [path] = (req.url ?? '').split('?');
+    const route = path.endsWith('.html') ? path : path.replace(/\/?$/, '/index.html');
+    const file = pages.get(route);
+    if (!file) return next();
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(docsOutput(relative(root, file), readFileSync(file), indexable));
+  };
 }
 
 /**

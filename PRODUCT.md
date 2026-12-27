@@ -8,10 +8,9 @@ web
 
 ## Users
 
-The home page starts with people who want to change something about a site they use. The issue tracker
-shows how a contributor can implement a feature request. Five examples connect that change to other applications. The server and protocol details
-follow the example. AI is an optional way to write or call a verb. The docs pages serve three audiences, weighted equally, and the
-home page routes each to its own path rather than picking one:
+The home page introduces REST:ACT, then shows how editing a verb affects
+the next request. A sample issue tracker lets visitors try an edit. The
+site offers paths for three audiences:
 
 - **Protocol reviewers**: IETF participants, HTTP and API-standards people, security reviewers. They read the
   draft to judge its rigour and send critique.

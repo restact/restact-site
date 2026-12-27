@@ -8,7 +8,8 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { INDEXABLE, SITE, THEME_KEY } from '../site.config';
+import { INDEXABLE, SITE } from '../site.config';
+import themeScript from '../scripts/theme.js?raw';
 /**
  * The page shell every page uses: head, theme pre-paint script, skip link, Header,
  * <main>, Footer.
@@ -82,28 +83,12 @@ const image = new URL(preview.path, Astro.site).href;
         />
       )
     }
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
-    <!-- Pick the theme before first paint: the visitor's stored choice, else light. Dark is opt-in. -->
-    <script is:inline define:vars={{ key: THEME_KEY }}>
-      (function () {
-        var root = document.documentElement;
-        root.classList.add('js');
-        var t = null;
-        try {
-          t = localStorage.getItem(key);
-        } catch (e) {}
-        if (t !== 'dark') t = 'light';
-        root.setAttribute('data-theme', t);
-        if (t === 'dark') {
-          var cs = document.querySelector('meta[name="color-scheme"]');
-          if (cs) cs.setAttribute('content', 'dark');
-        }
-      })();
-    </script>
+    <script is:inline set:html={themeScript}></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -113,8 +98,6 @@ const image = new URL(preview.path, Astro.site).href;
     </main>
     <Footer wide={wide} />
     <script>
-      import '../scripts/theme';
-
       // Keyboard users need a tab stop only where a narrow viewport makes content scroll.
       if ('ResizeObserver' in window) {
         const scrollAreas = new ResizeObserver((entries) => {

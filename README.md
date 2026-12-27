@@ -112,9 +112,9 @@ release's. From a checkout, it runs restactd's docs gate there (`make docs-site-
 Docker; `C4_EXPORT=skip` builds only, with diagram placeholders). It scans the copy for addresses
 and names that must not be published, replaces `public/docs/` wholesale, and writes
 `public/docs/SOURCE.json` (the release or commit, and a hash of the tree). `pnpm verify` recomputes
-that hash, so a hand edit under `public/docs/` fails it. When the website is closed to
-indexing, the Astro build applies its noindex policy to `dist/docs/` and verifies that this is the
-only difference from the original files. The docs carry their own `404.html`:
+that hash, so a hand edit under `public/docs/` fails it. The Astro build applies the site's
+theme script and indexing policy to `dist/docs/`. Verification checks that these are the
+only differences from the original files. The docs carry their own `404.html`:
 Cloudflare serves the nearest one, so a missing `/docs/…` page gets the docs' 404 and the rest of
 the site keeps its own.
 
@@ -122,8 +122,8 @@ the site keeps its own.
 
 | Path | What |
 |---|---|
-| `src/site.config.ts` | `INDEXABLE`, site constants, header `NAV`, docs side nav `DOCS_NAV`, `THEME_KEY` |
-| `src/styles/tokens.css` | colour, type and spacing tokens, light (the default) and opt-in dark |
+| `src/site.config.ts` | `INDEXABLE`, site constants, header `NAV`, docs side nav `DOCS_NAV` |
+| `src/styles/tokens.css` | colour, type and spacing tokens for light and dark themes |
 | `src/styles/global.css` | reset, shared utilities (`.container`, `.band`, `.btn`, `.card`, `.eyebrow`, `.h2`), code span classes, `.prose` |
 | `src/layouts/Base.astro` | document shell: head, theme script, header, footer. Props `title`, `description`, `wide` |
 | `src/layouts/Docs.astro` | docs page: side nav, article, on-this-page list, prev/next |
@@ -155,8 +155,13 @@ the MDX body.
 
 ### Theme
 
-The theme is stored under the `restact-theme` key in `localStorage` (`light` or `dark`). With no
-stored value the site is light, whatever the OS prefers: dark applies only after a visitor picks it.
+The site follows the browser’s `prefers-color-scheme` setting, including changes while a page is
+open. It falls back to light when the browser supplies no preference. The header button switches
+themes with one click. Switching back to the system theme resumes automatic updates.
+
+`src/scripts/theme.js` runs before first paint on the site and in the bundled docs. It remembers
+overrides under `restact-theme` in `localStorage` (`light` or `dark`). When storage is blocked, a
+manual choice lasts for the current page.
 
 ## Preview a link
 

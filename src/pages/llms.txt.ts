@@ -17,12 +17,6 @@ The server runs each verb as a WebAssembly component in a sandbox. By default, i
 
 The experimental proposal ${DRAFT.docname} follows the Internet-Draft format. It hasn’t been submitted to the IETF or adopted as a standard. restactd is the reference server.
 
-## Start with the issue tracker
-
-- [Try Acorn issue #122](${u(DEMO_URL)}): give older issues a point per day and see which issue comes first. The live demo runs the rule on the server. The guided version shows preset results
-- [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
-- [Add REST:ACT to Express or Hono](${u('/start/app/')}): let the tracker and a morning triage bot use the same ranking
-
 ## Specification
 
 - [The draft](${u('/spec/draft/')}): the normative text, "${DRAFT.title}"
@@ -42,7 +36,7 @@ The experimental proposal ${DRAFT.docname} follows the Internet-Draft format. It
 - [What could you build?](${u('/examples/')}): five runnable examples with sample objects, JavaScript, HTTP requests and expected results
 - [Try the game club](${u('/club/')}): try a preset that skips last week’s game, restore the original filter or add a second rule
 - [Build the game filter](${u('/club/build/')}): JavaScript and HTTP walkthrough for an existing application
-- [The mutable web](${u('/introduction/')}): what REST:ACT is, why it exists, its design goals and the draft's status
+- [What is REST:ACT?](${u('/introduction/')}): what REST:ACT is, why it exists, its design goals and the draft's status
 - [How REST:ACT works](${u('/how-it-works/')}): objects, data and verbs, addressing, and what a verb can reach
 - [Security model](${u('/security/')}): the four rules, whose authority a verb carries, and resource limits
 - [Compared with other approaches](${u('/compare/')}): REST and OpenAPI, RPC, GraphQL, serverless and Wasm platforms, MCP
@@ -56,6 +50,12 @@ The experimental proposal ${DRAFT.docname} follows the Internet-Draft format. It
 - [Get started](${u('/start/')}): run restactd and deploy a first verb
 - [Write a client](${u('/start/client/')}): discover, create, call and edit a function from Node
 - [restactd documentation](${u(RESTACTD_DOCS.home)}): served under /docs, with its own llms.txt
+
+## Sample app
+
+- [Try the sample issue tracker](${u(DEMO_URL)}): give older issues a point per day and see which issue comes first. The live demo runs the rule on the server. The guided version shows preset results
+- [Build the issue tracker](${u('/issues/build/')}): follow the HTTP requests behind the demo
+- [Add REST:ACT to Express or Hono](${u('/start/app/')}): let the tracker and a morning triage bot use the same ranking
 
 ## Optional
 
