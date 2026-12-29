@@ -1,9 +1,10 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { configuration } from '../../ops/acorn/launcher.mjs';
 import { listen, run } from '../../ops/acorn/operator.mjs';
 import { probe } from '../../ops/acorn/probe.mjs';
+import { startUsage } from '../../ops/acorn/usage.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
@@ -87,9 +88,9 @@ test('bursts, refill, queue overflow, deadline and cancellation', async () => {
 });
 
 // The test client acts as the local tunnel. Test keys and proofs never leave loopback.
-function send(server, path, body, headers = {}) {
+function send(server, path, body, headers = {}, method = body ? 'POST' : 'GET') {
   return new Promise((resolve, reject) => {
-    const req = request(server.origin + path, { method: body ? 'POST' : 'GET',
+    const req = request(server.origin + path, { method,
       headers: { Host: 'acorn.example', Origin: origin, 'Content-Type': 'application/json', ...headers } }, res => {
       let text = '';
       res.setEncoding('utf8');
@@ -362,4 +363,60 @@ test('a report identifies just one session, and only the local socket can retire
   assert.equal(JSON.parse(await run('status', socket)).sessions, 1);
   const other = (await send(server, route, null, second)).headers['x-acorn-report'];
   assert.equal(await run('revoke ' + other, socket), 'revoked');
+});
+
+test('daily totals exclude probes, duplicate shares, refreshes, failed edits and project data', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'acorn-usage-'));
+  const usage = await startUsage(dir, () => Date.parse('2026-12-28T12:00Z'));
+  const access = settings(config, async () => Response.json({ success: true, hostname: 'acorn.example', action: 'acorn_open' }));
+  const server = await serve('restactd', undefined, 2, undefined, { access, usage });
+  t.after(async () => {
+    await server.close();
+    await usage.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  await probe(origin, 'live', new URL(server.origin).port);
+  assert.equal((await send(server, '/_issuetracker', open)).status, 403);
+  const action = (action, headers) => send(server, '/_issuetracker', { ...open, action, proof: 'test' }, headers);
+  const session = await action('open');
+  assert.equal(session.status, 200);
+  const editor = { Cookie: session.headers['set-cookie'][0].split(';')[0] };
+  const route = '/act/issues:priority';
+  const firstTag = JSON.parse(session.text).views[0].tag;
+  const save = (tag, source) => send(server, route + '/code', source,
+    { ...editor, 'Content-Type': 'text/javascript', 'If-Match': tag }, 'PUT');
+  assert.equal((await action('open', editor)).status, 200);
+  assert.equal((await send(server, route, null, editor)).status, 200);
+  assert.equal((await save('"stale"', proposals[0].source)).status, 412);
+  assert.equal((await save(firstTag, proposals[0].source)).status, 200);
+  const share = async () => {
+    const res = await action('share', editor);
+    assert.equal(res.status, 200);
+    return JSON.parse(res.text).views[0].link;
+  };
+  const link = await share();
+  assert.equal(await share(), link);
+  const read = token => send(server, route, null, { Authorization: 'Bearer ' + token });
+  assert.equal((await read(link)).status, 200);
+  assert.equal((await read(link)).status, 200);
+  assert.equal((await action('revoke', editor)).status, 200);
+  assert.equal((await read(link)).status, 410);
+  const fresh = await share();
+  assert.notEqual(fresh, link);
+  assert.equal((await read(fresh)).status, 200);
+  const name = 'myPrivateName';
+  assert.equal((await send(server, modulePath(name), 'function invoke(){return [999]}',
+    { ...editor, 'Content-Type': 'text/javascript', 'If-None-Match': '*' })).status, 200);
+  assert.equal((await send(server, '/act/issues:' + name, null, editor)).status, 422);
+  assert.equal((await send(server, '/act/issues:unknown', null, editor)).status, 404);
+  assert.equal((await action('end', editor)).status, 200);
+  assert.equal((await read(fresh)).status, 410);
+  assert.equal((await send(server, '/usage.json')).status, 404);
+  await usage.close();
+  assert.deepEqual(JSON.parse(await readFile(join(dir, 'usage.json'), 'utf8')), {
+    '2026-12-28': {
+      sessions: 1, originalRuns: 1, firstSaves: 1, repeatSavers: 1, additionalSaves: 1,
+      viewsCreated: 1, linksCreated: 2, linksUsed: 2, failedRuns: 1,
+    },
+  });
 });

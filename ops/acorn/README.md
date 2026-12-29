@@ -72,9 +72,12 @@ Do not disable confinement to work around a failed startup.
    demo hostname. Leave the static site's DNS and Worker routes alone.
 3. Set a [cache rule](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/)
    to bypass cache for the entire demo hostname. HTML can indicate that a
-   browser has an active project. Exclude this host from HTML rewriting,
-   third-party analytics and request body or header logging. Avoid storing
-   code, browser credentials, verification proofs or reader links.
+   browser has an active project. The public site uses Cloudflare Web
+   Analytics for page visits and timing. Avoid other HTML rewriting,
+   additional analytics scripts and request body or header logging.
+   Check the beacon with dummy values after edge configuration changes.
+   Keep code, credentials, verification proofs and reader links out of
+   measurements. Keep project counts on the host.
 4. Test an [edge rate limit](https://developers.cloudflare.com/waf/rate-limiting-rules/)
    for `/_issuetracker` and paths starting with `/act/`. Check which fields
    your plan supports. On a path-only rule check for other services using
@@ -162,6 +165,50 @@ confirm worker startup, Turnstile or correct permissions. Once the browser
 save works, [enable the live checks](../host/README.md#monitor-the-live-demo)
 for a dedicated dashboard-managed tunnel. Review the expected Access
 mode again when opening the demo to the public.
+
+## Optional daily usage report
+
+The [usage counters](usage.mjs) run only in the live launcher with a
+dedicated state directory. Publish the [privacy page](../../src/pages/privacy.mdx)
+before enabling them. There is no reporting URL. Browser-only actions
+such as downloading a file or applying a guided preset stay uncounted.
+
+For a live release with `usage.mjs`, add the following to
+`/etc/systemd/system/restact-acorn.service.d/usage.conf`. Keep the base
+unit and the existing live configuration unchanged.
+
+```ini
+[Service]
+StateDirectory=restact-acorn-usage
+StateDirectoryMode=0700
+```
+
+Run `sudo systemctl daemon-reload` before the next planned upgrade.
+The new setting takes effect on restart. Restarting ends current projects
+and reader links. After activation, check the report locally on the VPS.
+
+```sh
+site=$(systemctl show restact-acorn.service -p WorkingDirectory --value)
+sudo -u restact-acorn /opt/restact/node/bin/node "$site/ops/acorn/usage.mjs" 7
+```
+
+Choose 1–30 UTC calendar days including today. The default is seven.
+Activity belongs to the day a session opened, even across midnight.
+Conversion divides sessions with a successful write by sessions started.
+A new view and a restore each count as writes. Running the rule is a
+separate step. Failed executions count 422 responses from running a rule,
+excluding failed uploads, busy responses and expired links. A link counts
+as used on its first successful read, even if the editor opened it.
+Sessions and links do not identify distinct people.
+
+One launcher writes `/var/lib/restact-acorn-usage/usage.json` (0600).
+It replaces the snapshot at most once a minute during service and flushes
+on orderly shutdown. A crash can lose the last interval. Storage errors
+can leave gaps. A malformed file disables counting until repaired and
+restarted. Successful snapshots drop days older than the 30-day window.
+Exclude the directory from backups. To retire collection, remove just
+`usage.conf`, reload systemd, restart between sessions and delete the
+old counter file and any leftover `usage.json.next`.
 
 ## Respond to a report
 

@@ -1,0 +1,48 @@
+---
+layout: ../layouts/MdPage.astro
+title: Privacy on this site
+description: What stays in your browser, what the live issue tracker sends to the server and how we measure use of the demo.
+---
+
+## What stays in your browser
+
+The [guided exercise](/issues/?implement=122&guided=1) keeps your choices in
+this tab. It uses preset results and sends no edits to the live server.
+Choose **Start over** to clear the exercise. The site also remembers your
+theme choice in browser storage.
+
+## What a live project shares
+
+The live demo sends code you save to a temporary server project. Use sample
+data and keep secrets out of your code. A secure cookie lets you reopen the
+project. Choose **End project** to close it early. Access expires after
+five idle minutes or twenty minutes in total.
+
+Anyone with a read-only link can see the latest results for that view
+until you revoke the link or the project ends. Keep links private.
+
+## What we count
+
+We want to know how often a live project reaches its first save. The
+[server counters](https://github.com/restact/restact-site/blob/main/ops/acorn/usage.mjs)
+group projects by the day they started. We count projects, runs of the
+original rule before editing, first and later saves, projects with multiple
+saves, new views, links created and used, and failed rule executions.
+We count a link as used the first time it returns a result. Refreshing
+the result doesn't increase that count.
+
+The counter file holds daily totals for the last 30 UTC days. It contains
+no code, results, IP addresses, session identifiers, links or individual
+event times. The counters add no browser requests, cookies or tracking
+scripts. We don't count downloads or record your screen.
+
+## Cloudflare
+
+Cloudflare delivers the site. We use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/)
+for page visits and performance. Its browser script reports separately
+from the demo counters. Cloudflare describes [how it stores these measurements](https://developers.cloudflare.com/web-analytics/faq/).
+
+To prevent abuse, [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/)
+checks browser and network signals, including your IP address, when
+you start a live project. The demo verifies the result before admitting
+the project. You can use the guided exercise without starting one.
