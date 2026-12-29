@@ -1,9 +1,16 @@
-# Acorn on a private VPS
+# Hosting Acorn
 
-Use this guide to let testers try Acorn without changing the static site at
-`restact.org`. The proposed live address is `https://demo.restact.org/issues/?implement=122`.
+The [public exercise](https://restact.org/issues/?implement=122) starts at
+`restact.org` and checks `demo.restact.org` before opening the live editor.
+The public launcher verifies new projects with Turnstile. Visitors can
+also [use the guided version](https://restact.org/issues/?implement=122&guided=1)
+without contacting the demo host.
 
-**Start in guided mode with access restricted to testers.** The base service
+For the running service, see [usage reports](#optional-daily-usage-report),
+[abuse reports](#respond-to-a-report), [pause or rollback](#pause-or-roll-back)
+and [upgrade precautions](RUNTIME.md#upgrade-an-active-live-trial).
+
+**On a fresh host, start in guided mode with access restricted to testers.** The base service
 only serves preset examples. Enabling uploads and linking to the demo from
 the public site are separate steps. Every restart ends all projects and reader links.
 
@@ -34,7 +41,7 @@ live candidate](RUNTIME.md) before enabling edits.
 | `/opt/restact/site` | Website checkout and verified `dist/` from `pnpm verify` with `PUBLIC_ACORN_LIVE` unset |
 | `/opt/restact/releases/acorn.*/` | Separate live candidates, each with a website, matched host and runner, JWT dependency and checksums |
 
-Only live trials need a release directory. Check file permissions
+Only live deployments need a release directory. Check file permissions
 and symlinks from the service account. Its home directories are hidden.
 From `/opt/restact/site` on the trial host, with no live drop-in installed, run
 
@@ -168,10 +175,11 @@ mode again when opening the demo to the public.
 
 ## Optional daily usage report
 
-The [usage counters](usage.mjs) run only in the live launcher with a
-dedicated state directory. Publish the [privacy page](../../src/pages/privacy.mdx)
-before enabling them. There is no reporting URL. Browser-only actions
-such as downloading a file or applying a guided preset stay uncounted.
+The public launcher has [usage counters](usage.mjs) enabled. On a new
+deployment, publish the [privacy page](../../src/pages/privacy.mdx) before
+enabling them. They require live mode and a dedicated state directory.
+There is no reporting URL. Browser-only actions such as downloading a
+file or applying a guided preset stay uncounted.
 
 For a live release with `usage.mjs`, add the following to
 `/etc/systemd/system/restact-acorn.service.d/usage.conf`. Keep the base
@@ -218,8 +226,15 @@ access. Check aggregate counts and revoke from the host, substituting the
 reference supplied privately.
 
 ```sh
-sudo -u restact-acorn /opt/restact/node/bin/node ops/acorn/operator.mjs status
-sudo -u restact-acorn /opt/restact/node/bin/node ops/acorn/operator.mjs revoke 0123456789abcdef0123
+site=$(systemctl show restact-acorn.service -p WorkingDirectory --value)
+sudo -u restact-acorn /opt/restact/node/bin/node "$site/ops/acorn/operator.mjs" status
+```
+
+To revoke the reported project, run the following in the same shell
+with its actual reference.
+
+```sh
+sudo -u restact-acorn /opt/restact/node/bin/node "$site/ops/acorn/operator.mjs" revoke 0123456789abcdef0123
 ```
 
 The socket lives under `/run/restact-acorn/` with a private parent directory.
@@ -270,7 +285,7 @@ the draft stays put and the visitor can open a guided tab.
 
 ### Bookmarks on the demo hostname
 
-After the public site is live, add a [Cloudflare Single Redirect](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/settings/)
+The public site uses a [Cloudflare Single Redirect](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/settings/)
 on the `restact.org` zone for fresh browser visits to the old exercise URLs.
 Keep the proxied tunnel DNS record in place. Use this custom expression.
 

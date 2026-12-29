@@ -65,6 +65,14 @@ Keep the guided service active until those prerequisites are in place.
 
 ## Upgrade an active live trial
 
+**For the public service**, first check the [operator status](README.md#respond-to-a-report).
+Plan an idle window. Rehearse the candidate while the current launcher
+keeps serving visitors. Before switching, pause new arrivals, check the
+status again and defer the switch if any sessions or private copies remain.
+Keep the static guided exercise available. The stock command below runs
+its own rehearsal and restarts without checking occupancy. The public
+rollout used a separate operator script with idle checks and tunnel recovery.
+
 The default staging command never changes the active service. To install
 a website update during a private trial, review and transfer a fresh
 bundle as above. Verify the manifest before running the following command
@@ -81,8 +89,10 @@ sudo bash ./stage-runtime.sh --upgrade-live "$origin"
 The script checks the live origin, runs the candidate rehearsal and replaces
 only the live drop-in. If the restart or probe fails, it attempts to restore
 the previous release. A rollback cannot restore the sessions. Verify the
-signed-out gate again. Sign in, save the rule and test a fresh reader
-link in another authorized browser before inviting testers.
+expected Access policy for the host. A private trial should require login.
+For public service, check the [live handoff and guided fallback](README.md#first-visits-during-an-outage)
+once arrivals resume. In either mode, save the rule, open a reader link in
+another browser and confirm that the next scheduled monitor check passes.
 
 ## Check capacity before inviting more testers
 

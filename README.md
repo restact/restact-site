@@ -6,12 +6,11 @@ examples you can try in a browser.
 
 - **Working on the site?** [Run Astro locally](#run). The static build includes
   the guides and a guided demo. You don’t need a REST:ACT server.
-- **Want to run your own JavaScript?** [Start the live tracker](TRACKER.md#run-it).
-  Its launcher serves the built site and runs the demo on restactd or restact-js.
-- **Hosting a trial?** The [private hosting guide](ops/acorn/README.md) covers
-  the proposed `demo.restact.org` service, tunnel, abuse reports and rollback.
-  Demo links stay on the current site by default. Set `PUBLIC_ACORN_LIVE=1`
-  only when building the static site, after you’ve verified the live service.
+- **Want to edit JavaScript?** [Try the live tracker](https://restact.org/issues/?implement=122)
+  in a browser or [run it locally](TRACKER.md#run-it) on restactd or restact-js.
+- **Hosting Acorn?** The [hosting guide](ops/acorn/README.md) covers
+  the service at `demo.restact.org`, its tunnel, usage report and rollback.
+  The static site and the live launcher deploy separately.
 
 ## Run
 
@@ -63,10 +62,14 @@ and after the edit, a repeated edit and the app’s original route.
 with the most votes. Give each issue an extra point for every day it’s been
 open. Does the 90-day-old export bug move ahead of the dark theme?
 
-Open `/issues/?implement=122` to try the change or `/issues/` to browse.
-The walkthrough at `/issues/build/` shows how the bot uses the result.
-On a live server, refresh the raw JSON in a second tab to see the new order.
-Append `&guided=1` to the edit URL to try the presets without a runtime.
+Open [issue #122](https://restact.org/issues/?implement=122), choose
+**Save change to server** and run the triage bot. The export bug should
+come first. You can share the result with a temporary read-only link.
+See [what the demo keeps](https://restact.org/privacy/).
+
+If the live host is unavailable, the [guided exercise](https://restact.org/issues/?implement=122&guided=1)
+shows preset results in your tab. The [walkthrough](https://restact.org/issues/build/)
+explains the requests and offers files to try locally.
 
 ## Examples for other apps
 
@@ -197,9 +200,9 @@ with the [Chromium settings](TRACKER.md#see-the-effect) and run `pnpm verify`.
 The renderer reads the built site's fonts, wordmark and Acorn icon and
 computes the example responses from the sample rules. It runs offline.
 The canonical address stays at `/issues/` for all demo sessions. Share
-`/issues/?implement=122` to open the first edit directly. A visitor
-landing on the canonical static tracker can open the live demo from the
-header once the live build setting is enabled.
+[`/issues/?implement=122`](https://restact.org/issues/?implement=122) to
+open the first edit. The public site checks availability before sending
+visitors to the live editor. Keep reader links private.
 
 The [proposed GitHub card](scripts/og/github.png) pairs the homepage
 headline with the two different outcomes of the triage rule. Run
@@ -243,6 +246,7 @@ dashboard:
 | Deploy command | `npx wrangler deploy` |
 | Preview command (other branches) | `npx wrangler preview`; needs the `previews` block in `wrangler.jsonc` |
 | Worker name | `restact-site` (must match `name` in `wrangler.jsonc`) |
+| Production build variable | `PUBLIC_ACORN_LIVE=1` enables the [live availability check](ops/acorn/README.md#first-visits-during-an-outage). Leave it unset on the VPS. |
 | Node version | `24.22.0` (read from `.node-version`) |
 | pnpm version | from `packageManager` in `package.json` (the build image's own pnpm switches to it) |
 
