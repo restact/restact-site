@@ -13,7 +13,7 @@ mkdir -p "$out/site"
 git rev-parse HEAD > "$out/site/REVISION"
 cp -R --parents dist package.json src/lib/issues.ts scripts/club/runtime.mjs \
   scripts/tracker/{admission,project,server,shared}.mjs \
-  ops/acorn/{launcher,operator,probe}.mjs ops/acorn/restact-acorn.service "$out/site/"
+  ops/acorn/{launcher,operator,probe,usage}.mjs ops/acorn/restact-acorn.service "$out/site/"
 if [[ -n $(find "$out/site" -type l -print -quit) ]]; then
   echo 'Unexpected symlink. Review the build before deployment.' >&2
   exit 1

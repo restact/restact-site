@@ -204,6 +204,7 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       renew(session);
       projects.set(id, session);
       res.setHeader('Set-Cookie', cookie + id + attributes + Math.ceil(lifetime / 1000));
+      session.usage = options.usage?.start();
       return session;
     } catch (error) {
       await engine?.close();
@@ -219,7 +220,7 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
     if (reader) {
       const preview = req.headers.authorization.match(/^Bearer ([a-f0-9]{48})$/)?.[1];
       if (!preview || action !== 'run') fail(403, 'Read-only link.');
-      session = [...projects.values()].find(s => s.links.get(name) === preview);
+      session = [...projects.values()].find(s => s.links.get(name)?.token === preview);
     } else {
       session = editorSession(req);
       if (!session && action === 'open') {
@@ -246,7 +247,7 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
     if (action === 'end') return perform(session, res, data, reader);
     return bounded(() => {
       if (!projects.has(session.id) || Date.now() >= session.expires ||
-          (reader && 'Bearer ' + session.links.get(name) !== req.headers.authorization)) {
+          (reader && 'Bearer ' + session.links.get(name)?.token !== req.headers.authorization)) {
         fail(410, reader ? 'This link expired or was revoked.' : 'This project has expired.');
       }
       return perform(session, res, data, reader);
@@ -259,12 +260,25 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
     session.busy = true;
     if (publicOrigin) res.setHeader('X-Acorn-Report', session.report);
     try {
-      const { app, links } = session;
+      const { app, links, usage } = session;
       if (action === 'run') {
         if (!reader && app.has(name)) renew(session);
         res.setHeader('X-Acorn-Expires', session.expires);
         if (!reader) res.setHeader('X-Acorn-Revision', session.revision);
-        const ids = await app.run(name, reader);
+        let ids;
+        try { ids = await app.run(name, reader); }
+        catch (error) {
+          if (error.status === 422) usage?.failed();
+          throw error;
+        }
+        if (usage) {
+          usage.ran();
+          const link = reader && links.get(name);
+          if (link && !link.used) {
+            link.used = true;
+            usage.opened();
+          }
+        }
         res.setHeader('X-Acorn-Runs', ++session.runs);
         return ids;
       }
@@ -275,14 +289,18 @@ export async function serve(adapter, lifetime = 20 * 60_000, maxProjects, idle =
       }
       if (action === 'share' || action === 'revoke') {
         if (!app.has(name)) fail(404, 'Unknown view.');
-        if (action === 'share') links.set(name, links.get(name) || token());
-        else links.delete(name);
+        if (action === 'revoke') links.delete(name);
+        else if (!links.has(name)) {
+          links.set(name, { token: token(), used: false });
+          usage?.shared();
+        }
       } else if (action === 'create' || action === 'save') {
         await change(session, data);
+        usage?.saved(action === 'create');
       }
       if (action !== 'open' && action !== 'resume') session.revision = token();
       renew(session);
-      const views = (await session.app.describe()).map(v => ({ ...v, link: links.get(v.name) }));
+      const views = (await session.app.describe()).map(v => ({ ...v, link: links.get(v.name)?.token }));
       return { views, generation: session.generation, revision: session.revision, ...deadlines(session), runs: session.runs };
     } finally {
       session.busy = false;

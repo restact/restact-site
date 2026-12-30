@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { settings, listenerPort } from '../../scripts/tracker/admission.mjs';
 import { serve } from '../../scripts/tracker/server.mjs';
 import { listen } from './operator.mjs';
+import { startUsage } from './usage.mjs';
 
 export async function configuration(env) {
   const port = listenerPort(env.ACORN_PORT);
@@ -28,11 +29,15 @@ export async function configuration(env) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const options = await configuration(process.env);
+  if (!options.access.guidedOnly && process.env.STATE_DIRECTORY === '/var/lib/restact-acorn-usage') {
+    options.usage = await startUsage(process.env.STATE_DIRECTORY);
+  }
   const tracker = await serve('restactd', undefined, undefined, undefined, options);
   const operator = await listen(tracker);
   console.log('Acorn ready', tracker.status().mode, tracker.origin, options.access.origin);
   process.once('SIGTERM', async () => {
     operator.close();
-    await tracker.close();
+    try { await tracker.close(); }
+    finally { await options.usage?.close(); }
   });
 }
