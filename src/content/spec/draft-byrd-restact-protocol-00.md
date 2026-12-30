@@ -1543,7 +1543,8 @@ an absent field {{RFC9651}}, which is why the form that admits no write is a tok
 
 **Where it applies.** A server reads the field on a request that can run a verb as the caller: a
 verb invocation ({{taxonomy}}) and a request on an object's data ({{object-noun}}). On any other
-request that carries the field, such as one on a verb property ({{verb-properties}}), the server
+request that carries the field, such as one on a verb property ({{verb-properties}}) or, where the server
+offers it, one on `/secrets` ({{RESTACT-CONNECTORS}}), the server
 MUST answer `400` (`invalid-input`), so that a client is never left believing that a request with
 no rule here was bounded. An advertised extension MAY name a further request of its own on which
 the field is read, as {{RESTACT-MCP}} does for a tool call that invokes a verb, and the rule below
@@ -1990,8 +1991,7 @@ E6:
 E7:
 : Serving a data-plane method on an object other than by reading or writing its stored data:
   through a defined accessor verb (the "Active Properties (Accessor Verbs)" section of {{RESTACT-OBJECTS}}), whose `execute` policy then governs that
-  method, or by passing a member's value to a system outside the server without storing it, in
-  which case the object's own policy still governs the method ({{object-noun}}).
+  method ({{object-noun}}).
 
 E9:
 : Exposing through the `identity` interface an identity value other than the runs-as-caller
@@ -2041,6 +2041,8 @@ extension that defines it, gives it:
 * the object paths `tokens/grants` and `tokens/exchange`, and every path beneath either, each
   under `/act/` (the "Delegated tokens (OPTIONAL, feature `delegated-tokens`)" section of {{RESTACT-DELEGATION}});
 * the path `/mcp`, relative to the base URL ({{base-url}}), for the endpoint of {{RESTACT-MCP}};
+* the path `/secrets` and every path beneath it, relative to the base URL, for managing secrets (the
+  "Managing secrets (OPTIONAL, feature `secrets-management`)" section of {{RESTACT-CONNECTORS}});
 * object member names that begin with `$` or `@`, and the `inherit`, `list` and `publish` members of
   `$policy` ({{representations}});
 * the verb names `get`, `list`, `create`, `update`, `set` and `delete`, and the verb names that
@@ -2051,6 +2053,12 @@ extension that defines it, gives it:
 * the event names `onCreate`, `onChange`, `onDelete` and `gap` ({{grammar}});
 * route and object-path values that begin with a URI scheme followed by `://` ({{grammar}}), for an
   extension that defines calls to other servers.
+
+A server that does not advertise `secrets-management` MUST answer every request on `/secrets` or a path
+beneath it, whatever its method, with `404` (`not-found`). It MUST NOT store or log the request's content
+or give it to any code. A client may have sent a secret there without checking for the token. A refusal
+that does not depend on the path, such as `401` for a credential that fails verification or the refusal
+of a cross-origin request ({{security}}), MAY come first, and a preflight is answered as {{cors}} requires.
 
 This document reserves the response header fields `Restact-Read-Set` and `Restact-Read-Set-Coarse`
 (the "The read set of an invocation" section of {{RESTACT-EVENTS}}). A server MUST NOT emit either unless it advertises `targeted-invalidation`.
@@ -2074,7 +2082,7 @@ Known extensions (informative): REST:ACT Presentation Verbs {{RESTACT-PRESENTATI
 presentation verbs, the `application/vnd.restact.ui+json` media type, and the UI catalog node
 registry, advertised by the `presentation-verbs` feature token. REST:ACT Connectors
 {{RESTACT-CONNECTORS}} defines model completion, webhook delivery, the mediated outbound call and
-the mediated secrets mount, advertised by the `llm-connector`, `webhook-connector`,
+the management of secrets, advertised by the `llm-connector`, `webhook-connector`,
 `mediated-egress` and `secrets-management` feature tokens. REST:ACT Objects and Data {{RESTACT-OBJECTS}} defines object listing and query,
 declared data properties, prefix-inherited object policy, the object-binding modes, active
 properties, the `object` capability, deployment history and conditional verb management; its
@@ -2106,7 +2114,7 @@ that application's own routes, has its mount point as its prefix (`/restact`, sa
 Every path that this document and its extensions write for a request is relative to the base URL.
 Such a path is either under the API root `/act` ({{api-root}}), as the object, verb and
 verb-property paths of {{grammar}} and `/act/modules` are, or one of the fixed paths outside it:
-`/.well-known/restact`, `/operations/{id}`, `/mcp` and `/admin/reset`. The URL of a
+`/.well-known/restact`, `/operations/{id}`, `/secrets`, `/mcp` and `/admin/reset`. The URL of a
 request is the base URL followed by that path, joined as text. A base URL given to a client with a
 `/` at its end, as a URL with the empty prefix is usually written, names the same server without
 it, and the client removes that `/` before it joins. A client MUST NOT form the URL by
@@ -2178,6 +2186,7 @@ carries `/act` first. The paths outside the API root, below, are always written 
 * `/operations` and `/operations/{id}`, the operation resources ({{operations}});
 * `/admin/reset`, the operator reset ({{admin-reset}});
 * `/mcp`, the endpoint of {{RESTACT-MCP}};
+* `/secrets` and the paths beneath it, where a client manages secrets ({{RESTACT-CONNECTORS}});
 * the OpenAPI document that `service.openapi` names, conventionally `/openapi.json`
   ({{discovery}}).
 
@@ -3117,7 +3126,7 @@ below. The defined `restact_code` values and their HTTP status codes are:
 | `unauthorized` | 401 | authentication required (or invalid credential) |
 | `unsupported-feature` | 501 | optional feature/level not supported |
 | `unsupported-consistency` | 501 | operation not admitted at the server's consistency level (e.g. `object-cas` under `atomic-invocation`), or a conditional write that the server cannot include in the commit of an HTTP verb's frame ({{RESTACT-HTTP-VERBS}}) |
-| `conflict` | 409 | unresolved write conflict (transactional level), or another operator act in progress ({{admin-reset}}). It does not name a duplicate of a request still in flight, which is `request-in-flight` |
+| `conflict` | 409 | unresolved write conflict, or another operator act in progress ({{admin-reset}}). It does not name a duplicate of a request still in flight, which is `request-in-flight` |
 | `request-in-flight` | 409 | a duplicate of a request that the server is still running and runs at most once (single-flight), such as a retry under the same `Idempotency-Key` ({{taxonomy}}). The response carries `Retry-After` |
 | `precondition-failed` | 412 | an `If-Match`/`If-None-Match` precondition failed, or the expected value of a compare-and-swap did not match (the `object-cas` feature of {{RESTACT-OBJECTS}}) |
 | `object-too-large` | 413 | object data exceeds a per-object size/key cap, or the objects one invocation writes, or the property removals it holds for one object, exceed a per-invocation cap |
@@ -3264,7 +3273,7 @@ act belongs to the operator, not to the product's users. A server that offers it
 **Effect.** The act discards every resource and record that clients created: deployed verbs and
 their code, object data, asynchronous operations ({{operations}}), idempotency records
 ({{taxonomy}}), quota usage, and the state that extensions keep for clients, such as the
-registrations and retained events of {{RESTACT-EVENTS}}. The server then creates again what it
+registrations and retained events of {{RESTACT-EVENTS}} and the secrets of {{RESTACT-CONNECTORS}}. The server then creates again what it
 creates at startup. The result is the state of a fresh start over empty storage under the same
 configuration. The act MUST NOT change that configuration, so discovery advertises the same
 features after a reset as before it.
@@ -3620,7 +3629,8 @@ This document requests the following registrations (details to be completed in a
   An extension specification registers the fields it defines ({{extensions}}).
 * The HTTP field name `Restact-Write-Scope`, a Structured Fields List ({{write-scope}}).
 * The reserved object paths `tokens/sub`, and `tokens/grants` and `tokens/exchange` with
-  everything beneath each, under `/act/`, the reserved path `/mcp`, and the reserved `aud` value
+  everything beneath each, under `/act/`, the reserved path `/mcp`, the reserved path `/secrets`
+  with everything beneath it, and the reserved `aud` value
   `restact-delegated` ({{extensions}}).
 
 If no registrations are ultimately required, this section will state that this document has no IANA

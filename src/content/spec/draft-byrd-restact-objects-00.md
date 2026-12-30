@@ -939,8 +939,13 @@ it runs. The interface provides the following operations.
   places after every other check.
   The delete is recorded with the invocation's writes (the "Consistency" section of {{RESTACT}}): a
   `delete` with the bound object's buffered writes, and a `delete-at` at the call, as a `set-at`
-  commits. A `delete-at` of the bound object is equivalent to `delete`. A later read of the object
-  in the same invocation sees it absent ("What a read sees", below). A committed delete is a
+  commits. A `delete-at` of the bound object is equivalent to `delete`. A delete of a stored object
+  that is held until the invocation commits is decided again at the commit. If no object is stored
+  there by then, or the principal may neither read nor delete it, the server MUST refuse the commit
+  with `conflict`, with the same detail in both cases. A later read of the object in the same
+  invocation sees it absent ("What a read sees", below), and a later write of the object, other than
+  a removal, a delete or a write of a `shared`-scoped property, fails with `conflict`. A committed
+  delete is a
   `DELETE` of the object to everything that observes one: the server fires the lifecycle hook and
   publishes the lifecycle event that a data-plane `DELETE` of the object would (`onDelete`, the
   "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}), under the same gates. A server
@@ -1178,8 +1183,7 @@ of the first step that fails. A call that fails removes nothing.
 2. The verb is not a `function` (the "Verb invocation (the bare verb)" section of {{RESTACT}}); else `forbidden-side-effect`.
 3. The name, and for `remove-at` the path, pass the checks `set` and `set-at` make, with the same
    `forbidden` refusals: no name in the reserved `@` or `$` namespaces, so no verb removes `$policy`
-   or `$owner`; no path that is not client-addressable (the "Addressing" section of {{RESTACT}}); no member the server
-   reserves at that path, such as `value` and `version` on a secrets-mount path (informative example: the "The mediated secrets mount (OPTIONAL, feature `secrets-management`)" section of {{RESTACT-CONNECTORS}});
+   or `$owner`; no path that is not client-addressable (the "Addressing" section of {{RESTACT}});
    and, for `remove-at`, no `shared`-scoped name. The credential's own bounds
    ({{objects-relationship}}) are checked at this step too: they do not depend
    on what is stored, so their refusal is the same whether or not an object exists (the "Refusing a caller who may not read" section of {{RESTACT}}).
@@ -1448,8 +1452,7 @@ MAY serve stored representations by default, or MAY make it configurable, and a 
 MUST advertise it in discovery (the "Discovery" section of {{RESTACT}}): the `bare-path-accessor-dispatch` feature, and
 `true` as the `accessorDispatch` member of the discovery document's `service` object while
 dispatch is enabled (a document without the member describes a server that does not dispatch). When dispatch is enabled but no accessor is defined for the request, the
-server serves the stored representation unchanged. A server does not dispatch a request on a
-secrets-mount path (informative: {{RESTACT-CONNECTORS}} requires this). A bare-path request names
+server serves the stored representation unchanged. A bare-path request names
 no verb, so it is never answered `verb-not-deployed`; an explicit accessor invocation such as
 `GET /pet/dog:get` is an ordinary invocation. Whether an accessor wraps underlying storage or
 computes a purely virtual representation is determined solely by the capabilities granted to the verb
@@ -1634,7 +1637,7 @@ descendant that stores no policy of its own. A server MUST refuse the removal wh
 requires an object to carry a policy of its own, since the removal would leave an object the server
 would not let anyone create. On a server advertising `governed-creation`, that requirement covers a
 path no governing anchor reaches, and the refusal there is that feature's `403`. (Informative:
-{{RESTACT-CONNECTORS}} names two more such places.)
+{{RESTACT-CONNECTORS}} names one more such place.)
 
 The server decides these refusals after the authority decision, so a caller without that authority
 gets only the authority answer ({{objects-non-reader}}), and it decides them on the path and on the policy

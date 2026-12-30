@@ -145,7 +145,7 @@ refusal. This extension gives a deployer three choices.
   ({{http-response}}, {{http-security}}).
 * With `request_query`, an HTTP verb can read declared query
   parameters ({{http-query}}).
-* With `verify` and a secret reference, an HTTP action can receive
+* With `verify` and the name of a secret, an HTTP action can receive
   webhooks. The server checks the signature before running the action
   ({{http-webhooks}}) and charges the owner's webhook account
   ({{http-webhook-cost}}). The signature excludes the query, so a
@@ -233,8 +233,9 @@ Webhook account:
 
 A server that offers HTTP verbs MUST advertise `verb-http-handler`. A server that offers webhook
 verification MUST advertise `webhook-verification`, and MUST NOT advertise it unless it also
-advertises `verb-http-handler` and `secrets-management` (the "The mediated secrets mount (OPTIONAL,
-feature `secrets-management`)" section of {{RESTACT-CONNECTORS}}). `verb-http-handler` depends on
+advertises `verb-http-handler`. It finds each key by the lookup of the "Using a secret" section of
+{{RESTACT-CONNECTORS}}, whose requirements bind it, and does not need `secrets-management`:
+the keys can come from the application that embeds the server. `verb-http-handler` depends on
 no other feature. A server that offers declared query parameters ({{http-query}}) MUST advertise
 `verb-http-query`, and MUST NOT advertise it unless it also advertises `verb-http-handler`.
 
@@ -942,7 +943,7 @@ member `httpVerb`, an object with:
 * `produces`: every type the verb may set, the `produces` type first;
 * `redirects`: the grant;
 * `verify`: for a verify-gated verb only, an object whose `scheme` member names the scheme. It
-  never names the secret reference.
+  never names the secret.
 
 The companion OpenAPI extension that the "Discovery" section of {{RESTACT}} names carries these
 members. A server's OpenAPI document SHOULD describe an HTTP verb's operation with the statuses its
@@ -983,9 +984,8 @@ route only, and the verb never holds the key or a way to compute with it.
 A server that advertises `webhook-verification` MUST accept these deployment parameters:
 
 * `verify`: the name of a scheme the server implements ({{http-schemes}}), or `none`;
-* `verify_secret`: the path of the secret reference that holds the key, under the secrets mount
-  (the "The mediated secrets mount (OPTIONAL, feature `secrets-management`)" section of
-  {{RESTACT-CONNECTORS}}).
+* `verify_secret`: the name of the secret that holds the key (the "Using a secret" section of
+  {{RESTACT-CONNECTORS}}). A malformed name is refused with `400` (`invalid-input`).
 
 A server MUST refuse a deployment that sets `verify` to a scheme, deploying nothing, with `400`
 (`invalid-input`) and a detail naming the rule, unless all of the following hold. These are
@@ -1008,14 +1008,20 @@ policy (`PUT …:verb/policy`) included:
   anonymously; deploy with exec=public (the signature check is its authentication)";
 * its owner is not the anonymous principal.
 
-A server MUST also refuse with the code that the "Codes of the mediated call" section of
-{{RESTACT-CONNECTORS}} gives for the condition, checking in this order and answering only the first
-that applies: a `verify_secret` that is not under the mount (`secret-not-mount`); a reference that
-the deployer may not read, or that does not exist, answered alike (`secret-denied`); a reference
-whose `verifiers` member does not list the route and the deployer ({{http-verifiers}};
-`secret-not-bound`); and, where it can resolve the key at deployment, a key shorter than 16 bytes
-(`secret-too-short`). Because `read` is checked before the binding, a deployer learns nothing about
-the `verifiers` member of a reference it may not read, or whether such a reference exists.
+A server MUST also look the secret up for the deployer, with the verb's route and the deployer as its
+use, and refuse with the code that the "Codes of the mediated call" section of {{RESTACT-CONNECTORS}}
+gives for the condition, answering only the first that applies: the deployer may not use the secret, or
+it does not exist, answered alike (`secret-denied`); the secret is not bound to the route and the
+deployer ({{http-verifiers}}; `secret-not-bound`); and, where it can resolve the key at deployment, a
+key shorter than 16 bytes (`secret-too-short`). Because the first is decided before the binding, a
+deployer learns nothing about the binding of a secret it may not use, or whether such a secret exists.
+An application that supplies the secret can refuse without a reason, which is `secret-denied`.
+
+A server MUST NOT accept the deployment unless the lookup decided both that the deployer may use the
+secret and that the secret is bound to the route and the deployer. When the lookup fails before it has
+decided both, the server MUST refuse the deployment with `503` (`unavailable`). When it decided both and
+only the value is missing, the server MAY accept the deployment or refuse it. No delivery runs the verb
+until the key resolves.
 
 **Owner only.** The verb's owner is the principal that accepted the cost of its deliveries
 ({{http-webhook-cost}}). A server MUST therefore refuse with `403` (`forbidden`) a deployment that
@@ -1030,7 +1036,7 @@ delivery at step 5 of {{http-verify-order}} until the owner deploys the verb wit
 so the acceptance of the cost never passes to a principal that did not make it.
 
 **Replacement keeps the gate.** A replacement through a deployment profile that omits `verify`
-keeps the verb's scheme, its secret reference and its `http` declaration; only `verify=none`
+keeps the verb's scheme, the name of its secret and its `http` declaration; only `verify=none`
 clears them. The server re-checks every invariant above, and the binding, on the record it carries
 over, and SHOULD name the declarations it kept in its response. A server MUST refuse with `400`
 (`invalid-input`) a deployment with `verify=none` that clears the gate of a verb that runs as its
@@ -1052,23 +1058,27 @@ grants it to a verify-gated verb or sets `verify` on a verb that holds it, that 
 the provider send a signed delivery can then cause the verb's outbound deliveries. A server MAY
 refuse either deployment, as for `llm`.
 
-**Shared secrets.** When the reference's `verifiers` member lists more than one route, a server
-MUST warn the deployer in its response to the deployment that a delivery signed with that secret is
+**Shared secrets.** When the secret is one of the server's own `/secrets` and its `verifiers` member
+lists more than one route, a server MUST warn the deployer in its response to the deployment that a delivery signed with that secret is
 accepted once at each listed route, so a delivery captured at one route can run once at another,
 and that one secret per route avoids this. A server whose response to a deployment is a JSON object
 SHOULD carry each warning as a string in its member `warnings`, an array.
 
 ## The verifiers member {#http-verifiers}
 
-A secret reference under the mount carries the routes allowed to verify with it in its member
-`verifiers`, a string holding the JSON {{RFC8259}} text of an array of objects, each with the
-members `route`, the verb's route written as its discovery entry writes it, and `owner`, the
-subject of the principal that deploys it. The reference's owner writes it under the reference's
-own policy, like its `connectors` member. A server compares both members byte for byte, with no
-normalization, and treats a member that does not parse as listing nothing. A server MUST take
-the `connectors` and `verifiers` members only from the values the reference itself stores, never
-from an inherited value or a declared default; a member the reference does not store lists nothing,
-and no read of the reference shows a value for it.
+A secret that a server manages under `/secrets` (the "The members of a secret" section of
+{{RESTACT-CONNECTORS}}) carries the routes allowed to verify with it in its member `verifiers`, a JSON
+{{RFC8259}} array of objects, each with the members `route`, the verb's route written as its discovery entry writes
+it, and `owner`, the subject of the principal that deploys it:
+
+~~~json
+{"verifiers": [{"route": "ws/w1:onPayment", "owner": "alice"}]}
+~~~
+
+Whoever the secret's `write` policy admits writes it, like the `connectors` member. A server compares
+both members byte for byte, with no normalization. The secret is bound to a route and an owner when an
+entry holds both. A secret that lists nothing is bound to no route. For a secret that an application
+supplies, the application's code decides the binding from the same route and owner.
 
 Because only the verb's owner deploys or replaces a verify-gated verb ({{http-verify-deploy}}),
 `owner` names the verb's owner. An entry for a route therefore binds the secret to that route only
@@ -1100,16 +1110,16 @@ method the verb's kind does not accept is refused as for any verb, before step 1
    value, before surrounding whitespace is removed, contains a comma followed by a space. No
    registered scheme's field holds that sequence on one line.
 5. **Key.** The verb's owner is the principal that accepted its deliveries
-   ({{http-verify-deploy}}), the reference is under the mount, its `verifiers` member lists the
-   route and the verb's owner, the verb's owner may read the reference, the key resolves, and it
-   is at least 16 bytes. The server evaluates the reference's `read` for the owner as an
+   ({{http-verify-deploy}}), the lookup decides that the verb's owner may use the secret and that the
+   secret is bound to the route and that owner, the key resolves, and it
+   is at least 16 bytes. The server makes the lookup for the owner as an
    attenuated principal (the "Authorization policy" section of {{RESTACT}}): its subject alone,
    with no roles, groups, scopes or claims, and a `deny` rule keyed on a dropped attribute still
    applying as that section requires. Every server reaches the same answer this way, including one
    that authenticates principals per request and so knows the owner's attributes only while the
    owner is the caller. An owner whose `read` comes only through a role or group grants it to its
    subject.
-   A server checks the listing and the owner's `read` on every delivery, so revoking either stops
+   A server makes the lookup on every delivery, so revoking the permission or the binding stops
    deliveries at once. Otherwise `503` (`unavailable`), the same answer for every one of these
    conditions.
 6. **Signature.** The server computes HMAC-SHA256 ({{RFC2104}}, {{RFC6234}}) with the key over the
@@ -1134,8 +1144,8 @@ verification nor lets a verb read them.
 Every scheme of this version is HMAC-SHA256 over content that includes the request's content as
 received, byte for byte. A **timestamp** is the decimal number of seconds since 1970-01-01T00:00:00Z
 without leap seconds, written with ASCII digits only, at most 19 of them. A **hex MAC** is exactly 64
-lowercase hexadecimal digits. Unless a scheme says otherwise, the key is the reference's value as
-stored, as bytes.
+lowercase hexadecimal digits. Unless a scheme says otherwise, the key is the secret's value as
+bytes.
 
 `github` {{GITHUB-WEBHOOKS}}:
 : The field `X-Hub-Signature-256` holds `sha256=` followed by a hex MAC. The signed content is the
@@ -1161,7 +1171,7 @@ stored, as bytes.
   with no `v1` entry is malformed. A `v1` signature is the padded base64 encoding ({{RFC4648}},
   Section 4) of 32 bytes; one in any other form never matches. The signed content is the
   `webhook-id` value, `.`, the timestamp as received, `.`, and the request's content. The
-  reference's value is `whsec_` followed by the base64 encoding ({{RFC4648}}, Section 4) of the
+  secret's value is `whsec_` followed by the base64 encoding ({{RFC4648}}, Section 4) of the
   key, or that encoding alone, and the key is the decoded bytes; a value that does not decode is
   handled as a key below the floor. The fields `svix-id`, `svix-timestamp` and `svix-signature`
   are not read.
@@ -1174,7 +1184,7 @@ server MUST NOT accept a `verify` value that names no entry it implements.
 
 ## Replay {#http-replay}
 
-A delivery's identity is the verb's route, the reference path and the MAC that the server
+A delivery's identity is the verb's route, the secret's name and the MAC that the server
 computed in step 6, never a header field the scheme does not sign. The route is the verb's route as
 defined, not the text of the request target. A server MUST NOT run an accepted delivery a second
 time while it retains its identity, and MUST retain it at least:
@@ -1187,8 +1197,8 @@ time while it retains its identity, and MUST retain it at least:
 A server MAY retain an identity longer. A server that runs on more than one node over shared
 storage MUST share these identities among its nodes, and a server MUST keep them across a restart
 and across an operator reset (the "Operator Reset (OPTIONAL, feature `admin-reset`)" section of
-{{RESTACT}}), since a reset discards the verbs but not the secrets or the senders that sign with
-them.
+{{RESTACT}}). A reset discards the verbs, and the secrets a server manages, but not the senders: once
+the same key is stored and the verb deployed again, a delivery signed before the reset would verify.
 
 **Claims.** A server claims a delivery's identity before the verb runs. While the first delivery is
 in flight, a server MUST answer a second with the same identity at once with `409`
@@ -1272,8 +1282,8 @@ describes a webhook signature. Its detail is "this route accepts only signed del
 one reason: `missing-header`, `malformed-header`, `stale-timestamp` or `future-timestamp` for step
 4, the first that applies, or "does not match" for step 6. Those reasons describe only the request,
 which the sender wrote. A failure on the receiving side (step 5) is `503` (`unavailable`) with the
-same detail for every condition, so an anonymous sender does not learn whether a reference exists,
-who may read it, or how long its key is.
+same detail for every condition, so an anonymous sender does not learn whether a secret exists,
+who may use it, or how long its key is.
 
 **Audit.** A server SHOULD record every refusal of a delivery with the route, the scheme and exactly
 one reason from this closed set, and never the signature, the key, the key's length or the
@@ -1288,9 +1298,9 @@ content:
 | `stale-timestamp` | the timestamp is more than 300 seconds in the past |
 | `future-timestamp` | the timestamp is more than 300 seconds in the future |
 | `mismatch` | no candidate signature matches |
-| `not-bound` | the reference's `verifiers` member does not list the route and the verb's owner, or the reference is not under the mount |
-| `secret-denied` | the verb's owner may not read the reference |
-| `secret-unavailable` | the key did not resolve |
+| `not-bound` | the secret is not bound to the route and the verb's owner, for one of the server's own because its `verifiers` member does not list them |
+| `secret-denied` | the verb's owner may not use the secret, or it does not exist, or an application refused it without a reason |
+| `secret-unavailable` | the lookup failed, or the secret has no value |
 | `key-too-short` | the key is shorter than 16 bytes |
 | `owner-changed` | the verb's owner is not the principal that accepted its deliveries |
 | `replay` | the delivery was accepted before |
@@ -1413,7 +1423,7 @@ new registry.
   `rest-act:plugin/response` ({{http-guest}}), both under `verb-http-handler`, with the `query` and
   `query-all` functions of `request` under `verb-http-query`.
 * In the "REST:ACT Error Codes" registry: the codes of {{http-codes}}, neither guest-raisable. The
-  entries for `secret-not-mount`, `secret-not-bound`, `secret-denied` and `secret-too-short` that
+  entries for `secret-not-bound`, `secret-denied` and `secret-too-short` that
   {{RESTACT-CONNECTORS}} registers also list `webhook-verification`.
 
 * In the "REST:ACT CORS Header Fields" registry: the response field `Content-Disposition`
