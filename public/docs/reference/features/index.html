@@ -172,8 +172,8 @@ for the feature registry.</p>
 </tr>
 <tr>
 <td><code dir="auto">webhook-verification</code></td>
-<td>A verb deployed with <code dir="auto">verify</code> answers only deliveries whose signature the host has checked; <code dir="auto">service.httpVerbs.webhookSchemes</code> lists the schemes. Needs <code dir="auto">verb-http-handler</code> and <code dir="auto">secrets-management</code>.</td>
-<td>opt-in: needs the secrets mount open and a durable store (<code dir="auto">RESTACT_DATA_DIR</code> or PostgreSQL); <code dir="auto">RESTACT_WEBHOOK_VERIFICATION=off</code> removes it</td>
+<td>A verb deployed with <code dir="auto">verify</code> answers only deliveries whose signature the host has checked; <code dir="auto">service.httpVerbs.webhookSchemes</code> lists the schemes. Needs <code dir="auto">verb-http-handler</code>, and a source of secrets: the server’s own or an embedder’s.</td>
+<td>opt-in: needs <code dir="auto">RESTACT_SECRETS_URL</code> (or an embedder’s lookup) and a durable store (<code dir="auto">RESTACT_DATA_DIR</code> or PostgreSQL); <code dir="auto">RESTACT_WEBHOOK_VERIFICATION=off</code> removes it</td>
 <td><a href="/docs/guides/webhooks/">Receive signed webhooks</a></td>
 </tr>
 <tr>
@@ -242,6 +242,12 @@ for the feature registry.</p>
 <td>The call graph accepts <code dir="auto">*:&#x3C;verbName></code> edges, which name a verb on any object.</td>
 <td><strong>default</strong></td>
 <td><a href="/docs/guides/composition/">Compose verbs</a></td>
+</tr>
+<tr>
+<td><code dir="auto">composition-limits</code></td>
+<td>A verb can limit the compute, the time or both of one call it makes (<code dir="auto">compose.invoke-limited</code>).</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/composition/#limit-one-call">Limit one call</a></td>
 </tr>
 <tr>
 <td><code dir="auto">verb-not-deployed</code></td>
@@ -330,7 +336,7 @@ for the feature registry.</p>
 </tr>
 <tr>
 <td><code dir="auto">object-data-read</code></td>
-<td>A verb can read object data through the <code dir="auto">object</code> capability: <code dir="auto">get</code> and <code dir="auto">get-at</code>. <code dir="auto">path</code>, <code dir="auto">get-bytes</code>, <code dir="auto">get-bytes-at</code> and <code dir="auto">query</code> come under their own tokens (<code dir="auto">object-self-path</code>, <code dir="auto">object-binary</code>, <code dir="auto">verb-object-query</code>). A verb that only reads requires this token. restactd always advertises it together with <code dir="auto">object-data-access</code>, because it can always write. <code dir="auto">object-self-path</code>, <code dir="auto">object-binary</code> and <code dir="auto">verb-object-query</code> are advertised only with it, and <code dir="auto">object-cas</code>, <code dir="auto">object-remove</code>, <code dir="auto">object-delete</code>, <code dir="auto">object-set-subject</code> and <code dir="auto">object-binary-write</code> only with <code dir="auto">object-data-access</code>.</td>
+<td>A verb can read object data through the <code dir="auto">object</code> capability: <code dir="auto">get</code> and <code dir="auto">get-at</code>. <code dir="auto">path</code>, <code dir="auto">get-bytes</code>, <code dir="auto">get-bytes-at</code>, <code dir="auto">query</code> and <code dir="auto">query-select</code> come under their own tokens (<code dir="auto">object-self-path</code>, <code dir="auto">object-binary</code>, <code dir="auto">verb-object-query</code>, <code dir="auto">verb-object-query-select</code>). A verb that only reads requires this token. restactd always advertises it together with <code dir="auto">object-data-access</code>, because it can always write. <code dir="auto">object-self-path</code>, <code dir="auto">object-binary</code> and <code dir="auto">verb-object-query</code> are advertised only with it, <code dir="auto">verb-object-query-select</code> only with <code dir="auto">verb-object-query</code>, and <code dir="auto">object-cas</code>, <code dir="auto">object-update</code>, <code dir="auto">object-remove</code>, <code dir="auto">object-delete</code>, <code dir="auto">object-set-subject</code> and <code dir="auto">object-binary-write</code> only with <code dir="auto">object-data-access</code>.</td>
 <td><strong>default</strong></td>
 <td><a href="/docs/guides/object-data/">Store and query object data</a></td>
 </tr>
@@ -359,10 +365,22 @@ for the feature registry.</p>
 <td><a href="/docs/guides/object-data/">Store and query object data</a></td>
 </tr>
 <tr>
+<td><code dir="auto">verb-object-query-select</code></td>
+<td>A verb can read the same page with only the properties it names, with <code dir="auto">query-select</code>.</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/#return-only-some-properties">Store and query object data</a></td>
+</tr>
+<tr>
 <td><code dir="auto">object-cas</code></td>
 <td>A verb can write a property only if its current value matches, with <code dir="auto">set-at-if</code>.</td>
 <td><strong>default</strong>; withdrawn when <code dir="auto">RESTACT_CONSISTENCY=atomic-invocation</code></td>
 <td><a href="/docs/guides/object-data/">Store and query object data</a></td>
+</tr>
+<tr>
+<td><code dir="auto">object-update</code></td>
+<td>A verb can write a property only if the object exists, with <code dir="auto">update-at</code>, and also only if a property matches, with <code dir="auto">update-at-if</code> (refused where <code dir="auto">object-cas</code> is withdrawn, and in an HTTP verb).</td>
+<td><strong>default</strong></td>
+<td><a href="/docs/guides/object-data/#write-only-to-an-object-that-exists">Store and query object data</a></td>
 </tr>
 <tr>
 <td><code dir="auto">object-self-path</code></td>
@@ -669,14 +687,14 @@ for the feature registry.</p>
 <tbody>
 <tr>
 <td><code dir="auto">secrets-management</code></td>
-<td>Objects under a configured mount hold secret values that are sent to a backend and never stored, logged or returned. A value is written only by the mount’s <a href="/docs/reference/http-api/#the-secrets-mounts-seal-verb"><code dir="auto">seal</code> verb</a>.</td>
-<td>opt-in: <code dir="auto">RESTACT_SECRETS_URL</code> and <code dir="auto">RESTACT_SECRETS_MOUNT</code>, both set</td>
-<td><a href="/docs/guides/egress/">Outbound calls and secrets</a></td>
+<td>Credentials are created, rotated, shared and deleted at <code dir="auto">/secrets/&#x3C;name></code>. A value goes to a separate backend and is never logged or returned.</td>
+<td>opt-in: <code dir="auto">RESTACT_SECRETS_URL</code></td>
+<td><a href="/docs/reference/http-api/#secrets">Secrets</a></td>
 </tr>
 <tr>
 <td><code dir="auto">mediated-egress</code></td>
 <td>The host makes a bounded outbound HTTP call through a governed connector object.</td>
-<td>opt-in: <code dir="auto">RESTACT_EGRESS_ALLOW</code> and <code dir="auto">RESTACT_EGRESS_CONNECTOR_PREFIX</code>, which need the secrets mount</td>
+<td>opt-in: <code dir="auto">RESTACT_EGRESS_ALLOW</code> and <code dir="auto">RESTACT_EGRESS_CONNECTOR_PREFIX</code>, which need <code dir="auto">RESTACT_SECRETS_URL</code> or an embedder’s lookup</td>
 <td><a href="/docs/guides/egress/">Outbound calls and secrets</a></td>
 </tr>
 <tr>

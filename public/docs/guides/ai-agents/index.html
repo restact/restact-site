@@ -168,7 +168,7 @@ returns <code dir="auto">405</code>. In a second terminal, list the tools with <
 <tbody>
 <tr>
 <td><code dir="auto">list_verbs</code></td>
-<td>Lists the same verbs as the caller’s discovery document, including each route and its descriptor. The secrets mount’s <a href="/docs/reference/http-api/#the-secrets-mounts-seal-verb"><code dir="auto">seal</code> verb</a> is left out and cannot be called.</td>
+<td>Lists the same verbs as the caller’s discovery document, including each route and its descriptor.</td>
 </tr>
 <tr>
 <td><code dir="auto">call_function</code></td>
@@ -282,7 +282,7 @@ that can call someone else’s code counts as foreign even if you wrote it.</p>
 It refuses the call if the server lacks <code dir="auto">invocation-write-scope</code> or the action
 is marked to run as its owner. The check skips functions, actions with no
 stateful capabilities and anonymous calls. It applies to the bridge only.
-See the <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/cli/docs/mcp/README.md#tools-and-limits">bridge reference</a>.</p>
+See the <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/cli/docs/mcp/README.md#tools-and-limits">bridge reference</a>.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="bridge-settings">Bridge settings</h3><a class="sl-anchor-link" href="#bridge-settings"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Bridge settings”</span></a></div>
 <table>
 <thead>
@@ -298,7 +298,7 @@ See the <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/cli/docs/m
 </tr>
 <tr>
 <td><code dir="auto">RESTACT_MCP_HOSTS</code></td>
-<td>Choose several hosts, e.g. <code dir="auto">alpha=https://a.example,beta=https://b.example</code>. Tool names carry a host prefix. Give each its own token with <code dir="auto">RESTACT_MCP_BEARER_&#x3C;NAME></code> (uppercase). See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/cli/docs/mcp/README.md#server">multi-host settings</a>.</td>
+<td>Choose several hosts, e.g. <code dir="auto">alpha=https://a.example,beta=https://b.example</code>. Tool names carry a host prefix. Give each its own token with <code dir="auto">RESTACT_MCP_BEARER_&#x3C;NAME></code> (uppercase). See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/cli/docs/mcp/README.md#server">multi-host settings</a>.</td>
 </tr>
 <tr>
 <td><code dir="auto">RESTACT_MCP_BEARER</code></td>
@@ -341,20 +341,20 @@ See the <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/cli/docs/m
 <p>The two bridge host settings bypass context selection and <code dir="auto">RESTACT_TOKEN</code> and
 conflict with <code dir="auto">--url</code> and <code dir="auto">--context</code>. Boolean switches in the table accept
 <code dir="auto">1</code>, <code dir="auto">true</code>, <code dir="auto">on</code> or <code dir="auto">yes</code> and <code dir="auto">0</code>, <code dir="auto">false</code>, <code dir="auto">off</code> or <code dir="auto">no</code>, case-insensitively.
-See the <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/cli/docs/mcp/README.md#configuration">bridge configuration reference</a>
+See the <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/cli/docs/mcp/README.md#configuration">bridge configuration reference</a>
 for defaults.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="sharing-an-http-listener">Sharing an HTTP listener</h3><a class="sl-anchor-link" href="#sharing-an-http-listener"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Sharing an HTTP listener”</span></a></div>
 <p>For a request to one host, the client’s <code dir="auto">Authorization: Bearer</code> header takes
 precedence over the bridge’s configured token. With multiple hosts, listings
 that query all of them use each host’s configured credentials. A context
 supplies only its URL to a listener, which ignores <code dir="auto">RESTACT_TOKEN</code>, saved tokens
-and grants. See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/cli/docs/mcp/README.md#authentication">bridge authentication</a>.</p>
+and grants. See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/cli/docs/mcp/README.md#authentication">bridge authentication</a>.</p>
 <p>Even on loopback, other local processes can use a listener’s fallback credentials
 and file root. Sharing either requires <code dir="auto">RESTACT_MCP_ALLOW_SHARED_LISTENER=1</code>,
 including when you set per-host tokens. For a non-loopback listener, also set
 <code dir="auto">RESTACT_MCP_ALLOW_NONLOOPBACK</code> to <code dir="auto">1</code> or <code dir="auto">true</code> (any case). Leave it unset otherwise.
 Choose a dedicated directory for <code dir="auto">RESTACT_MCP_FILE_ROOT</code>. The blob tools can read
-and replace files there. Review <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/cli/docs/mcp/README.md#transport">transport settings</a>
+and replace files there. Review <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/cli/docs/mcp/README.md#transport">transport settings</a>
 before sharing the bridge.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="3-install-the-agent-plugins">3. Install the agent plugins</h2><a class="sl-anchor-link" href="#3-install-the-agent-plugins"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “3. Install the agent plugins”</span></a></div>
 <p>Choose a plugin according to what you want the agent to do. Both include

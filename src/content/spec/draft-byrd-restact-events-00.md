@@ -344,7 +344,7 @@ form and the topics it publishes.
 
 A server that advertises the **`targeted-invalidation`** feature (the "Discovery" section of {{RESTACT}}) MUST auto-publish
 the lifecycle event on every committed object mutation — a data-plane `PUT`/`DELETE` AND a verb's
-object capability (`set`/`set-at`, `set-subject`/`set-subject-at`, `remove`/`remove-at`, and `delete`/`delete-at`) alike, closing the base rule's data-plane-only scope for such a server. Its auto-published payload MUST be a JSON
+object capability (`set`/`set-at`, `update-at`/`update-at-if`, `set-subject`/`set-subject-at`, `remove`/`remove-at`, and `delete`/`delete-at`) alike, closing the base rule's data-plane-only scope for such a server. Its auto-published payload MUST be a JSON
 object carrying at least an `object` member (the mutated object's path — the target this feature
 turns on); a `subject` member (the triggering principal) MAY also be present. Where it is, its
 value MUST be the real subject of the principal the write ran as, the same for every recipient, a

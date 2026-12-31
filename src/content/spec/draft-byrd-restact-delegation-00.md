@@ -164,7 +164,7 @@ Their refusals take precedence over the answer the core gives a
 caller who may not read (the "Refusing a caller who may not read" section of {{RESTACT}}).
 
 A requirement that also names a feature or mechanism of another document, such as a lifecycle
-hook, a schedule, a secrets mount or deployment history, binds a server that this document binds
+hook, a schedule, a secret or deployment history, binds a server that this document binds
 when that server also offers that feature or mechanism. A server that offers a feature with a token advertises the token, and a
 requirement on a mechanism no token covers, such as a lifecycle hook outside the data-plane CRUD
 subset, binds every server that offers the mechanism (the "Extension specifications" section of
@@ -196,8 +196,8 @@ server that offers it:
   authority until the new owner opts in with their own credential;
 * MUST NOT move registrations (schedules and subscriptions, the "Events, Triggers, and Scheduling" section of {{RESTACT-EVENTS}}), which run under their
   registrant's authority; MUST NOT fire lifecycle hooks or publish events for the change of owner
-  itself; and SHOULD NOT move a slot of a secrets mount (the "The mediated secrets mount (OPTIONAL, feature `secrets-management`)" section of {{RESTACT-CONNECTORS}}), whose credential the
-  old owner supplied.
+  itself; and MUST NOT move a secret (the "Managing secrets (OPTIONAL, feature `secrets-management`)"
+  section of {{RESTACT-CONNECTORS}}), whose value the old owner supplied.
 
 **A paused hook** is not invoked when its event occurs; the server records the skip in its operator
 log, and it does not resolve past the paused hook to an ancestor's. Every other invocation of the
@@ -219,11 +219,12 @@ POST /admin/reown                 Content-Type: application/json
 → 200 {"from", "to", "path", "subtree", "dryRun",
        "verbs": [{"route", "runsAsCleared", "invokerCleared",
                   "paused"}],
-       "objects": <count>, "skipped": {"secretSlots": <count>}}
+       "objects": <count>, "skipped": {"secrets": <count>}}
 ~~~
 
-`dryRun` reports what the act would move and changes nothing. `skipped.secretSlots` counts the
-slots of a secrets mount that the act left with their old owner. Each resource moves atomically; the
+`dryRun` reports what the act would move and changes nothing. `skipped.secrets` counts the
+secrets that `from` owns at the path, and beneath it when the act asks for its subtree. They stay
+with `from`. Each resource moves atomically; the
 act as a whole need not. Because it selects only what `from` still owns, repeating an act completes
 a partial one.
 
@@ -276,7 +277,9 @@ ADDITIONAL denials layered on top of its ordinary authorization evaluation — t
 ever turn an `allow` into a `deny`, never the reverse:
 
 1. A read of an object path that is not within the token's `prefix` MUST be refused `403`
-   `forbidden`.
+   `forbidden`. A path under `/secrets` ({{RESTACT-CONNECTORS}}) is not an object path: on a server that
+   advertises `secrets-management`, every request there except an `OPTIONS` MUST be refused in the same
+   way, whatever the `prefix`.
 2. Any write, delete, manage, or verb-deployment action MUST be refused `403` `forbidden`,
    unconditionally — independent of what the underlying `$policy` or verb policy would otherwise
    permit. Minting a FURTHER sub-token from a sub-token MUST likewise be refused `403` `forbidden`
@@ -610,10 +613,10 @@ for this refusal only.
   of {{RESTACT-EVENTS}} requires for a mutation made under delegation; event names are unchanged.
 
 **Secret values stay the user's to type.** On a server that also advertises `secrets-management`
-({{RESTACT-CONNECTORS}}), a delegated request that calls the `seal` verb of a mount path over HTTP
-MUST be refused `403` `delegation-bound`. A composed call of it, and a call through an MCP facet that
-admits the token ({{RESTACT-MCP}}), are refused as for any caller.
-Creating the reference (metadata, no value) is allowed.
+({{RESTACT-CONNECTORS}}), a delegated `PUT` under `/secrets` whose content names `value` MUST be refused
+`403` `delegation-bound`, before the server reads anything stored. The bounds of the grant apply to any
+other request there as to one on an object at the path that is the secret's name. Creating a secret
+without a value is therefore allowed where the grant admits a write.
 
 **Discovery and configuration.** A server MUST advertise `delegated-tokens` only when it can sign
 and the operator has not switched delegation off. It MUST publish, as the `delegation` member of

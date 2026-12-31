@@ -113,6 +113,7 @@ which errors it returns. A parameter marked optional is left out, not passed as 
 declare function log(...data: unknown[]): void;
 declare function apiRoot(): string;
 declare function compose(verb: string, input?: string): string;
+declare function composeLimited(verb: string, input: string | undefined, limits: { fuel?: number | null; wallMs?: number | null }): string;
 declare function publish(topic: string, name: string, data?: string): void;
 
 type Value = string | number | boolean | (Value | null)[] | { [key: string]: Value | null };
@@ -124,6 +125,8 @@ declare const obj: {
   set(name: string, value: Value): void;
   setAt(path: string, name: string, value: Value): void;
   setAtIf(path: string, name: string, value: Value, expected: Value | null | undefined): void;
+  updateAt(path: string, name: string, value: Value): void;
+  updateAtIf(path: string, name: string, value: Value, expected: Value | null | undefined, compare?: string | null): void;
   remove(name: string): void;
   removeAt(path: string, name: string): void;
   delete(): void;
@@ -137,6 +140,18 @@ declare const obj: {
   shape(): { properties: string[]; children: string[]; verbs: string[] };
   shapeAt(path: string): { properties: string[]; children: string[]; verbs: string[] };
   query(options?: {
+    prefix?: string | null;
+    orderBy?: string | null;
+    descending?: boolean | null;
+    predicate?: { key: string; value: string } | null;
+    limit?: number | null;
+    cursor?: { orderValue: string; path: string } | null;
+  }): {
+    objects: { path: string; properties: { [name: string]: Value }; orderValue: Value }[];
+    cursor: { orderValue: string; path: string } | null;
+  };
+  querySelect(options: {
+    properties: string[];
     prefix?: string | null;
     orderBy?: string | null;
     descending?: boolean | null;
@@ -211,15 +226,18 @@ imports, and the flags of its deployment grant or withhold each (draft §Verb de
 | `log` | `host.log`, at level `info` | none: every server | always | draft §Capability Model |
 | `apiRoot` | `host.api-root` | `host-api-root` | always | draft §The API root's path |
 | `compose` | `compose.invoke` | `composition` | unless its deployment says `compose=deny` | draft §Composition |
+| `composeLimited` | `compose.invoke-limited` | `composition-limits` | as `compose` | draft §Composition |
 | `obj.get`, `obj.getAt`, `obj.set`, `obj.setAt`, `obj.shape`, `obj.shapeAt` | `object.get`, `get-at`, `set`, `set-at`, `shape`, `shape-at` | `object-data-access`; for the reads, also `object-data-read` | unless its deployment says `object=deny` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.path` | `object.path` | `object-self-path` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.setAtIf` | `object.set-at-if` | `object-cas` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
+| `obj.updateAt`, `obj.updateAtIf` | `object.update-at`, `update-at-if` | `object-update` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.remove`, `obj.removeAt` | `object.remove`, `remove-at` | `object-remove` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.delete`, `obj.deleteAt` | `object.delete`, `delete-at` | `object-delete` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.setSubject`, `obj.setSubjectAt` | `object.set-subject`, `set-subject-at` | `object-set-subject` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.getBytes`, `obj.getBytesAt` | `object.get-bytes`, `get-bytes-at` | `object-binary` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.removeBytes`, `obj.removeBytesAt` | `object.remove-bytes`, `remove-bytes-at` | `object-binary-write` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.query` | `object.query` | `verb-object-query` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
+| `obj.querySelect` | `object.query-select` | `verb-object-query-select` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `publish` | `event.publish` | `event-subscriptions` | only when its deployment says `event=allow` | [draft-byrd-restact-events-00](../draft-byrd-restact-events-00.md) §Publishing events |
 | `llm.complete` | `llm.complete` | `llm-connector` | only when its deployment says `llm=allow` | [draft-byrd-restact-connectors-00](../draft-byrd-restact-connectors-00.md) §Model Completion |
 | `caller.subject`, `caller.isAnonymous`, `caller.roles`, `caller.scopes`, `caller.claim` | `identity.subject`, `is-anonymous`, `roles`, `scopes`, `claim` | `caller-identity` | always: the interface is not gated | draft §Caller Identity |
@@ -241,12 +259,15 @@ end of the invocation with `trap`.
 - **Property values.** A string is written as `text` and reads back as the same string. A
   number, a boolean, an array or an object is written as `json`, as the text that
   `JSON.stringify` gives, and reads back as `JSON.parse` of the stored text gives. `null` and
-  `undefined` are not values: `obj.set`, `obj.setAt` and `obj.setAtIf` throw `invalid-input`
-  for one. The `expected` of `obj.setAtIf` maps the same way, and `null` or `undefined` there
-  means that the property is not set.
+  `undefined` are not values: `obj.set`, `obj.setAt`, `obj.setAtIf`, `obj.updateAt` and
+  `obj.updateAtIf` throw `invalid-input` for one. The `expected` of `obj.setAtIf` and
+  `obj.updateAtIf` maps the same way, and `null` or `undefined` there means that the property is
+  not set.
+- **Selected names.** `obj.querySelect` without `properties` throws `invalid-input`. An empty
+  array selects no property.
 - **Absent results.** A function that returns none returns `undefined`, except `obj.path`,
   `request.header` and `request.query`, which return `null`, as does the `cursor` of a last page.
-- **Text.** The `input` of `compose` and the `data` of `publish` are sent as UTF-8, and are
+- **Text.** The `input` of `compose` and `composeLimited` and the `data` of `publish` are sent as UTF-8, and are
   empty when left out. The output of a composed verb is returned decoded as UTF-8, as the
   [input](#input) is.
 - **Records.** A record of the interface is an object whose property names are the record's

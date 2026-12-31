@@ -3,7 +3,7 @@
 A verb deployed with `verify=<scheme>` (REST:ACT HTTP Verbs,
 [`../draft-byrd-restact-http-verbs-00.md`](../draft-byrd-restact-http-verbs-00.md) §Webhook
 verification) runs only for a request whose signature the server verified, before the verb ran,
-under the named scheme and a key from the secrets mount. A scheme fixes the header fields the
+under the named scheme and a key from the server's secret lookup. A scheme fixes the header fields the
 server reads, the content it signs, the grammar of each field and the key's encoding, so a key and
 a delivery that verify on one server verify on every server that implements the scheme. The
 verb never holds the key and never computes with it.

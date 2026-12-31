@@ -278,7 +278,7 @@ owner and the owner’s code may publish, unless the operator sets another defau
 <li>The nearest object above with a <code dir="auto">$policy</code> decides. If <code dir="auto">links/drafts</code> has a <code dir="auto">$policy</code> without <code dir="auto">inherit</code>, what is below <code dir="auto">links/drafts</code> is private again.</li>
 <li>An object with a <code dir="auto">$policy</code> of its own is not affected. A person who puts something into somebody else’s folder and wants to choose the readers stores a <code dir="auto">$policy</code> with it.</li>
 <li>To add one more reader without repeating the folder’s list, name <code dir="auto">inherited</code>: <code dir="auto">{"$policy":{"read":["inherited","sub:guest"]}}</code> admits the guest and whoever the folder lets in, now and later. It does not admit the object’s own owner unless the folder does, so add <code dir="auto">owner</code> if you need it. Where nothing above names readers it admits nobody. It is refused in every other list.</li>
-<li><code dir="auto">inherited</code> lets a person see a connector or a secret reference, not use it. Name whoever may use it.</li>
+<li><code dir="auto">inherited</code> lets a person see a connector or a secret, not use it. Name whoever may use it.</li>
 <li><code dir="auto">GET /act/&#x3C;object>?meta=policy</code> shows its owner where the readers come from, in <code dir="auto">readFrom</code>.</li>
 <li>The folder’s owner can open or close what is below it at any time.</li>
 </ul>

@@ -128,42 +128,42 @@ interface contract, schema and conformance suite are independent of the server i
 <td>Maintainer design notes. The protocol specification (the draft, concepts, registries) lives in <a href="https://github.com/restact/restact">restact/restact</a>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/wit"><code dir="auto">wit/</code></a></td>
+<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/wit"><code dir="auto">wit/</code></a></td>
 <td><strong>Contract</strong></td>
 <td>The <code dir="auto">rest-act:plugin@0.1.0</code> WIT world — the host/guest interface every verb implements.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/openapi"><code dir="auto">openapi/</code></a></td>
+<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/openapi"><code dir="auto">openapi/</code></a></td>
 <td><strong>Description format</strong></td>
 <td>The <code dir="auto">x-restact</code> OpenAPI 3.1 extension for describing verbs (kind, binding, capabilities, call graph), plus a strict JSON Schema and a validator.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/host"><code dir="auto">host/</code></a></td>
+<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/host"><code dir="auto">host/</code></a></td>
 <td><strong>Reference server</strong></td>
 <td>The Rust implementation: axum HTTP layer + Wasmtime executor. The management and invocation planes.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/sdk"><code dir="auto">sdk/</code></a></td>
+<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/sdk"><code dir="auto">sdk/</code></a></td>
 <td><strong>Guest SDK</strong></td>
 <td><code dir="auto">restact-sdk</code> (<code dir="auto">sdk/rust/</code>), the Rust crate for <em>writing</em> verbs, plus guidance for other languages.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/examples"><code dir="auto">examples/</code></a></td>
+<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/examples"><code dir="auto">examples/</code></a></td>
 <td><strong>Sample verbs</strong></td>
 <td><code dir="auto">word-count</code> (function), <code dir="auto">summarize</code> (action + composition), and the test verbs the black-box suites use.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/conformance"><code dir="auto">conformance/</code></a></td>
+<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/conformance"><code dir="auto">conformance/</code></a></td>
 <td><strong>Conformance suite</strong></td>
 <td>A black-box runner that drives <em>any</em> compliant server and is the executable definition of “compliant”.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/examples/playground"><code dir="auto">examples/playground/</code></a></td>
+<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/examples/playground"><code dir="auto">examples/playground/</code></a></td>
 <td><strong>Playground</strong></td>
 <td>A static page that calls a host across origins (<code dir="auto">make playground</code>); the host serves no website.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/scripts"><code dir="auto">scripts/</code></a></td>
+<td><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/scripts"><code dir="auto">scripts/</code></a></td>
 <td><strong>Dev/test scripts</strong></td>
 <td>Bootstrap, builds, and the black-box test suites. See <a href="/docs/project/development/">Development</a>.</td>
 </tr>
@@ -185,7 +185,7 @@ Both use the same set of pluggable subsystems.</p>
 <tbody>
 <tr>
 <td><strong><code dir="auto">lib.rs</code></strong></td>
-<td>The <strong>library crate root</strong>: the <code dir="auto">run</code>/<code dir="auto">run_default</code> entry points and <code dir="auto">HostBuilder</code> (the embedding boundary — <a href="/docs/guides/embedding/">Embed restactd in a Rust app</a>), the curated <code dir="auto">pub use</code> block and the re-exports of the modules below. <strong><code dir="auto">main.rs</code></strong> is a thin binary that calls <code dir="auto">restactd::cli::main()</code>, which runs the <code dir="auto">--help</code>, <code dir="auto">--version</code>, <code dir="auto">healthcheck</code>, <code dir="auto">checkpoint</code>, <code dir="auto">restore</code>, <code dir="auto">reown</code>, <code dir="auto">audit ancestry</code>, <code dir="auto">subject</code> and <code dir="auto">token mint</code> commands to completion and otherwise calls <code dir="auto">restactd::run_default()</code>. See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/docs/architecture/subsystems/http-surface.md">HTTP surface</a>.</td>
+<td>The <strong>library crate root</strong>: the <code dir="auto">run</code>/<code dir="auto">run_default</code> entry points and <code dir="auto">HostBuilder</code> (the embedding boundary — <a href="/docs/guides/embedding/">Embed restactd in a Rust app</a>), the curated <code dir="auto">pub use</code> block and the re-exports of the modules below. <strong><code dir="auto">main.rs</code></strong> is a thin binary that calls <code dir="auto">restactd::cli::main()</code>, which runs the <code dir="auto">--help</code>, <code dir="auto">--version</code>, <code dir="auto">healthcheck</code>, <code dir="auto">checkpoint</code>, <code dir="auto">restore</code>, <code dir="auto">reown</code>, <code dir="auto">audit ancestry</code>, <code dir="auto">subject</code> and <code dir="auto">token mint</code> commands to completion and otherwise calls <code dir="auto">restactd::run_default()</code>. See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/docs/architecture/subsystems/http-surface.md">HTTP surface</a>.</td>
 </tr>
 <tr>
 <td><strong><code dir="auto">server/</code></strong></td>
@@ -213,7 +213,7 @@ Both use the same set of pluggable subsystems.</p>
 </tr>
 <tr>
 <td><strong><code dir="auto">policy.rs</code></strong></td>
-<td>Authorization via canonical subject matchers (<code dir="auto">public</code>/<code dir="auto">owner</code>/<code dir="auto">sub:</code>/<code dir="auto">role:</code>/<code dir="auto">group:</code>/<code dir="auto">scope:</code>/<code dir="auto">claim:</code>/<code dir="auto">prop:</code>, plus the verb-policy-only <code dir="auto">readers:&#x3C;path></code> and <code dir="auto">inherited</code>, only in an object <code dir="auto">read</code> list). Verb policy actions (<code dir="auto">read</code>/<code dir="auto">execute</code>/<code dir="auto">write</code>) are OR-lists of matchers, as are per-property ACLs and object <code dir="auto">$policy</code>. A verb deployed through <code dir="auto">POST /act/modules</code> is born owner-only for every action; an object without a <code dir="auto">$policy</code> is read, written and deleted by its owner only, and one that <code dir="auto">anonymous</code> owns is public-read. See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/docs/architecture/subsystems/capability-confinement.md">Capability confinement</a>.</td>
+<td>Authorization via canonical subject matchers (<code dir="auto">public</code>/<code dir="auto">owner</code>/<code dir="auto">sub:</code>/<code dir="auto">role:</code>/<code dir="auto">group:</code>/<code dir="auto">scope:</code>/<code dir="auto">claim:</code>/<code dir="auto">prop:</code>, plus the verb-policy-only <code dir="auto">readers:&#x3C;path></code> and <code dir="auto">inherited</code>, only in an object <code dir="auto">read</code> list). Verb policy actions (<code dir="auto">read</code>/<code dir="auto">execute</code>/<code dir="auto">write</code>) are OR-lists of matchers, as are per-property ACLs and object <code dir="auto">$policy</code>. A verb deployed through <code dir="auto">POST /act/modules</code> is born owner-only for every action; an object without a <code dir="auto">$policy</code> is read, written and deleted by its owner only, and one that <code dir="auto">anonymous</code> owns is public-read. See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/docs/architecture/subsystems/capability-confinement.md">Capability confinement</a>.</td>
 </tr>
 <tr>
 <td><strong><code dir="auto">auth.rs</code></strong></td>
@@ -241,7 +241,7 @@ Both use the same set of pluggable subsystems.</p>
 </tr>
 <tr>
 <td><strong><code dir="auto">egress.rs</code></strong></td>
-<td>The mediated outbound call (<code dir="auto">RouteContext::mediated_call</code>, feature <code dir="auto">mediated-egress</code>): one bounded request through a connector object, with the owner’s secrets spliced in host-side. Reachable only from embedder routes. See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/docs/architecture/subsystems/http-surface.md">HTTP surface</a>.</td>
+<td>The mediated outbound call (<code dir="auto">RouteContext::mediated_call</code>, feature <code dir="auto">mediated-egress</code>): one bounded request through a connector object, with the owner’s secrets spliced in host-side. Reachable only from embedder routes. See <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/docs/architecture/subsystems/http-surface.md">HTTP surface</a>.</td>
 </tr>
 <tr>
 <td><strong><code dir="auto">origin_guard.rs</code></strong></td>
@@ -261,7 +261,7 @@ Both use the same set of pluggable subsystems.</p>
 </tr>
 <tr>
 <td><strong><code dir="auto">secrets.rs</code></strong></td>
-<td>The external secrets backend seam. A value is written only by the server’s <code dir="auto">seal</code> verb (<code dir="auto">server/seal.rs</code>). No verb or response ever resolves one; the mediated-egress splice and webhook verification are the only resolvers.</td>
+<td>The external secrets backend seam. A value is written only by <code dir="auto">PUT /secrets/&#x3C;name></code> (<code dir="auto">server/secrets.rs</code>, records in <code dir="auto">wasm_exec/data/secret_records.rs</code>). No verb or response ever resolves one; the mediated-egress splice and webhook verification are the only resolvers.</td>
 </tr>
 <tr>
 <td><strong><code dir="auto">llm.rs</code></strong></td>
@@ -293,7 +293,7 @@ reused per invocation under a pooling allocator.</li>
 <code dir="auto">plugin-object-compose</code> (both). The <code dir="auto">identity</code> import comes with the object worlds; <code dir="auto">event</code> and
 <code dir="auto">llm</code> have their own worlds. The host binds the superset world, but Wasmtime links only
 the imports each verb declares. A verb that omits a gated interface cannot use it.
-See <a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/wit"><code dir="auto">wit/</code></a> and <a href="/docs/guides/authoring-verbs/#the-worlds">Authoring Verbs</a>.</li>
+See <a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/wit"><code dir="auto">wit/</code></a> and <a href="/docs/guides/authoring-verbs/#the-worlds">Authoring Verbs</a>.</li>
 <li><strong>Native verbs &#x26; embedding.</strong> A <code dir="auto">DeployedVerb</code> can also be a trusted Rust function
 registered by the embedding application through <code dir="auto">HostBuilder</code>. Native verbs follow the same
 resolution, composition and caller identity rules. They run as trusted host code and consume
@@ -316,7 +316,7 @@ runner. The runner exposes host capabilities (<code dir="auto">log</code>, <code
 as JavaScript globals. The runner is itself a component, so scripts follow the same execution
 path, capability checks and limits as WebAssembly verbs. Interpreting scripts avoids both
 per-upload compilation and exposure to a script compiler. A shared monty runner interprets
-<code dir="auto">text/x-python</code> uploads the same way, mapping <code dir="auto">log</code>, <code dir="auto">api_root</code>, <code dir="auto">compose</code>, <code dir="auto">publish</code>, <code dir="auto">obj</code>,
+<code dir="auto">text/x-python</code> uploads the same way, mapping <code dir="auto">log</code>, <code dir="auto">api_root</code>, <code dir="auto">compose</code>, <code dir="auto">compose_limited</code>, <code dir="auto">publish</code>, <code dir="auto">obj</code>,
 <code dir="auto">caller</code> and <code dir="auto">llm</code> to their matching imports.</li>
 </ul>
 <div class="sl-heading-wrapper level-h3"><h3 id="composition">Composition</h3><a class="sl-anchor-link" href="#composition"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Composition”</span></a></div>
@@ -391,7 +391,7 @@ the ordered listing.</li>
 predicate-filtered, keyset-paginated read that backs <code dir="auto">GET /act</code> object listing and the native <code dir="auto">query</code>
 capability (ACL-filtered above the store: a row shows the path, and to a reader its readable properties); a verb’s query prefix outside the listing grammar fails the invocation with <code dir="auto">invalid-input</code> before any store read. It takes a page’s sort keys
 first (<code dir="auto">Store::page_keys</code>) and the records a few MiB at a time (<code dir="auto">Store::load_rows</code>), so it does not
-hold every row it examines at once. A default scan on Mem/Fs; a real indexed SQL query with a
+hold every row it examines at once. The object listing names the values it needs, and the store builds only those. A default scan on Mem/Fs; a real indexed SQL query with a
 <code dir="auto">(order, path)</code> keyset on PostgreSQL.</li>
 <li><strong>Binary object values.</strong> A property whose value is binary (an avatar, post media) stores the bytes
 in the content-addressed blob store and keeps a small <code dir="auto">$blob</code> reference in the attribute map — so
@@ -414,5 +414,5 @@ stdout; all diagnostics use stderr. See <a href="/docs/project/development/#conv
 <p>Every server implements the mandatory core. Each host lists the optional features it supports
 in <code dir="auto">service.features</code> in its discovery document. Clients must check the list before relying
 on a feature. If a verb requires a feature the host cannot provide, the host returns <code dir="auto">501</code>.</p>
-<p>The <a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/conformance">conformance suite</a> uses discovery to select the optional checks.
+<p>The <a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/conformance">conformance suite</a> uses discovery to select the optional checks.
 The same suite can test a stateless gateway or a server with full transaction support.</p></div><footer class="sl-flex" data-astro-cid-uualue3y><div class="meta sl-flex" data-astro-cid-uualue3y><a href="https://github.com/restact/restactd/edit/main/docs/architecture.md" class="sl-flex print:hidden" data-astro-cid-rj2rxovl><svg data-astro-cid-rj2rxovl="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-g5tbaltp><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-y6vx7fy3><a href="/docs/reference/glossary/" rel="prev" data-astro-cid-y6vx7fy3><svg data-astro-cid-y6vx7fy3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-g5tbaltp><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-y6vx7fy3>Previous<br data-astro-cid-y6vx7fy3><span class="link-title" data-astro-cid-y6vx7fy3>Glossary</span></span></a><a href="/docs/architecture/c4-context/" rel="next" data-astro-cid-y6vx7fy3><svg data-astro-cid-y6vx7fy3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-g5tbaltp><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-y6vx7fy3>Next<br data-astro-cid-y6vx7fy3><span class="link-title" data-astro-cid-y6vx7fy3>System context</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>

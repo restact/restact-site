@@ -210,12 +210,10 @@ A server MUST NOT list a tool per verb or per route. Further tools, such as tool
 data, deploy verbs or cancel an operation, and other MCP features such as resources and prompts,
 come only with a feature token of their own.
 
-The facet neither lists nor calls the `seal` verb that a server provides at a mediated secrets
-mount (informative: the "The mediated secrets mount (OPTIONAL, feature `secrets-management`)"
-section of {{RESTACT-CONNECTORS}}). `list_verbs` omits its entries, and a server MUST refuse a
-call of `call_function` or `call_action` whose route resolves to it, before the verb runs, with a
-tool error carrying a `403` (`forbidden`) problem. It gives this refusal in place of the one that
-names the other tool and of the one a read-only grant gets ({{mcp-delegated}}).
+No tool reaches a path outside the API root except the operations of `get_operation` and the
+discovery document of `list_verbs`, so the facet neither lists nor reads secrets (informative: the
+"Managing secrets (OPTIONAL, feature `secrets-management`)" section of {{RESTACT-CONNECTORS}}).
+A `route`, `path` or `prefix` such as `secrets/ws` names objects and verbs under `/act`.
 
 **Annotations.** `call_function`, `get_operation`, `list_verbs`, `list_objects` and `get_object`
 MUST each carry the tool annotation `readOnlyHint` with the value `true`. `call_action` MUST NOT
