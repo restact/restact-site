@@ -4,9 +4,10 @@ Acorn is a sample issue tracker. Votes decide which issue the triage bot
 picks first. In exercise #122, you change that rule to give older issues
 more weight. The tracker and bot both use the new ranking on their next request.
 
-Choose **Try a live sample app** on the homepage when the live demo is
-available. You only need a browser. The guided version lets you compare
-preset results. To edit and run JavaScript on your own machine, see **Run it** below.
+Open [the live exercise](https://restact.org/issues/?implement=122) in a
+browser without an account. The [guided version](https://restact.org/issues/?implement=122&guided=1)
+lets you compare preset results in your tab. To edit and run JavaScript
+on your own machine, see [Run it](#run-it).
 
 On a first visit to `/issues/`, the launcher serves the built Astro site
 with sample data. It sends a small set of operations to REST:ACT. With
@@ -14,9 +15,10 @@ shared restactd, your first save creates a private copy. Watch the Save row
 as the browser sends your JavaScript and the server runs the new rule.
 If the save succeeds but the result fails to load, retrying repeats only the GET.
 
-Keep this launcher on loopback. For a private VPS trial, follow the
-[hosting guide](ops/acorn/README.md) for the supervised service, Cloudflare
-settings, project revocation and launch checks.
+Keep the launcher on loopback. The [hosting guide](ops/acorn/README.md)
+covers the supervised service, Cloudflare settings and project revocation.
+The [privacy page](https://restact.org/privacy/) explains temporary projects,
+reader links and daily counts.
 
 ## Take a view to a local server
 
@@ -165,8 +167,9 @@ updated editor metadata, including discovered views and previous source.
 `POST /_issuetracker` opens or refreshes that metadata, checks or extends
 the session deadline, manages sharing and ends a project. None of those
 operations executes an issue view. The browser sends the read-only token
-in an Authorization header. Hosted reads also send same-origin cookies so
-the Cloudflare Access gate can verify the signed-in tester. When an
+in an Authorization header. Hosted reads also send same-origin cookies.
+This lets Cloudflare Access verify testers during a restricted trial.
+The public demo requires no Access login. When an
 Authorization header is present the launcher ignores editor cookies, even
 for invalid or revoked reader links. Local reader requests omit cookies.
 Keep tokens and cookies private when sharing network captures.
@@ -193,14 +196,14 @@ reader token. It checks the host, origin and request shape. Readers get
 validated IDs. All display text comes from the fixed catalog. No runtime
 credentials reach the browser. There is no general proxy to the engine.
 
-For the local trial, allow 64 private objects, up to 320 sessions including
-previews, four concurrent operations on the shared host and 24 waiting.
+The shared launcher allows 64 private copies, up to 320 sessions,
+four concurrent operations on the shared host and 24 waiting.
 An extra visitor can run the original even when all private copies are in use.
 The comparison modes (`pnpm tracker restactd-dedicated` or
 `pnpm tracker restact-js`) create a runtime per project on first use and retain
-the three-project default. The static site runs only guided presets. At
-public launch it can [check live availability](ops/acorn/README.md#first-visits-during-an-outage)
-and open the selected exercise on the demo host. Explicit guided links,
+the three-project default. The public site
+[checks live availability](ops/acorn/README.md#first-visits-during-an-outage)
+before opening the selected exercise on the demo host. Explicit guided links,
 reader links and existing views skip that check.
 
 The UI handles only functions returning a unique subset of seven public IDs.
@@ -245,7 +248,7 @@ the open tab. The hosted editor gets a Secure, HttpOnly, SameSite=Strict
 cookie. Static browsing, guided mode, existing sessions and reader links
 skip verification.
 
-The launcher's in-memory limits are trial settings. Each bucket starts full
+The launcher enforces these limits in memory. Each bucket starts full
 and refills continuously. Reader traffic has a separate allowance so a reader
 cannot spend the editor's per-session budget.
 
@@ -435,13 +438,16 @@ isolation model. Treat this as a comparison of the two available website
 adapters. The public hosting decision also depends on confinement and
 how the system behaves under sustained use.
 
-## Before a public launch
+## Operating the public demo
 
-Keep access private until the actual tunnel and verification flow are tested.
-Set service-level CPU, memory, process, log and disk limits. Arrange edge
+On a new host, keep access private until the tunnel and verification flow
+pass the [launch checklist](ops/acorn/README.md#launch-checklist).
+Keep service-level CPU, memory, process, log and disk limits and edge
 limits for repeated admissions and abusive traffic. The in-process buckets
 cover this launcher and its temporary sessions. They do not track a person
 across new sessions or protect the network. Verify private upload defaults
 and permissions on the chosen build. Exercise crash cleanup, operator
 revocation and abuse reporting. Measure sustained load from another machine.
-See the [hosting guide](ops/acorn/README.md) for the launch checklist.
+Use the [daily report](ops/acorn/README.md#optional-daily-usage-report)
+to check how many sessions reached a save. It counts sessions by start
+day, so one person may contribute more than once.
