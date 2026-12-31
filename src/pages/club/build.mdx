@@ -33,9 +33,9 @@ Check which source languages and features the server offers. These examples use 
 
 ## Give the shelf a URL
 
-Save this as `shelf.json`. Reading the shelf gives you the data that a filter will use.
+Save this as `shelf.json`. Reading the shelf gives you the data that a filter will use. Its `$policy` lets anyone read this sample record. Without it, the Hono example would let only the owner read the shelf, and the bookmark below would fail.
 
-<CodeBlock lang="json" label="shelf.json" code={JSON.stringify({games, lastPlayed: 'Kites'}, null, 2)} />
+<CodeBlock lang="json" label="shelf.json" code={JSON.stringify({games, lastPlayed: 'Kites', $policy: {read: ['public']}}, null, 2)} />
 
 ```sh
 curl -fsS -X PUT "$BASE/act/shelf" -H "Authorization: Bearer $TOKEN" \
