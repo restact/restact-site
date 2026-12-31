@@ -135,8 +135,8 @@ uses <code dir="auto">pip</code> to install the hashed wheels from <code dir="au
 <p>On a fresh clone or fork, <code dir="auto">plugins-check</code> needs a local copy of <code dir="auto">origin/main</code>
 to compare with your commits. Run <code dir="auto">git fetch origin main</code> first or set
 <code dir="auto">PLUGINS_RANGE=&#x3C;revision range></code>. Without either, the check exits 2.</p>
-<p><strong>Updating Rust.</strong> The project pins Rust 1.100.1 in <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/mise.toml"><code dir="auto">mise.toml</code></a>.
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/rust-toolchain.toml"><code dir="auto">rust-toolchain.toml</code></a> mirrors that version and adds the
+<p><strong>Updating Rust.</strong> The project pins Rust 1.100.1 in <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/mise.toml"><code dir="auto">mise.toml</code></a>.
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/rust-toolchain.toml"><code dir="auto">rust-toolchain.toml</code></a> mirrors that version and adds the
 <code dir="auto">wasm32-wasip2</code> target, <code dir="auto">rustfmt</code> and <code dir="auto">clippy</code> for rustup and CI. The workspace
 <code dir="auto">rust-version</code> in <code dir="auto">Cargo.toml</code> uses the same major and minor version. Update
 these files together with the <code dir="auto">rust:</code> tags and digests for the builder and
@@ -217,7 +217,7 @@ the JS tier (discovery omits it, and an upload with <code dir="auto">?lang=text/
 <code dir="auto">%7Bid%7D</code>; otherwise curl’s glob expansion mangles the path.</li>
 </ul>
 <div class="sl-heading-wrapper level-h2"><h2 id="make-targets">Make targets</h2><a class="sl-anchor-link" href="#make-targets"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Make targets”</span></a></div>
-<p>The top-level <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/Makefile"><code dir="auto">Makefile</code></a> has shortcuts for Cargo commands,
+<p>The top-level <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/Makefile"><code dir="auto">Makefile</code></a> has shortcuts for Cargo commands,
 the <code dir="auto">scripts/</code> test suites, CI checks and Docker builds. Run <code dir="auto">make</code> or
 <code dir="auto">make help</code> to list targets by task. You can also run the commands directly.</p>
 <table>
@@ -308,7 +308,7 @@ or stop your own local server first.</p>
 </tr>
 <tr>
 <td><code dir="auto">./scripts/conformance-test.sh</code></td>
-<td>The full <a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/conformance">conformance suite</a>, run against <strong>both</strong> the in-process and process-isolation backends.</td>
+<td>The full <a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/conformance">conformance suite</a>, run against <strong>both</strong> the in-process and process-isolation backends.</td>
 </tr>
 <tr>
 <td><code dir="auto">./scripts/auth-test.sh</code></td>
@@ -415,9 +415,9 @@ end to end), while a unit-heavy module like <code dir="auto">policy.rs</code> le
 that can only be reached cross-node or through a real database, add the assertion to the relevant
 black-box suite rather than reaching for a unit test that can’t exist.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="docker">Docker</h2><a class="sl-anchor-link" href="#docker"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Docker”</span></a></div>
-<p>The multi-stage <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/Dockerfile"><code dir="auto">Dockerfile</code></a> builds the
+<p>The multi-stage <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/Dockerfile"><code dir="auto">Dockerfile</code></a> builds the
 host plus the example verbs. Both scripting-tier runners come from a stage that runs
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/release/runners-inner.sh"><code dir="auto">scripts/release/runners-inner.sh</code></a>, the same script and pins
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/release/runners-inner.sh"><code dir="auto">scripts/release/runners-inner.sh</code></a>, the same script and pins
 (<code dir="auto">release/versions.env</code>, with a checksum-verified WASI SDK) as the release, so the image carries the
 release’s runner bytes. The runtime image is a slim,
 non-root Debian that binds <code dir="auto">0.0.0.0:8080</code> and persists to a <code dir="auto">/data</code> volume. The image sets
@@ -433,18 +433,18 @@ starts without the JS/Python tiers, and <code dir="auto">?lang=text/javascript</
 <li>The first (cold) build is slow: the JS runner downloads a WASI SDK and compiles QuickJS from C.</li>
 <li>Configure the container with the same environment variables as a native run; see
 <a href="/docs/reference/configuration/#examples">Configuration</a> for a Docker example and the full variable reference.</li>
-<li>Release archives are built by the release workflow. <code dir="auto">make release-local VERSION=0.1.0-dev</code> (a <code dir="auto">*-dev</code> label, or exactly the workspace version) builds the same tarballs into <code dir="auto">dist/</code>, smoke-tests them (on a kernel without Landlock, set <code dir="auto">RESTACT_WORKER_CONFINEMENT=best-effort</code> so the process-isolation boot can start) and runs the verify checks, and <code dir="auto">make release-images VERSION=0.1.0-dev</code> builds the two images from them without pushing. The steps a maintainer follows to cut a release are in <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/docs/project/releasing.md">Releasing</a>.</li>
+<li>Release archives are built by the release workflow. <code dir="auto">make release-local VERSION=0.1.0-dev</code> (a <code dir="auto">*-dev</code> label, or exactly the workspace version) builds the same tarballs into <code dir="auto">dist/</code>, smoke-tests them (on a kernel without Landlock, set <code dir="auto">RESTACT_WORKER_CONFINEMENT=best-effort</code> so the process-isolation boot can start) and runs the verify checks, and <code dir="auto">make release-images VERSION=0.1.0-dev</code> builds the two images from them without pushing. The steps a maintainer follows to cut a release are in <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/docs/project/releasing.md">Releasing</a>.</li>
 <li>The <code dir="auto">Dockerfile</code> build above is for development, and it targets <code dir="auto">linux/amd64</code>. Its runners stage always builds as
 amd64, so on an arm64 Linux host register amd64 emulation (binfmt with QEMU) first.
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/.github/workflows/docker.yml"><code dir="auto">.github/workflows/docker.yml</code></a> runs it on demand as a build and boot check; it publishes nothing.
-Released images are assembled from the release tarballs by <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/release/image.Dockerfile"><code dir="auto">release/image.Dockerfile</code></a>; see <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/docs/project/releasing.md">Releasing</a>.</li>
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/.github/workflows/docker.yml"><code dir="auto">.github/workflows/docker.yml</code></a> runs it on demand as a build and boot check; it publishes nothing.
+Released images are assembled from the release tarballs by <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/release/image.Dockerfile"><code dir="auto">release/image.Dockerfile</code></a>; see <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/docs/project/releasing.md">Releasing</a>.</li>
 </ul>
 <div class="sl-heading-wrapper level-h2"><h2 id="pull-requests">Pull requests</h2><a class="sl-anchor-link" href="#pull-requests"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Pull requests”</span></a></div>
 <p>Before you open a pull request, run <code dir="auto">make ci</code> and the suites that cover your change. A draft pull
 request runs only the light CI jobs: the static guards, the plugin lint, the supply-chain scans and the
 final <code dir="auto">suites</code> check. A draft that changes more than the docs skip-list (below) also runs the compile
 gate (<code dir="auto">make check-unsafe</code> and the workspace clippy), and <code dir="auto">suites</code> fails if that gate fails.
-The docs-site build (<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/.github/workflows/docs-site.yml"><code dir="auto">docs-site.yml</code></a>) also runs when the
+The docs-site build (<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/.github/workflows/docs-site.yml"><code dir="auto">docs-site.yml</code></a>) also runs when the
 change touches its inputs. A pull request that is ready for review also runs the heavy jobs. The compile
 gate runs first, and <code dir="auto">lint-test</code> (the full clippy and the
 unit tests) runs beside it. When the gate passes, restactd’s own tests (<code dir="auto">suites-host</code>), the black-box
@@ -477,10 +477,10 @@ unblock a pull request only alongside a filed issue: a flaky failure is a bug to
 that specifies <code dir="auto">runs-on: self-hosted</code> has nowhere to run. A pull request runs
 its own copy of <code dir="auto">check-runner-routing</code>, so the check can catch mistakes but
 can’t enforce runner isolation on its own.</p>
-<p>The DCO check (<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/.github/workflows/dco.yml"><code dir="auto">dco.yml</code></a>) runs on every pull request, drafts included, and
+<p>The DCO check (<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/.github/workflows/dco.yml"><code dir="auto">dco.yml</code></a>) runs on every pull request, drafts included, and
 fails when a non-merge commit lacks a <code dir="auto">Signed-off-by:</code> line matching its author. It is not a required check,
 so a failure does not block a merge.</p>
-<p>Once a week, <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/.github/workflows/weekly-package.yml"><code dir="auto">weekly-package.yml</code></a> checks that every crate
+<p>Once a week, <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/.github/workflows/weekly-package.yml"><code dir="auto">weekly-package.yml</code></a> checks that every crate
 we publish would still publish: <code dir="auto">make package-check-verify</code> builds each workspace crate from its own
 <code dir="auto">.crate</code> against the live crates.io index, and <code dir="auto">make sdk-package-check</code> dry-runs <code dir="auto">restact-sdk</code>.
 Nothing is uploaded. It runs only once the repository is public, on a GitHub-hosted runner, and a red run
@@ -489,28 +489,30 @@ is the signal. The heavy CI jobs keep the fast offline form, <code dir="auto">ma
 Read the diff, including <code dir="auto">.github/</code>, <code dir="auto">scripts/</code> and <code dir="auto">Makefile</code>, before approving: an approved run
 executes that code on a GitHub-hosted runner with a read-only token and no secrets.</p>
 <p>A ready pull request into <code dir="auto">main</code> skips the heavy jobs when every file it changes is on the skip-list in
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/ci/classify-changes.sh"><code dir="auto">scripts/ci/classify-changes.sh</code></a>: files under a <code dir="auto">docs/</code>
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/ci/classify-changes.sh"><code dir="auto">scripts/ci/classify-changes.sh</code></a>: files under a <code dir="auto">docs/</code>
 subdirectory (except <code dir="auto">docs/guides/rust.md</code>, which <code dir="auto">make check-rust-snippets</code> compiles) or <code dir="auto">docs-site/</code>, top-level <code dir="auto">docs/*.md</code> pages, most design records in <code dir="auto">spec/decisions/</code>, and
 top-level Markdown and licence files. Test hosts seed fixture pages rather than the live ones, so prose
 changes need no heavy run. Markdown elsewhere in the tree (for example under <code dir="auto">cli/</code>, which the bridge
 embeds) and non-Markdown files directly in <code dir="auto">docs/</code> are not on the list. A ready pull request whose base
-is any other branch runs every job but <code dir="auto">postgres-lib</code>, because retargeting it to <code dir="auto">main</code> starts no new run and a skipped job
+is any other branch runs every job but <code dir="auto">postgres-lib</code> and <code dir="auto">postgres-conformance</code>, because retargeting it to <code dir="auto">main</code> starts no new run and a skipped job
 would carry over.</p>
 <p>The otel, PostgreSQL and wasm-runner jobs, the MCP bridge and plugin end-to-end suites inside the <code dir="auto">suites-lanes</code> job, and the
 QuickJS memory-limit cells under ASan and UBSan (a step of <code dir="auto">lint-test</code>, <code dir="auto">make quickjs-memlimit-asan</code>)
 run only when the change touches what they test.
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/ci/classify-jobs.sh"><code dir="auto">scripts/ci/classify-jobs.sh</code></a> decides this from the changed paths
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/ci/classify-jobs.sh"><code dir="auto">scripts/ci/classify-jobs.sh</code></a> decides this from the changed paths
 and, for otel and PostgreSQL, from whether a changed file contains <code dir="auto">feature = "otel"</code>,
-<code dir="auto">feature = "openbao"</code> (the otel job runs those tests too) or <code dir="auto">feature = "postgres"</code>. A push to <code dir="auto">main</code> runs every CI job but <code dir="auto">postgres-lib</code>. The ASan cells run when a changed path is under
+<code dir="auto">feature = "openbao"</code> (the otel job runs those tests too) or <code dir="auto">feature = "postgres"</code>. A push to <code dir="auto">main</code> runs every CI job but <code dir="auto">postgres-lib</code> and <code dir="auto">postgres-conformance</code>. The ASan cells run when a changed path is under
 <code dir="auto">examples/js-runner/quickjs/</code>, on a push to <code dir="auto">main</code>, on a manual run, and every night (the <code dir="auto">nightly</code> workflow).</p>
 <p>The <code dir="auto">postgres</code> job runs the PostgreSQL store’s own tests, the other library tests its steps name, the <code dir="auto">admin_durable</code> test
 target, and the black-box PostgreSQL suites. A
 library test that uses a database and lives outside <code dir="auto">host/src/pg/</code> needs its name in one of those steps to run with a database on a pull request. The
-<code dir="auto">postgres-lib</code> job runs every library test with a database and both runners required. It is slower than every other job, so it runs in the clean nightly
-and on a manual run only. A failure there makes the nightly red; it is not part of the required check.</p>
+<code dir="auto">postgres-lib</code> job runs every library test with a database and both runners required. <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/ci/pg-lib-part.py"><code dir="auto">scripts/ci/pg-lib-part.py</code></a>
+deals the tests over two jobs, each with a database of its own, and fails a part that did not run exactly its share. A new <code dir="auto">#[ignore]</code> test needs its name in that script’s list. The job is slow, so it
+runs in the clean nightly and on a manual run only. The <code dir="auto">postgres-conformance</code> job runs the conformance suite against a host on PostgreSQL, in process
+and with process isolation, on the same occasions. A failure in either makes the nightly red; neither is part of the required check.</p>
 <p>The otel job builds with the <code dir="auto">otel</code> and <code dir="auto">openbao</code> features and runs only what they add, not the whole suite a
 second time.
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/ci/otel-tests.sh"><code dir="auto">scripts/ci/otel-tests.sh</code></a> runs:</p>
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/ci/otel-tests.sh"><code dir="auto">scripts/ci/otel-tests.sh</code></a> runs:</p>
 <ul>
 <li>the lib tests that exist with <code dir="auto">--features otel,openbao</code> and not without them (the diff of two
 <code dir="auto">--lib -- --list</code> runs, computed each time, so a new feature-only test is picked up by construction and
@@ -525,17 +527,17 @@ compiles every target with them on. <code dir="auto">make ci-otel</code> runs th
 <code dir="auto">make otel-tests-test</code> (a static gate) self-tests the binary selection.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="suite-lanes">Suite lanes</h3><a class="sl-anchor-link" href="#suite-lanes"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Suite lanes”</span></a></div>
 <p>The <code dir="auto">suites-lanes</code> job runs every black-box suite through one script,
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/ci/lanes.sh"><code dir="auto">scripts/ci/lanes.sh</code></a>, from one manifest,
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/ci/lanes.txt"><code dir="auto">scripts/ci/lanes.txt</code></a>; <code dir="auto">make suites</code> runs the same pair, so local and CI
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/ci/lanes.sh"><code dir="auto">scripts/ci/lanes.sh</code></a>, from one manifest,
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/ci/lanes.txt"><code dir="auto">scripts/ci/lanes.txt</code></a>; <code dir="auto">make suites</code> runs the same pair, so local and CI
 runs cover the same list. <code dir="auto">make check-lanes</code> (a static gate) fails when a <code dir="auto">scripts/*-test.sh</code> suite is
 missing or listed twice, a fixed-port or shared-binary suite (the <code dir="auto">restact mcp</code> suites, <code dir="auto">cli-test.sh</code>,
 <code dir="auto">plugins-e2e.sh</code>) is outside lane C, or the lane port blocks overlap. A new suite goes into the manifest
 or, with a reason, into the exclusion list in <code dir="auto">scripts/ci/test-lanes.sh</code>, and needs a line in
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/ci/suite-floors.txt"><code dir="auto">scripts/ci/suite-floors.txt</code></a>: <code dir="auto">make check-lanes</code> also runs
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/ci/suite-floors.txt"><code dir="auto">scripts/ci/suite-floors.txt</code></a>: <code dir="auto">make check-lanes</code> also runs
 <code dir="auto">scripts/ci/check-suite-floors.sh</code>, which fails when a suite holds fewer assertion sites (or fewer
 <code dir="auto">RESTACT_ISOLATION=process</code> legs) than its floor, has no floor, or a floor names a deleted suite.
 <code dir="auto">check-suite-floors.sh --update</code> raises floors and adds the new suite’s, <code dir="auto">--update --prune</code> drops a deleted suite’s line, and
-lowering one is a hand edit that shows in review. The counting lexer is <code dir="auto">scripts/ci/suite-sites.py</code> (<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/README.md#assertion-floors">scripts/README.md</a>).</p>
+lowering one is a hand edit that shows in review. The counting lexer is <code dir="auto">scripts/ci/suite-sites.py</code> (<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/README.md#assertion-floors">scripts/README.md</a>).</p>
 <table>
 <thead>
 <tr>
@@ -577,7 +579,8 @@ lowering one is a hand edit that shows in review. The counting lexer is <code di
 <p>No suite stops its lane at the first failure; the step fails if any suite failed or did not run. Each
 suite’s log is replayed in a collapsible group, cut to its first 200 and last 2,000 lines with a marker naming the
 elided count. The whole log stays in the lane directory, and goes in the <code dir="auto">suite-lanes</code> artifact when the step fails.
-A failure adds an error annotation with its last <code dir="auto">FAIL</code> lines. The step summary lists wall time per suite, with CPU
+A failure adds an error annotation with its last <code dir="auto">FAIL</code> lines. In CI, a failed suite’s log also has the backtrace of any <code dir="auto">bash</code>
+that crashed up to then, in that suite, an earlier one or another lane (<code dir="auto">scripts/ci/shell-core-trace.sh</code>). The step summary lists wall time per suite, with CPU
 steal time from <code dir="auto">/proc/stat</code>, the contention figure a hosted VM offers. A <code dir="auto">FAIL</code> line mentioning 408 or 504 adds a warning, a likely sign that the host was starved of CPU. A failed or timed-out suite’s line also carries
 the runner’s memory counters at that moment (the cgroup’s <code dir="auto">memory.max</code>, <code dir="auto">memory.peak</code>, <code dir="auto">oom</code> and <code dir="auto">oom_kill</code>, and
 the node’s pressure when readable), so a host the kernel killed shows as a rise in <code dir="auto">oom_kill</code>; the job’s start and
@@ -594,7 +597,7 @@ under lanes is moved to another lane or given a looser wall-clock margin, never 
 <div class="sl-heading-wrapper level-h3"><h3 id="dependabot-image-bumps">Dependabot image bumps</h3><a class="sl-anchor-link" href="#dependabot-image-bumps"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Dependabot image bumps”</span></a></div>
 <p>Every container image is pinned by tag and digest, and Dependabot bumps the pins it can read: the
 <code dir="auto">FROM</code> lines of the Dockerfiles, the compose files’ <code dir="auto">image:</code> lines, and
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/scripts/ci/image-pins/Dockerfile"><code dir="auto">scripts/ci/image-pins/Dockerfile</code></a>, a never-built list of the images
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/scripts/ci/image-pins/Dockerfile"><code dir="auto">scripts/ci/image-pins/Dockerfile</code></a>, a never-built list of the images
 pinned only in scripts, the Makefile and workflows. The same pins are copied into those places and
 into these docs, and <code dir="auto">check-image-pins</code> (in the static job) requires every copy to match a tracked
 pin, tag and digest. A Dependabot image PR therefore goes red until you run <code dir="auto">make sync-image-pins</code>
@@ -626,13 +629,13 @@ and <code dir="auto">--retry-delay</code> and writes with <code dir="auto">-o</c
 inherit the variable.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="conventions--constraints">Conventions &#x26; constraints</h2><a class="sl-anchor-link" href="#conventions--constraints"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Conventions &#x26; constraints”</span></a></div>
 <ul>
-<li>The WIT package <code dir="auto">rest-act:plugin@0.1.0</code> (<a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/wit"><code dir="auto">wit/</code></a>) becomes frozen at the first release
+<li>The WIT package <code dir="auto">rest-act:plugin@0.1.0</code> (<a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/wit"><code dir="auto">wit/</code></a>) becomes frozen at the first release
 that is not a release candidate, or earlier if a maintainer declares it. Until then a change needs a
 maintainer’s approval, and a breaking one lands as a single change set across every component built against
 the package, including <code dir="auto">host/wit/</code>, the packaged copy the host compiles against; <code dir="auto">make check-host-wit</code> fails when it differs from <code dir="auto">wit/</code>. New
 capabilities arrive as new, individually gated worlds and interfaces. See
 <a href="/docs/reference/wit/#stability">WIT interfaces</a>.</li>
-<li><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.3/openapi"><code dir="auto">openapi/x-restact-extension.schema.json</code></a> is <code dir="auto">additionalProperties: false</code>. Extend
+<li><a href="https://github.com/restact/restactd/tree/v0.1.0-rc.4/openapi"><code dir="auto">openapi/x-restact-extension.schema.json</code></a> is <code dir="auto">additionalProperties: false</code>. Extend
 it through new <code dir="auto">$defs</code>, then run the validator.</li>
 <li>Design decisions are recorded in <code dir="auto">spec/decisions/</code>, indexed in its README. When you make a
 non-obvious design decision, add or extend a record. Deferred work is a

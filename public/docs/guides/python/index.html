@@ -286,7 +286,7 @@ it. If you deploy with <code dir="auto">kind=function</code>, a write fails with
 </tr>
 </tbody>
 </table>
-<p>For <code dir="auto">obj.set_at_if</code>, <code dir="auto">expected</code> maps the same way, and <code dir="auto">None</code> or leaving it out means “absent”. Query rows carry the same typed <code dir="auto">.properties</code> and <code dir="auto">.order_value</code>.</p>
+<p>For <code dir="auto">obj.set_at_if</code> and <code dir="auto">obj.update_at_if</code>, <code dir="auto">expected</code> maps the same way, and <code dir="auto">None</code> or leaving it out means “absent”. Query rows carry the same typed <code dir="auto">.properties</code> and <code dir="auto">.order_value</code>.</p>
 <table>
 <thead>
 <tr>
@@ -332,8 +332,16 @@ it. If you deploy with <code dir="auto">kind=function</code>, a write fails with
 <td>Write only if the current value equals <code dir="auto">expected</code> (<code dir="auto">None</code> means absent). Raises an error carrying <code dir="auto">precondition-failed</code> otherwise, always and without comparing for a caller who may write but not read the property, so bound a retry loop.</td>
 </tr>
 <tr>
+<td><code dir="auto">obj.update_at(path, name, value)</code>, <code dir="auto">obj.update_at_if(path, name, value, expected=None, compare=None)</code></td>
+<td>Write only if an object is stored at <code dir="auto">path</code> (feature <code dir="auto">object-update</code>), and for the second only if the property <code dir="auto">compare</code> (default <code dir="auto">name</code>) equals <code dir="auto">expected</code>. Raises <code dir="auto">not-found</code> for an absent object and <code dir="auto">precondition-failed</code> for a differing value. See <a href="/docs/guides/object-data/#write-only-to-an-object-that-exists">Write only to an object that exists</a>.</td>
+</tr>
+<tr>
 <td><code dir="auto">obj.query(prefix=None, order_by=None, descending=False, predicate=None, limit=None, cursor=None)</code></td>
 <td>A page of objects under a path prefix (empty or ending in <code dir="auto">/</code>; any other prefix, or one ending in <code dir="auto">/</code> that no object path can begin with, fails the call with <code dir="auto">invalid-input</code>). See below.</td>
+</tr>
+<tr>
+<td><code dir="auto">obj.query_select(prefix, properties, order_by=None, descending=False, predicate=None, limit=None, cursor=None)</code></td>
+<td><code dir="auto">obj.query</code> whose rows carry only the names in <code dir="auto">properties</code>, which may be empty (feature <code dir="auto">verb-object-query-select</code>). <code dir="auto">prefix</code> must be given; <code dir="auto">None</code> is the whole store.</td>
 </tr>
 </tbody>
 </table>
@@ -343,12 +351,12 @@ it. If you deploy with <code dir="auto">kind=function</code>, a write fails with
 <p>The host clamps <code dir="auto">limit</code> to a per-call maximum. See <a href="/docs/guides/object-data/">Store and query object data</a> for ordering, predicates and the cursor.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="what-a-read-sees-after-a-write">What a read sees after a write</h3><a class="sl-anchor-link" href="#what-a-read-sees-after-a-write"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What a read sees after a write”</span></a></div>
 <p><code dir="auto">obj.get</code> and <code dir="auto">obj.get_at</code> see writes from the current call. <code dir="auto">obj.query</code>,
-<code dir="auto">obj.shape</code> and <code dir="auto">obj.shape_at</code> see only committed data. Until a write commits,
+<code dir="auto">obj.query_select</code>, <code dir="auto">obj.shape</code> and <code dir="auto">obj.shape_at</code> see only committed data. Until a write commits,
 a query still filters and sorts on the old value. New objects don’t appear
 yet, and objects marked for deletion still do. This keeps page order and
 cursors independent of pending writes. Use <code dir="auto">get</code> to read back a pending change.</p>
 <p>On the bound object, the host holds <code dir="auto">set</code>, <code dir="auto">remove</code>, <code dir="auto">delete</code> and <code dir="auto">remove_bytes</code>
-until the call succeeds. On another object, <code dir="auto">set_at</code>, <code dir="auto">remove_at</code>, <code dir="auto">delete_at</code>
+until the call succeeds. On another object, <code dir="auto">set_at</code>, <code dir="auto">update_at</code>, <code dir="auto">remove_at</code>, <code dir="auto">delete_at</code>
 and <code dir="auto">remove_bytes_at</code> normally commit immediately, so a later <code dir="auto">query</code> can see
 them. With <code dir="auto">atomic-invocation</code> or an HTTP verb, the host holds those writes too.</p>
 <p>Save this action as close.py to see how the two reads differ.</p>
@@ -374,14 +382,12 @@ discloses identities. <code dir="auto">caller.claim()</code> returns <code dir="
 operator lists.</p>
 <p>To record the real subject, call <code dir="auto">obj.set_subject(name)</code> or
 <code dir="auto">obj.set_subject_at(path, name)</code>. On a pairwise host, callers outside the
-verb owner’s chain need the <code dir="auto">identity:disclose</code> scope. If your runner lacks
-<code dir="auto">subject_kind</code>, <code dir="auto">set_subject</code> or <code dir="auto">set_subject_at</code>, rebuild it with
-<code dir="auto">scripts/build-py-runner.sh</code>.</p>
+verb owner’s chain need the <code dir="auto">identity:disclose</code> scope.</p>
 <p><a href="/docs/guides/authentication/">Add authentication</a> covers token setup.
 <a href="/docs/concepts/identity-and-authority/">Identity and authority</a> explains when
 a verb runs as the caller and when it runs as the owner.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="call-another-verb">Call another verb</h2><a class="sl-anchor-link" href="#call-another-verb"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Call another verb”</span></a></div>
-<p><code dir="auto">compose(verb, input)</code> runs another verb and returns its output as a string.
+<p><code dir="auto">compose(verb, input)</code> runs another verb and returns its output as a string. <code dir="auto">compose_limited</code> does the same <a href="/docs/guides/composition/#limit-one-call">within a limit you set for that call</a>.
 List every verb you call in <code dir="auto">calls=</code> at deploy time. Before you try this example,
 deploy the shout function from the JavaScript guide linked below, then save
 this action as loud.py.</p>
@@ -405,7 +411,7 @@ this action as loud.py.</p>
 <li>Source is parsed on every invocation, out of the run fuel, so keep hot scripts small and give a large source a higher <code dir="auto">?fuel=</code> (a deploy over 65,536 bytes without one warns; see <a href="/docs/concepts/capabilities-and-budgets/#metering">Capabilities and budgets</a>).</li>
 </ul>
 <div class="sl-heading-wrapper level-h2"><h2 id="editor-completion-and-type-checks">Editor completion and type checks</h2><a class="sl-anchor-link" href="#editor-completion-and-type-checks"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Editor completion and type checks”</span></a></div>
-<p><code dir="auto">obj</code>, <code dir="auto">caller</code>, <code dir="auto">llm</code>, <code dir="auto">log</code>, <code dir="auto">api_root</code>, <code dir="auto">compose</code> and <code dir="auto">publish</code> are installed by the runner, so an editor reports them as undefined. <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/sdk/python/restact.pyi"><code dir="auto">sdk/python/restact.pyi</code></a> and <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/sdk/python/__builtins__.pyi"><code dir="auto">sdk/python/__builtins__.pyi</code></a> declare them for Pyright and Pylance; mypy needs a <code dir="auto">TYPE_CHECKING</code> import. A release carries both files too: in <code dir="auto">share/restactd/types/python/</code> in the <code dir="auto">restactd</code> archives (and at <code dir="auto">/usr/local/share/restactd/types/python/</code> in the images), in <code dir="auto">share/restact/types/python/</code> in the <code dir="auto">restact</code> client archive. <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/sdk/README.md#editor-types-for-javascript-and-python-verbs"><code dir="auto">sdk/README.md</code></a> has the setup. The stubs list only what the Python runner provides. <code dir="auto">publish</code> is described in <a href="/docs/guides/authoring-verbs/#python-server-side-no-toolchain">Write verbs: Python</a>.</p>
+<p><code dir="auto">obj</code>, <code dir="auto">caller</code>, <code dir="auto">llm</code>, <code dir="auto">log</code>, <code dir="auto">api_root</code>, <code dir="auto">compose</code>, <code dir="auto">compose_limited</code> and <code dir="auto">publish</code> are installed by the runner, so an editor reports them as undefined. <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/sdk/python/restact.pyi"><code dir="auto">sdk/python/restact.pyi</code></a> and <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/sdk/python/__builtins__.pyi"><code dir="auto">sdk/python/__builtins__.pyi</code></a> declare them for Pyright and Pylance; mypy needs a <code dir="auto">TYPE_CHECKING</code> import. A release carries both files too: in <code dir="auto">share/restactd/types/python/</code> in the <code dir="auto">restactd</code> archives (and at <code dir="auto">/usr/local/share/restactd/types/python/</code> in the images), in <code dir="auto">share/restact/types/python/</code> in the <code dir="auto">restact</code> client archive. <a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/sdk/README.md#editor-types-for-javascript-and-python-verbs"><code dir="auto">sdk/README.md</code></a> has the setup. The stubs list only what the Python runner provides. <code dir="auto">publish</code> is described in <a href="/docs/guides/authoring-verbs/#python-server-side-no-toolchain">Write verbs: Python</a>.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="next-steps">Next steps</h2><a class="sl-anchor-link" href="#next-steps"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Next steps”</span></a></div>
 <ul>
 <li><a href="/docs/guides/object-data/">Store and query object data</a>: the data plane and what verbs can do with it.</li>

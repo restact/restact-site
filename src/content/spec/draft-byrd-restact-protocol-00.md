@@ -2932,6 +2932,23 @@ code describes only the route the calling verb named: when a verb that ran retur
 `not-found` instead. A calling verb can therefore treat `verb-not-deployed`, and only that code, as
 "no verb is deployed there".
 
+**Limited calls.** A server that advertises the `composition-limits` feature, which requires
+`composition`, lets a verb limit one composed call: the compute of the called verb and everything it
+calls, their time in milliseconds, or both. The call runs within the smallest of these limits, the
+called verb's own limits ({{limits}}) and what remains of the tree's budget and deadline (rule 3),
+so a limit never extends any of them. The time counts from the moment the called verb starts to run.
+When the call passes a limit that the calling verb set, the server MUST end it as it ends a verb
+that passes its own limit, and MUST answer the calling verb with `call-limit`. The calling verb
+keeps what remains of its own budget and deadline. When the tree's budget or deadline ends the call,
+or a verb in it meets a limit of its own, the server MUST answer with `cpu-budget` or `timeout` and
+never with `call-limit`. A call that gives no limit, or a limit of zero, fails with `invalid-input`
+before the called verb runs. A server that keeps no compute budget for the tree (rule 3) MUST refuse
+a compute limit with `unsupported-feature` before the called verb runs. `call-limit` describes only
+the call that the calling verb limited. When a verb that ran returns `call-limit`, the server MUST
+answer in its place `cpu-budget` or `timeout`, by whether the last `call-limit` it answered to that
+verb was for a compute limit or a time limit, and when it had answered none, it MUST
+answer as it answers a verb that returns `invalid-input`, with a detail that names `call-limit` ({{errors}}).
+
 **Failure detail.** {{errors}} sets what a server tells a caller about a failure in a called verb,
 the runtime's message and the source position, and that the `invocation-error` the composed call
 returns to the calling verb carries neither.
@@ -3115,6 +3132,7 @@ below. The defined `restact_code` values and their HTTP status codes are:
 | `cpu-budget` | 429 | compute budget exhausted, in the server's unit (fuel, instructions or steps) |
 | `quota` | 429 | per-tenant quota or rate exceeded |
 | `memory-limit` | 507 | memory limit exceeded |
+| `call-limit` | none | a composed call passed a limit that the calling verb set for it ({{composition}}). Only that verb sees it; it is never the code of a response. Answered only by a server that advertises `composition-limits` |
 | `composition-cycle` | 508 | composition cycle, or a call tree past the server's depth or per-invocation fan-out bound ({{composition}}) |
 | `trap` | 500 | the verb's code faulted while it ran (a WebAssembly trap not caused by one of the limits above, a call of the HTTP verb interfaces by a verb that does not hold them, {{RESTACT-HTTP-VERBS}}, or a call of `api-root` on a server that does not offer it, {{host-api-root}}); the server ended the invocation |
 | `application-error` | none | a registration's target failed in a way that arose in the verb and that no registered code names, such as an error code of the verb's own choosing. It appears only in a firing outcome (the "Firing outcomes (OPTIONAL, feature `registration-outcomes`)" section of {{RESTACT-EVENTS}}), never as the code of a response |
@@ -3128,7 +3146,7 @@ below. The defined `restact_code` values and their HTTP status codes are:
 | `unsupported-consistency` | 501 | operation not admitted at the server's consistency level (e.g. `object-cas` under `atomic-invocation`), or a conditional write that the server cannot include in the commit of an HTTP verb's frame ({{RESTACT-HTTP-VERBS}}) |
 | `conflict` | 409 | unresolved write conflict, or another operator act in progress ({{admin-reset}}). It does not name a duplicate of a request still in flight, which is `request-in-flight` |
 | `request-in-flight` | 409 | a duplicate of a request that the server is still running and runs at most once (single-flight), such as a retry under the same `Idempotency-Key` ({{taxonomy}}). The response carries `Retry-After` |
-| `precondition-failed` | 412 | an `If-Match`/`If-None-Match` precondition failed, or the expected value of a compare-and-swap did not match (the `object-cas` feature of {{RESTACT-OBJECTS}}) |
+| `precondition-failed` | 412 | an `If-Match`/`If-None-Match` precondition failed, or the expected value of a compare-and-swap did not match (the `object-cas` and `object-update` features of {{RESTACT-OBJECTS}}) |
 | `object-too-large` | 413 | object data exceeds a per-object size/key cap, or the objects one invocation writes, or the property removals it holds for one object, exceed a per-invocation cap |
 | `payload-too-large` | 413 | the request content, or the stored state the request would produce (such as a verb's policy after a partial update merges into it), exceeds a server size cap |
 | `not-found` | 404 | no such verb, object, or operation, or an object the caller may not read ({{representations}}, {{non-reader}}; {{extensions}}, E14). On a server that advertises `verb-not-deployed`, an invocation or composed call of a route that resolves to no verb is answered with that code instead ({{composition}}) |
@@ -3168,8 +3186,8 @@ unregistered codes it uses for conditions of its own. When a verb returns such a
 `invocation-error`, a server MUST NOT answer with that code unless the server itself raised a
 refusal with that code in the same invocation tree ({{composition}}). A composed call or a call to a
 capability interface that the server refuses raises its refusal's code in the tree; a code that a
-called verb returns does not. The server MUST answer instead, except for `verb-not-deployed`, which
-{{composition}} answers as `not-found`, exactly as it answers a verb that returns `invalid-input`,
+called verb returns does not. The server MUST answer instead, except for `verb-not-deployed` and
+`call-limit`, which {{composition}} answers, exactly as it answers a verb that returns `invalid-input`,
 so with none of the header fields that the code's own condition carries (such as `WWW-Authenticate`
 or `Retry-After`), and with a detail that names the code the verb returned. This holds whatever
 capability interfaces the verb imports, and in every answer that carries the invocation's outcome: a
@@ -3616,8 +3634,8 @@ This document requests the following registrations (details to be completed in a
 * A **"REST:ACT Error Codes"** registry for the `restact_code` tokens ({{errors}}), registration
   policy Specification Required, seeded with the values in the {{errors}} table (including
   `forbidden-side-effect`, `invalid-call-graph`, and the `invalid-input`/`unsupported-feature`
-  conditions). Each entry gives the code's HTTP status, or none for a code that appears only in an
-  operation's `error` (`cancelled`), and whether the code is guest-raisable ({{errors}}): `yes`
+  conditions). Each entry gives the code's HTTP status, or none for a code that is never the code of
+  a response (such as `cancelled` and `call-limit`), and whether the code is guest-raisable ({{errors}}): `yes`
   for `invalid-input`, `forbidden`, `not-found` and `conflict`, and `no` for every other code this
   document registers, which is also the value of an entry that does not state one. An extension
   specification registers the codes it defines ({{extensions}}).
@@ -3744,7 +3762,9 @@ The package comprises:
   feature `delegated-tokens`)" section of {{RESTACT-DELEGATION}}). Ungated apart from `invoker`;
   grants no authority. Unless the server advertises `identity-real`, every subject it returns is
   pairwise ({{caller-identity}}) and `actor` returns a string that identifies no actor.
-* `compose` — `invoke(verb, input) -> result<payload, invocation-error>` (feature `composition`,
+* `compose` — `invoke(verb, input) -> result<payload, invocation-error>` and, under the separately
+  advertised feature `composition-limits`, `invoke-limited(verb, input, limits)` with the same
+  result (feature `composition`,
   gated: granted unless the deployment says `compose=deny`, {{deployment}}; deny-by-default per
   the declared call graph and {{composition}}).
 * `object` — the object-data capability (feature `object-data-access`, or `object-data-read` for

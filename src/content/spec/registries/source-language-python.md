@@ -86,6 +86,7 @@ PropertyValue = Union[str, int, float, bool, Sequence[Optional["PropertyValue"]]
 def log(message: str, /) -> None: ...
 def api_root() -> str: ...
 def compose(verb: str, input: str = "") -> str: ...
+def compose_limited(verb: str, input: str = "", fuel: Optional[int] = None, wall_ms: Optional[int] = None) -> str: ...
 def publish(topic: str, name: str, data: str = "") -> None: ...
 
 class BinaryValue(NamedTuple):
@@ -117,6 +118,8 @@ class Obj:
     def set(self, name: str, value: PropertyValue) -> None: ...
     def set_at(self, path: str, name: str, value: PropertyValue) -> None: ...
     def set_at_if(self, path: str, name: str, value: PropertyValue, expected: Optional[PropertyValue] = None) -> None: ...
+    def update_at(self, path: str, name: str, value: PropertyValue) -> None: ...
+    def update_at_if(self, path: str, name: str, value: PropertyValue, expected: Optional[PropertyValue] = None, compare: Optional[str] = None) -> None: ...
     def remove(self, name: str) -> None: ...
     def remove_at(self, path: str, name: str) -> None: ...
     def delete(self) -> None: ...
@@ -132,6 +135,16 @@ class Obj:
     def query(
         self,
         prefix: Optional[str] = None,
+        order_by: Optional[str] = None,
+        descending: bool = False,
+        predicate: Optional[dict[str, str]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[QueryCursor] = None,
+    ) -> QueryPage: ...
+    def query_select(
+        self,
+        prefix: Optional[str],
+        properties: Sequence[str],
         order_by: Optional[str] = None,
         descending: bool = False,
         predicate: Optional[dict[str, str]] = None,
@@ -210,15 +223,18 @@ imports, and the flags of its deployment grant or withhold each (draft §Verb de
 | `log` | `host.log`, at level `info` | none: every server | always | draft §Capability Model |
 | `api_root` | `host.api-root` | `host-api-root` | always | draft §The API root's path |
 | `compose` | `compose.invoke` | `composition` | unless its deployment says `compose=deny` | draft §Composition |
+| `compose_limited` | `compose.invoke-limited` | `composition-limits` | as `compose` | draft §Composition |
 | `obj.get`, `obj.get_at`, `obj.set`, `obj.set_at`, `obj.shape`, `obj.shape_at` | `object.get`, `get-at`, `set`, `set-at`, `shape`, `shape-at` | `object-data-access`; for the reads, also `object-data-read` | unless its deployment says `object=deny` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.path` | `object.path` | `object-self-path` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.set_at_if` | `object.set-at-if` | `object-cas` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
+| `obj.update_at`, `obj.update_at_if` | `object.update-at`, `update-at-if` | `object-update` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.remove`, `obj.remove_at` | `object.remove`, `remove-at` | `object-remove` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.delete`, `obj.delete_at` | `object.delete`, `delete-at` | `object-delete` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.set_subject`, `obj.set_subject_at` | `object.set-subject`, `set-subject-at` | `object-set-subject` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.get_bytes`, `obj.get_bytes_at` | `object.get-bytes`, `get-bytes-at` | `object-binary` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.remove_bytes`, `obj.remove_bytes_at` | `object.remove-bytes`, `remove-bytes-at` | `object-binary-write` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `obj.query` | `object.query` | `verb-object-query` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
+| `obj.query_select` | `object.query-select` | `verb-object-query-select` | as `obj.get` | [draft-byrd-restact-objects-00](../draft-byrd-restact-objects-00.md) §Object Data Access |
 | `publish` | `event.publish` | `event-subscriptions` | only when its deployment says `event=allow` | [draft-byrd-restact-events-00](../draft-byrd-restact-events-00.md) §Publishing events |
 | `llm.complete` | `llm.complete` | `llm-connector` | only when its deployment says `llm=allow` | [draft-byrd-restact-connectors-00](../draft-byrd-restact-connectors-00.md) §Model Completion |
 | `caller.subject`, `caller.is_anonymous`, `caller.roles`, `caller.scopes`, `caller.claim` | `identity.subject`, `is-anonymous`, `roles`, `scopes`, `claim` | `caller-identity` | always: the interface is not gated | draft §Caller Identity |
@@ -240,11 +256,11 @@ end of the invocation with `trap`.
 - **Property values.** A `str` is written as `text` and reads back as the same `str`. An
   `int`, a `float`, a `bool`, a `list` or a `dict` whose keys are `str` is written as `json`
   and reads back as the value its JSON text parses to. `None` is not a value: `obj.set`,
-  `obj.set_at` and `obj.set_at_if` raise `invalid-input` for it. The `expected` of
-  `obj.set_at_if` maps the same way, and `None` there, or leaving it out, means that the
+  `obj.set_at`, `obj.set_at_if`, `obj.update_at` and `obj.update_at_if` raise `invalid-input` for
+  it. The `expected` of `obj.set_at_if` and `obj.update_at_if` maps the same way, and `None` there, or leaving it out, means that the
   property is not set.
 - **Absent results.** A function that returns none returns `None`.
-- **Text.** The `input` of `compose` and the `data` of `publish` are sent as UTF-8, and are
+- **Text.** The `input` of `compose` and `compose_limited` and the `data` of `publish` are sent as UTF-8, and are
   empty when left out. The output of a composed verb is returned decoded as UTF-8, as the
   [input](#input) is.
 - **Records.** A record that a binding returns is an object whose attributes are the record's

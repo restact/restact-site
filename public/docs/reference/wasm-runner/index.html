@@ -116,7 +116,7 @@ restactd runs Wasm natively and doesn’t load this runner.</p>
 processes the upload at deployment. The runtime takes the compiled artifact
 as data and runs it on each invocation under fuel and memory limits.</p>
 <p>The implementation lives in <code dir="auto">examples/wasm-runner/</code>. See
-<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.3/docs/architecture/subsystems/wasm-runner.md">the architecture note</a> for its
+<a href="https://github.com/restact/restactd/blob/v0.1.0-rc.4/docs/architecture/subsystems/wasm-runner.md">the architecture note</a> for its
 design. The frame format and host requirements below describe how to
 integrate it into a host.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="what-ships">What ships</h2><a class="sl-anchor-link" href="#what-ships"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What ships”</span></a></div>
@@ -171,7 +171,7 @@ archives omit this pair.</p>
 On success, the compiler returns one buffer called the envelope.</p>
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">0x02                         envelope version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">sha256 of the artifact       32 bytes</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">import count                 u32 LE</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">per import                   u16 LE length, then the UTF-8 name</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">function count               u32 LE</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">per function                 u16 LE length, then the UTF-8 entry &#x3C;import name>#&#x3C;function></span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">artifact                     the rest of the buffer</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="0x02                         envelope versionsha256 of the artifact       32 bytesimport count                 u32 LEper import                   u16 LE length, then the UTF-8 namefunction count               u32 LEper function                 u16 LE length, then the UTF-8 entry <import name>#<function>artifact                     the rest of the buffer"><div></div></button></div></figure></div>
 <p>Each import name is the full name of a top-level import exactly as the component declares it, version included (for example <code dir="auto">wasi:random/random@0.2.12</code>), in declaration order, with no normalisation and no de-duplication. A host with no component parser takes its grants from this list.</p>
-<p>The function list has one entry for each function that an imported instance’s type declares, in import order and then declaration order. The import name in an entry is the same string as in the import list, as declared. It lets a host with no component parser apply the per-function feature tokens. For example, <code dir="auto">get-bytes</code> and <code dir="auto">get-bytes-at</code> on the object interface need <code dir="auto">object-binary</code>, and <code dir="auto">set-bytes</code> and <code dir="auto">set-bytes-at</code> need <code dir="auto">object-binary-write</code>. The object interface has other separately tokened methods: <code dir="auto">path</code> needs <code dir="auto">object-self-path</code>, <code dir="auto">set-at-if</code> needs <code dir="auto">object-cas</code>, <code dir="auto">remove</code> and <code dir="auto">remove-at</code> need <code dir="auto">object-remove</code>, <code dir="auto">delete</code> and <code dir="auto">delete-at</code> need <code dir="auto">object-delete</code>, <code dir="auto">remove-bytes</code> and <code dir="auto">remove-bytes-at</code> need <code dir="auto">object-binary-write</code>, and <code dir="auto">query</code> needs <code dir="auto">verb-object-query</code>. A bare type import and a type inside an instance carry no function and are left out.</p>
+<p>The function list has one entry for each function that an imported instance’s type declares, in import order and then declaration order. The import name in an entry is the same string as in the import list, as declared. It lets a host with no component parser apply the per-function feature tokens. For example, <code dir="auto">get-bytes</code> and <code dir="auto">get-bytes-at</code> on the object interface need <code dir="auto">object-binary</code>, and <code dir="auto">set-bytes</code> and <code dir="auto">set-bytes-at</code> need <code dir="auto">object-binary-write</code>. The object interface has other separately tokened methods: <code dir="auto">path</code> needs <code dir="auto">object-self-path</code>, <code dir="auto">set-at-if</code> needs <code dir="auto">object-cas</code>, <code dir="auto">update-at</code> and <code dir="auto">update-at-if</code> need <code dir="auto">object-update</code>, <code dir="auto">remove</code> and <code dir="auto">remove-at</code> need <code dir="auto">object-remove</code>, <code dir="auto">delete</code> and <code dir="auto">delete-at</code> need <code dir="auto">object-delete</code>, <code dir="auto">remove-bytes</code> and <code dir="auto">remove-bytes-at</code> need <code dir="auto">object-binary-write</code>, <code dir="auto">query</code> needs <code dir="auto">verb-object-query</code>, and <code dir="auto">query-select</code> needs <code dir="auto">verb-object-query-select</code>. On the compose interface, <code dir="auto">invoke-limited</code> needs <code dir="auto">composition-limits</code>. A bare type import and a type inside an instance carry no function and are left out.</p>
 <p>A host finds the interface by matching <code dir="auto">&#x3C;namespace>:&#x3C;package>/&#x3C;interface></code> with the <code dir="auto">@version</code> stripped, across every entry, and then the function name. It must not match the literal <code dir="auto">rest-act:plugin/object@0.1.0</code>: Wasmtime links any <code dir="auto">rest-act:plugin/object@0.1.x</code> to the host’s <code dir="auto">0.1.0</code>, so a component can import the interface under another patch version or build metadata (<code dir="auto">@0.1.1</code>, <code dir="auto">@0.1.0+x</code>), and can import it twice, one name declaring <code dir="auto">get</code> and another declaring <code dir="auto">get-bytes</code>. Both appear in the list as declared.</p>
 <p>A component can declare a function it never calls, and it is listed all the same. <code dir="auto">wit-component</code> declares only the functions the core module calls, but a hand-built component may declare more, which only makes a host refuse more.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="run-mode-0x01-runtime-build">RUN (mode 0x01, runtime build)</h3><a class="sl-anchor-link" href="#run-mode-0x01-runtime-build"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “RUN (mode 0x01, runtime build)”</span></a></div>
@@ -192,11 +192,11 @@ each invocation. VALIDATE and RUN share no isolate, instance, process or cache.<
 <p>The runtime build’s world, <code dir="auto">restactd:wasm-runner/runner</code>, is defined in <code dir="auto">examples/wasm-runner/wit-runner/</code>. It imports seven of the host interfaces and forwards each call to them, as the caller:</p>
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">rest-act:plugin/host@0.1.0       rest-act:plugin/object@0.1.0     rest-act:plugin/event@0.1.0</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">rest-act:plugin/llm@0.1.0        rest-act:plugin/identity@0.1.0   rest-act:plugin/request@0.1.0</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">rest-act:plugin/response@0.1.0</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="rest-act:plugin/host@0.1.0       rest-act:plugin/object@0.1.0     rest-act:plugin/event@0.1.0rest-act:plugin/llm@0.1.0        rest-act:plugin/identity@0.1.0   rest-act:plugin/request@0.1.0rest-act:plugin/response@0.1.0"><div></div></button></div></figure></div>
 <p>The component model has no optional imports, so a host provides <code dir="auto">request</code> and <code dir="auto">response</code> on every RUN. They are linked into the verb only in mode <code dir="auto">0x03</code>, and a <code dir="auto">0x01</code> RUN never reaches them. A host that serves no HTTP verbs may provide them as stubs that fail.</p>
-<p>In place of <code dir="auto">rest-act:plugin/compose@0.1.0</code> it imports one interface of its own, <code dir="auto">restactd:wasm-runner/fuel@0.1.0</code>. The verb still imports and calls the standard <code dir="auto">compose</code>, and the runner answers that call through <code dir="auto">fuel</code>:</p>
-<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="wit"><code><div class="ec-line"><div class="code"><span style="--0:#92ABFF;--1:#2349ED">interface</span><span style="--0:#C4CCDE;--1:#3E4759"> fuel {</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#92ABFF;--1:#2349ED">record</span><span style="--0:#C4CCDE;--1:#3E4759"> metered {</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#C4CCDE;--1:#3E4759">        </span></span><span style="--0:#C4CCDE;--1:#3E4759">reply: result&#x3C;payload, invocation-error>,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#C4CCDE;--1:#3E4759">        </span></span><span style="--0:#C4CCDE;--1:#3E4759">back: u64,</span><span style="--0:#A3AEC6;--1:#596375">       // the fuel the calling frame resumes with, never more than `lent`</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#C4CCDE;--1:#3E4759">    </span></span><span style="--0:#C4CCDE;--1:#3E4759">}</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F3F5FF;--1:#10131C">compose</span><span style="--0:#C4CCDE;--1:#3E4759">: </span><span style="--0:#92ABFF;--1:#2349ED">func</span><span style="--0:#C4CCDE;--1:#3E4759">(verb: </span><span style="--0:#C4CCDE;--1:#3E4759">string</span><span style="--0:#C4CCDE;--1:#3E4759">, input: payload, lent: u64) -> metered;</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F3F5FF;--1:#10131C">settle</span><span style="--0:#C4CCDE;--1:#3E4759">: </span><span style="--0:#92ABFF;--1:#2349ED">func</span><span style="--0:#C4CCDE;--1:#3E4759">(left: u64);</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C4CCDE;--1:#3E4759">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="interface fuel {    record metered {        reply: result<payload, invocation-error>,        back: u64,       // the fuel the calling frame resumes with, never more than &#x60;lent&#x60;    }    compose: func(verb: string, input: payload, lent: u64) -> metered;    settle: func(left: u64);}"><div></div></button></div></figure></div>
-<p><code dir="auto">compose</code> is the verb’s <code dir="auto">compose.invoke</code> with the calling frame’s remaining fuel, <code dir="auto">lent</code>, handed to the tree. The runner has already set the frame’s own store to zero fuel, so the verb is suspended and the fuel is counted once. <code dir="auto">reply</code> is what <code dir="auto">compose.invoke</code> answers, and <code dir="auto">back</code> is the fuel the frame continues with. <code dir="auto">settle</code> is the last import function call of a RUN: the fuel the frame did not use. Drops of handles the verb left open can follow it. The <code dir="auto">reply</code> sits in a record with <code dir="auto">back</code> so that <code dir="auto">back</code> survives an error reply. A verb cannot import <code dir="auto">fuel</code>, because the import allowlist refuses every interface outside <code dir="auto">rest-act:plugin</code> and the permitted <code dir="auto">wasi:</code> ones, both when it is deployed and again on every RUN.</p>
-<p>A host must bind <code dir="auto">fuel</code> to instantiate the runtime build at all, and Wasmtime or jco refuses an instance that lacks it. What the host does with the two functions is <a href="#sharing-fuel-across-a-composition-tree">the ledger</a>.</p>
-<p>Its other imports are <code dir="auto">rest-act:plugin/types@0.1.0</code> and the <code dir="auto">wasi:</code> interfaces at version <code dir="auto">0.2.12</code> that the Rust standard library needs: <code dir="auto">io/poll</code>, <code dir="auto">io/error</code>, <code dir="auto">io/streams</code>, <code dir="auto">clocks/monotonic-clock</code>, <code dir="auto">clocks/wall-clock</code>, <code dir="auto">random/random</code>, <code dir="auto">random/insecure</code>, <code dir="auto">random/insecure-seed</code>, <code dir="auto">cli/environment</code>, <code dir="auto">cli/exit</code> (both <code dir="auto">exit</code> and <code dir="auto">exit-with-code</code>), <code dir="auto">cli/stdin</code>, <code dir="auto">cli/stdout</code>, <code dir="auto">cli/stderr</code>, the <code dir="auto">cli/terminal-*</code> interfaces, <code dir="auto">filesystem/types</code> and <code dir="auto">filesystem/preopens</code>. A host must provide every one of them, and <code dir="auto">fuel</code>, when it instantiates the runtime build: the Rust standard library links them all, though the runner calls only the clock, random and poll interfaces. <code dir="auto">wasm_compiler.wasm</code> imports only <code dir="auto">types</code> and <code dir="auto">wasi:</code> interfaces. The authoritative list for a given build is <code dir="auto">wasm-tools component wit &#x3C;file></code>.</p>
+<p>The runner calls no function of <code dir="auto">rest-act:plugin/compose@0.1.0</code>. In its place it calls one interface of its own, <code dir="auto">restactd:wasm-runner/fuel@0.1.0</code>. The verb still imports and calls the standard <code dir="auto">compose</code>, and the runner answers that call through <code dir="auto">fuel</code>:</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="wit"><code><div class="ec-line"><div class="code"><span style="--0:#92ABFF;--1:#2349ED">interface</span><span style="--0:#C4CCDE;--1:#3E4759"> fuel {</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#92ABFF;--1:#2349ED">record</span><span style="--0:#C4CCDE;--1:#3E4759"> metered {</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#C4CCDE;--1:#3E4759">        </span></span><span style="--0:#C4CCDE;--1:#3E4759">reply: result&#x3C;payload, invocation-error>,</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#C4CCDE;--1:#3E4759">        </span></span><span style="--0:#C4CCDE;--1:#3E4759">back: u64,</span><span style="--0:#A3AEC6;--1:#596375">       // the fuel the calling frame resumes with, never more than `lent`</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#C4CCDE;--1:#3E4759">    </span></span><span style="--0:#C4CCDE;--1:#3E4759">}</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F3F5FF;--1:#10131C">compose</span><span style="--0:#C4CCDE;--1:#3E4759">: </span><span style="--0:#92ABFF;--1:#2349ED">func</span><span style="--0:#C4CCDE;--1:#3E4759">(verb: </span><span style="--0:#C4CCDE;--1:#3E4759">string</span><span style="--0:#C4CCDE;--1:#3E4759">, input: payload, lent: u64) -> metered;</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F3F5FF;--1:#10131C">compose-limited</span><span style="--0:#C4CCDE;--1:#3E4759">: </span><span style="--0:#92ABFF;--1:#2349ED">func</span><span style="--0:#C4CCDE;--1:#3E4759">(verb: </span><span style="--0:#C4CCDE;--1:#3E4759">string</span><span style="--0:#C4CCDE;--1:#3E4759">, input: payload, limits: call-limits, lent: u64) -> metered;</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F3F5FF;--1:#10131C">settle</span><span style="--0:#C4CCDE;--1:#3E4759">: </span><span style="--0:#92ABFF;--1:#2349ED">func</span><span style="--0:#C4CCDE;--1:#3E4759">(left: u64);</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C4CCDE;--1:#3E4759">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="interface fuel {    record metered {        reply: result<payload, invocation-error>,        back: u64,       // the fuel the calling frame resumes with, never more than &#x60;lent&#x60;    }    compose: func(verb: string, input: payload, lent: u64) -> metered;    compose-limited: func(verb: string, input: payload, limits: call-limits, lent: u64) -> metered;    settle: func(left: u64);}"><div></div></button></div></figure></div>
+<p><code dir="auto">compose</code> is the verb’s <code dir="auto">compose.invoke</code> with the calling frame’s remaining fuel, <code dir="auto">lent</code>, handed to the tree. The runner has already set the frame’s own store to zero fuel, so the verb is suspended and the fuel is counted once. <code dir="auto">reply</code> is what <code dir="auto">compose.invoke</code> answers, and <code dir="auto">back</code> is the fuel the frame continues with. <code dir="auto">compose-limited</code> is the verb’s <code dir="auto">compose.invoke-limited</code>, with the same loan and the same answer. <code dir="auto">limits</code> is the <code dir="auto">call-limits</code> record of <code dir="auto">rest-act:plugin/compose</code> (<code dir="auto">fuel</code> and <code dir="auto">wall-ms</code>), which the runner passes on as the verb gave it and the host applies. <code dir="auto">settle</code> is the last import function call of a RUN: the fuel the frame did not use. Drops of handles the verb left open can follow it. The <code dir="auto">reply</code> sits in a record with <code dir="auto">back</code> so that <code dir="auto">back</code> survives an error reply. A verb cannot import <code dir="auto">fuel</code>, because the import allowlist refuses every interface outside <code dir="auto">rest-act:plugin</code> and the permitted <code dir="auto">wasi:</code> ones, both when it is deployed and again on every RUN.</p>
+<p>A host must bind <code dir="auto">fuel</code> to instantiate the runtime build at all, and Wasmtime or jco refuses an instance that lacks it. What the host does with the three functions is <a href="#sharing-fuel-across-a-composition-tree">the ledger</a>.</p>
+<p>Its other imports are <code dir="auto">rest-act:plugin/types@0.1.0</code>, <code dir="auto">rest-act:plugin/compose@0.1.0</code> for the <code dir="auto">call-limits</code> type alone (it imports no function from it), and the <code dir="auto">wasi:</code> interfaces at version <code dir="auto">0.2.12</code> that the Rust standard library needs: <code dir="auto">io/poll</code>, <code dir="auto">io/error</code>, <code dir="auto">io/streams</code>, <code dir="auto">clocks/monotonic-clock</code>, <code dir="auto">clocks/wall-clock</code>, <code dir="auto">random/random</code>, <code dir="auto">random/insecure</code>, <code dir="auto">random/insecure-seed</code>, <code dir="auto">cli/environment</code>, <code dir="auto">cli/exit</code> (both <code dir="auto">exit</code> and <code dir="auto">exit-with-code</code>), <code dir="auto">cli/stdin</code>, <code dir="auto">cli/stdout</code>, <code dir="auto">cli/stderr</code>, the <code dir="auto">cli/terminal-*</code> interfaces, <code dir="auto">filesystem/types</code> and <code dir="auto">filesystem/preopens</code>. A host must provide every one of them, and <code dir="auto">fuel</code>, when it instantiates the runtime build: the Rust standard library links them all, though the runner calls only the clock, random and poll interfaces. <code dir="auto">wasm_compiler.wasm</code> imports only <code dir="auto">types</code> and <code dir="auto">wasi:</code> interfaces. The authoritative list for a given build is <code dir="auto">wasm-tools component wit &#x3C;file></code>.</p>
 <p>The verb inside the runner sees an inert WASI. It has no environment, no arguments and no preopened directories. Standard input is at end-of-file, and standard output and error are discarded under write caps. Clocks are floored to 1 ms. Random bytes are forwarded to the host and capped at 64 KiB per call. Clock waits go to the host’s poll. A call to <code dir="auto">exit</code> or <code dir="auto">exit-with-code</code> traps.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="validate-in-order">VALIDATE in order</h2><a class="sl-anchor-link" href="#validate-in-order"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “VALIDATE in order”</span></a></div>
 <ol>
@@ -219,7 +219,7 @@ each invocation. VALIDATE and RUN share no isolate, instance, process or cache.<
 <li>It re-checks the loaded component’s imports against the allowlist. A refused import answers <code dir="auto">internal</code> “artifact integrity check failed”.</li>
 <li>In mode <code dir="auto">0x01</code>, if the artifact imports <code dir="auto">rest-act:plugin/request</code> or <code dir="auto">rest-act:plugin/response</code> (matched without the version), it answers <code dir="auto">internal</code> “the artifact imports '<name>', which runs only in an HTTP frame (mode 0x03)”. The cause is the host’s choice of mode, not a damaged artifact, so the text differs from step 4’s. No store exists yet, so there is no settle.</name></li>
 <li>It builds a fresh store, sets fuel and the memory cap from the header, and instantiates the verb against the forwarding linker. Mode <code dir="auto">0x01</code> leaves <code dir="auto">request</code> and <code dir="auto">response</code> out of the linker; mode <code dir="auto">0x03</code> links them.</li>
-<li>It calls <code dir="auto">invoke</code> with the input and classifies the outcome. Each time the verb calls <code dir="auto">compose</code>, the runner lends the store’s fuel through <code dir="auto">fuel.compose</code> and resumes with the fuel the host gives back, at most what it lent.</li>
+<li>It calls <code dir="auto">invoke</code> with the input and classifies the outcome. Each time the verb calls <code dir="auto">compose</code>, the runner lends the store’s fuel through <code dir="auto">fuel.compose</code>, or <code dir="auto">fuel.compose-limited</code> for <code dir="auto">invoke-limited</code>, and resumes with the fuel the host gives back, at most what it lent.</li>
 <li>It reports what is left of the store’s fuel with <code dir="auto">fuel.settle</code>, once.</li>
 </ol>
 <p>The settle in step 8 happens on every path once the store exists, in mode <code dir="auto">0x01</code> and <code dir="auto">0x03</code> alike: a verb that returned, one that returned an error, one that ran out of fuel (the store then holds 0), one that trapped or hit a limit, and an instantiation that failed after the store was built. Before the store exists (a malformed header, a hash mismatch, an incompatible artifact, or the mode refusal of step 5) nothing ran and there is no settle; the host charges the whole grant.</p>
@@ -306,9 +306,9 @@ each invocation. VALIDATE and RUN share no isolate, instance, process or cache.<
 <li><strong>H2.</strong> The host MUST key cached artifacts on the component’s sha256 and on a value that fixes both builds: their two sha256s, or the sha256 of the release’s <code dir="auto">SHA256SUMS</code>. It records the artifact’s sha256 with the verb, written only from the paired compiler’s VALIDATE result.</li>
 <li><strong>H3.</strong> The host MUST pass that recorded hash as the run header’s expected hash, never a hash computed from the bytes being loaded. It MAY also verify the hash before sending the frame.</li>
 <li><strong>H4.</strong> The host MUST use a fresh runner instance for each RUN and a fresh compiler instance for each VALIDATE, never shared across invocations or principals.</li>
-<li><strong>H5.</strong> The host MUST bind the runner’s imports by the verb’s recorded grants, run every forwarded call as the caller, and deny a withheld capability at its own boundary, as for an interpreted verb. That includes the verb’s compose through <code dir="auto">fuel.compose</code>. <code dir="auto">fuel.settle</code> carries no authority and is always bound.</li>
+<li><strong>H5.</strong> The host MUST bind the runner’s imports by the verb’s recorded grants, run every forwarded call as the caller, and deny a withheld capability at its own boundary, as for an interpreted verb. That includes the verb’s compose through <code dir="auto">fuel.compose</code> and <code dir="auto">fuel.compose-limited</code>: both get the same grant and call-graph checks. A host that links <code dir="auto">compose-limited</code> without them lets a verb deployed with <code dir="auto">compose=deny</code> call other verbs. <code dir="auto">fuel.settle</code> carries no authority and is always bound.</li>
 <li><strong>H6.</strong> The host MUST bound the compiler and runner instances with a CPU deadline where it can preempt them (its own deadline or the platform’s CPU limit). Where it cannot, it MUST also cap both instances’ memory, through the builds’ declared maximums (1024 MiB for the compiler, 2112 MiB for the runner) or a lower platform limit, and SHOULD refuse components above a size cap, for time (H12). A size cap alone does not bound VALIDATE’s memory. The host SHOULD set inner fuel below its CPU deadline, using the published calibration. The runner reads no clock during a run, and fuel exhaustion is a trap (<code dir="auto">cpu-budget</code>), so on a host that cannot preempt the fuel cap is the only bound on a run’s time. Fuel is charged after a bulk memory or table operation (<code dir="auto">memory.copy</code>, <code dir="auto">memory.fill</code>, <code dir="auto">memory.init</code>, the table bulk operations), and <code dir="auto">memory.grow</code> is charged one fuel per 64 KiB page while it zeroes its new region, so a single such operation runs to completion before a fuel check can stop it. Instantiating a memory is charged no fuel and runs before the first check, and a store’s memories together are capped at 512 MiB (<code dir="auto">limits.max_inner_memory</code> in <code dir="auto">wasm-runner.json</code>), so the most a RUN frame runs beyond what its fuel buys is zeroing that cap once, at instantiation or by <code dir="auto">memory.grow</code>, and then one bulk operation. On the release pair (<code dir="auto">bulk_ops</code>, <a href="#the-cost-of-a-run">The cost of a RUN</a>), zeroing 512 MiB takes 245 ms natively, 283 ms on Node and 238 ms on workerd, and zeroing it then copying it takes 297, 302 and 293 ms. A fill or copy is charged one fuel per byte after it runs, about 5.4e8 for the cap. Those are the quicker of two runs that started at a 1-minute load below 4 (<code dir="auto">runs_ms</code> has each), and a loaded machine runs them slower, so a host that cannot preempt should set its platform CPU limit well above them, and above the time its fuel grant buys at the calibrated rate. Untrusted Wasm verbs belong on a host that can preempt.</li>
-<li><strong>H7.</strong> The host SHOULD treat <code dir="auto">cpu-budget</code>, <code dir="auto">memory-limit</code>, <code dir="auto">trap</code> and <code dir="auto">internal</code> returned by a wasm-runner frame as attested by the runner, and pass every other code through its own reserved-code gate.</li>
+<li><strong>H7.</strong> The host SHOULD treat <code dir="auto">cpu-budget</code>, <code dir="auto">memory-limit</code>, <code dir="auto">trap</code> and <code dir="auto">internal</code> returned by a wasm-runner frame as attested by the runner, and pass every other code through its own reserved-code gate. <code dir="auto">call-limit</code> is not one the runner attests. It is one of the host’s reserved codes, which the host answers from <code dir="auto">fuel.compose-limited</code> to the frame that set the limit. When that frame’s verb returns it, the host puts <code dir="auto">cpu-budget</code> or <code dir="auto">timeout</code> in its place, by the limit it last answered to that frame. A <code dir="auto">call-limit</code> from a frame that was never answered one is refused like any other reserved code.</li>
 <li><strong>H8.</strong> The host MUST derive grants from the VALIDATE import list after its own state checks.</li>
 <li><strong>H15.</strong> The host MUST refuse with <code dir="auto">disallowed-import</code> a component whose function list names a separately tokened method the host does not implement, matching each entry’s interface with its <code dir="auto">@version</code> stripped, across every entry. restactd’s own answer is <code dir="auto">403 disallowed-import</code> “module imports forbidden interface ’<import> (function '<function>')’”, where <code dir="auto">&#x3C;import></code> is the entry’s import name as declared, with its <code dir="auto">@version</code> (<code dir="auto">rest-act:plugin/object@0.1.0</code>), and <code dir="auto">&#x3C;function></code> is the function’s name alone, not the full <code dir="auto">&#x3C;import>#&#x3C;function></code> entry. When several entries are refused it names one: the first in function-list order, which is import order and then the order the instance type declares its functions. restactd implements every separately tokened method, so it reaches this text only through its link check, for a component built against a different interface than the one it serves; a function the host defines with another signature is refused the same way.</function></import></li>
 <li><strong>H16.</strong> After its <code dir="auto">llm</code> connector check and before llm purity, H15 and the grants, the host MUST refuse a component whose import list names <code dir="auto">rest-act:plugin/request</code> or <code dir="auto">rest-act:plugin/response</code>, matched as <code dir="auto">&#x3C;namespace>:&#x3C;package>/&#x3C;interface></code> with the <code dir="auto">@version</code> stripped, naming the first such entry as declared: <code dir="auto">403 disallowed-import</code> “module imports forbidden interface '<name>'” when the host does not advertise <code dir="auto">verb-http-handler</code>, and <code dir="auto">400 invalid-input</code> “the component imports <name> but is deployed without the http parameter (http=true)” when the deploy neither declares <code dir="auto">http</code> nor keeps a stored declaration. It applies the rule at every write that sets a verb’s code or its <code dir="auto">http</code> declaration.</name></name></li>
@@ -319,7 +319,7 @@ each invocation. VALIDATE and RUN share no isolate, instance, process or cache.<
 <li><strong>H12.</strong> The host SHOULD refuse a component above its own size cap before VALIDATE, with the cap set from the published compile times and its own deadline. The size cap does not bound VALIDATE’s memory. A host whose memory budget is below the compiler’s declared maximum also sets the cap from the published peaks, so that ordinary components are refused at the cap and not stopped by the platform’s limit.</li>
 <li><strong>H13.</strong> The host SHOULD give a verb that requests no memory restactd’s default of 32 MiB, so the verb behaves the same on both. The ceiling is the host’s choice, up to the header’s 512 MiB.</li>
 <li><strong>H14.</strong> The host SHOULD capture the compiler instance’s <code dir="auto">wasi:cli/stderr</code> for each VALIDATE, keeping at least the first 4 KiB and never failing a write. When the instance traps, it answers <code dir="auto">invalid-component</code> with restactd’s text at its default ceiling when the capture holds one of the out-of-memory markers that <code dir="auto">wasm-runner.json</code> lists; <code dir="auto">internal</code> with “the host could not compile the component” for any other trap, and for every trap when it captures nothing; and <code dir="auto">internal</code> for either, when it is recompiling a stored component (H10). A deadline or a platform kill of the instance is the host’s own outcome, not this rule’s. Only the compiler’s own code writes a marker, since VALIDATE never runs the component, and either answer refuses it.</li>
-<li><strong>H18.</strong> The host MUST keep one fuel ledger per composition tree, as described in <a href="#sharing-fuel-across-a-composition-tree">the next section</a>: the pool starts at the root verb’s fuel; each frame’s grant is the smaller of the pool and the verb’s fuel, and a grant of 0 sends no frame (the root’s answers <code dir="auto">429</code> <code dir="auto">cpu-budget</code>, and a child’s compose answers <code dir="auto">cpu-budget</code> to its parent); <code dir="auto">fuel.compose</code> returns to the pool at most the smaller of <code dir="auto">lent</code> and what the frame holds, and gives back at most that amount; <code dir="auto">fuel.settle</code> returns at most what the frame holds; and a frame that does not settle stays charged. A host MAY instead run in per-frame mode.</li>
+<li><strong>H18.</strong> The host MUST keep one fuel ledger per composition tree, as described in <a href="#sharing-fuel-across-a-composition-tree">the next section</a>: the pool starts at the root verb’s fuel; each frame’s grant is the smaller of the pool and the verb’s fuel, and a grant of 0 sends no frame (the root’s answers <code dir="auto">429</code> <code dir="auto">cpu-budget</code>, and a child’s compose answers <code dir="auto">cpu-budget</code> to its parent); <code dir="auto">fuel.compose</code> and <code dir="auto">fuel.compose-limited</code> return to the pool at most the smaller of <code dir="auto">lent</code> and what the frame holds, and give back at most that amount; <code dir="auto">fuel.settle</code> returns at most what the frame holds; and a frame that does not settle stays charged. A host MAY instead run in per-frame mode.</li>
 <li><strong>H19.</strong> The host MAY advertise <code dir="auto">maxComputeUnits</code> for a verb deployed to it only while it runs H18’s ledger and every frame of deployed code that can join the tree draws from that one pool in one unit. A host may charge frames that meter in another unit, such as script steps, to the pool at a fixed, deterministic rate. A tree whose deployed-code frames are not all charged to the pool takes the draft’s composition rule 3 exception and advertises no <code dir="auto">maxComputeUnits</code>. A frame whose implementation is part of the host is not deployed code and is governed by H20.</li>
 <li><strong>H20.</strong> A frame whose implementation is part of the host, such as a native verb of an embedding application, is not deployed code, so the draft’s compute and memory limits do not govern it. The host MAY run it outside the pool, taking no grant and lending or settling nothing, and MAY bound it by its wall-clock limit alone. A deployed-code child that such a frame composes still takes H18’s grant, <code dir="auto">min(pool, the child's fuel)</code>, so the tree never spends more fuel than its pool. The host SHOULD NOT advertise <code dir="auto">maxComputeUnits</code> or <code dir="auto">maxMemoryBytes</code> for such a verb, since it enforces neither on it.</li>
 </ul>
@@ -330,21 +330,55 @@ and may even run in different workers. Each runner meters only its own frame
 and reports usage through <code dir="auto">fuel</code>.</p>
 <p>The ledger holds a pool, <code dir="auto">pool</code>, and for each frame F the fuel it holds, <code dir="auto">held(F)</code>. A frame holds fuel from its grant until it lends it or settles. The tree runs one frame at a time, because a caller makes no progress while its callee runs. A host follows these steps:</p>
 <ol>
-<li><strong>Tree start.</strong> <code dir="auto">pool</code> is the root verb’s fuel, B.</li>
-<li><strong>Frame start</strong>, for the root or a child. The grant is <code dir="auto">min(pool, the verb's fuel)</code>. If it is 0, the host sends no frame: the root’s call answers <code dir="auto">429</code> <code dir="auto">cpu-budget</code>, and a child’s compose answers <code dir="auto">cpu-budget</code> to its parent. Otherwise <code dir="auto">pool</code> drops by the grant, <code dir="auto">held(F)</code> is the grant, and the header’s fuel is the grant.</li>
-<li><strong><code dir="auto">fuel.compose(verb, input, lent)</code> from frame F.</strong> This is the verb’s compose, so it gets compose’s checks (the grant, the call graph, depth, fan-out, the function-to-action rule and the deadline).
+<li>
+<p><strong>Tree start.</strong> <code dir="auto">pool</code> is the root verb’s fuel, B.</p>
+</li>
+<li>
+<p><strong>Frame start</strong>, for the root or a child. The grant is <code dir="auto">min(pool, the verb's fuel)</code>. If it is 0, the host sends no frame: the root’s call answers <code dir="auto">429</code> <code dir="auto">cpu-budget</code>, and a child’s compose answers <code dir="auto">cpu-budget</code> to its parent. Otherwise <code dir="auto">pool</code> drops by the grant, <code dir="auto">held(F)</code> is the grant, and the header’s fuel is the grant.</p>
+</li>
+<li>
+<p><strong><code dir="auto">fuel.compose(verb, input, lent)</code> or <code dir="auto">fuel.compose-limited(verb, input, limits, lent)</code> from frame F.</strong> Each is the verb’s compose, so each gets compose’s checks (the grant, the call graph, depth, fan-out, the function-to-action rule and the deadline).</p>
 <ol>
 <li>Let <code dir="auto">l = min(lent, held(F))</code>. Add <code dir="auto">l</code> to <code dir="auto">pool</code> and set <code dir="auto">held(F)</code> to 0.</li>
 <li>Run the checks. If one refuses, skip the child and reply with the refusal.</li>
 <li>Run the child as a frame, from step 2 through its own settle.</li>
 <li>Let <code dir="auto">back = min(pool, l)</code>. Subtract it from <code dir="auto">pool</code>, set <code dir="auto">held(F)</code> to it, and return <code dir="auto">{reply, back}</code>.</li>
 </ol>
+<p>A limited call has steps of its own, for a host that advertises <code dir="auto">composition-limits</code>. <code dir="auto">limits</code> must give <code dir="auto">fuel</code>, <code dir="auto">wall-ms</code> or both, and neither as 0. That is one of step 3.2’s checks: it comes after the grant, the deadline and the call graph, and before fan-out. A call that fails it answers <code dir="auto">invalid-input</code> and runs nothing, and step 3.4 still returns the loan. The limits only tighten: the child and everything it calls also stay within their own limits and what is left of the tree’s.</p>
+<ul>
+<li>
+<p><strong>Fuel.</strong> With <code dir="auto">limits.fuel</code>, after step 3.2 move at most that much from <code dir="auto">pool</code> into a pool for this call. Until the call ends, read <code dir="auto">pool</code> in steps 2 to 4 as the call’s pool, for the child and every frame below it. Grants, loans, <code dir="auto">back</code> and settles all use it. When the call ends, return what is left to the pool it came from, then do step 3.4 there. A limited call below takes its fuel from the call’s pool in the same way.</p>
 </li>
-<li><strong><code dir="auto">fuel.settle(left)</code> from frame F.</strong> Add <code dir="auto">min(left, held(F))</code> to <code dir="auto">pool</code> and set <code dir="auto">held(F)</code> to 0.</li>
-<li><strong>A frame that ends without settling</strong> (the runner trapped outside the verb, the worker was killed, the deadline passed) keeps its fuel charged.</li>
-<li><strong>Tree end.</strong> The tree consumed <code dir="auto">B - pool</code>. A root that ends in <code dir="auto">cpu-budget</code> answers <code dir="auto">429</code>.</li>
+<li>
+<p><strong>Time.</strong> With <code dir="auto">limits.wall-ms</code>, the call gets a deadline of its own, never later than the caller’s. Its clock starts when the child is ready to run, so loading and compiling are not counted. Every wait, store call and provider call below is bounded by it. A host call that has begun may finish. A child that returns a result or an error of its own after the deadline has met it; a <code dir="auto">trap</code>, <code dir="auto">memory-limit</code> or <code dir="auto">cpu-budget</code> keeps its code. A lifecycle hook that a write below fires runs within the deadline, on its registrant’s fuel.</p>
+</li>
+<li>
+<p><strong>A stopped child.</strong> A child that the host stops at the deadline does not settle, so its whole grant stays charged (step 5). With <code dir="auto">wall-ms</code> alone that grant can be all the fuel the caller lent, and the caller then ends in <code dir="auto">cpu-budget</code> instead of going on. With <code dir="auto">fuel</code> as well, the caller loses at most that amount.</p>
+</li>
+<li>
+<p><strong>A host that cannot preempt</strong> (H6) sees the deadline only at its own imports and when the child returns. Between those only fuel bounds the child, so a call with <code dir="auto">wall-ms</code> alone can run for as long as its grant lasts.</p>
+</li>
+<li>
+<p><strong>Reply.</strong> Answer <code dir="auto">call-limit</code>, with a message naming the limit, when the call’s own fuel pool or deadline ended it and none around it did.</p>
+<ul>
+<li>For fuel, all of these hold: the child ended in <code dir="auto">cpu-budget</code>, the call’s pool is empty, and the call got all of <code dir="auto">limits.fuel</code>.</li>
+<li>For time, all of these hold: the child ended in <code dir="auto">timeout</code>, the call’s deadline has passed, and it is earlier than every deadline around it.</li>
+</ul>
+<p>Otherwise the answer stays <code dir="auto">cpu-budget</code> or <code dir="auto">timeout</code>, as when the child used up its own verb’s fuel, or <code dir="auto">pool</code> held less than <code dir="auto">limits.fuel</code>.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong><code dir="auto">fuel.settle(left)</code> from frame F.</strong> Add <code dir="auto">min(left, held(F))</code> to <code dir="auto">pool</code> and set <code dir="auto">held(F)</code> to 0.</p>
+</li>
+<li>
+<p><strong>A frame that ends without settling</strong> (the runner trapped outside the verb, the worker was killed, the deadline passed) keeps its fuel charged.</p>
+</li>
+<li>
+<p><strong>Tree end.</strong> The tree consumed <code dir="auto">B - pool</code>. A root that ends in <code dir="auto">cpu-budget</code> answers <code dir="auto">429</code>.</p>
+</li>
 </ol>
-<p>Here <code dir="auto">consumed</code> is the fuel Wasmtime charged to frames; a frame that never settles keeps what it held, which step 6 counts as spent. <code dir="auto">pool + the sum of held + consumed</code> is B at every step, so the tree never consumes more than B, and no frame runs on more than its grant. The child’s cap is <code dir="auto">min(pool, its verb's fuel)</code>, and <code dir="auto">pool</code> includes what its parent just lent, so a subtree draws on whatever is left of the tree’s budget. This is the same accounting restactd applies to its own Wasm verbs.</p>
+<p>Here <code dir="auto">consumed</code> is the fuel Wasmtime charged to frames; a frame that never settles keeps what it held, which step 6 counts as spent. <code dir="auto">pool</code>, the pools of the limited calls that are running, the sum of <code dir="auto">held</code> and <code dir="auto">consumed</code> add up to B at every step, so the tree never consumes more than B, and no frame runs on more than its grant. The child’s cap is <code dir="auto">min(pool, its verb's fuel)</code>, and <code dir="auto">pool</code> includes what its parent just lent, so a subtree draws on whatever is left of the tree’s budget, or, below a limited call, of that call’s pool. This is the same accounting restactd applies to its own Wasm verbs.</p>
 <p>For example, with B = 1000 and 1000 as both verbs’ fuel:</p>
 <table>
 <thead>
@@ -402,7 +436,7 @@ a child that also needs K. The child can receive only 0.5K. Whichever frame
 exhausts the pool returns <code dir="auto">cpu-budget</code>, and the call returns <code dir="auto">429</code>.</p>
 <p>If a verb passes a child’s <code dir="auto">cpu-budget</code> up as its own reply, the runner notes it as handed by a forwarded import, so it is not rewritten to <code dir="auto">invalid-input</code> (see <a href="#errors">Errors</a>).</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="per-frame-mode">Per-frame mode</h3><a class="sl-anchor-link" href="#per-frame-mode"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Per-frame mode”</span></a></div>
-<p>A host may answer <code dir="auto">fuel.compose</code> by giving the child its verb’s own fuel, returning <code dir="auto">back</code> equal to <code dir="auto">lent</code>, and ignoring <code dir="auto">settle</code>. Each frame then runs on a fresh budget and a tree can spend more than its root’s fuel. Such a host relies on the draft’s per-invocation exception to composition rule 3, which still needs the frames to run one at a time and a running frame to stop when the tree’s deadline passes (H6). It MUST NOT advertise <code dir="auto">maxComputeUnits</code> (H19).</p>
+<p>A host may answer <code dir="auto">fuel.compose</code> by giving the child its verb’s own fuel, returning <code dir="auto">back</code> equal to <code dir="auto">lent</code>, and ignoring <code dir="auto">settle</code>. It answers <code dir="auto">fuel.compose-limited</code> the same way when only <code dir="auto">limits.wall-ms</code> is set, with the call held to its deadline. It keeps no compute budget for the tree, so it MUST refuse <code dir="auto">limits.fuel</code> with <code dir="auto">unsupported-feature</code> before the child runs, with <code dir="auto">back</code> equal to <code dir="auto">lent</code>. Every frame runs on a fresh budget and a tree can spend more than its root’s fuel. Such a host relies on the draft’s per-invocation exception to composition rule 3, which still needs the frames to run one at a time and a running frame to stop when the tree’s deadline passes (H6). It MUST NOT advertise <code dir="auto">maxComputeUnits</code> (H19).</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="trees-with-frames-in-another-unit">Trees with frames in another unit</h3><a class="sl-anchor-link" href="#trees-with-frames-in-another-unit"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Trees with frames in another unit”</span></a></div>
 <p>A host whose trees also contain frames metered in something other than Wasmtime fuel, such as interrupt ticks for a script verb, has no single unit for the pool. H19 lets it advertise <code dir="auto">maxComputeUnits</code> only if it charges those frames to the pool at a fixed, deterministic rate. Otherwise it advertises none for a tree such a frame can join. How it meters those frames is its own decision. A frame the host itself implements is not in another unit: it is outside the pool, as the next section says.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="frames-the-host-implements">Frames the host implements</h3><a class="sl-anchor-link" href="#frames-the-host-implements"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Frames the host implements”</span></a></div>
@@ -443,10 +477,10 @@ has escaped the inner sandbox.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="what-was-measured">What was measured</h3><a class="sl-anchor-link" href="#what-was-measured"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “What was measured”</span></a></div>
 <!-- calibration:begin builds -->
 <p>The release build of the pair (<code dir="auto">pair_sha256</code>), the one a host pins:</p>
-<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">ed69f26116c06acf04ce287002c1d635568f0ad7dd12b42ffa9837fbe0c4ee22  wasm_compiler.wasm</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">54a1bd4b8da23c85c2d16a98360d240bd9500c6e0954f90334c1d59e7956fd68  wasm_runner.wasm</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ed69f26116c06acf04ce287002c1d635568f0ad7dd12b42ffa9837fbe0c4ee22  wasm_compiler.wasm54a1bd4b8da23c85c2d16a98360d240bd9500c6e0954f90334c1d59e7956fd68  wasm_runner.wasm"><div></div></button></div></figure></div>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">c52746bcc666e7fa0598f172c2fb167a0fcd8909647d572a0be3a334edadc942  wasm_compiler.wasm</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">04954ddc8228d68205235267c18c83138bfe785df9ae0f69c944294cd3999a1f  wasm_runner.wasm</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="c52746bcc666e7fa0598f172c2fb167a0fcd8909647d572a0be3a334edadc942  wasm_compiler.wasm04954ddc8228d68205235267c18c83138bfe785df9ae0f69c944294cd3999a1f  wasm_runner.wasm"><div></div></button></div></figure></div>
 <p>Every figure was measured on that pair.</p>
 <!-- calibration:end builds -->
-<p>Seven anchor points were re-measured on the local and the release pair (<code dir="auto">anchors</code>) and compared with the full run. On the release pair all seven peaks agree to the 64 KiB page, and on the local pair six do: code-heavy 10 MiB’s is one page lower. Every time on both pairs is within the rule below. They bridge builds at those seven points, not elsewhere.</p>
+<p>Seven anchor points were re-measured on the local and the release pair (<code dir="auto">anchors</code>) and compared with the full run. On the release pair all seven peaks agree to the 64 KiB page, and on the local pair six do: js_runner’s is one page higher. Every time on both pairs is within the rule below. They bridge builds at those seven points, not elsewhere.</p>
 <!-- calibration:begin versions -->
 <table>
 <thead>
@@ -485,10 +519,8 @@ has escaped the inner sandbox.</p>
 <!-- calibration:begin agreement -->
 <ul>
 <li>Peaks agree to the 64 KiB page across runs.</li>
-<li>On workerd the peak equals the native figure at 66 of 66 points both ran (<code dir="auto">workerd.validate_vs_native_pages</code>).</li>
-<li>On Node it runs from 6.8 MiB lower (code-heavy 4 MiB) to 1 MiB higher (py_runner: 150.1 MiB against 149.1 MiB) than native; the cause is not established.</li>
-<li>Unresolved after the third run: <code dir="auto">nested_br_table 32 KiB</code>, <code dir="auto">adversarial_shapes/47/native/time_ms</code> (153 ms, 179 ms, 136 ms).</li>
-<li>Unresolved after the third run: <code dir="auto">nested_br_table 256 KiB</code>, <code dir="auto">adversarial_shapes/49/native/time_ms</code> (1.46 s, 1.91 s, 1.68 s).</li>
+<li>On workerd the peak equals the native figure at 65 of 66 points both ran (<code dir="auto">workerd.validate_vs_native_pages</code>).</li>
+<li>On Node it runs from 0.1 MiB lower (py_runner) to 0.3 MiB higher (code-heavy 64 KiB: 3.2 MiB against 2.9 MiB) than native; the cause is not established.</li>
 </ul>
 <!-- calibration:end agreement -->
 <div class="sl-heading-wrapper level-h3"><h3 id="compiling-ordinary-code">Compiling ordinary code</h3><a class="sl-anchor-link" href="#compiling-ordinary-code"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Compiling ordinary code”</span></a></div>
@@ -513,89 +545,89 @@ has escaped the inner sandbox.</p>
 <td align="right">87</td>
 <td align="right">2.9 MiB</td>
 <td align="right">125 ms</td>
-<td align="right">188 ms</td>
-<td align="right">178 ms</td>
+<td align="right">185 ms</td>
+<td align="right">171 ms</td>
 </tr>
 <tr>
 <td>code-heavy 256 KiB</td>
 <td align="right">261,512</td>
 <td align="right">345</td>
-<td align="right">6.6 MiB</td>
-<td align="right">499 ms</td>
-<td align="right">662 ms</td>
-<td align="right">621 ms</td>
+<td align="right">6.7 MiB</td>
+<td align="right">498 ms</td>
+<td align="right">654 ms</td>
+<td align="right">616 ms</td>
 </tr>
 <tr>
 <td>code-heavy 512 KiB</td>
 <td align="right">522,898</td>
 <td align="right">690</td>
 <td align="right">11.3 MiB</td>
-<td align="right">996 ms</td>
+<td align="right">992 ms</td>
 <td align="right">1.26 s</td>
-<td align="right">1.21 s</td>
+<td align="right">1.20 s</td>
 </tr>
 <tr>
 <td>code-heavy 1 MiB</td>
 <td align="right">1,048,750</td>
 <td align="right">1,378</td>
-<td align="right">20.7 MiB</td>
-<td align="right">1.99 s</td>
-<td align="right">2.49 s</td>
-<td align="right">2.37 s</td>
+<td align="right">20.6 MiB</td>
+<td align="right">1.97 s</td>
+<td align="right">2.48 s</td>
+<td align="right">2.38 s</td>
 </tr>
 <tr>
 <td>code-heavy 2 MiB</td>
 <td align="right">2,098,637</td>
 <td align="right">2,755</td>
-<td align="right">39.1 MiB</td>
-<td align="right">4.03 s</td>
-<td align="right">5.18 s</td>
-<td align="right">4.73 s</td>
+<td align="right">39.4 MiB</td>
+<td align="right">3.95 s</td>
+<td align="right">4.97 s</td>
+<td align="right">4.75 s</td>
 </tr>
 <tr>
 <td>code-heavy 4 MiB</td>
 <td align="right">4,203,401</td>
 <td align="right">5,510</td>
-<td align="right">76.8 MiB</td>
-<td align="right">8.07 s</td>
-<td align="right">9.92 s</td>
-<td align="right">9.50 s</td>
+<td align="right">69.9 MiB</td>
+<td align="right">7.91 s</td>
+<td align="right">9.99 s</td>
+<td align="right">9.59 s</td>
 </tr>
 <tr>
 <td>code-heavy 8 MiB</td>
 <td align="right">8,407,321</td>
 <td align="right">11,018</td>
 <td align="right">137.6 MiB</td>
-<td align="right">16.1 s</td>
-<td align="right">20.7 s</td>
-<td align="right">19.3 s</td>
+<td align="right">15.9 s</td>
+<td align="right">21.4 s</td>
+<td align="right">18.9 s</td>
 </tr>
 <tr>
 <td>code-heavy 10 MiB</td>
 <td align="right">10,412,966</td>
 <td align="right">13,638</td>
 <td align="right">161.9 MiB</td>
-<td align="right">19.9 s</td>
-<td align="right">26.3 s</td>
-<td align="right">24.3 s</td>
+<td align="right">19.6 s</td>
+<td align="right">25.8 s</td>
+<td align="right">23.6 s</td>
 </tr>
 <tr>
 <td>js_runner</td>
-<td align="right">1,466,867</td>
-<td align="right">3,338</td>
-<td align="right">48.5 MiB</td>
-<td align="right">3.67 s</td>
-<td align="right">5.11 s</td>
+<td align="right">1,485,333</td>
+<td align="right">3,377</td>
+<td align="right">49.1 MiB</td>
+<td align="right">3.74 s</td>
+<td align="right">5.20 s</td>
 <td align="right">4.84 s</td>
 </tr>
 <tr>
 <td>py_runner</td>
-<td align="right">5,918,262</td>
-<td align="right">7,768</td>
-<td align="right">149.1 MiB</td>
+<td align="right">5,926,711</td>
+<td align="right">7,790</td>
+<td align="right">150.2 MiB</td>
 <td align="right">11.2 s</td>
-<td align="right">14.1 s</td>
-<td align="right">13.6 s</td>
+<td align="right">13.8 s</td>
+<td align="right">13.4 s</td>
 </tr>
 </tbody>
 </table>
@@ -622,7 +654,7 @@ has escaped the inner sandbox.</p>
 <td align="right">200,301</td>
 <td align="right">49,994</td>
 <td align="right">215.9 MiB</td>
-<td align="right">5.50 s</td>
+<td align="right">5.36 s</td>
 <td>accepted</td>
 </tr>
 <tr>
@@ -638,7 +670,7 @@ has escaped the inner sandbox.</p>
 <td align="right">213,102</td>
 <td align="right">32,755</td>
 <td align="right">290.3 MiB</td>
-<td align="right">7.29 s</td>
+<td align="right">6.97 s</td>
 <td>accepted</td>
 </tr>
 <tr>
@@ -646,7 +678,7 @@ has escaped the inner sandbox.</p>
 <td align="right">333,775</td>
 <td align="right">49,994</td>
 <td align="right">432 MiB</td>
-<td align="right">10.9 s</td>
+<td align="right">10.5 s</td>
 <td>refused after compiling, instance state over 1 MiB</td>
 </tr>
 </tbody>
@@ -654,8 +686,8 @@ has escaped the inner sandbox.</p>
 <!-- calibration:end perfunction -->
 <p>The fitted lines, over the ordinary-code points above and the function-dense points (<code dir="auto">fits</code>):</p>
 <!-- calibration:begin fit -->
-<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">peak = a + b x bytes + f x functions</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">a = 1.69 MiB                 (the trivial verb; 1,769,472 bytes)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">b = 33.5 bytes per byte      (fits.peak_bytes.b_bound_bytes_per_byte; 20.2 over the code-heavy points alone)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">f = 4.4 KiB per function     (plain), 9.0 KiB (escaped); fits.peak_bytes.f_bytes_per_function</span></div></div><div class="ec-line"><div class="code">
-</div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">time = c + d x size</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">c = 1.8 ms</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">d = 0.0025 ms per byte       (fits.time_ms.d_bound_ms_per_byte; 0.0019 over the code-heavy points alone), 0.11 ms per plain function, 0.22 ms per escaped function</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="peak = a + b x bytes + f x functionsa = 1.69 MiB                 (the trivial verb; 1,769,472 bytes)b = 33.5 bytes per byte      (fits.peak_bytes.b_bound_bytes_per_byte; 20.2 over the code-heavy points alone)f = 4.4 KiB per function     (plain), 9.0 KiB (escaped); fits.peak_bytes.f_bytes_per_functiontime = c + d x sizec = 1.8 msd = 0.0025 ms per byte       (fits.time_ms.d_bound_ms_per_byte; 0.0019 over the code-heavy points alone), 0.11 ms per plain function, 0.22 ms per escaped function"><div></div></button></div></figure></div>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">peak = a + b x bytes + f x functions</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">a = 1.69 MiB                 (the trivial verb; 1,769,472 bytes)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">b = 33.4 bytes per byte      (fits.peak_bytes.b_bound_bytes_per_byte; 20.2 over the code-heavy points alone)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">f = 4.4 KiB per function     (plain), 9.0 KiB (escaped); fits.peak_bytes.f_bytes_per_function</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">time = c + d x size</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">c = 1.7 ms</span></div></div><div class="ec-line"><div class="code"><span style="--0:#c4ccde;--1:#3e4759">d = 0.0025 ms per byte       (fits.time_ms.d_bound_ms_per_byte; 0.0019 over the code-heavy points alone), 0.11 ms per plain function, 0.21 ms per escaped function</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="peak = a + b x bytes + f x functionsa = 1.69 MiB                 (the trivial verb; 1,769,472 bytes)b = 33.4 bytes per byte      (fits.peak_bytes.b_bound_bytes_per_byte; 20.2 over the code-heavy points alone)f = 4.4 KiB per function     (plain), 9.0 KiB (escaped); fits.peak_bytes.f_bytes_per_functiontime = c + d x sizec = 1.7 msd = 0.0025 ms per byte       (fits.time_ms.d_bound_ms_per_byte; 0.0019 over the code-heavy points alone), 0.11 ms per plain function, 0.21 ms per escaped function"><div></div></button></div></figure></div>
 <!-- calibration:end fit -->
 <p>For ordinary code <code dir="auto">b</code> already includes the functions that come with the bytes, so use one of <code dir="auto">b</code> and <code dir="auto">f</code> for a component, not both. <code dir="auto">b</code> and <code dir="auto">d</code> are the largest of (value minus <code dir="auto">a</code> or <code dir="auto">c</code>) divided by bytes over the ordinary-code points above, so the line lies at or above each of them. It bounds those points, the code-heavy ones and the two runners, and nothing else.</p>
 <!-- calibration:begin pastbound -->
@@ -672,7 +704,7 @@ has escaped the inner sandbox.</p>
 <tr>
 <td><code dir="auto">tables_hostile</code></td>
 <td align="right">at least 458,696</td>
-<td>tables_hostile x100, 2,337 bytes, at least 1,024 MiB (restactd’s compile child: 1,407.2 MiB)</td>
+<td>tables_hostile x100, 2,337 bytes, at least 1,024 MiB (restactd’s compile child: 1,406.8 MiB)</td>
 </tr>
 <tr>
 <td><code dir="auto">nested_br_table</code></td>
@@ -682,7 +714,7 @@ has escaped the inner sandbox.</p>
 <tr>
 <td><code dir="auto">nested_br_table_one</code></td>
 <td align="right">at least 14,252</td>
-<td>nested_br_table_one depth 15000, 75,216 bytes, at least 1,024 MiB (restactd’s compile child: 1,299.3 MiB)</td>
+<td>nested_br_table_one depth 15000, 75,216 bytes, at least 1,024 MiB (restactd’s compile child: 1,299.8 MiB)</td>
 </tr>
 <tr>
 <td><code dir="auto">data_segments</code></td>
@@ -716,8 +748,8 @@ has escaped the inner sandbox.</p>
 </tr>
 <tr>
 <td><code dir="auto">adapters_opaque_alias</code></td>
-<td align="right">726</td>
-<td>adapters_opaque_alias 64 KiB, 65,127 bytes, 46.8 MiB</td>
+<td align="right">716</td>
+<td>adapters_opaque_alias 64 KiB, 65,127 bytes, 46.1 MiB</td>
 </tr>
 <tr>
 <td><code dir="auto">table_filled</code></td>
@@ -731,8 +763,8 @@ has escaped the inner sandbox.</p>
 </tr>
 <tr>
 <td><code dir="auto">adapters_latin1_wide</code></td>
-<td align="right">310</td>
-<td>adapters_latin1_wide 64 KiB, 65,304 bytes, 21 MiB</td>
+<td align="right">313</td>
+<td>adapters_latin1_wide 64 KiB, 65,304 bytes, 21.2 MiB</td>
 </tr>
 <tr>
 <td><code dir="auto">memories_many_modules</code></td>
@@ -790,37 +822,37 @@ has escaped the inner sandbox.</p>
 <td align="right">2,000</td>
 <td align="right">10,213</td>
 <td align="right">25.4 MiB</td>
-<td align="right">38 ms</td>
+<td align="right">37 ms</td>
 </tr>
 <tr>
 <td align="right">5,000</td>
 <td align="right">25,216</td>
 <td align="right">148.3 MiB</td>
-<td align="right">132 ms</td>
+<td align="right">128 ms</td>
 </tr>
 <tr>
 <td align="right">10,000</td>
 <td align="right">50,216</td>
 <td align="right">581.2 MiB</td>
-<td align="right">407 ms</td>
+<td align="right">399 ms</td>
 </tr>
 <tr>
 <td align="right">15,000</td>
 <td align="right">75,216</td>
-<td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 1,299.3 MiB)</td>
-<td align="right">609 ms</td>
+<td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 1,299.8 MiB)</td>
+<td align="right">517 ms</td>
 </tr>
 <tr>
 <td align="right">20,000</td>
 <td align="right">103,834</td>
-<td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 2,303.4 MiB)</td>
-<td align="right">524 ms</td>
+<td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 2,303.3 MiB)</td>
+<td align="right">520 ms</td>
 </tr>
 <tr>
 <td align="right">25,000</td>
 <td align="right">133,834</td>
-<td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 3,593.1 MiB)</td>
-<td align="right">515 ms</td>
+<td align="right">refused at the maximum, above 1,024 MiB (restactd’s compile child: 3,593.6 MiB)</td>
+<td align="right">507 ms</td>
 </tr>
 </tbody>
 </table>
@@ -829,8 +861,8 @@ has escaped the inner sandbox.</p>
 <ul>
 <li>The peak grows with the square of the nesting depth, about 6.03 bytes times depth squared at the deepest point, as restactd’s compile child measured it (the compiler was stopped at its maximum there); a size cap holds it only on the sizes measured.</li>
 <li><code dir="auto">nested_br_table</code> (a few functions): 4 KiB 5.4 MiB, 8 KiB 16.9 MiB, 16 KiB 63.1 MiB, 32 KiB 247.6 MiB, 64 KiB 985.1 MiB, 256 KiB refused at the maximum, 512 KiB refused at the maximum, 1 MiB refused at the maximum, 2 MiB refused at the maximum.</li>
-<li>A native compile child on the same Wasmtime with restactd’s engine configuration (not the compile-child binary) stays within 1.79% of those peaks at the 4 nesting points the compiler completed that have a native figure; <code dir="auto">nested_br_table 4 KiB</code>, <code dir="auto">nested_br_table 8 KiB</code>, <code dir="auto">nested_br_table 16 KiB</code>, <code dir="auto">nested_br_table_one depth 2000</code> have none. The 7 points the compiler refused at its maximum have a native figure but no compiler peak to compare it with: <code dir="auto">nested_br_table 256 KiB</code>, <code dir="auto">nested_br_table 512 KiB</code>, <code dir="auto">nested_br_table 1 MiB</code>, <code dir="auto">nested_br_table 2 MiB</code>, <code dir="auto">nested_br_table_one depth 15000</code>, <code dir="auto">nested_br_table_one depth 20000</code>, <code dir="auto">nested_br_table_one depth 25000</code>.</li>
-<li>Peaks above 1024 MiB, the default of restactd’s compile memory ceiling: 10, of which the compiler accepts none and refuses after compiling none and refuses at its declared maximum 10 (<code dir="auto">nested_br_table 256 KiB</code> (restactd’s compile child: 2,348.6 MiB), <code dir="auto">nested_br_table 512 KiB</code> (restactd’s compile child: 2,349.6 MiB), <code dir="auto">nested_br_table 1 MiB</code> (restactd’s compile child: 2,349.3 MiB), <code dir="auto">nested_br_table 2 MiB</code> (restactd’s compile child: 2,351.4 MiB), <code dir="auto">memories_one_module 512 KiB</code> (restactd’s compile child: 29.8 MiB), <code dir="auto">table_filled 2 MiB</code> (restactd’s compile child: >8 GiB (capped)), <code dir="auto">tables_hostile x100</code> (restactd’s compile child: 1,407.2 MiB), <code dir="auto">nested_br_table_one depth 15000</code> (restactd’s compile child: 1,299.3 MiB), <code dir="auto">nested_br_table_one depth 20000</code> (restactd’s compile child: 2,303.4 MiB), <code dir="auto">nested_br_table_one depth 25000</code> (restactd’s compile child: 3,593.1 MiB)).</li>
+<li>A native compile child on the same Wasmtime with restactd’s engine configuration (not the compile-child binary) stays within 2.01% of those peaks at the 4 nesting points the compiler completed that have a native figure; <code dir="auto">nested_br_table 4 KiB</code>, <code dir="auto">nested_br_table 8 KiB</code>, <code dir="auto">nested_br_table 16 KiB</code>, <code dir="auto">nested_br_table_one depth 2000</code> have none. The 7 points the compiler refused at its maximum have a native figure but no compiler peak to compare it with: <code dir="auto">nested_br_table 256 KiB</code>, <code dir="auto">nested_br_table 512 KiB</code>, <code dir="auto">nested_br_table 1 MiB</code>, <code dir="auto">nested_br_table 2 MiB</code>, <code dir="auto">nested_br_table_one depth 15000</code>, <code dir="auto">nested_br_table_one depth 20000</code>, <code dir="auto">nested_br_table_one depth 25000</code>.</li>
+<li>Peaks above 1024 MiB, the default of restactd’s compile memory ceiling: 10, of which the compiler accepts none and refuses after compiling none and refuses at its declared maximum 10 (<code dir="auto">nested_br_table 256 KiB</code> (restactd’s compile child: 2,348.8 MiB), <code dir="auto">nested_br_table 512 KiB</code> (restactd’s compile child: 2,349.4 MiB), <code dir="auto">nested_br_table 1 MiB</code> (restactd’s compile child: 2,350.1 MiB), <code dir="auto">nested_br_table 2 MiB</code> (restactd’s compile child: 2,351.8 MiB), <code dir="auto">memories_one_module 512 KiB</code> (restactd’s compile child: 29.9 MiB), <code dir="auto">table_filled 2 MiB</code> (restactd’s compile child: >8 GiB (capped)), <code dir="auto">tables_hostile x100</code> (restactd’s compile child: 1,406.8 MiB), <code dir="auto">nested_br_table_one depth 15000</code> (restactd’s compile child: 1,299.8 MiB), <code dir="auto">nested_br_table_one depth 20000</code> (restactd’s compile child: 2,303.3 MiB), <code dir="auto">nested_br_table_one depth 25000</code> (restactd’s compile child: 3,593.6 MiB)).</li>
 <li>The largest need measured is <code dir="auto">table_filled 2 MiB</code>: it needed more than 8 GiB on restactd’s compile child (killed at its cap), and the compiler refused it at its declared maximum.</li>
 </ul>
 <!-- calibration:end nestingfacts -->
@@ -850,27 +882,27 @@ has escaped the inner sandbox.</p>
 <tbody>
 <tr>
 <td align="right">1 MiB</td>
-<td align="right">3.0</td>
-<td align="right">3.8</td>
-<td align="right">3.3</td>
+<td align="right">2.9</td>
+<td align="right">4.5</td>
+<td align="right">3.4</td>
 </tr>
 <tr>
 <td align="right">4 MiB</td>
 <td align="right">3.0</td>
-<td align="right">3.6</td>
-<td align="right">3.3</td>
+<td align="right">3.5</td>
+<td align="right">3.4</td>
 </tr>
 <tr>
 <td align="right">8 MiB</td>
-<td align="right">2.9</td>
+<td align="right">3.0</td>
 <td align="right">3.4</td>
-<td align="right">3.4</td>
+<td align="right">3.5</td>
 </tr>
 <tr>
 <td align="right">16 MiB</td>
 <td align="right">3.0</td>
-<td align="right">3.3</td>
-<td align="right">3.3</td>
+<td align="right">3.4</td>
+<td align="right">3.5</td>
 </tr>
 </tbody>
 </table>
@@ -889,15 +921,15 @@ has escaped the inner sandbox.</p>
 <tbody>
 <tr>
 <td>branch to itself</td>
-<td align="right">2.18e8</td>
-<td align="right">2.34e8</td>
-<td align="right">1.89e8</td>
+<td align="right">2.30e8</td>
+<td align="right">2.30e8</td>
+<td align="right">1.90e8</td>
 </tr>
 <tr>
 <td>arithmetic, load, store</td>
-<td align="right">6.80e8</td>
-<td align="right">4.83e8</td>
-<td align="right">5.42e8</td>
+<td align="right">6.50e8</td>
+<td align="right">4.73e8</td>
+<td align="right">5.52e8</td>
 </tr>
 </tbody>
 </table>
@@ -916,27 +948,27 @@ has escaped the inner sandbox.</p>
 <tbody>
 <tr>
 <td>memory.fill, 512 MiB</td>
-<td align="right">295 ms</td>
-<td align="right">321 ms</td>
-<td align="right">290 ms</td>
+<td align="right">287 ms</td>
+<td align="right">285 ms</td>
+<td align="right">271 ms</td>
 </tr>
 <tr>
 <td>memory.copy, 512 MiB less 64 KiB, overlapping</td>
-<td align="right">308 ms</td>
-<td align="right">317 ms</td>
-<td align="right">293 ms</td>
+<td align="right">303 ms</td>
+<td align="right">313 ms</td>
+<td align="right">284 ms</td>
 </tr>
 <tr>
 <td>memory.grow, 1 page to 512 MiB in one operation</td>
-<td align="right">258 ms</td>
-<td align="right">265 ms</td>
+<td align="right">256 ms</td>
 <td align="right">251 ms</td>
+<td align="right">274 ms</td>
 </tr>
 <tr>
 <td>instantiating a 512 MiB memory</td>
-<td align="right">270 ms</td>
-<td align="right">261 ms</td>
-<td align="right">257 ms</td>
+<td align="right">254 ms</td>
+<td align="right">259 ms</td>
+<td align="right">242 ms</td>
 </tr>
 </tbody>
 </table>
@@ -966,7 +998,7 @@ has escaped the inner sandbox.</p>
 <td>Time</td>
 <td align="right">33 ms</td>
 <td align="right">46 ms</td>
-<td align="right">76 ms</td>
+<td align="right">82 ms</td>
 </tr>
 <tr>
 <td>Completes, echoes 12 MiB</td>
@@ -979,7 +1011,7 @@ has escaped the inner sandbox.</p>
 <!-- calibration:end d13 -->
 <!-- calibration:begin d13facts -->
 <p>The workerd time includes the HTTP transfer of the 13.3 MiB frame and the 12 MiB answer. Growing the inner memory to its cap in the same case (the worst-case growth pattern) peaks at 101.6 MiB; with no input the echo peaks at 5 MiB.</p>
-<p>The workerd isolate figure for this case is an estimate, not a measurement: 41.1 MiB of linear memory, plus the 13.3 MiB frame buffer, plus a 13 MiB baseline for the host’s own code in the isolate, is 67.4 MiB (79.4 MiB if the 12 MiB output copy is held too) (<code dir="auto">workerd.isolate_memory.d13_estimate_mib</code>). Local workerd applies no isolate limit, and the process’s resident growth around the call (0 to 79 MiB across runs) is garbage-collection noise, not a usable figure. The authoritative figure can only be measured on Cloudflare’s platform.</p>
+<p>The workerd isolate figure for this case is an estimate, not a measurement: 41.1 MiB of linear memory, plus the 13.3 MiB frame buffer, plus a 13 MiB baseline for the host’s own code in the isolate, is 67.4 MiB (79.4 MiB if the 12 MiB output copy is held too) (<code dir="auto">workerd.isolate_memory.d13_estimate_mib</code>). Local workerd applies no isolate limit, and the process’s resident growth around the call (3 to 79 MiB across runs) is garbage-collection noise, not a usable figure. The authoritative figure can only be measured on Cloudflare’s platform.</p>
 <!-- calibration:end d13facts -->
 <div class="sl-heading-wrapper level-h3"><h3 id="size-caps-and-function-caps">Size caps and function caps</h3><a class="sl-anchor-link" href="#size-caps-and-function-caps"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Size caps and function caps”</span></a></div>
 <p>A <code dir="auto">(size cap, function cap)</code> pair for a memory budget is the largest component size, measured on the grid of sizes in the tables above, at which every measured shape the compiler accepts peaks below the budget, with the function count never the binding limit (<code dir="auto">budget_pairs</code>, <code dir="auto">workerd.budget_pairs_128_mb_isolate</code>). The workerd budget is the 128 MB isolate less the restact-js runner’s baseline, which leaves out the compiler’s own compiled code in the isolate.</p>

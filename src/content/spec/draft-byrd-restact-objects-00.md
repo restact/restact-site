@@ -143,7 +143,7 @@ requirements apply.
 | `jsonapi` | {{optional-json-api-representation}} |
 | `verb-history` | {{verb-history}} |
 | `verb-conditional-requests` | {{verb-conditional}} |
-| `object-data-access`, `object-data-read`, `object-cas`, `verb-object-query`, `object-self-path`, `object-remove`, `object-delete`, `object-set-subject`, `object-binary`, `object-binary-write` | {{object-data}} |
+| `object-data-access`, `object-data-read`, `object-cas`, `object-update`, `verb-object-query`, `verb-object-query-select`, `object-self-path`, `object-remove`, `object-delete`, `object-set-subject`, `object-binary`, `object-binary-write` | {{object-data}} |
 | `sealed-subjects` | {{sealed-subjects}} |
 | `active-properties`, `set-list-accessors`, `bare-path-accessor-dispatch` | {{active-properties}} |
 | `data-properties`, `property-inheritance`, `property-defaults`, `put-null-removes` | {{data-properties}} |
@@ -820,8 +820,9 @@ it runs. The interface provides the following operations.
   carries any other JSON value as JSON text in the RFC 8785 canonical form {{RFC8785}} (feature
   `typed-values`; top-level `null` is not a value). A write of `json` whose text is invalid, breaks
   the number rule (the "Representations" section of {{RESTACT}}) or is `null` fails with `invalid-input`, and a `json` that
-  parses to a string is stored as that string. The same type is used by `set`, `get-at`, `set-at`
-  and `set-at-if` (including its `expected`), and in the `query` row.
+  parses to a string is stored as that string. The same type is used by `set`, `get-at`, `set-at`,
+  `set-at-if`, `update-at` and `update-at-if` (including the `expected` of both conditional writes), and
+  in the rows of `query` and `query-select`.
 * `set(name, value) -> result<_, invocation-error>` writes a property of the bound object. A write the caller
   is not permitted to make returns `forbidden`; when the caller may not read the object it returns
   what a write to an absent object would (`not-found`, or the creation refusal, {{objects-non-reader}}). A
@@ -857,6 +858,28 @@ it runs. The interface provides the following operations.
   `expected` is evaluated as for any caller; that discloses only whether an object exists there,
   which a principal who may write it is not kept from learning
   (the "Refusing a caller who may not read" section of {{RESTACT}}).
+* `update-at(path, name, value) -> result<_, invocation-error>` writes a property of an object by
+  path only if an object is stored there (OPTIONAL feature, token `object-update`, which covers
+  `update-at-if` too). It is evaluated in the order given for `remove-at` below: it fails with
+  `not-found` where no object is stored at the target, as the invocation sees it, since it never
+  creates an object, and with the refusals of a `set-at` of the same `path` and `name` otherwise. It
+  commits when that `set-at` would. Where it commits at the call, the server MUST check that the
+  object exists and write in one atomic step. Where it is held, the server MUST check again at the
+  commit; if an object that was stored at the call is gone, the invocation MUST fail with `conflict`
+  and the server MUST NOT store any write it holds for the invocation. A `shared`-scoped name of the
+  bound object is written without the check, since the state of a declaration is not an object.
+* `update-at-if(path, name, value, expected, compare) -> result<_, invocation-error>` writes `name`
+  as `update-at` does, and only if the property that `compare` names, or `name` where `compare` is
+  none, equals `expected`. It fails with `not-found` where no object is stored at `path`, whatever
+  `expected` is, and with `precondition-failed` where one is and the value differs. Whether an
+  object is stored is decided on committed state, except that an object the invocation has deleted is
+  absent. An `expected` of none matches a property that is not set on an object that is stored. Every rule this document
+  gives for `set-at-if` holds for it, with the compared property in the place of the written one
+  where the rule is about the comparison: equality by stored form, no comparison for a principal who
+  may not read the property, one atomic step, the commit at the call, and the refusal at the
+  `atomic-invocation` level and in the frame of an HTTP verb. A `compare` in the reserved
+  namespaces, or of a `shared`-scoped property, is refused as `forbidden`. A server that does not
+  advertise `object-cas` MUST refuse the call with `unsupported-consistency`.
 * `set-subject(name) -> result<_, invocation-error>` and `set-subject-at(path, name) -> result<_, invocation-error>`
   write, as the value of a property of the bound object or of the object at `path`, the subject of
   the frame's **runs-as-caller** principal (OPTIONAL feature, token `object-set-subject`). The
@@ -944,7 +967,9 @@ it runs. The interface provides the following operations.
   there by then, or the principal may neither read nor delete it, the server MUST refuse the commit
   with `conflict`, with the same detail in both cases. A later read of the object in the same
   invocation sees it absent ("What a read sees", below), and a later write of the object, other than
-  a removal, a delete or a write of a `shared`-scoped property, fails with `conflict`. A committed
+  a removal, a delete, an `update-at`, an `update-at-if` or a write of a `shared`-scoped property,
+  fails with `conflict`. An `update-at` or `update-at-if` of an `instance`-scoped name of it
+  fails with `not-found`. A committed
   delete is a
   `DELETE` of the object to everything that observes one: the server fires the lifecycle hook and
   publishes the lifecycle event that a data-plane `DELETE` of the object would (`onDelete`, the
@@ -1025,8 +1050,9 @@ it runs. The interface provides the following operations.
   information-leak oracle; `cursor` is an opaque keyset continuation the caller threads back
   unmodified. A server MUST bound the page: it MUST clamp `limit` to a server-chosen maximum and
   MUST NOT interpret any `limit` as unbounded, so a guest cannot force an unbounded result set into
-  its runtime. A page MAY be shorter than `limit` while further rows remain, so a caller MUST drive
-  pagination off the returned cursor rather than off a short page.
+  its runtime. A page MAY be shorter than `limit`, or hold no row at all, while further rows remain,
+  so a caller MUST drive pagination off the returned cursor rather than off a short or empty page. A
+  server MAY end a page by the size of its rows; such a page holds at least one row.
   A server MAY bound the objects one query call examines, at a limit not less than 10,000 that counts objects
   the caller may not read. On reaching its bound the server either returns the rows it found with a cursor from
   which a later call continues, or fails the invocation with `unsupported-feature`, meaning this server does
@@ -1037,6 +1063,18 @@ it runs. The interface provides the following operations.
   `query` reads committed state only. It does not see the invocation's own buffered writes: which
   objects are under the prefix, which rows the predicate matches, where a row orders and the
   properties a row carries are all those of committed state ("What a read sees", below).
+* `query-select(prefix, order-by, descending, predicate, limit, cursor, properties) -> query-page`
+  is `query` with a selection (OPTIONAL feature, token `verb-object-query-select`): each row carries
+  only those readable properties that `properties` names. An empty list selects none, and each row
+  then carries its path, its order value and no properties. Every rule for `query` holds. Over all
+  its pages the query yields the same rows, in the same order and with the same order values, as
+  `query` with the same arguments, and `order-by` and `predicate` MAY name a property that is not
+  selected. A name that is not set, not readable by the caller or reserved is absent from the row
+  and is not an error, so a row does not tell the caller which of these it is. A server that
+  advertises the token MUST also advertise `verb-object-query`. A server MUST NOT refuse a cursor
+  because the selection differs from that of the page before. A server MAY bound the number of
+  names, at not less than the number of properties an object can hold, and fails the invocation with
+  `invalid-input` past it.
 
 Access is evaluated against the **runs-as-caller** principal (the "Authorization and Identity" section of {{RESTACT}}): a verb can read or write a
 property only where the caller could on the data plane — where the object's own policy allows it **and** the property's ACL allows it. The capability is gated
@@ -1103,6 +1141,14 @@ interface object {
                     value: property-value,
                     expected: option<property-value>)
         -> result<_, invocation-error>;
+    update-at: func(path: string, name: string,
+                    value: property-value)
+        -> result<_, invocation-error>;
+    update-at-if: func(path: string, name: string,
+                       value: property-value,
+                       expected: option<property-value>,
+                       compare: option<string>)
+        -> result<_, invocation-error>;
     set-subject: func(name: string)
         -> result<_, invocation-error>;
     set-subject-at: func(path: string, name: string)
@@ -1130,6 +1176,14 @@ interface object {
                 descending: bool,
                 predicate: option<tuple<string, string>>,
                 limit: u32, cursor: option<query-cursor>)
+        -> query-page;
+    query-select: func(prefix: string,
+                       order-by: option<string>,
+                       descending: bool,
+                       predicate: option<tuple<string, string>>,
+                       limit: u32,
+                       cursor: option<query-cursor>,
+                       properties: list<string>)
         -> query-page;
 }
 ~~~
@@ -1220,8 +1274,8 @@ refuses any import it does not support.
 **Write scope.** On a server that advertises `invocation-write-scope` (the "Invocation write scope
 (OPTIONAL, feature `invocation-write-scope`)" section of {{RESTACT}}), every function of the
 `object` interface that writes, removes or deletes is a write that the scope bounds: `set`, `set-at`,
-`set-at-if`, `remove`, `remove-at`, `delete`, `delete-at`, `set-bytes`, `set-bytes-at`,
-`remove-bytes`, `remove-bytes-at`, `set-subject` and
+`set-at-if`, `update-at`, `update-at-if`, `remove`, `remove-at`, `delete`, `delete-at`, `set-bytes`,
+`set-bytes-at`, `remove-bytes`, `remove-bytes-at`, `set-subject` and
 `set-subject-at`, and the creation of an object by any of them. The target is the path of the
 object written or deleted; for a `shared`-scoped name it is the path of the object the property is declared on
 ({{data-properties}}). When that path is a definition pattern with a wildcard segment, such as
@@ -1239,12 +1293,13 @@ advertise `object-data-read`, so a client learns whether verbs may read object d
 
 A server's **read tier** is `get` and `get-at`, which `object-data-read` covers, together with each
 function that reads under a token of its own that the server advertises: `path`
-(`object-self-path`), `get-bytes` and `get-bytes-at` (`object-binary`), and `query`
-(`verb-object-query`). Each of those stays bound to its own token alone, which `object-data-read`
+(`object-self-path`), `get-bytes` and `get-bytes-at` (`object-binary`), `query`
+(`verb-object-query`), and `query-select` (`verb-object-query-select`). Each of those stays bound to
+its own token alone, which `object-data-read`
 does not cover: a server offers `path`, for example, exactly when it advertises `object-self-path`,
 with or without `object-data-access`. A server that advertises `object-self-path`,
 `object-binary` or `verb-object-query` MUST also advertise `object-data-read`. A server that
-advertises a token whose functions write, `object-cas`, `object-set-subject`, `object-remove`,
+advertises a token whose functions write, `object-cas`, `object-update`, `object-set-subject`, `object-remove`,
 `object-delete` or `object-binary-write`, MUST also advertise `object-data-access`. `shape` and `shape-at` are outside
 the read tier: only `object-data-access` covers them. A function of the read tier is authorized,
 and answers, exactly as on a server that advertises `object-data-access`.
@@ -1263,7 +1318,8 @@ interface outside its read tier. Such a server:
   before any other check and writes nothing, as a `remove` by a verb without the capability does
   (step 1 of the order above). `shape` and `shape-at` return an `object-shape` whose three lists
   are empty. Where the server does not advertise their tokens, `path`, `get-bytes` and
-  `get-bytes-at` return none, and `query` returns a `query-page` with no rows and no cursor. The
+  `get-bytes-at` return none, and `query` and `query-select` return a `query-page` with no rows and no
+  cursor. The
   result is the same for every argument, so it tells the verb nothing about any object.
 
 A server that advertises `object-data-read` and not `object-data-access`, and still runs a component
@@ -1302,7 +1358,7 @@ the real subject the function wrote, stored with the fact that the function wrot
 part of the stored value. Only those two functions create one, and any write that replaces or
 removes the value replaces or removes the seal in the same step, so that no reader can see a new
 value under an old seal or an old value without its seal. Apart from the two writes below that
-leave a sealed value as it is, a `set`, `set-at` or `set-at-if` of a string, and a data-plane write
+leave a sealed value as it is, a `set`, `set-at`, `set-at-if`, `update-at` or `update-at-if` of a string, and a data-plane write
 of one, store a plain value, even where the string is a subject.
 
 **Policy evaluation is unchanged.** A matcher compares a sealed value as it compares any stored
@@ -1319,8 +1375,8 @@ principal. A verb can therefore tell whether a sealed value names its current ca
 it with `subject()`, and learns nothing else about whom it names. Under composition each frame
 reads the form for its own verb's owner. In addition:
 
-* `set-at-if` compares its `expected` with a sealed value in that same form, never with the real
-  subject. A compare-and-swap loop then works, and a failed call does not tell a verb whether a
+* `set-at-if` and `update-at-if` compare their `expected` with a sealed value in that same form, never with
+  the real subject. A compare-and-swap loop then works, and a failed call does not tell a verb whether a
   guess at the real subject was right.
 * A `query` predicate never matches a sealed value, and a `query` ordered by a property places a
   row whose value is sealed as it places a row where the property is absent, with an `order-value`
@@ -1335,7 +1391,7 @@ reads the form for its own verb's owner. In addition:
 them an application that writes back what it read would strip the seal, and a matcher would then
 compare a pairwise subject that admits no one:
 
-* a `set`, `set-at` or `set-at-if` whose new value is the string that the writing verb reads for
+* a `set`, `set-at`, `set-at-if`, `update-at` or `update-at-if` whose new value is the string that the writing verb reads for
   the property, given as `text` or as a `json` that parses to that string; and
 * a data-plane write whose new value for the property is the string the property holds, by a
   principal who may read the property. The server decides whether the principal may read it on
@@ -1362,7 +1418,8 @@ section of {{RESTACT-EVENTS}}).
 # Refusing a caller who may not read {#objects-non-reader}
 
 The non-reader rule (the "Refusing a caller who may not read" section of {{RESTACT}}) covers the
-requests this document defines: the `object` capability's `set`, `set-at`, `set-at-if`, `set-subject`, `set-subject-at`, `remove`,
+requests this document defines: the `object` capability's `set`, `set-at`, `set-at-if`,
+`update-at`, `update-at-if`, `set-subject`, `set-subject-at`, `remove`,
 `remove-at`, `delete`, `delete-at`, `remove-bytes` and `remove-bytes-at` ({{object-data}}); a `PUT` with `null` members ({{data-properties}}); a refusal by a
 declared member's `acl` ({{data-properties}}); and, under the `strict` object-binding mode
 ({{object-binding}}), defining, replacing or removing a verb bound to the object, a `DELETE`'s
@@ -1374,7 +1431,7 @@ runs as its owner or has the invoker grant, or any verb
 where the request carries `_cascade=refuse` ({{object-binding}}), are not refusals for want of
 authority and are decided after it, so the rule does not change them.
 
-The rule governs only how a refusal is answered, so it does not refuse a `set-at-if` by a principal
+The rule governs only how a refusal is answered, so it does not refuse a `set-at-if` or `update-at-if` by a principal
 who may write a property and may not read it. That call fails with `precondition-failed` without
 comparing its `expected` ({{object-data}}), as an `If-Match` from such a caller fails without the
 object's entity tag (the "Refusing a caller who may not read" section of {{RESTACT}}).
@@ -1382,8 +1439,8 @@ object's entity tag (the "Refusing a caller who may not read" section of {{RESTA
 For a path that holds no object, the answers to these requests are:
 
 * a `remove` or `remove-at` of an `instance`-scoped or undeclared property gets an
-  `invocation-error` with code `not-found`, since a removal never creates an object, as do a
-  `remove-bytes` or `remove-bytes-at` and a `delete` or `delete-at`. A data-plane
+  `invocation-error` with code `not-found`, since a removal never creates an object, as do
+  an `update-at` or `update-at-if`, a `remove-bytes` or `remove-bytes-at` and a `delete` or `delete-at`. A data-plane
   `PUT` with `null` members is a write and gets the answer of the next item;
 * a write that would create the object gets the answer of the creation rules
   ({{object-policy-inheritance}}). Those rules refuse it as not-found where a governing anchor's

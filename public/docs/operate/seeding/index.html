@@ -170,8 +170,8 @@ entry or an object entry.</p>
 </tr>
 </tbody>
 </table>
-<p>A seed cannot set <code dir="auto">runs_as</code>, <code dir="auto">invoker</code>, <code dir="auto">input_schema</code>, <code dir="auto">output_schema</code>, <code dir="auto">requires</code>, <code dir="auto">http</code> or <code dir="auto">owner</code>, cannot deploy at root
-scope, and cannot anchor a route at or below any object the <a href="/docs/reference/configuration/">secrets mount</a> names. A route declared twice is
+<p>A seed cannot set <code dir="auto">runs_as</code>, <code dir="auto">invoker</code>, <code dir="auto">input_schema</code>, <code dir="auto">output_schema</code>, <code dir="auto">requires</code>, <code dir="auto">http</code> or <code dir="auto">owner</code>, and cannot deploy at root
+scope. A seed cannot create a <a href="/docs/reference/http-api/#secrets">secret</a>. A route declared twice is
 refused.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="object-entries">Object entries</h3><a class="sl-anchor-link" href="#object-entries"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="">Section titled “Object entries”</span></a></div>
 <table>
@@ -184,7 +184,7 @@ refused.</p>
 <tbody>
 <tr>
 <td><code dir="auto">object</code></td>
-<td>The path. It passes the data plane’s path checks and may not be at or below an object the secrets mount names. Required.</td>
+<td>The path. It passes the data plane’s path checks. Required.</td>
 </tr>
 <tr>
 <td><code dir="auto">members</code></td>
