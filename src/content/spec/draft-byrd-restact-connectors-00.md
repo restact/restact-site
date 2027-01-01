@@ -545,7 +545,11 @@ does not carry its own `$policy` — an inherited one is never a use-grant, and 
 `inherited` matcher in its own `read` list ({{RESTACT-OBJECTS}}) — or whose `write` and
 `delete` matcher lists are not each exactly `["owner"]`, since those members ARE the capability. A
 server MAY additionally declare a prefix under which connectors are created and refuse a creating
-write there that is not born so governed.
+write there that is not born so governed. A server that declares such a prefix MUST refuse,
+with the code `connector-birth-ungoverned` ({{egress-codes}}), each call by which a verb would create,
+change or delete an object under it, whichever principal the verb runs as and whatever
+{{RESTACT-OBJECTS}} would otherwise permit. It MUST decide that from the path alone, so that the refusal
+is the same whether or not an object is stored there.
 
 On a server that also advertises `put-null-removes`, a `"$policy": null` member under a prefix where
 the server requires a connector to be born governed would leave a connector without the policy it
@@ -614,7 +618,7 @@ typed connector, one whose `kind` is `llm` ({{llm}}) or `webhook` ({{webhook}}),
 
 The codes that the refusals of {{mediated-egress}} carry, with the HTTP status class of each and the
 feature tokens that cover it (the "Extension specifications" section of {{RESTACT}}), are below.
-Each refuses a mediated call, except `connector-birth-ungoverned`, which refuses a creating write. A
+Each refuses a mediated call, except `connector-birth-ungoverned`, which refuses a write. A
 code that `llm-connector` or `webhook-connector` also covers is one a refusal of `complete` ({{llm}}) or of `post` ({{webhook}}) can carry. A mediated
 call through a typed connector carries `connector-kind-mismatch` ({{llm-discovery}}). Another
 extension MAY carry `secret-not-bound`, `secret-denied` or `secret-too-short`
@@ -633,7 +637,7 @@ also covers the code and is listed in the row's Covered by cell. REST:ACT HTTP V
 | `egress-bounds-exceeded` | 413 | `mediated-egress`, `llm-connector`, `webhook-connector` | the request is over a byte or header bound |
 | `egress-redirect-refused` | 502 | `mediated-egress`, `llm-connector`, `webhook-connector` | the destination answered with a redirect (`3xx`), which the server does not follow |
 | `egress-upstream-error` | 502 | `mediated-egress`, `llm-connector`, `webhook-connector` | the destination could not be reached: name resolution, connection or TLS failed, or the wall-clock bound ran out |
-| `connector-birth-ungoverned` | 422 | `mediated-egress` | a write that creates an object under the prefix the server declares for connectors carries no `$policy` of its own, or one whose `write` or `delete` list is not exactly `["owner"]` |
+| `connector-birth-ungoverned` | 422 | `mediated-egress` | a write that creates an object under the prefix the server declares for connectors carries no `$policy` of its own, or one whose `write` or `delete` list is not exactly `["owner"]`, or a verb would create, change or delete an object under that prefix |
 | `splice-slot-conflict` | 422 | `mediated-egress` | a caller header collides with a splice slot, or the caller's body occupies a body slot |
 | `splice-body-not-json` | 422 | `mediated-egress` | the connector declares body slots and the caller's body is not JSON |
 | `placeholder-in-caller-data` | 403 | `mediated-egress` | the literal `${secret:` appears in the caller's headers, body or request target |
